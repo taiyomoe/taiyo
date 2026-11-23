@@ -4,6 +4,7 @@ import {
   FlagIllustration,
   MailboxIllustration,
   OpenBookIllustration,
+  ParcelIllustration,
   PodiumIllustration,
   SearchIllustration,
 } from "@taiyomoe/ui/components/illustrations"
@@ -55,6 +56,11 @@ const CATEGORY_EMPTY = {
     illustration: FlagIllustration,
     title: m.notifications_empty_moderation,
     description: m.notifications_empty_moderation_description,
+  },
+  account: {
+    illustration: ParcelIllustration,
+    title: m.notifications_empty_account,
+    description: m.notifications_empty_account_description,
   },
 } as const
 const emptyStateOf = ({

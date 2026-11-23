@@ -124,6 +124,14 @@ export const config = {
     maxReportDetailsLength: 500,
     perPage: 10,
   },
+  dataExports: {
+    cooldownHours: 24,
+    expiryDays: 7,
+    downloadUrlTtlSeconds: 60,
+    // A build still pending after this was lost with its job: the reaper marks it failed.
+    staleAfterHours: 2,
+    pageSize: 500,
+  },
   reports: {
     /** The points a reporter earns when the moderation team acts on their report. */
     rewardPoints: 10,
