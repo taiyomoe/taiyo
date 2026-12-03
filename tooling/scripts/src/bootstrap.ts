@@ -278,6 +278,7 @@ try {
     step("Migrating the database")
     run("pnpm", ["-F", "@taiyomoe/db", "kysely", "migrate", "latest"])
 
+    const { DELETED_USER_ID } = await import("@taiyomoe/db/constants")
     const userCount = capture("docker", [
       "compose",
       "exec",
@@ -289,7 +290,7 @@ try {
       "-d",
       requireEnvValue(root, "DATABASE_NAME", rootEnvPath),
       "-tAc",
-      "select count(*) from users",
+      `select count(*) from users where id <> '${DELETED_USER_ID}'`,
     ])
 
     if (userCount === "0") {
