@@ -124,6 +124,19 @@ describe("GET /users/by-username/:username", () => {
     })
   })
 
+  test("matches the username whatever its case", async ({ app, services }) => {
+    const owner = await signInAs(services)
+    const { username } = await services.db
+      .selectFrom("users")
+      .select("username")
+      .where("id", "=", owner.userId)
+      .executeTakeFirstOrThrow()
+    const res = await api(app, `/users/by-username/${username.toUpperCase()}`)
+
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ data: { id: owner.userId, username } })
+  })
+
   test("hides banned users, except from moderators and admins", async ({ app, services }) => {
     const banned = await signInAs(services, { banned: true })
     const viewer = await signInAs(services)
