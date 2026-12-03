@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
+import { corsAllowedOrigins } from "../../env"
 import { findAuditLogs } from "../helpers/audit"
 import { signInAs } from "../helpers/auth"
 import { api } from "../helpers/request"
@@ -79,8 +80,15 @@ describe("POST /users/me/data-exports", () => {
       expiresAt: null,
       byteSize: null,
     })
-    expect(dataExportJobs).toEqual([{ exportId: res.body.data.id, settingsUrl: anyString }])
-    expect(dataExportJobs[0]?.settingsUrl).toMatch(/\/settings\?tab=privacy$/)
+    expect(dataExportJobs).toEqual([
+      {
+        exportId: res.body.data.id,
+        settingsUrl:
+          corsAllowedOrigins[0] === undefined
+            ? null
+            : `${corsAllowedOrigins[0]}/settings?tab=privacy`,
+      },
+    ])
 
     const [log] = await findAuditLogs(services, "user.export.REQUEST")
 
