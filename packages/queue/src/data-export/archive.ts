@@ -2,7 +2,7 @@ import type { DB, Json } from "@taiyomoe/db"
 import { Upload } from "@aws-sdk/lib-storage"
 import { config } from "@taiyomoe/config"
 import {
-  DeleteObjectsCommand,
+  deleteObjects,
   GetObjectCommand,
   getDataExportKey,
   getOwnedAvatarKey,
@@ -84,7 +84,7 @@ const createArchive = (out: PassThrough) => {
 
   return {
     addText: (name: string, text: string) => push(open(name, true), text, true),
-    addJsonList: async (name: string, rows: AsyncIterable<unknown>) => {
+    addJsonList: async (name: string, rows: AsyncIterable<unknown> | Iterable<unknown>) => {
       const file = open(name, true)
       let count = 0
 
@@ -143,6 +143,8 @@ const getReadme = (generatedAt: Date) =>
     "Reports other people filed about you and the moderation team's notes: they belong to the people who wrote them.",
     "Other people's private content, such as the names of private lists you upvoted.",
     "The pages of the chapters you uploaded: they are published content. uploaded-chapters.json lists the chapters.",
+    "The catalog entries you added, such as titles, covers, banners, staff and groups: they are published content.",
+    "What you did as part of the moderation team: it belongs to the moderation record.",
     "",
   ].join("\n")
 const writeAccount = async (archive: Archive, db: Kysely<DB>, userId: string) => {
@@ -213,13 +215,8 @@ const writeImage = async (
     throw err
   }
 }
-const writeProfile = async (
-  archive: Archive,
-  deps: DataExportDeps,
-  db: Kysely<DB>,
-  userId: string,
-) => {
-  const user = await db
+const readProfile = (db: Kysely<DB>, userId: string) =>
+  db
     .selectFrom("users")
     .leftJoin("userProfiles as p", "p.userId", "users.id")
     .select([
@@ -240,6 +237,12 @@ const writeProfile = async (
     ])
     .where("users.id", "=", userId)
     .executeTakeFirstOrThrow()
+const writeProfile = async (
+  archive: Archive,
+  deps: DataExportDeps,
+  userId: string,
+  user: Awaited<ReturnType<typeof readProfile>>,
+) => {
   const avatarKey = getOwnedAvatarKey(userId, user.image)
   const images: ExportImages = {
     avatar:
@@ -275,89 +278,81 @@ const writeProfile = async (
   )
   await archive.addText("settings.json", toJson(serializeSettings(user)))
 }
-const listCommentImages = (db: Kysely<DB>, userId: string, offset: number) =>
-  db
-    .selectFrom("commentImages")
-    .select(["id", "key", "width", "height", "animated", "byteSize", "createdAt", "removedAt"])
-    .where("uploaderId", "=", userId)
-    .orderBy("createdAt")
-    .orderBy("id")
-    .limit(config.dataExports.pageSize)
-    .offset(offset)
-    .execute()
+const readCommentImages = async (db: Kysely<DB>, userId: string) => {
+  const { pageSize } = config.dataExports
+  const images = []
+
+  for (let offset = 0; ; offset += pageSize) {
+    const batch = await db
+      .selectFrom("commentImages")
+      .select(["id", "key", "width", "height", "animated", "byteSize", "createdAt", "removedAt"])
+      .where("uploaderId", "=", userId)
+      .orderBy("createdAt")
+      .orderBy("id")
+      .limit(pageSize)
+      .offset(offset)
+      .execute()
+
+    images.push(...batch)
+
+    if (batch.length < pageSize) {
+      return images
+    }
+  }
+}
 const writeCommentImages = async (
   archive: Archive,
   deps: DataExportDeps,
-  db: Kysely<DB>,
-  userId: string,
+  images: Awaited<ReturnType<typeof readCommentImages>>,
 ) => {
   const written = new Map<string, string>()
-  const { pageSize } = config.dataExports
 
-  for (let offset = 0; ; offset += pageSize) {
-    const batch = await listCommentImages(db, userId, offset)
+  for (const image of images) {
+    if (image.removedAt === null) {
+      const name = `images/comments/${image.id}.${extensionOf(image.key)}`
+      const file = await writeImage(archive, deps, image.key, name)
 
-    for (const image of batch) {
-      if (image.removedAt === null) {
-        const name = `images/comments/${image.id}.${extensionOf(image.key)}`
-        const file = await writeImage(archive, deps, image.key, name)
-
-        if (file !== null) {
-          written.set(image.id, file)
-        }
+      if (file !== null) {
+        written.set(image.id, file)
       }
-    }
-
-    if (batch.length < pageSize) {
-      break
     }
   }
 
   await archive.addJsonList(
     "comment-images.json",
-    (async function* rows() {
-      for (let offset = 0; ; offset += pageSize) {
-        const batch = await listCommentImages(db, userId, offset)
-
-        for (const image of batch) {
-          yield serializeCommentImage(image, written.get(image.id) ?? null)
-        }
-
-        if (batch.length < pageSize) {
-          return
-        }
-      }
-    })(),
+    images.map((image) => serializeCommentImage(image, written.get(image.id) ?? null)),
   )
 }
-/** Writes the archive of everything Taiyō holds about the user, as one consistent snapshot. */
+/**
+ * Writes the archive of everything Taiyō holds about the user. The rows come from one consistent
+ * snapshot; the image files are fetched after it closes, so a slow store never holds it open.
+ */
 const writeArchive = async (archive: Archive, deps: DataExportDeps, userId: string) => {
-  await deps.db
+  const { profile, commentImages } = await deps.db
     .transaction()
     .setIsolationLevel("repeatable read")
     .setAccessMode("read only")
     .execute(async (trx) => {
       await archive.addText("README.txt", getReadme(new Date()))
       await writeAccount(archive, trx, userId)
-      await writeProfile(archive, deps, trx, userId)
 
       for (const { name, rows } of EXPORT_LIST_FILES) {
         await archive.addJsonList(name, rows(trx, userId))
       }
 
-      await writeCommentImages(archive, deps, trx, userId)
+      return {
+        profile: await readProfile(trx, userId),
+        commentImages: await readCommentImages(trx, userId),
+      }
     })
+
+  await writeProfile(archive, deps, userId, profile)
+  await writeCommentImages(archive, deps, commentImages)
   await archive.end()
 }
+// The bucket's lifecycle rule deletes what this misses.
 const deleteArchive = ({ s3, s3PrivateBucket }: DataExportDeps, key: string) =>
-  s3
-    .send(
-      new DeleteObjectsCommand({
-        Bucket: s3PrivateBucket,
-        Delete: { Objects: [{ Key: key }] },
-      }),
-    )
-    .catch(() => {})
+  deleteObjects(s3, s3PrivateBucket, [key]).catch(() => {})
 
 export const getDataExportFileName = (finishedAt: Date) =>
   `taiyo-data-${finishedAt.toISOString().slice(0, 10)}.zip`
@@ -482,21 +477,19 @@ export const expireDataExports = async (deps: DataExportDeps, now = new Date()) 
     return { expired: [], failed: [] }
   }
 
-  for (let i = 0; i < due.length; i += 1000) {
-    await s3.send(
-      new DeleteObjectsCommand({
-        Bucket: s3PrivateBucket,
-        Delete: {
-          Objects: due.slice(i, i + 1000).map(({ id, userId }) => ({
-            Key: getDataExportKey(userId, id),
-          })),
-        },
-      }),
-    )
-  }
-
+  const undeleted = new Set(
+    await deleteObjects(
+      s3,
+      s3PrivateBucket,
+      due.map(({ id, userId }) => getDataExportKey(userId, id)),
+    ),
+  )
   const idsOf = (status: "READY" | "PENDING") =>
-    due.filter((row) => row.status === status).map(({ id }) => id)
+    due
+      .filter(
+        (row) => row.status === status && !undeleted.has(getDataExportKey(row.userId, row.id)),
+      )
+      .map(({ id }) => id)
   const [expired, failed] = await Promise.all([
     idsOf("READY").length === 0
       ? []

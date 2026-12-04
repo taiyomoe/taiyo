@@ -130,6 +130,28 @@ await deps.s3
     // oxlint-disable-next-line no-console
     console.warn("staging lifecycle rule not applied (store may not support it):", err)
   })
+await deps.s3
+  .send(
+    new PutBucketLifecycleConfigurationCommand({
+      Bucket: dataExportDeps.s3PrivateBucket,
+      LifecycleConfiguration: {
+        Rules: [
+          {
+            ID: "expire-data-exports",
+            Status: "Enabled",
+            Filter: { Prefix: "data-exports/" },
+            // A day past the expiry, so the reaper and its audit log go first.
+            Expiration: { Days: config.dataExports.expiryDays + 1 },
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 },
+          },
+        ],
+      },
+    }),
+  )
+  .catch((err: unknown) => {
+    // oxlint-disable-next-line no-console
+    console.warn("data export lifecycle rule not applied (store may not support it):", err)
+  })
 
 const chapterWorker = new Worker<ChapterUploadJobData>(
   CHAPTER_UPLOAD_QUEUE,
@@ -201,33 +223,10 @@ const dataExportWorker = new Worker<DataExportJobData>(
   DATA_EXPORT_QUEUE,
   async (job) => {
     const { exportId, settingsUrl } = job.data
+    let ready: Awaited<ReturnType<typeof buildDataExport>>
 
     try {
-      const ready = await buildDataExport(dataExportDeps, job.data)
-
-      if (ready === undefined) {
-        return
-      }
-
-      audit(
-        userExportAudit.BUILD({
-          actor: dataExportActor,
-          target: { id: exportId, userId: ready.userId, byteSize: ready.byteSize },
-          outcome: "success",
-        }),
-      )
-      await notificationEvents.publish([ready.userId])
-
-      if (ready.email !== null && ready.email !== "") {
-        await sendDataExportReadyEmail({
-          to: ready.email,
-          name: ready.name,
-          expiresInDays: config.dataExports.expiryDays,
-          url: settingsUrl,
-        }).catch((err: unknown) => {
-          log.error("data-export", `email for ${exportId} not sent: ${String(err)}`)
-        })
-      }
+      ready = await buildDataExport(dataExportDeps, job.data)
     } catch (err) {
       const isFinalAttempt = job.attemptsMade + 1 >= (job.opts.attempts ?? 1)
 
@@ -245,6 +244,33 @@ const dataExportWorker = new Worker<DataExportJobData>(
       )
 
       throw err
+    }
+
+    if (ready === undefined) {
+      return
+    }
+
+    audit(
+      userExportAudit.BUILD({
+        actor: dataExportActor,
+        target: { id: exportId, userId: ready.userId, byteSize: ready.byteSize },
+        outcome: "success",
+      }),
+    )
+    // The export is ready for good: a retry would find it done and never send the email.
+    await notificationEvents.publish([ready.userId]).catch((err: unknown) => {
+      log.error("data-export", `inbox of ${ready.userId} not refreshed: ${String(err)}`)
+    })
+
+    if (ready.email !== null && ready.email !== "") {
+      await sendDataExportReadyEmail({
+        to: ready.email,
+        name: ready.name,
+        expiresInDays: config.dataExports.expiryDays,
+        url: settingsUrl,
+      }).catch((err: unknown) => {
+        log.error("data-export", `email for ${exportId} not sent: ${String(err)}`)
+      })
     }
   },
   { connection: createBullConnection(), concurrency: 1 },

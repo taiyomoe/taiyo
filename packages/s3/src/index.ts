@@ -27,6 +27,31 @@ export const getS3Client = (endpoint = env.S3_ENDPOINT) =>
 
 export const getS3Bucket = () => env.S3_BUCKET_NAME
 
+/**
+ * Deletes the objects in batches of the most one request takes, and returns the keys the store
+ * failed to delete: it reports them in the response, not as an error.
+ */
+export const deleteObjects = async (s3: S3Client, bucket: string, keys: readonly string[]) => {
+  const failed: string[] = []
+
+  for (let start = 0; start < keys.length; start += 1000) {
+    const { Errors } = await s3.send(
+      new DeleteObjectsCommand({
+        Bucket: bucket,
+        Delete: { Objects: keys.slice(start, start + 1000).map((Key) => ({ Key })) },
+      }),
+    )
+
+    for (const { Key } of Errors ?? []) {
+      if (Key !== undefined) {
+        failed.push(Key)
+      }
+    }
+  }
+
+  return failed
+}
+
 /** The bucket nobody can read without a signed URL. */
 export const getS3PrivateBucket = () => env.S3_PRIVATE_BUCKET_NAME
 

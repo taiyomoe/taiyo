@@ -11,7 +11,7 @@ import { withAuth } from "../middlewares/with-auth-middleware"
 import { toDataExport } from "../utils/data-exports"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { isSessionFresh } from "../utils/session-freshness"
+import { isImpersonating, isSessionFresh } from "../utils/session-freshness"
 
 const paramSchema = z.object({ id: z.uuid().meta({ description: "The ID of the export." }) })
 
@@ -39,7 +39,7 @@ export const downloadMyDataExportHandler = new Hono().post(
       },
       ...getOpenApiResponses({
         401: true,
-        403: "You are banned, or you last signed in more than a day ago: sign in again first.",
+        403: "You are banned, you are impersonating the user, or you last signed in more than a day ago: sign in again first.",
         404: "You have no data export with the given ID.",
         409: "The export is not ready yet, failed or expired.",
         422: "The provided ID is not a valid UUID.",
@@ -52,6 +52,10 @@ export const downloadMyDataExportHandler = new Hono().post(
   async (c) => {
     const { db, s3, s3PrivateBucket, user } = c.var
     const { id } = c.var.param
+
+    if (isImpersonating(c.var.session)) {
+      return c.fail("NOT_WHILE_IMPERSONATING")
+    }
 
     if (!(await isSessionFresh(db, c.var.session.id))) {
       return c.fail("SESSION_NOT_FRESH")

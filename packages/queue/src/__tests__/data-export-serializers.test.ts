@@ -360,26 +360,38 @@ describe("requests", () => {
 })
 
 describe("serializeSession", () => {
-  it("keeps the IP address, browser and dates but not the token or the staff member", () => {
-    const session = serializeSession({
-      id: SECRET,
-      token: SECRET,
-      ipAddress: "203.0.113.7",
-      userAgent: "Firefox",
-      impersonatedBy: SECRET,
-      createdAt: at,
-      updatedAt: at,
-      expiresAt: at,
-    })
+  const row = {
+    id: SECRET,
+    token: SECRET,
+    ipAddress: "203.0.113.7",
+    userAgent: "Firefox",
+    impersonatedBy: null,
+    createdAt: at,
+    updatedAt: at,
+    expiresAt: at,
+  }
 
-    expect(session).toEqual({
+  it("keeps the IP address, browser and dates but not the token", () => {
+    expect(serializeSession(row)).toEqual({
       ipAddress: "203.0.113.7",
       userAgent: "Firefox",
-      openedByStaff: true,
+      openedByStaff: false,
       signedInAt: at,
       lastActiveAt: at,
       expiresAt: at,
     })
+  })
+
+  it("leaves out the staff member, and their network and browser, from a session they opened", () => {
+    const session = serializeSession({
+      ...row,
+      ipAddress: SECRET,
+      userAgent: SECRET,
+      impersonatedBy: SECRET,
+    })
+
+    expectNoSecret(session)
+    expect(session).toMatchObject({ ipAddress: null, userAgent: null, openedByStaff: true })
   })
 })
 

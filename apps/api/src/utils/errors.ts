@@ -284,6 +284,10 @@ const userErrors = {
     message: "Sign in again to do this: it needs a sign-in from the last day.",
     code: 403,
   },
+  NOT_WHILE_IMPERSONATING: {
+    message: "This cannot be done while impersonating a user.",
+    code: 403,
+  },
   DATA_EXPORT_COOLDOWN: {
     message: "You can only ask for one copy of your data a day.",
     code: 409,

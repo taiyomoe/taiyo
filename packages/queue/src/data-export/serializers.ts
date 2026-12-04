@@ -235,6 +235,51 @@ export const serializeCommentVote = (row: Row<{ commentId: string; createdAt: Ti
   votedAt: row.createdAt,
 })
 
+export const serializeRating = (
+  row: Row<{
+    mediaId: string
+    mediaTitle: string | null
+    score: number
+    createdAt: Timestamp
+    updatedAt: Timestamp
+  }>,
+) => ({
+  mediaId: row.mediaId,
+  mediaTitle: row.mediaTitle,
+  score: row.score,
+  ratedAt: row.createdAt,
+  updatedAt: row.updatedAt,
+})
+
+export const serializeReview = (
+  row: Row<{
+    id: string
+    mediaId: string
+    mediaTitle: string | null
+    body: string
+    containsSpoilers: boolean
+    helpfulCount: number
+    createdAt: Timestamp
+    updatedAt: Timestamp
+    deletedAt: Timestamp | null
+  }>,
+) => ({
+  id: row.id,
+  mediaId: row.mediaId,
+  mediaTitle: row.mediaTitle,
+  body: row.body,
+  containsSpoilers: row.containsSpoilers,
+  helpfulCount: row.helpfulCount,
+  createdAt: row.createdAt,
+  updatedAt: row.updatedAt,
+  deletedAt: row.deletedAt,
+})
+
+export const serializeReviewVote = (row: Row<{ reviewId: string; createdAt: Timestamp }>) => ({
+  reviewId: row.reviewId,
+  votedAt: row.createdAt,
+})
+
 export const serializeCommentImage = (
   row: Row<{
     id: string
@@ -347,6 +392,7 @@ export const serializeReport = (
     ReportBase &
       (
         | { kind: "COMMENT"; commentId: string }
+        | { kind: "REVIEW"; reviewId: string }
         | { kind: "PAGE"; chapterId: string; pageId: string }
         | { kind: "GROUP"; groupId: string }
         | { kind: "USER"; reportedUserId: string; reportedUsername: string }
@@ -364,6 +410,10 @@ export const serializeReport = (
 
   if (row.kind === "COMMENT") {
     return { ...base, commentId: row.commentId }
+  }
+
+  if (row.kind === "REVIEW") {
+    return { ...base, reviewId: row.reviewId }
   }
 
   if (row.kind === "PAGE") {
@@ -563,8 +613,9 @@ export const serializeSession = (
     expiresAt: Timestamp
   }>,
 ) => ({
-  ipAddress: row.ipAddress,
-  userAgent: row.userAgent,
+  // A session a staff member opened as the user carries the staff member's network and browser.
+  ipAddress: row.impersonatedBy === null ? row.ipAddress : null,
+  userAgent: row.impersonatedBy === null ? row.userAgent : null,
   openedByStaff: row.impersonatedBy !== null,
   signedInAt: row.createdAt,
   lastActiveAt: row.updatedAt,

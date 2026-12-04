@@ -25,7 +25,10 @@ import {
   serializePushDevice,
   serializeRankingResult,
   serializeReadingReward,
+  serializeRating,
   serializeReport,
+  serializeReview,
+  serializeReviewVote,
   serializeSession,
   serializeShopPurchase,
   serializeUploadedChapter,
@@ -304,6 +307,73 @@ export const EXPORT_LIST_FILES: readonly ExportListFile[] = [
     ),
   },
   {
+    name: "ratings.json",
+    description: "The scores you gave titles.",
+    rows: paged(
+      (db, userId, { limit, offset }) =>
+        db
+          .selectFrom("mediaRatings as r")
+          .select([
+            "r.mediaId",
+            "r.score",
+            "r.createdAt",
+            "r.updatedAt",
+            mainTitle("r.mediaId").as("mediaTitle"),
+          ])
+          .where("r.userId", "=", userId)
+          .orderBy("r.createdAt")
+          .orderBy("r.mediaId")
+          .limit(limit)
+          .offset(offset)
+          .execute(),
+      serializeRating,
+    ),
+  },
+  {
+    name: "reviews.json",
+    description: "Every review you wrote, deleted ones included.",
+    rows: paged(
+      (db, userId, { limit, offset }) =>
+        db
+          .selectFrom("mediaReviews as r")
+          .select([
+            "r.id",
+            "r.mediaId",
+            "r.body",
+            "r.containsSpoilers",
+            "r.helpfulCount",
+            "r.createdAt",
+            "r.updatedAt",
+            "r.deletedAt",
+            mainTitle("r.mediaId").as("mediaTitle"),
+          ])
+          .where("r.userId", "=", userId)
+          .orderBy("r.createdAt")
+          .orderBy("r.id")
+          .limit(limit)
+          .offset(offset)
+          .execute(),
+      serializeReview,
+    ),
+  },
+  {
+    name: "review-votes.json",
+    description: "The reviews you found helpful.",
+    rows: paged(
+      (db, userId, { limit, offset }) =>
+        db
+          .selectFrom("mediaReviewVotes")
+          .select(["reviewId", "createdAt"])
+          .where("userId", "=", userId)
+          .orderBy("createdAt")
+          .orderBy("reviewId")
+          .limit(limit)
+          .offset(offset)
+          .execute(),
+      serializeReviewVote,
+    ),
+  },
+  {
     name: "followed-users.json",
     description: "The people you follow.",
     rows: paged(
@@ -385,7 +455,7 @@ export const EXPORT_LIST_FILES: readonly ExportListFile[] = [
   {
     name: "reports.json",
     description:
-      "The reports you filed about comments, chapter pages, groups and users, and where they stand.",
+      "The reports you filed about comments, reviews, chapter pages, groups and users, and where they stand.",
     rows: concat(
       paged(
         (db, userId, { limit, offset }) =>
@@ -395,6 +465,27 @@ export const EXPORT_LIST_FILES: readonly ExportListFile[] = [
               "id",
               sql<"COMMENT">`'COMMENT'`.as("kind"),
               "commentId",
+              "reason",
+              "details",
+              "status",
+              "createdAt",
+            ])
+            .where("reporterId", "=", userId)
+            .orderBy("createdAt")
+            .orderBy("id")
+            .limit(limit)
+            .offset(offset)
+            .execute(),
+        serializeReport,
+      ),
+      paged(
+        (db, userId, { limit, offset }) =>
+          db
+            .selectFrom("mediaReviewReports")
+            .select([
+              "id",
+              sql<"REVIEW">`'REVIEW'`.as("kind"),
+              "reviewId",
               "reason",
               "details",
               "status",

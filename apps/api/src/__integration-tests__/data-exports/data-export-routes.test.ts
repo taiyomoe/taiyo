@@ -56,6 +56,20 @@ const seedExport = async (
 
   return row.id
 }
+const impersonate = async ({ db }: Services, userId: string) => {
+  const admin = await db
+    .selectFrom("users")
+    .select("id")
+    .where("id", "!=", userId)
+    .limit(1)
+    .executeTakeFirstOrThrow()
+
+  await db
+    .updateTable("sessions")
+    .set({ impersonatedBy: admin.id })
+    .where("userId", "=", userId)
+    .execute()
+}
 
 describe("POST /users/me/data-exports", () => {
   test("requires a signed-in user", async ({ app }) => {
@@ -166,6 +180,22 @@ describe("POST /users/me/data-exports", () => {
     expect(dataExportJobs).toHaveLength(0)
   })
 
+  test("refuses a staff member impersonating the user", async ({
+    app,
+    services,
+    dataExportJobs,
+  }) => {
+    const { userId, headers } = await signInAs(services)
+
+    await impersonate(services, userId)
+
+    const res = await request(app, headers)
+
+    expect(res.status).toBe(403)
+    expect(res.body).toMatchObject({ success: false, code: "NOT_WHILE_IMPERSONATING" })
+    expect(dataExportJobs).toHaveLength(0)
+  })
+
   test("refuses a banned user", async ({ app, services }) => {
     const { headers } = await signInAs(services, { banned: true })
 
@@ -269,6 +299,21 @@ describe("POST /users/me/data-exports/:id/download", () => {
 
     expect(res.status).toBe(404)
     expect(res.body).toMatchObject({ success: false, code: "DATA_EXPORT_NOT_FOUND" })
+  })
+
+  test("refuses a staff member impersonating the user", async ({ app, services }) => {
+    const { userId, headers } = await signInAs(services)
+    const id = await seedExport(services, userId, {
+      status: "READY",
+      expiresAt: new Date(Date.now() + DAY_MS),
+    })
+
+    await impersonate(services, userId)
+
+    expect((await download(app, headers, id)).body).toMatchObject({
+      success: false,
+      code: "NOT_WHILE_IMPERSONATING",
+    })
   })
 
   test("needs a recent sign-in", async ({ app, services }) => {

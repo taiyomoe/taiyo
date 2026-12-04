@@ -1,5 +1,14 @@
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3"
-import { buildDataExport, expireDataExports } from "@taiyomoe/queue"
+import {
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  type S3Client,
+} from "@aws-sdk/client-s3"
+import { sql } from "@taiyomoe/db"
+import { buildDataExport, expireDataExports, failDataExport } from "@taiyomoe/queue"
 import { getDataExportKey, getPublicImageUrl } from "@taiyomoe/s3"
 import { strFromU8, unzipSync } from "fflate"
 import { describe, expect } from "vitest"
@@ -24,7 +33,96 @@ const SECRETS = {
   reportAboutUser: "secret-report-about-the-user",
   moderatorNote: "secret-moderator-note",
   privateListName: "secret-private-list-of-someone-else",
+  staffIp: "198.51.100.66",
+  staffBrowser: "secret-staff-browser",
 }
+const REVIEW_BODY = "A slow start, then every arc pays off. ".repeat(6)
+/**
+ * Where each column that points at a user lands in the archive, or why it is left out. A new one
+ * fails the test until it is placed here, so the archive cannot silently miss a domain.
+ */
+const EXPORTED_REFERENCES: Record<string, string> = {
+  "accounts.userId": "account.json",
+  "banners.uploaderId": "left out: published catalog content",
+  "blockedCommentImages.blockerId": "left out: a staff action",
+  "chapters.reviewerId": "left out: a staff action",
+  "chapters.uploaderId": "uploaded-chapters.json",
+  "commentImageFavorites.userId": "favorite-comment-images.json",
+  "commentImages.removerId": "left out: a staff action",
+  "commentImages.uploaderId": "comment-images.json",
+  "commentReports.reporterId": "reports.json",
+  "commentReports.resolverId": "left out: a staff action",
+  "commentThreads.profileId": "left out: comments others wrote on the profile are theirs",
+  "commentVotes.userId": "comment-votes.json",
+  "comments.authorId": "comments.json",
+  "comments.deleterId": "left out: a staff action",
+  "covers.uploaderId": "left out: published catalog content",
+  "dataExports.userId": "left out: the archives themselves",
+  "groupCreationRequests.reviewerId": "left out: a staff action",
+  "groupCreationRequests.userId": "requests.json",
+  "groupFollows.userId": "followed-groups.json",
+  "groupInvitations.inviteeId": "group-invitations.json",
+  "groupInvitations.inviterId": "left out: the invitation belongs to the person invited",
+  "groupMemberships.addedBy": "left out: the membership belongs to the member",
+  "groupMemberships.userId": "group-memberships.json",
+  "groupOwnershipRequests.reviewerId": "left out: a staff action",
+  "groupOwnershipRequests.userId": "requests.json",
+  "groupReports.reporterId": "reports.json",
+  "groupReports.reviewerId": "left out: a staff action",
+  "groups.creatorId": "left out: published catalog content",
+  "mangaDexSyncs.userId": "mangadex-imports.json",
+  "mediaRatings.userId": "ratings.json",
+  "mediaReviewReports.reporterId": "reports.json",
+  "mediaReviewReports.resolverId": "left out: a staff action",
+  "mediaReviewVotes.userId": "review-votes.json",
+  "mediaReviews.deleterId": "left out: a staff action",
+  "mediaReviews.userId": "reviews.json",
+  "mediaSuggestions.authorId": "requests.json",
+  "mediaSuggestions.reviewerId": "left out: a staff action",
+  "medias.creatorId": "left out: published catalog content",
+  "notificationActors.actorId": "left out: other people's notifications",
+  "notifications.userId": "notifications.json",
+  "pageBookmarks.userId": "bookmarks.json",
+  "pageReports.reporterId": "reports.json",
+  "pageReports.resolverId": "left out: a staff action",
+  "pushSubscriptions.userId": "push-devices.json",
+  "rankingResults.userId": "ranking-results.json",
+  "readerTotals.userId": "left out: running totals behind ranking-results.json",
+  "readingRewards.userId": "reading-rewards.json",
+  "sessions.userId": "sessions.json",
+  "shopPurchases.userId": "shop-purchases.json",
+  "staffs.creatorId": "left out: published catalog content",
+  "titles.creatorId": "left out: published catalog content",
+  "twoFactors.userId": "left out: credentials",
+  "userAchievements.userId": "achievements.json",
+  "userCosmetics.userId": "cosmetics.json",
+  "userFollows.followerId": "followed-users.json",
+  "userFollows.followingId": "left out: following is the follower's choice",
+  "userHistories.userId": "reading-history.json",
+  "userLibraryEntries.userId": "library.json",
+  "userListVotes.userId": "list-votes.json",
+  "userLists.userId": "lists.json",
+  "userProfiles.userId": "profile.json",
+  "userReports.reporterId": "reports.json",
+  "userReports.reviewerId": "left out: a staff action",
+  "userReports.userId": "left out: reports about the user belong to their authors",
+}
+
+type Command = Parameters<S3Client["send"]>[0]
+/** The client, with every command going through `send` first. */
+const withSend = (
+  s3: S3Client,
+  send: (original: (command: Command) => Promise<unknown>, command: Command) => Promise<unknown>,
+) =>
+  new Proxy(s3, {
+    get: (target, property, receiver): unknown =>
+      property === "send"
+        ? (command: Command) => send((next) => target.send(next), command)
+        : Reflect.get(target, property, receiver),
+  })
+const failEveryKey = (command: DeleteObjectsCommand) => ({
+  Errors: (command.input.Delete?.Objects ?? []).map(({ Key }) => ({ Key, Code: "InternalError" })),
+})
 const seedPending = async ({ db }: Services, userId: string, createdAt = new Date()) => {
   const row = await db
     .insertInto("dataExports")
@@ -138,8 +236,46 @@ const seedActiveUser = async (services: Services) => {
     .executeTakeFirstOrThrow()
 
   await db.insertInto("userListVotes").values({ userId, listId: privateList.id }).execute()
+  await db
+    .insertInto("sessions")
+    .values({
+      userId,
+      token: crypto.randomUUID(),
+      expiresAt: new Date(Date.now() + DAY_MS),
+      ipAddress: SECRETS.staffIp,
+      userAgent: SECRETS.staffBrowser,
+      impersonatedBy: other.userId,
+    })
+    .execute()
+  await db.insertInto("mediaRatings").values({ userId, mediaId, score: 8 }).execute()
 
-  return { userId, headers, commentId: comment.id, chapterId, privateListId: privateList.id }
+  const [review, otherReview] = await db
+    .insertInto("mediaReviews")
+    .values([
+      { userId, mediaId, body: REVIEW_BODY },
+      { userId: other.userId, mediaId, body: REVIEW_BODY, containsSpoilers: true },
+    ])
+    .returning("id")
+    .execute()
+
+  await db
+    .insertInto("mediaReviewVotes")
+    .values({ userId, reviewId: otherReview?.id ?? "" })
+    .execute()
+  await db
+    .insertInto("mediaReviewReports")
+    .values({ reporterId: userId, reviewId: otherReview?.id ?? "", reason: "SPOILER" })
+    .execute()
+
+  return {
+    reviewId: review?.id,
+    otherReviewId: otherReview?.id,
+    userId,
+    headers,
+    commentId: comment.id,
+    chapterId,
+    privateListId: privateList.id,
+  }
 }
 
 describe("buildDataExport", () => {
@@ -173,6 +309,9 @@ describe("buildDataExport", () => {
         "group-memberships.json",
         "group-invitations.json",
         "reports.json",
+        "ratings.json",
+        "reviews.json",
+        "review-votes.json",
         "requests.json",
         "uploaded-chapters.json",
         "mangadex-imports.json",
@@ -210,12 +349,25 @@ describe("buildDataExport", () => {
       expect.objectContaining({ id: user.chapterId }),
     ])
     expect(json("reports.json")).toEqual([
+      expect.objectContaining({ kind: "REVIEW", reviewId: user.otherReviewId, reason: "SPOILER" }),
       expect.objectContaining({ kind: "USER", reason: "SPAM" }),
+    ])
+    expect(json("ratings.json")).toEqual([expect.objectContaining({ score: 8 })])
+    expect(json("reviews.json")).toEqual([
+      expect.objectContaining({ id: user.reviewId, body: REVIEW_BODY, deletedAt: null }),
+    ])
+    expect(json("review-votes.json")).toEqual([
+      expect.objectContaining({ reviewId: user.otherReviewId }),
     ])
     expect(json("list-votes.json")).toEqual([
       expect.objectContaining({ listId: user.privateListId, listName: null }),
     ])
-    expect(json("sessions.json")).toHaveLength(1)
+    expect(json("sessions.json")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ openedByStaff: true, ipAddress: null, userAgent: null }),
+      ]),
+    )
+    expect(json("sessions.json")).toHaveLength(2)
     expect(json("push-devices.json")).toHaveLength(1)
 
     for (const [name, content] of Object.entries(files)) {
@@ -233,6 +385,34 @@ describe("buildDataExport", () => {
       .executeTakeFirstOrThrow()
 
     expect(strFromU8(files["sessions.json"] ?? new Uint8Array())).not.toContain(sessionToken.token)
+  })
+
+  test("accounts for every column that points at a user", async ({ services }) => {
+    const { rows } = await sql<{ reference: string }>`
+      select cl.relname || '.' || a.attname as "reference"
+      from pg_constraint c
+      join pg_class cl on cl.oid = c.conrelid
+      join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+      where c.contype = 'f' and c.confrelid = '"users"'::regclass
+      order by 1
+    `.execute(services.db)
+    const references = rows.map(({ reference }) => reference)
+
+    expect(references).toEqual(Object.keys(EXPORTED_REFERENCES).sort())
+
+    const { userId } = await signInAs(services)
+    const exportId = await seedPending(services, userId)
+
+    await buildDataExport(services, { exportId })
+
+    const files = await readArchive(services, userId, exportId)
+    const readme = strFromU8(files["README.txt"] ?? new Uint8Array())
+    const unlisted = Object.values(EXPORTED_REFERENCES).filter(
+      (destination) =>
+        !destination.startsWith("left out: ") && !readme.includes(`\n${destination}: `),
+    )
+
+    expect(unlisted).toEqual([])
   })
 
   test("marks the export ready and notifies the user", async ({ services }) => {
@@ -275,6 +455,58 @@ describe("buildDataExport", () => {
     })
   })
 
+  test("leaves no archive behind when the upload fails", async ({ services }) => {
+    const { userId } = await signInAs(services)
+    const exportId = await seedPending(services, userId)
+    const s3 = withSend(services.s3, async (send, command) => {
+      if (command instanceof PutObjectCommand || command instanceof CreateMultipartUploadCommand) {
+        throw new Error("the store is down")
+      }
+
+      return send(command)
+    })
+
+    await expect(buildDataExport({ ...services, s3 }, { exportId })).rejects.toThrow(
+      "the store is down",
+    )
+    expect(await hasArchive(services, userId, exportId)).toBe(false)
+
+    const status = async () =>
+      (
+        await services.db
+          .selectFrom("dataExports")
+          .select("status")
+          .where("id", "=", exportId)
+          .executeTakeFirstOrThrow()
+      ).status
+
+    expect(await status()).toBe("PENDING")
+
+    await failDataExport(services, exportId)
+
+    expect(await status()).toBe("FAILED")
+  })
+
+  test("throws the archive away when the account goes while it is built", async ({ services }) => {
+    const { userId } = await signInAs(services)
+    const exportId = await seedPending(services, userId)
+    const s3 = withSend(services.s3, async (send, command) => {
+      const output = await send(command)
+
+      if (
+        command instanceof PutObjectCommand ||
+        command instanceof CompleteMultipartUploadCommand
+      ) {
+        await services.db.deleteFrom("users").where("id", "=", userId).execute()
+      }
+
+      return output
+    })
+
+    expect(await buildDataExport({ ...services, s3 }, { exportId })).toBeUndefined()
+    expect(await hasArchive(services, userId, exportId)).toBe(false)
+  })
+
   test("does nothing for an export that is no longer pending", async ({ services }) => {
     const { userId } = await signInAs(services)
     const exportId = await seedPending(services, userId)
@@ -314,6 +546,25 @@ describe("expireDataExports", () => {
       .executeTakeFirstOrThrow()
 
     expect(row.status).toBe("EXPIRED")
+  })
+
+  test("keeps an export the store failed to delete, for the next run", async ({ services }) => {
+    const { userId } = await signInAs(services)
+    const exportId = await seedPending(services, userId)
+
+    await buildDataExport(services, { exportId })
+
+    const later = new Date(Date.now() + 8 * DAY_MS)
+    const s3 = withSend(services.s3, async (send, command) =>
+      command instanceof DeleteObjectsCommand ? failEveryKey(command) : send(command),
+    )
+
+    expect(await expireDataExports({ ...services, s3 }, later)).toMatchObject({ expired: [] })
+    expect(await hasArchive(services, userId, exportId)).toBe(true)
+    expect(await expireDataExports(services, later)).toMatchObject({
+      expired: [{ id: exportId, userId }],
+    })
+    expect(await hasArchive(services, userId, exportId)).toBe(false)
   })
 
   test("fails an export whose job was lost", async ({ services }) => {

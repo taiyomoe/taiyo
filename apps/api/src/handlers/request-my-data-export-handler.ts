@@ -9,7 +9,7 @@ import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { dataExportSchema, getNextDataExportAt, toDataExport } from "../utils/data-exports"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { isSessionFresh } from "../utils/session-freshness"
+import { isImpersonating, isSessionFresh } from "../utils/session-freshness"
 
 export const requestMyDataExportHandler = new Hono().post(
   "/me/data-exports",
@@ -24,7 +24,7 @@ export const requestMyDataExportHandler = new Hono().post(
       },
       ...getOpenApiResponses({
         401: true,
-        403: "You are banned, or you last signed in more than a day ago: sign in again first.",
+        403: "You are banned, you are impersonating the user, or you last signed in more than a day ago: sign in again first.",
         409: "You already asked for a copy in the last day: `details.retryAt` says when you can ask again.",
       }),
     },
@@ -34,6 +34,10 @@ export const requestMyDataExportHandler = new Hono().post(
   withTransaction,
   async (c) => {
     const { db, user, dataExportQueue, log } = c.var
+
+    if (isImpersonating(c.var.session)) {
+      return c.fail("NOT_WHILE_IMPERSONATING")
+    }
 
     if (!(await isSessionFresh(db, c.var.session.id))) {
       return c.fail("SESSION_NOT_FRESH")
