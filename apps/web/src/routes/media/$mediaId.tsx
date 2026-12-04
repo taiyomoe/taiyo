@@ -54,6 +54,7 @@ export const Route = createFileRoute("/media/$mediaId")({
   },
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => search,
+  remountDeps: ({ params }) => params,
   loader: async ({ context, params: { mediaId }, deps }) => {
     const contentRatings = getContentRatings(context.session)
     const filters = { contentRatings, language: deps.lang }
