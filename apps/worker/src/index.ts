@@ -32,8 +32,9 @@ import {
 import { getS3Bucket, getS3Client, PutBucketLifecycleConfigurationCommand } from "@taiyomoe/s3"
 import { drainSearchOutbox, getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
 import { Queue, Worker } from "bullmq"
-import { audit, auditRedactPreset, initLogger, log } from "evlog"
+import { audit, auditRedactPreset, type DrainContext, initLogger, log } from "evlog"
 import { createHyperDXDrain } from "evlog/hyperdx"
+import { createDrainPipeline } from "evlog/pipeline"
 import { env } from "./env"
 import {
   CHAPTER_MAINTENANCE_QUEUE,
@@ -79,13 +80,16 @@ const hyperdxDrain =
   env.HYPERDX_ENDPOINT === undefined ||
   env.HYPERDX_INGESTION_KEY === undefined
     ? null
-    : createHyperDXDrain({ endpoint: env.HYPERDX_ENDPOINT, apiKey: env.HYPERDX_INGESTION_KEY })
+    : createDrainPipeline<DrainContext>()(
+        createHyperDXDrain({ endpoint: env.HYPERDX_ENDPOINT, apiKey: env.HYPERDX_INGESTION_KEY }),
+      )
 
 // initLogger takes a single drain: audit events go to Postgres, every event to HyperDX.
 initLogger({
   env: { service: "worker" },
   drain: async (ctx) => {
-    await Promise.all([auditLogDrain(ctx), hyperdxDrain?.(ctx)])
+    hyperdxDrain?.(ctx)
+    await auditLogDrain(ctx)
   },
   redact: { ...auditRedactPreset, builtins: false },
 })

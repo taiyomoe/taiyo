@@ -1,9 +1,10 @@
 import { Scalar } from "@scalar/hono-api-reference"
 import { createAuditLogDrain } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { auditRedactPreset, drainPlugin } from "evlog"
+import { auditRedactPreset, type DrainContext, drainPlugin } from "evlog"
 import { evlog } from "evlog/hono"
 import { createHyperDXDrain } from "evlog/hyperdx"
+import { createDrainPipeline } from "evlog/pipeline"
 import { Hono } from "hono"
 import { openAPIRouteHandler } from "hono-openapi"
 import { bodyLimit } from "hono/body-limit"
@@ -141,10 +142,12 @@ export const createApp = (services: Services) => {
         ...((process.env.TEST ?? "") !== "" || hyperdxEndpoint === "" || hyperdxIngestionKey === ""
           ? {}
           : {
-              drain: createHyperDXDrain({
-                endpoint: hyperdxEndpoint,
-                apiKey: hyperdxIngestionKey,
-              }),
+              drain: createDrainPipeline<DrainContext>()(
+                createHyperDXDrain({
+                  endpoint: hyperdxEndpoint,
+                  apiKey: hyperdxIngestionKey,
+                }),
+              ),
             }),
         enrich: enrichAudit,
         redact: { ...auditRedactPreset, builtins: false },
