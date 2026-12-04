@@ -7,12 +7,7 @@ import {
   type UserHistory,
   type UserLibraryEntry,
 } from "@taiyomoe/db"
-import {
-  CopyObjectCommand,
-  DeleteObjectsCommand,
-  getChapterPageKey,
-  type S3Client,
-} from "@taiyomoe/s3"
+import { CopyObjectCommand, deleteObjects, getChapterPageKey, type S3Client } from "@taiyomoe/s3"
 import { mergeRatings } from "./ratings"
 import { mergeReviews } from "./reviews"
 
@@ -180,14 +175,7 @@ export const deleteKeys = async (
   { s3, s3Bucket }: { s3: S3Client; s3Bucket: string },
   keys: readonly string[],
 ) => {
-  for (let start = 0; start < keys.length; start += 1000) {
-    await s3.send(
-      new DeleteObjectsCommand({
-        Bucket: s3Bucket,
-        Delete: { Objects: keys.slice(start, start + 1000).map((Key) => ({ Key })) },
-      }),
-    )
-  }
+  await deleteObjects(s3, s3Bucket, keys)
 }
 
 /**

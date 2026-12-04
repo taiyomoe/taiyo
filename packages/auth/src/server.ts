@@ -1,9 +1,9 @@
-import type { Auth, AuthEmail, Session, User } from "./config"
+import type { AccountDeletion, Auth, AuthEmail, Session, User } from "./config"
 
 export { createAuth } from "./config"
 
 /** @internal Exported for its tests. */
-export { captchaEndpoints, rateLimitRules } from "./config"
+export { captchaEndpoints, deleteUserPasswordLimit, rateLimitRules } from "./config"
 
 export * from "./utils/before-user-created-hook"
 
@@ -11,4 +11,4 @@ export * from "./utils/normalize-display-name"
 
 export * from "./utils/normalize-username"
 
-export type { Auth, AuthEmail, Session, User }
+export type { AccountDeletion, Auth, AuthEmail, Session, User }

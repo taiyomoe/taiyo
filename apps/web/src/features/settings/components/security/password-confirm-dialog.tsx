@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
@@ -13,7 +13,7 @@ import {
 } from "@taiyomoe/ui/components/ui/dialog"
 import { Field, FieldLabel } from "@taiyomoe/ui/components/ui/field"
 import { PasswordInput } from "@taiyomoe/ui/components/ui/password-input"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
 import { m } from "@/paraglide/messages"
@@ -30,41 +30,66 @@ export function PasswordConfirmDialog({
   description,
   confirmLabel,
   destructive = false,
+  confirmDisabled = false,
   hasPassword,
   pending,
   error,
   onConfirm,
   onClose,
+  open = true,
+  initialFocus,
   children,
 }: {
   title: string
   description: string
   confirmLabel: string
   destructive?: boolean
+  confirmDisabled?: boolean
   hasPassword: boolean
   pending: boolean
   error: string | null
   onConfirm: (password: string | undefined) => void
+  /** Called once the dialog has closed and finished animating out. */
   onClose: () => void
+  /** False closes the dialog the way dismissing it does. */
+  open?: boolean
+  /** What takes focus on open, instead of the password field. */
+  initialFocus?: RefObject<HTMLElement | null>
   children?: ReactNode
 }) {
+  const [dismissed, setDismissed] = useState(false)
   const [password, setPassword] = useState("")
+  // The mutation only reports pending after a tick, so a double click would confirm twice.
+  const submitted = useRef(false)
+
+  useEffect(() => {
+    if (!pending) {
+      submitted.current = false
+    }
+  }, [pending, error])
 
   return (
     <Dialog
-      defaultOpen
-      onOpenChange={(open) => {
-        if (!open) {
+      onOpenChange={(next) => {
+        setDismissed(!next)
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
           onClose()
         }
       }}
+      open={open && !dismissed}
     >
-      <DialogPopup>
+      <DialogPopup initialFocus={initialFocus}>
         <form
           sx={styles.contents}
           onSubmit={(event) => {
             event.preventDefault()
-            onConfirm(hasPassword ? password : undefined)
+
+            if (!submitted.current) {
+              submitted.current = true
+              onConfirm(hasPassword ? password : undefined)
+            }
           }}
         >
           <DialogHeader>
@@ -73,14 +98,13 @@ export function PasswordConfirmDialog({
           </DialogHeader>
           <DialogPanel>
             <div sx={settingsStyles.form}>
-              <ErrorAlert message={error} />
               {children}
               {hasPassword ? (
                 <Field>
                   <FieldLabel>{m.global_password()}</FieldLabel>
                   <PasswordInput
                     autoComplete="current-password"
-                    autoFocus
+                    autoFocus={initialFocus === undefined}
                     onChange={(event) => {
                       setPassword(event.target.value)
                     }}
@@ -89,12 +113,13 @@ export function PasswordConfirmDialog({
                   />
                 </Field>
               ) : null}
+              <ErrorAlert message={error} />
             </div>
           </DialogPanel>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>{m.cancel()}</DialogClose>
             <Button
-              disabled={hasPassword && password === ""}
+              disabled={confirmDisabled || (hasPassword && password === "")}
               loading={pending}
               type="submit"
               variant={destructive ? "destructive" : "default"}

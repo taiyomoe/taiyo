@@ -111,15 +111,15 @@
   }
 
   [data-slot="alert"]:has(> svg) {
-    grid-template-columns: 1rem 1fr;
+    grid-template-columns: 1rem minmax(0, 1fr);
   }
 
   [data-slot="alert"]:has([data-slot="alert-action"]) {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   [data-slot="alert"]:has(> svg):has([data-slot="alert-action"]) {
-    grid-template-columns: 1rem 1fr auto;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
   }
 
   [data-slot="alert"] > svg {
