@@ -1,5 +1,5 @@
 import { config } from "@taiyomoe/config"
-import { History } from "@taiyomoe/ui/components/icons"
+import { CabinetIllustration } from "@taiyomoe/ui/components/illustrations"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
@@ -81,7 +81,7 @@ export function SyncHistory({ mediaId }: { mediaId: string }) {
         empty={
           data?.length === 0
             ? {
-                icon: History,
+                illustration: CabinetIllustration,
                 title: m.mangadex_history_empty_title(),
                 description: m.mangadex_history_empty_description(),
               }

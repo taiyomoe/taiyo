@@ -1,4 +1,4 @@
-import { AlertCircle, List } from "@taiyomoe/ui/components/icons"
+import { SignpostIllustration, UnpluggedIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -19,7 +19,7 @@ function ListErrorState({ error, notFound }: { error: unknown; notFound: boolean
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon">{notFound ? <List /> : <AlertCircle />}</EmptyMedia>
+        <EmptyMedia>{notFound ? <SignpostIllustration /> : <UnpluggedIllustration />}</EmptyMedia>
         <EmptyTitle>{notFound ? m.list_not_found_title() : m.error_heading()}</EmptyTitle>
         <EmptyDescription>
           {notFound ? m.list_not_found_description() : getErrorMessage(error)}

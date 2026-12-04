@@ -1,4 +1,5 @@
 import { CloudUpload, Undo } from "@taiyomoe/ui/components/icons"
+import { ParcelIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -64,12 +65,12 @@ export function SubmissionsPage() {
   const filtered = filter.search !== undefined || filter.status !== undefined
   const empty = filtered
     ? {
-        icon: CloudUpload,
+        illustration: SearchIllustration,
         title: m.catalog_chapter_empty_title(),
         description: m.catalog_empty_description(),
       }
     : {
-        icon: CloudUpload,
+        illustration: ParcelIllustration,
         title: m.submissions_empty_title(),
         description: m.submissions_empty_description(),
       }

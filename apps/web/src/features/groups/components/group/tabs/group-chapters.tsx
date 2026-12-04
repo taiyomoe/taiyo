@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Library } from "@taiyomoe/ui/components/icons"
+import { OpenBookIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import {
   Select,
   SelectItem,
@@ -19,6 +20,7 @@ import {
   groupMediasQueryOptions,
 } from "@/features/groups/api/groups"
 import { groupStyles } from "@/features/groups/components/group/group-styles"
+import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import {
   GROUP_CHAPTER_ORDERS,
   GROUP_MEDIAS_PER_PAGE,
@@ -180,12 +182,10 @@ function GroupChapterList({ groupId }: { groupId: string }) {
   )
 
   if (data.data.length === 0) {
-    return (
-      <p sx={groupStyles.muted}>
-        {q === undefined && mediaId === undefined
-          ? m.group_chapters_empty()
-          : m.group_chapters_no_match()}
-      </p>
+    return q === undefined && mediaId === undefined ? (
+      <GroupTabEmpty illustration={OpenBookIllustration}>{m.group_chapters_empty()}</GroupTabEmpty>
+    ) : (
+      <GroupTabEmpty illustration={SearchIllustration}>{m.group_chapters_no_match()}</GroupTabEmpty>
     )
   }
 

@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { CancelCircle, CheckCircle, Flag } from "@taiyomoe/ui/components/icons"
+import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { FlagIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -197,7 +198,10 @@ export function CommentReportsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Flag,
+                illustration:
+                  filter.reason === undefined && filter.target === undefined
+                    ? FlagIllustration
+                    : SearchIllustration,
                 title:
                   filter.reason === undefined && filter.target === undefined
                     ? m.comment_reports_empty_title()

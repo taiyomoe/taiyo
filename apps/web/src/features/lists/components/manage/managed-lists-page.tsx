@@ -1,4 +1,4 @@
-import { List } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -102,7 +102,7 @@ export function ManagedListsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: List,
+                illustration: ClipboardIllustration,
                 title: m.lists_manage_empty_title(),
                 description: m.catalog_empty_description(),
               }

@@ -1,4 +1,5 @@
-import { Grid, UserRemove } from "@taiyomoe/ui/components/icons"
+import { UserRemove } from "@taiyomoe/ui/components/icons"
+import { MeetingIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -121,7 +122,7 @@ export function AllGroupsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Grid,
+                illustration: MeetingIllustration,
                 title: m.all_groups_empty_title(),
                 description: m.catalog_empty_description(),
               }

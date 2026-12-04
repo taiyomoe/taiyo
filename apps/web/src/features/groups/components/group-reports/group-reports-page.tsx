@@ -1,4 +1,5 @@
 import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { FlagIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -125,7 +126,7 @@ export function GroupReportsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: CheckCircle,
+                illustration: unfiltered ? FlagIllustration : SearchIllustration,
                 title: unfiltered ? m.review_empty_title() : m.group_reports_empty_filtered(),
                 description: unfiltered
                   ? m.group_reports_empty_description()

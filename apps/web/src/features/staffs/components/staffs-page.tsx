@@ -1,4 +1,4 @@
-import { PenTool } from "@taiyomoe/ui/components/icons"
+import { PencilCupIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -105,7 +105,7 @@ export function StaffsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: PenTool,
+                illustration: PencilCupIllustration,
                 title: m.staffs_empty_title(),
                 description: m.catalog_empty_description(),
               }

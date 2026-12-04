@@ -1,7 +1,8 @@
 import type { IconProps } from "@taiyomoe/ui/components/icons"
 import type { ReactElement, ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { AlertCircle, BookOpen, Trophy, User, Users } from "@taiyomoe/ui/components/icons"
+import { BookOpen, User, Users } from "@taiyomoe/ui/components/icons"
+import { PodiumIllustration, UnpluggedIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -176,10 +177,6 @@ const styles = stylex.create({
     backgroundColor: `color-mix(in srgb, ${colors.card} 70%, transparent)`,
     boxShadow: `inset 0 0 0 1px ${colors.border}`,
   },
-  emptyIcon: {
-    backgroundImage: `linear-gradient(135deg, ${flame.deep}, ${flame.orange})`,
-    color: "white",
-  },
   skeletonPodium: {
     alignItems: "end",
     columnGap: "1rem",
@@ -259,8 +256,8 @@ function BoardView({
       {entries.length === 0 ? (
         <Empty sx={styles.empty}>
           <EmptyHeader>
-            <EmptyMedia sx={styles.emptyIcon} variant="icon">
-              <Trophy />
+            <EmptyMedia>
+              <PodiumIllustration />
             </EmptyMedia>
             <EmptyTitle>{EMPTY[category][period]()}</EmptyTitle>
             <EmptyDescription>{m.rankings_empty_description()}</EmptyDescription>
@@ -413,8 +410,8 @@ export function RankingBoardError({ reset: retry }: { reset: () => void }) {
   return (
     <Empty sx={styles.empty}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <AlertCircle />
+        <EmptyMedia>
+          <UnpluggedIllustration />
         </EmptyMedia>
         <EmptyTitle>{m.rankings_error_title()}</EmptyTitle>
         <EmptyDescription>{m.rankings_error_description()}</EmptyDescription>

@@ -1,6 +1,11 @@
-import { FileSearchIcon as FileSearchGlyph, PlusSignIcon } from "@hugeicons/core-free-icons"
+import {
+  BookOpen01Icon,
+  FileSearchIcon as FileSearchGlyph,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { ShelfIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -66,6 +71,28 @@ export const WithAction = meta.story({
         <Button onClick={fn<() => void>()}>
           <HugeiconsIcon icon={PlusSignIcon} />
           New project
+        </Button>
+      </EmptyContent>
+    </Empty>
+  ),
+})
+
+export const Illustrated = meta.story({
+  render: () => (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <ShelfIllustration />
+        </EmptyMedia>
+        <EmptyTitle>The titles you follow will live here</EmptyTitle>
+        <EmptyDescription>
+          Track what you're reading, line up what's next and pick up right where you left off.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={fn<() => void>()}>
+          <HugeiconsIcon icon={BookOpen01Icon} />
+          Browse titles
         </Button>
       </EmptyContent>
     </Empty>

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { Link } from "@taiyomoe/ui/components/icons"
+import { UnpluggedIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { ErrorAlert } from "@/components/feedback/error-alert"
@@ -47,7 +47,7 @@ export function SyncPlan({
       <MediaImagesEmpty
         action={<LinkMangaDexForm onLink={onLink} />}
         description={m.mangadex_not_linked_description()}
-        icon={<Link />}
+        illustration={<UnpluggedIllustration />}
         title={m.mangadex_not_linked()}
       />
     ) : (

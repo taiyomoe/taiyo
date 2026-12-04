@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { List, Plus } from "@taiyomoe/ui/components/icons"
+import { Plus } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -66,8 +67,8 @@ export function ListsTab({
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <List />
+          <EmptyMedia>
+            <ClipboardIllustration />
           </EmptyMedia>
           <EmptyTitle>{m.profile_lists_empty_title()}</EmptyTitle>
           <EmptyDescription>

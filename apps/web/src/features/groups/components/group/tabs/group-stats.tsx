@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
+import { ChartIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Card } from "@taiyomoe/ui/components/ui/card"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
@@ -22,6 +23,7 @@ import { formatCompact, formatNumber } from "@/features/dashboard/lib/format"
 import { type GroupStats as Stats, groupStatsQueryOptions } from "@/features/groups/api/groups"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
 import { groupStyles } from "@/features/groups/components/group/group-styles"
+import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import { Cover } from "@/features/media/components/cover"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
@@ -175,7 +177,7 @@ function GroupStatsContent({ groupId }: { groupId: string }) {
   const { data: stats } = useSuspenseQuery(groupStatsQueryOptions(groupId, contentRatings))
 
   if (stats.chapterCount === 0) {
-    return <p sx={groupStyles.muted}>{m.group_stats_empty()}</p>
+    return <GroupTabEmpty illustration={ChartIllustration}>{m.group_stats_empty()}</GroupTabEmpty>
   }
 
   return (

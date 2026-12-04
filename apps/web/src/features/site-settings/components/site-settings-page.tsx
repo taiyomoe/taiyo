@@ -17,7 +17,8 @@ import {
 } from "@dnd-kit/sortable"
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
-import { Plus, Star } from "@taiyomoe/ui/components/icons"
+import { Plus } from "@taiyomoe/ui/components/icons"
+import { PedestalIllustration } from "@taiyomoe/ui/components/illustrations"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
 import { useId, useState } from "react"
@@ -168,7 +169,7 @@ export function SiteSettingsPage() {
               empty={
                 data?.length === 0
                   ? {
-                      icon: Star,
+                      illustration: PedestalIllustration,
                       title: m.site_settings_empty_title(),
                       description: m.site_settings_empty_description(),
                     }

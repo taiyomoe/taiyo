@@ -1,4 +1,5 @@
-import { Coins, Sparkles, User, UserRemove, Users } from "@taiyomoe/ui/components/icons"
+import { Coins, Sparkles, UserRemove, Users } from "@taiyomoe/ui/components/icons"
+import { BadgeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -132,7 +133,7 @@ export function UsersPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: User,
+                illustration: BadgeIllustration,
                 title: m.users_empty_title(),
                 description: m.users_empty_description(),
               }

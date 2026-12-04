@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { ThumbsUp } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import {
   Empty,
   EmptyDescription,
@@ -43,8 +43,8 @@ export function TopListsSection({ page, viewerId }: { page: number; viewerId: st
       {data.data.length === 0 ? (
         <Empty>
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ThumbsUp />
+            <EmptyMedia>
+              <ClipboardIllustration />
             </EmptyMedia>
             <EmptyTitle>{m.lists_top_empty_title()}</EmptyTitle>
             <EmptyDescription>{m.lists_top_empty_description()}</EmptyDescription>

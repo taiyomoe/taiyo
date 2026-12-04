@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { ShelfIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tabs, TabsList, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
 import { breakpoints, colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
@@ -12,6 +13,7 @@ import { PagePagination } from "@/components/pagination/page-pagination"
 import { formatTimeAgo } from "@/components/time/format-time-ago"
 import { groupMediasQueryOptions } from "@/features/groups/api/groups"
 import { groupStyles } from "@/features/groups/components/group/group-styles"
+import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import { GROUP_MEDIA_SORTS, GROUP_TITLES_PER_PAGE } from "@/features/groups/lib/group-page"
 import { Cover, CoverSkeleton } from "@/features/media/components/cover"
 import { useNow } from "@/hooks/use-now"
@@ -186,7 +188,7 @@ function GroupTitleGrid({ groupId }: { groupId: string }) {
   const { data } = useGroupMedias(groupId)
 
   if (data.data.length === 0) {
-    return <p sx={groupStyles.muted}>{m.group_titles_empty()}</p>
+    return <GroupTabEmpty illustration={ShelfIllustration}>{m.group_titles_empty()}</GroupTabEmpty>
   }
 
   return (

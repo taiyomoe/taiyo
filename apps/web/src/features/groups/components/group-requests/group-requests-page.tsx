@@ -1,4 +1,5 @@
 import { CheckCircle, Close } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -184,7 +185,7 @@ export function GroupRequestsPage() {
         empty={
           items?.length === 0
             ? {
-                icon: CheckCircle,
+                illustration: pending ? TrayIllustration : SearchIllustration,
                 title: pending ? m.review_empty_title() : m.group_requests_empty_filtered(),
                 description: pending
                   ? m.review_empty_description()

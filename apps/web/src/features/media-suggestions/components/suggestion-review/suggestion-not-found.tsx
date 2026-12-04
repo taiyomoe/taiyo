@@ -1,4 +1,4 @@
-import { Search } from "@taiyomoe/ui/components/icons"
+import { SignpostIllustration } from "@taiyomoe/ui/components/illustrations"
 import { NotFoundContent } from "@/components/boundaries/not-found-page"
 import { m } from "@/paraglide/messages"
 
@@ -7,7 +7,7 @@ export function SuggestionNotFound() {
     <NotFoundContent
       back={{ label: m.suggestion_back(), to: "/dashboard/suggestions" }}
       description={m.suggestion_not_found_description()}
-      icon={<Search />}
+      illustration={<SignpostIllustration />}
       title={m.suggestion_not_found_title()}
     />
   )

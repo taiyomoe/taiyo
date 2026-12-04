@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
-import { List } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import {
   Empty,
   EmptyDescription,
@@ -62,8 +62,8 @@ export function TitlesPanel({
       {items.length === 0 ? (
         <Empty>
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <List />
+            <EmptyMedia>
+              <ClipboardIllustration />
             </EmptyMedia>
             <EmptyTitle>{m.list_editor_titles_empty_title()}</EmptyTitle>
             <EmptyDescription>{m.list_editor_titles_empty_description()}</EmptyDescription>

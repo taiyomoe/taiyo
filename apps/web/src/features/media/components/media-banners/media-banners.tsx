@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { Banner } from "@taiyomoe/ui/components/icons"
+import { BannerIllustration } from "@taiyomoe/ui/components/illustrations"
 import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useDeferredValue, useState } from "react"
 import type { Media } from "@/features/media/api/medias"
@@ -51,7 +51,7 @@ export function MediaBanners({ media, canManage }: { media: Media; canManage: bo
       <MediaImagesEmpty
         action={manage ?? undefined}
         description={m.media_banners_none_description()}
-        icon={<Banner />}
+        illustration={<BannerIllustration />}
         title={m.media_banners_none_title()}
       />
     )

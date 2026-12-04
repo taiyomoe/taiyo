@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { List, Plus } from "@taiyomoe/ui/components/icons"
+import { Plus } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -60,8 +61,8 @@ export function MyListsSection({ username }: { username: string | null | undefin
       {data.data.length === 0 ? (
         <Empty>
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <List />
+            <EmptyMedia>
+              <ClipboardIllustration />
             </EmptyMedia>
             <EmptyTitle>{m.lists_mine_empty_title()}</EmptyTitle>
             <EmptyDescription>{m.lists_mine_empty_description()}</EmptyDescription>

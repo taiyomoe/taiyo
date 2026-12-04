@@ -1,4 +1,5 @@
-import { ListNumbered, Upload } from "@taiyomoe/ui/components/icons"
+import { Upload } from "@taiyomoe/ui/components/icons"
+import { OpenBookIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -150,7 +151,7 @@ export function ChaptersPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: ListNumbered,
+                illustration: OpenBookIllustration,
                 title: m.catalog_chapter_empty_title(),
                 description: m.catalog_empty_description(),
               }
