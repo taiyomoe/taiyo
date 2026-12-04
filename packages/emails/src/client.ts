@@ -2,7 +2,7 @@ import type { ReactElement } from "react"
 import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2"
 import { render, toPlainText } from "@react-email/render"
 import { randomUUID } from "node:crypto"
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, rename, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { env } from "./env"
@@ -25,11 +25,12 @@ const from = `=?UTF-8?B?${Buffer.from("Taiyō").toString("base64")}?= <no-reply@
  */
 const DEV_OUTBOX_DIR = join(tmpdir(), "taiyo-emails")
 const writeToOutbox = async (email: { to: string; subject: string; text: string }) => {
+  const path = join(DEV_OUTBOX_DIR, `${Date.now()}-${randomUUID()}.json`)
+
   await mkdir(DEV_OUTBOX_DIR, { recursive: true })
-  await writeFile(
-    join(DEV_OUTBOX_DIR, `${Date.now()}-${randomUUID()}.json`),
-    JSON.stringify({ ...email, sentAt: new Date().toISOString() }),
-  )
+  // Written aside then moved in, so a reader never finds half a file.
+  await writeFile(`${path}.tmp`, JSON.stringify({ ...email, sentAt: new Date().toISOString() }))
+  await rename(`${path}.tmp`, path)
 }
 
 export const sendEmail = async ({

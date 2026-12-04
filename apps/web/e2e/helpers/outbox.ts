@@ -13,13 +13,17 @@ export const findEmail = async (to: string, pattern: RegExp, timeoutMs = 15_000)
 
   while (Date.now() < deadline) {
     const files = await readdir(OUTBOX_DIR).catch(() => [])
-    const newestFirst = [...files].sort((a, b) => b.localeCompare(a))
+    const newestFirst = files
+      .filter((file) => file.endsWith(".json"))
+      .sort((a, b) => b.localeCompare(a))
 
     for (const file of newestFirst) {
-      const email = emailSchema.parse(JSON.parse(await readFile(join(OUTBOX_DIR, file), "utf8")))
-      const match = pattern.exec(email.text)
+      const email = await readFile(join(OUTBOX_DIR, file), "utf8")
+        .then((text) => emailSchema.safeParse(JSON.parse(text)).data)
+        .catch(() => undefined)
+      const match = email === undefined ? null : pattern.exec(email.text)
 
-      if (email.to === to && match !== null) {
+      if (email?.to === to && match !== null) {
         return { ...email, match }
       }
     }

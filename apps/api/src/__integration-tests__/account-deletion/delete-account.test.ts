@@ -1,8 +1,8 @@
-import type { AuthEmail } from "@taiyomoe/auth/server"
-import type { Hono } from "hono"
+import { type AuthEmail, createAuth, deleteUserPasswordLimit } from "@taiyomoe/auth/server"
 import { randomInt } from "node:crypto"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
+import { createAccountDeletion } from "../../utils/account-deletion"
 import { findAuditLogs } from "../helpers/audit"
 import { signInAs } from "../helpers/auth"
 import { api } from "../helpers/request"
@@ -10,14 +10,24 @@ import { seedGroup, seedMembership } from "../helpers/seed"
 import { test } from "../setup"
 
 const PASSWORD = "a-long-password"
-const deleteUser = async (app: Hono, headers: Record<string, string>, json: unknown) => {
+const randomIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`
+
+type Requester = {
+  request: (path: string, init: RequestInit) => Response | Promise<Response>
+}
+const deleteUser = async (
+  app: Requester,
+  headers: Record<string, string>,
+  json: unknown,
+  ip = randomIp(),
+) => {
   const res = await app.request("/api/auth/delete-user", {
     method: "POST",
     headers: {
       ...headers,
       origin: "http://localhost",
       "content-type": "application/json",
-      "cf-connecting-ip": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`,
+      "cf-connecting-ip": ip,
     },
     body: JSON.stringify(json),
   })
@@ -222,6 +232,88 @@ describe("POST /api/auth/delete-user", () => {
       body: { code: "BANNED_USER" },
     })
     expect(await userExists(services, userId)).toBe(true)
+  })
+
+  test("counts an admin whose ban has run out", async ({ app, services }) => {
+    await services.db
+      .updateTable("users")
+      .set({ role: "USER" })
+      .where("role", "=", "ADMIN")
+      .execute()
+
+    const admin = await signInAs(services, { role: "ADMIN" })
+    const other = await signInAs(services, { role: "ADMIN", banned: true })
+
+    await services.db
+      .updateTable("users")
+      .set({ banExpires: new Date(Date.now() - 60_000) })
+      .where("id", "=", other.userId)
+      .execute()
+
+    expect((await deleteUser(app, admin.headers, {})).status).toBe(200)
+  })
+
+  test("refuses a staff member impersonating the user", async ({ app, services, authMails }) => {
+    const admin = await signInAs(services, { role: "ADMIN" })
+    const { userId, headers } = await signInAs(services)
+
+    await services.db
+      .updateTable("sessions")
+      .set({ impersonatedBy: admin.userId })
+      .where("userId", "=", userId)
+      .execute()
+
+    expect(await deleteUser(app, headers, {})).toMatchObject({
+      status: 403,
+      body: { code: "NOT_WHILE_IMPERSONATING" },
+    })
+    expect(authMails).toEqual([])
+  })
+
+  test("slows down repeated password guesses", async ({ app, services }) => {
+    const { userId, headers } = await signInAs(services)
+    const ip = randomIp()
+
+    await withPassword(services, userId)
+
+    for (let attempt = 0; attempt < deleteUserPasswordLimit.max; attempt++) {
+      expect((await deleteUser(app, headers, { password: "a-guess" }, ip)).status).toBe(400)
+    }
+
+    expect((await deleteUser(app, headers, { password: PASSWORD }, ip)).status).toBe(429)
+    expect((await deleteUser(app, headers, { token: "not-a-token" }, ip)).status).not.toBe(429)
+  })
+
+  test("deletes the account even when the goodbye email fails", async ({ services }) => {
+    const mails: AuthEmail[] = []
+    const auth = createAuth({
+      db: services.db,
+      trustedOrigins: ["http://localhost"],
+      sendEmail: (mail) => {
+        mails.push(mail)
+
+        return mail.kind === "account-deleted"
+          ? Promise.reject(new Error("the mail server is down"))
+          : Promise.resolve()
+      },
+      accountDeletion: createAccountDeletion({
+        ...services,
+        webOrigin: "http://localhost",
+        onError: () => {},
+      }),
+    })
+    const app = {
+      request: (path: string, init: RequestInit) =>
+        auth.handler(new Request(`http://localhost${path}`, init)),
+    }
+    const { userId, headers } = await signInAs(services)
+
+    await deleteUser(app, headers, {})
+
+    expect(await deleteUser(app, headers, { token: tokenOf(mails) })).toMatchObject({
+      status: 200,
+    })
+    expect(await userExists(services, userId)).toBe(false)
   })
 
   test("refuses a signed-out request", async ({ app }) => {

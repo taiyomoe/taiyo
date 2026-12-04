@@ -1,11 +1,6 @@
 import type { AccountDeletion } from "@taiyomoe/auth/server"
 import { DELETED_USER_ID, type DB, isBannedSql, type Kysely, sql } from "@taiyomoe/db"
-import {
-  DeleteObjectsCommand,
-  getDataExportKey,
-  getOwnedAvatarKey,
-  type S3Client,
-} from "@taiyomoe/s3"
+import { deleteObjects, getDataExportKey, getOwnedAvatarKey, type S3Client } from "@taiyomoe/s3"
 import { drainSearchOutbox, type Meilisearch } from "@taiyomoe/search"
 import z from "zod"
 
@@ -41,7 +36,7 @@ export const getDeletionBlockers = async (db: Kysely<DB>, userId: string) => {
       .select("id")
       .where("role", "=", "ADMIN")
       .where("id", "!=", userId)
-      .where((eb) => eb.or([eb("banned", "is", null), eb("banned", "=", false)]))
+      .where(sql<boolean>`not (${isBannedSql})`)
       .limit(1)
       .executeTakeFirst(),
     db.selectFrom("users").select("role").where("id", "=", userId).executeTakeFirst(),
@@ -140,19 +135,42 @@ const deleteAccountData = async (db: Kysely<DB>, userId: string) =>
       .where("uploaderId", "=", userId)
       .where(sharedImage, "=", true)
       .execute()
+    // Like taking a vote back, a count that drifted stops at zero instead of failing the deletion.
     await trx
       .updateTable("comments")
-      .set((eb) => ({ upvoteCount: eb("upvoteCount", "-", 1) }))
+      .set({ upvoteCount: sql<number>`greatest("upvoteCount" - 1, 0)` })
       .where("id", "in", (eb) =>
         eb.selectFrom("commentVotes").select("commentId").where("userId", "=", userId),
       )
       .execute()
     await trx
       .updateTable("userLists")
-      .set((eb) => ({ upvoteCount: eb("upvoteCount", "-", 1) }))
+      .set({ upvoteCount: sql<number>`greatest("upvoteCount" - 1, 0)` })
       .where("id", "in", (eb) =>
         eb.selectFrom("userListVotes").select("listId").where("userId", "=", userId),
       )
+      .execute()
+    await trx
+      .updateTable("mediaReviews")
+      .set({ helpfulCount: sql<number>`greatest("helpfulCount" - 1, 0)` })
+      .where("id", "in", (eb) =>
+        eb.selectFrom("mediaReviewVotes").select("reviewId").where("userId", "=", userId),
+      )
+      .execute()
+    await trx
+      .updateTable("mediaRatingStats as s")
+      .from("mediaRatings as r")
+      .set((eb) => ({
+        ratingCount: eb("s.ratingCount", "-", 1),
+        ratingSum: eb("s.ratingSum", "-", eb.ref("r.score")),
+        scoreCounts: sql<number[]>`array(
+          select "c" - (case when "i" = "r"."score" then 1 else 0 end)
+          from unnest("s"."scoreCounts") with ordinality as "t"("c", "i")
+          order by "i"
+        )`,
+      }))
+      .whereRef("r.mediaId", "=", "s.mediaId")
+      .where("r.userId", "=", userId)
       .execute()
     // Their comments read as deleted from now on: there is nothing left to moderate.
     await trx
@@ -227,6 +245,8 @@ export const REASSIGNED_COLUMNS = [
   ["groupReports", "reviewerId"],
   ["groups", "creatorId"],
   ["groups", "deleterId"],
+  ["mediaReviewReports", "resolverId"],
+  ["mediaReviews", "deleterId"],
   ["mediaSuggestions", "reviewerId"],
   ["medias", "creatorId"],
   ["medias", "deleterId"],
@@ -238,17 +258,6 @@ export const REASSIGNED_COLUMNS = [
   ["titles", "deleterId"],
   ["userReports", "reviewerId"],
 ] as const satisfies ReadonlyArray<readonly [keyof DB, string]>
-
-const deleteObjects = async (s3: S3Client, bucket: string, keys: string[]) => {
-  for (let i = 0; i < keys.length; i += 1000) {
-    await s3.send(
-      new DeleteObjectsCommand({
-        Bucket: bucket,
-        Delete: { Objects: keys.slice(i, i + 1000).map((key) => ({ Key: key })) },
-      }),
-    )
-  }
-}
 
 export const createAccountDeletion = ({
   db,
@@ -269,31 +278,32 @@ export const createAccountDeletion = ({
   webOrigin: string
   onError: (err: unknown) => void
 }): AccountDeletion => {
-  const leftovers = new Map<string, Leftovers>()
+  // The account is already gone: nothing retries a failure here, so it is reported.
+  const cleanUp = async (userId: string, { publicKeys, privateKeys }: Leftovers) => {
+    const [publicLeft, privateLeft] = await Promise.all([
+      deleteObjects(s3, s3Bucket, publicKeys),
+      deleteObjects(s3, s3PrivateBucket, privateKeys),
+      drainSearchOutbox({ db, meili, mediasIndex }, { taskTimeoutMs: 2_000 }),
+    ])
+    const left = [...publicLeft, ...privateLeft]
+
+    if (left.length > 0) {
+      throw new Error(`The files of deleted user ${userId} were not deleted: ${left.join(", ")}`)
+    }
+  }
 
   return {
     getBlocker: (userId) => getBlockerCode(db, userId),
     getConfirmUrl: (token) => `${webOrigin}/account/delete?token=${encodeURIComponent(token)}`,
     deleteAccount: async (userId) => {
-      const result = await deleteAccountData(db, userId)
+      const { blocker, leftovers } = await deleteAccountData(db, userId)
 
-      if (result.leftovers !== null) {
-        leftovers.set(userId, result.leftovers)
+      if (leftovers !== null) {
+        await cleanUp(userId, leftovers).catch(onError)
       }
 
-      return result.blocker
+      return blocker
     },
-    afterDelete: async (userId) => {
-      const left = leftovers.get(userId)
-
-      leftovers.delete(userId)
-
-      // The account is already gone: nothing retries a failure here, so it is logged.
-      await Promise.all([
-        left === undefined ? undefined : deleteObjects(s3, s3Bucket, left.publicKeys),
-        left === undefined ? undefined : deleteObjects(s3, s3PrivateBucket, left.privateKeys),
-        drainSearchOutbox({ db, meili, mediasIndex }, { taskTimeoutMs: 2_000 }),
-      ]).catch(onError)
-    },
+    onError,
   }
 }

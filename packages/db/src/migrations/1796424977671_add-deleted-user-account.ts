@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely"
+import { type Kysely, sql } from "kysely"
 
 type MigrationDb = {
   users: {
@@ -12,6 +12,7 @@ type MigrationDb = {
     banReason: string
   }
   userProfiles: { userId: string }
+  commentImages: { uploaderId: string; sha256: string; removedAt: Date | null }
 }
 
 // DELETED_USER_ID when this migration was written.
@@ -61,9 +62,29 @@ export async function up(db: Kysely<MigrationDb>): Promise<void> {
     })
     .execute()
   await db.insertInto("userProfiles").values({ userId: DELETED_USER_ID }).execute()
+
+  // The images other people still use pass to this account, and two deleted users may have
+  // uploaded the same file: only a person's own uploads need to be unique.
+  await db.schema.dropIndex("commentImages_uploaderId_sha256_key").execute()
+  await db.schema
+    .createIndex("commentImages_uploaderId_sha256_key")
+    .unique()
+    .on("commentImages")
+    .columns(["uploaderId", "sha256"])
+    .where(sql.ref("removedAt"), "is", null)
+    .where(sql.ref("uploaderId"), "<>", DELETED_USER_ID)
+    .execute()
 }
 
 export async function down(db: Kysely<MigrationDb>): Promise<void> {
+  await db.schema.dropIndex("commentImages_uploaderId_sha256_key").execute()
+  await db.schema
+    .createIndex("commentImages_uploaderId_sha256_key")
+    .unique()
+    .on("commentImages")
+    .columns(["uploaderId", "sha256"])
+    .where(sql.ref("removedAt"), "is", null)
+    .execute()
   await db.deleteFrom("userProfiles").where("userId", "=", DELETED_USER_ID).execute()
   await db.deleteFrom("users").where("id", "=", DELETED_USER_ID).execute()
 }

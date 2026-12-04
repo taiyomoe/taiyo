@@ -62,12 +62,27 @@ const createInvalidCredsError = (isEmail: boolean) =>
 export const captchaEndpoints = ["/sign-up/email", "/request-password-reset"]
 
 /** @internal Exported for its tests. */
+/** How often deleting the account may check a password: as slow to guess on as signing in. */
+export const deleteUserPasswordLimit = { window: 60, max: 3 }
+
 export const rateLimitRules = {
   "/sign-in/email": { window: 60, max: 3 },
   "/sign-in/username": { window: 60, max: 3 },
   "/sign-in/magic-link": { window: 60, max: 1 },
   "/sign-up/email": { window: 120, max: 1 },
   "/request-password-reset": { window: 120, max: 1 },
+  // Only a password can be guessed here: the emailed token is single use. Leaving the other
+  // requests out of the count keeps a confirmation from using up the password attempts.
+  "/delete-user": async (request: Request) => {
+    const body: unknown = await request
+      .clone()
+      .json()
+      .catch(() => null)
+
+    return typeof body === "object" && body !== null && "password" in body
+      ? deleteUserPasswordLimit
+      : false
+  },
 }
 
 type AuthEmailBase = { to: string; name: string; url: string }
@@ -88,12 +103,13 @@ export type AccountDeletion = {
   /** The web page that asks the user to confirm, from the token in the emailed link. */
   getConfirmUrl: (token: string) => string
   /**
-   * Deletes the account and everything that belongs to it, in one transaction, unless something
-   * now keeps it from being deleted: then nothing changes and the code of that blocker is returned.
+   * Deletes the account and everything that belongs to it, in one transaction, then its files,
+   * unless something now keeps it from being deleted: then nothing changes and the code of that
+   * blocker is returned.
    */
   deleteAccount: (userId: string) => Promise<string | null>
-  /** Cleans up outside the database once the account is gone. */
-  afterDelete: (userId: string) => Promise<void>
+  /** Reports what fails once the account is gone, when nothing can undo or retry it. */
+  onError: (err: unknown) => void
 }
 
 export const createAuth = ({
@@ -187,9 +203,11 @@ export const createAuth = ({
                   })
                 }
               },
+              // The account is gone by now: a failed goodbye must not report a failed deletion.
               afterDelete: async (user) => {
-                await accountDeletion.afterDelete(user.id)
-                await sendEmail({ kind: "account-deleted", to: user.email, name: user.name })
+                await sendEmail({ kind: "account-deleted", to: user.email, name: user.name }).catch(
+                  accountDeletion.onError,
+                )
               },
             },
       additionalFields: {
@@ -326,6 +344,16 @@ export const createAuth = ({
 
           if (session === null) {
             throw new APIError("UNAUTHORIZED")
+          }
+
+          if (
+            typeof session.session.impersonatedBy === "string" &&
+            session.session.impersonatedBy !== ""
+          ) {
+            throw new APIError("FORBIDDEN", {
+              code: "NOT_WHILE_IMPERSONATING",
+              message: "This cannot be done while impersonating a user",
+            })
           }
 
           // Checked before Better Auth uses up the token, so a blocked user keeps their link.

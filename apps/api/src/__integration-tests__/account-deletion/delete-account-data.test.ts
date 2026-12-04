@@ -5,13 +5,15 @@ import { getDataExportKey, getPublicImageUrl } from "@taiyomoe/s3"
 import { randomInt, randomUUID } from "node:crypto"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
-import { REASSIGNED_COLUMNS } from "../../utils/account-deletion"
+import { createAccountDeletion, REASSIGNED_COLUMNS } from "../../utils/account-deletion"
+import { defined } from "../helpers/assert"
 import { signInAs } from "../helpers/auth"
 import { seedChapter, seedGroup, seedMedia, seedMembership } from "../helpers/seed"
 import { test } from "../setup"
 
 type Reference = { table: string; column: string; action: string }
 
+const REVIEW_BODY = "Every arc pays off, and the last one lands harder than the rest. ".repeat(4)
 /**
  * Every foreign key to `users`, and what its ON DELETE does. A new one fails this test until
  * `deleteAccountData` handles it: cascade for personal data, a reassignment to the "Deleted
@@ -47,6 +49,12 @@ const EXPECTED_REFERENCES = [
   "groupReports.reviewerId: SET NULL (reassigned)",
   "groups.creatorId: RESTRICT (reassigned)",
   "mangaDexSyncs.userId: CASCADE",
+  "mediaRatings.userId: CASCADE",
+  "mediaReviewReports.reporterId: CASCADE",
+  "mediaReviewReports.resolverId: SET NULL (reassigned)",
+  "mediaReviewVotes.userId: CASCADE",
+  "mediaReviews.deleterId: SET NULL (reassigned)",
+  "mediaReviews.userId: CASCADE",
   "mediaSuggestions.authorId: CASCADE",
   "mediaSuggestions.reviewerId: SET NULL (reassigned)",
   "medias.creatorId: RESTRICT (reassigned)",
@@ -139,6 +147,37 @@ const deleteUser = (app: Hono, headers: Record<string, string>, json: unknown) =
     },
     body: JSON.stringify(json),
   })
+// Its search drain fails here, as this file opts into no index: only the blocker matters.
+const deleteDirectly = (services: Services, userId: string) =>
+  createAccountDeletion({
+    ...services,
+    webOrigin: "http://localhost",
+    onError: () => {},
+  }).deleteAccount(userId)
+/** A comment by someone else that shows the given images. */
+const seedCommentWith = async (services: Services, authorId: string, imageIds: string[]) => {
+  const { db } = services
+  const mediaId = await seedMedia(services, authorId)
+  const thread = await db
+    .insertInto("commentThreads")
+    .values({ mediaId })
+    .returning("id")
+    .executeTakeFirstOrThrow()
+  const comment = await db
+    .insertInto("comments")
+    .values({ threadId: thread.id, authorId, content: "Look" })
+    .returning("id")
+    .executeTakeFirstOrThrow()
+
+  if (imageIds.length > 0) {
+    await db
+      .insertInto("commentImageUsages")
+      .values(imageIds.map((imageId) => ({ commentId: comment.id, imageId })))
+      .execute()
+  }
+
+  return comment.id
+}
 /** A user who left a trace in every table that references users. */
 const seedEverything = async (services: Services) => {
   const { db, s3, s3Bucket, s3PrivateBucket } = services
@@ -472,9 +511,59 @@ const seedEverything = async (services: Services) => {
     ])
     .execute()
 
+  await db
+    .insertInto("mediaRatings")
+    .values([
+      { userId, mediaId, score: 9 },
+      { userId: otherId, mediaId, score: 5 },
+    ])
+    .execute()
+  await db
+    .insertInto("mediaRatingStats")
+    .values({ mediaId, ratingCount: 2, ratingSum: 14, scoreCounts: [0, 0, 0, 0, 1, 0, 0, 0, 1, 0] })
+    .execute()
+
+  const [ownReview, otherReview, removedReview] = await db
+    .insertInto("mediaReviews")
+    .values([
+      { userId, mediaId, body: REVIEW_BODY },
+      { userId: otherId, mediaId, body: REVIEW_BODY, helpfulCount: 1 },
+      {
+        userId: otherId,
+        mediaId: ownMediaId,
+        body: REVIEW_BODY,
+        deletedAt: new Date(),
+        deleterId: userId,
+      },
+    ])
+    .returning("id")
+    .execute()
+
+  await db
+    .insertInto("mediaReviewVotes")
+    .values([
+      { userId, reviewId: defined(otherReview).id },
+      { userId: otherId, reviewId: defined(ownReview).id },
+    ])
+    .execute()
+  await db
+    .insertInto("mediaReviewReports")
+    .values([
+      { reporterId: userId, reviewId: defined(otherReview).id, reason: "SPAM" },
+      {
+        reporterId: otherId,
+        reviewId: defined(removedReview).id,
+        reason: "SPAM",
+        status: "RESOLVED",
+        resolverId: userId,
+      },
+    ])
+    .execute()
+
   return {
     ...user,
     otherId,
+    mediaId,
     keys: { avatarKey, bannerKey, ownImageKey, sharedImageKey, exportKey },
     ids: {
       ownChapterId,
@@ -483,6 +572,9 @@ const seedEverything = async (services: Services) => {
       otherComment: otherComment.id,
       otherList: otherList.id,
       sharedImage: sharedImage.id,
+      ownReview: defined(ownReview).id,
+      otherReview: defined(otherReview).id,
+      removedReview: defined(removedReview).id,
     },
   }
 }
@@ -577,6 +669,34 @@ describe("account deletion", () => {
       .execute()
 
     expect(revisions).toEqual([])
+
+    const stats = await db
+      .selectFrom("mediaRatingStats")
+      .select(["ratingCount", "ratingSum", "scoreCounts"])
+      .where("mediaId", "=", seeded.mediaId)
+      .executeTakeFirstOrThrow()
+    const reviews = await db
+      .selectFrom("mediaReviews")
+      .select(["id", "helpfulCount", "deleterId"])
+      .where("id", "in", [ids.ownReview, ids.otherReview, ids.removedReview])
+      .orderBy("deleterId")
+      .execute()
+    const reviewReports = await db
+      .selectFrom("mediaReviewReports")
+      .select("resolverId")
+      .where("reviewId", "=", ids.removedReview)
+      .execute()
+
+    expect(stats).toEqual({
+      ratingCount: 1,
+      ratingSum: 5,
+      scoreCounts: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+    })
+    expect(reviews).toEqual([
+      { id: ids.removedReview, helpfulCount: 0, deleterId: DELETED_USER_ID },
+      { id: ids.otherReview, helpfulCount: 0, deleterId: null },
+    ])
+    expect(reviewReports).toEqual([{ resolverId: DELETED_USER_ID }])
     expect(await hasObject(services, services.s3Bucket, keys.avatarKey)).toBe(false)
     expect(await hasObject(services, services.s3Bucket, keys.bannerKey)).toBe(false)
     expect(await hasObject(services, services.s3Bucket, keys.ownImageKey)).toBe(false)
@@ -586,5 +706,67 @@ describe("account deletion", () => {
     const other = await db.selectFrom("users").select("id").where("id", "=", otherId).execute()
 
     expect(other).toHaveLength(1)
+  })
+
+  test("lets two users who uploaded the same image someone reuses both leave", async ({
+    services,
+  }) => {
+    const { db } = services
+    const first = await signInAs(services)
+    const second = await signInAs(services)
+    const reader = await signInAs(services)
+    const sha256 = randomUUID()
+    const images = await db
+      .insertInto("commentImages")
+      .values(
+        [first.userId, second.userId].map((uploaderId) => ({
+          uploaderId,
+          key: `comments/${randomUUID()}.webp`,
+          width: 10,
+          height: 10,
+          animated: false,
+          byteSize: 100,
+          sha256,
+          dhash: "1",
+        })),
+      )
+      .returning("id")
+      .execute()
+
+    await seedCommentWith(
+      services,
+      reader.userId,
+      images.map(({ id }) => id),
+    )
+
+    expect(await deleteDirectly(services, first.userId)).toBeNull()
+    expect(await deleteDirectly(services, second.userId)).toBeNull()
+
+    const kept = await db
+      .selectFrom("commentImages")
+      .select("uploaderId")
+      .where("sha256", "=", sha256)
+      .execute()
+
+    expect(kept).toEqual([{ uploaderId: DELETED_USER_ID }, { uploaderId: DELETED_USER_ID }])
+  })
+
+  test("takes back a vote from a count that drifted to zero", async ({ services }) => {
+    const { db } = services
+    const { userId } = await signInAs(services)
+    const author = await signInAs(services)
+    const commentId = await seedCommentWith(services, author.userId, [])
+
+    await db.insertInto("commentVotes").values({ userId, commentId }).execute()
+
+    expect(await deleteDirectly(services, userId)).toBeNull()
+
+    const comment = await db
+      .selectFrom("comments")
+      .select("upvoteCount")
+      .where("id", "=", commentId)
+      .executeTakeFirstOrThrow()
+
+    expect(comment.upvoteCount).toBe(0)
   })
 })
