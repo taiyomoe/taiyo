@@ -7,11 +7,13 @@ const statsSchema = z.object({
   data: z.object({ rating: z.object({ count: z.number(), average: z.number().nullable() }) }),
 })
 const entrySchema = z.object({ data: z.object({ score: z.number().nullable() }) })
-const visit = async (page: Page, path: string) => {
-  await page.goto(path)
-  await page.waitForFunction(() =>
+const hydrated = (page: Page) =>
+  page.waitForFunction(() =>
     Object.keys(document.querySelector("header") ?? {}).some((key) => key.startsWith("__react")),
   )
+const visit = async (page: Page, path: string) => {
+  await page.goto(path)
+  await hydrated(page)
 }
 const getRatingCount = async (page: Page) =>
   statsSchema.parse(
@@ -78,6 +80,7 @@ test.describe("rating a media", () => {
     ).toBeVisible()
 
     await page.reload()
+    await hydrated(page)
     await expect(star(page, 9)).toHaveAttribute("aria-checked", "true")
 
     const cleared = ratingSaved(page, "DELETE")
