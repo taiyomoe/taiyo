@@ -21,6 +21,11 @@ import { CHAPTERS_PER_PAGE, MEDIA_TABS } from "@/features/media/lib/media-page"
 import { pageOgMeta } from "@/features/og/lib/og-meta"
 import { serveLinkPreview } from "@/features/og/lib/og-preview"
 import { mediaStatsQueryOptions } from "@/features/ratings/api/ratings"
+import {
+  mediaReviewsQueryOptions,
+  myReviewQueryOptions,
+  reviewCountQueryOptions,
+} from "@/features/reviews/api/reviews"
 import { getContentRatings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -64,6 +69,7 @@ export const Route = createFileRoute("/media/$mediaId")({
         media,
         context.queryClient.query(mediaChapterFacetsQueryOptions(mediaId, filters)),
         context.queryClient.query(mediaStatsQueryOptions(mediaId, contentRatings)),
+        context.queryClient.query(reviewCountQueryOptions(mediaId, contentRatings)),
         ...((deps.tab ?? "chapters") === "chapters"
           ? [
               context.queryClient.query(
@@ -84,6 +90,16 @@ export const Route = createFileRoute("/media/$mediaId")({
               context.queryClient.infiniteQuery(
                 commentsQueryOptions({ type: "MEDIA", id: mediaId }, "newest"),
               ),
+            ]
+          : []),
+        ...(deps.tab === "reviews"
+          ? [
+              context.queryClient.infiniteQuery(
+                mediaReviewsQueryOptions(mediaId, "helpful", contentRatings),
+              ),
+              ...(context.session === null
+                ? []
+                : [context.queryClient.query(myReviewQueryOptions(mediaId))]),
             ]
           : []),
         ...(context.session === null

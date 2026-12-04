@@ -5,10 +5,9 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { useDeferredValue, useRef } from "react"
 import { uniqueBy } from "remeda"
 import { ErrorAlert } from "@/components/feedback/error-alert"
-import { CommentSkeleton } from "@/features/comments/components/comment-skeleton"
 import { useLoadMoreOnScroll } from "@/features/comments/hooks/use-load-more-on-scroll"
 import { userReviewsQueryOptions } from "@/features/reviews/api/reviews"
-import { ReviewCard } from "@/features/reviews/components/review-card"
+import { ReviewCard, ReviewCardSkeleton } from "@/features/reviews/components/review-card"
 import { getErrorMessage } from "@/lib/errors"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
@@ -56,7 +55,7 @@ export function UserReviews({ userId, isOwner }: { userId: string; isOwner: bool
   })
 
   if (query.isPending) {
-    return <CommentSkeleton />
+    return <ReviewCardSkeleton variant="media" />
   }
 
   if (query.data === undefined) {
@@ -74,7 +73,7 @@ export function UserReviews({ userId, isOwner }: { userId: string; isOwner: bool
       {reviews.map((review) => (
         <ReviewCard key={review.id} review={review} />
       ))}
-      {query.isFetchingNextPage ? <CommentSkeleton count={2} /> : null}
+      {query.isFetchingNextPage ? <ReviewCardSkeleton count={2} variant="media" /> : null}
       {query.isFetchNextPageError ? (
         <div sx={styles.retry}>
           <ErrorAlert message={getErrorMessage(query.error)} />

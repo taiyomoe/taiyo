@@ -6,26 +6,28 @@ import {
   ThumbsUp,
 } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
+import { colors, consts, font, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useDeferredValue, useRef, useState } from "react"
+import { useDeferredValue, useEffect, useRef, useState } from "react"
 import { uniqueBy } from "remeda"
 import type { OptionSet } from "@/components/fields/option-select"
 import type { Session } from "@/lib/session"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { OptionSelect } from "@/components/fields/option-select"
-import { CommentSkeleton } from "@/features/comments/components/comment-skeleton"
 import { useLoadMoreOnScroll } from "@/features/comments/hooks/use-load-more-on-scroll"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import { libraryEntryQueryOptions } from "@/features/library/api/library"
 import {
   mediaReviewsQueryOptions,
   myReviewQueryOptions,
   REVIEW_SORTS,
+  type Review,
   type ReviewSort,
   reviewCountQueryOptions,
 } from "@/features/reviews/api/reviews"
-import { ReviewCard } from "@/features/reviews/components/review-card"
+import { ReviewCard, ReviewCardSkeleton } from "@/features/reviews/components/review-card"
 import { ReviewComposer } from "@/features/reviews/components/review-composer"
 import { loadReviewDraft } from "@/features/reviews/lib/review-body"
 import { useClientValue } from "@/hooks/use-client-value"
@@ -111,9 +113,22 @@ const styles = stylex.create({
     color: colors.foreground,
     fontWeight: 600,
   },
+  slot: {
+    outline: "none",
+  },
+  promptSkeleton: {
+    borderRadius: radius.xl,
+    height: "5.25rem",
+  },
   list: {
     display: "flex",
     flexDirection: "column",
+    transitionDuration: { default: motion.enter, [consts.reducedMotion]: "0s" },
+    transitionProperty: "opacity",
+    transitionTimingFunction: motion.easeOut,
+  },
+  stale: {
+    opacity: 0.6,
   },
   empty: {
     margin: 0,
@@ -140,22 +155,92 @@ export function useReviewCount(mediaId: string) {
   return useQuery(reviewCountQueryOptions(mediaId, contentRatings)).data
 }
 
+/** What the viewer's own slot shows, as a key that changes whenever its content is replaced. */
+const getSlotContent = ({
+  loaded,
+  composing,
+  reviewId,
+}: {
+  loaded: boolean
+  composing: boolean
+  reviewId: string | undefined
+}) => {
+  if (!loaded) {
+    return "loading"
+  }
+
+  return composing ? "composer" : (reviewId ?? "prompt")
+}
+
 function MyReview({ mediaId, viewer }: { mediaId: string; viewer: Session["user"] }) {
   const entry = useQuery(libraryEntryQueryOptions(mediaId))
   const mine = useQuery(myReviewQueryOptions(mediaId))
   const hasDraft = useClientValue(() => loadReviewDraft(viewer.id, mediaId) !== null)
   const [opened, setEditing] = useState<boolean | null>(null)
   const editing = opened ?? hasDraft === true
-
-  if (entry.data === undefined || mine.data === undefined) {
-    return null
-  }
-
+  const slot = useRef<HTMLDivElement | null>(null)
   const review = mine.data
+  const rated = entry.data !== undefined && entry.data.score !== null
+  const shown = getSlotContent({
+    loaded: entry.data !== undefined && review !== undefined,
+    composing: editing && ((review !== undefined && review !== null) || rated),
+    reviewId: review?.id,
+  })
+  const previous = useRef(shown)
 
-  if (editing && (review !== null || entry.data.score !== null)) {
+  // What held focus (the Write button, a menu, a dialog) may be gone: keep the reader here.
+  useEffect(() => {
+    if (previous.current !== shown && previous.current !== "loading") {
+      const focused = document.activeElement
+
+      if (focused === null || focused === document.body) {
+        slot.current?.focus({ preventScroll: true })
+      }
+    }
+
+    previous.current = shown
+  }, [shown])
+
+  return (
+    <div ref={slot} sx={styles.slot} tabIndex={-1}>
+      {shown === "loading" ? (
+        <Skeleton aria-hidden sx={styles.promptSkeleton} />
+      ) : (
+        <MyReviewContent
+          editing={shown === "composer"}
+          mediaId={mediaId}
+          openedByViewer={opened === true}
+          rated={rated}
+          review={review ?? null}
+          setEditing={setEditing}
+          viewer={viewer}
+        />
+      )}
+    </div>
+  )
+}
+
+function MyReviewContent({
+  mediaId,
+  viewer,
+  review,
+  rated,
+  editing,
+  openedByViewer,
+  setEditing,
+}: {
+  mediaId: string
+  viewer: Session["user"]
+  review: Review | null
+  rated: boolean
+  editing: boolean
+  openedByViewer: boolean
+  setEditing: (editing: boolean) => void
+}) {
+  if (editing) {
     return (
       <ReviewComposer
+        focusOnOpen={openedByViewer}
         mediaId={mediaId}
         onDone={() => {
           setEditing(false)
@@ -178,7 +263,7 @@ function MyReview({ mediaId, viewer }: { mediaId: string; viewer: Session["user"
     )
   }
 
-  if (entry.data.score === null) {
+  if (!rated) {
     return (
       <p sx={styles.prompt}>
         <span sx={styles.promptText}>
@@ -213,7 +298,8 @@ function ReviewList({
 }: {
   mediaId: string
   sort: ReviewSort
-  mineId: string | null
+  /** The viewer's own review, shown above the list; undefined until it has loaded. */
+  mineId: string | null | undefined
 }) {
   const contentRatings = useDeferredValue(useSettings().contentRatings)
   const query = useInfiniteQuery(mediaReviewsQueryOptions(mediaId, sort, contentRatings))
@@ -231,8 +317,8 @@ function ReviewList({
     },
   })
 
-  if (query.isPending) {
-    return <CommentSkeleton />
+  if (query.isPending || mineId === undefined) {
+    return <ReviewCardSkeleton />
   }
 
   if (query.data === undefined) {
@@ -244,11 +330,14 @@ function ReviewList({
   }
 
   return (
-    <div sx={styles.list}>
+    <div
+      aria-busy={query.isPlaceholderData}
+      sx={[styles.list, query.isPlaceholderData && styles.stale]}
+    >
       {others.map((review) => (
         <ReviewCard key={review.id} review={review} />
       ))}
-      {query.isFetchingNextPage ? <CommentSkeleton count={2} /> : null}
+      {query.isFetchingNextPage ? <ReviewCardSkeleton count={2} /> : null}
       {query.isFetchNextPageError ? (
         <div sx={styles.retry}>
           <ErrorAlert message={getErrorMessage(query.error)} />
@@ -268,6 +357,9 @@ function ReviewList({
   )
 }
 
+const getOwnReviewId = (review: Review | null | undefined) =>
+  review === undefined ? undefined : (review?.id ?? null)
+
 export function ReviewSection({
   mediaId,
   viewer,
@@ -284,7 +376,9 @@ export function ReviewSection({
       <div sx={styles.header}>
         <h2 sx={styles.title}>
           {m.reviews_title()}
-          {total === undefined || total === 0 ? null : <span sx={styles.count}>{total}</span>}
+          {total === undefined || total === 0 ? null : (
+            <span sx={styles.count}>{formatNumber(total)}</span>
+          )}
         </h2>
         <OptionSelect
           label={m.reviews_sort()}
@@ -307,7 +401,11 @@ export function ReviewSection({
       ) : (
         <MyReview mediaId={mediaId} viewer={viewer} />
       )}
-      <ReviewList mediaId={mediaId} mineId={mine.data?.id ?? null} sort={sort} />
+      <ReviewList
+        mediaId={mediaId}
+        mineId={viewer === null || mine.isError ? null : getOwnReviewId(mine.data)}
+        sort={sort}
+      />
     </section>
   )
 }

@@ -10,14 +10,17 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@taiyomoe/ui/components/ui/menu"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@taiyomoe/ui/components/ui/tooltip"
 import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { range } from "remeda"
 import type { Review, UserReview } from "@/features/reviews/api/reviews"
 import { type Confirmation, ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { TimeAgo } from "@/components/time/time-ago"
 import { UserLink } from "@/components/user-name/user-link"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
 import { useDeleteReview, useVoteReview } from "@/features/reviews/api/reviews"
 import { ReportReviewDialog } from "@/features/reviews/components/report-review-dialog"
@@ -77,6 +80,14 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     maxWidth: "100%",
   },
+  mediaTitle: {
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+    display: "-webkit-box",
+    flexBasis: "100%",
+    overflowWrap: "anywhere",
+    whiteSpace: "normal",
+  },
   score: {
     borderRadius: radius.full,
     gap: "0.25rem",
@@ -115,8 +126,47 @@ const styles = stylex.create({
     fontSize: "0.8125rem",
     paddingInlineStart: "0.5rem",
   },
+  tally: {
+    fontFamily: font.mono,
+    fontSize: "0.75rem",
+    fontVariantNumeric: "tabular-nums",
+  },
   voted: {
     color: colors.primary,
+  },
+  muted: {
+    color: colors.mutedForeground,
+  },
+  skeletonList: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  skeletonAvatar: {
+    borderRadius: radius.full,
+  },
+  skeletonName: {
+    height: "0.875rem",
+    width: "8rem",
+  },
+  skeletonPill: {
+    borderRadius: radius.full,
+    height: "1.375rem",
+    width: "3.25rem",
+  },
+  skeletonLine: {
+    marginBlock: "0.3125rem",
+    height: "0.875rem",
+    width: "min(36rem, 92%)",
+  },
+  skeletonShort: {
+    marginBlock: "0.3125rem",
+    height: "0.875rem",
+    width: "min(20rem, 60%)",
+  },
+  skeletonAction: {
+    borderRadius: radius.full,
+    height: "2rem",
+    width: "6.5rem",
   },
 })
 
@@ -128,7 +178,9 @@ function HelpfulButton({ review }: { review: Review }) {
     return helpfulCount === 0 ? (
       <span />
     ) : (
-      <span sx={styles.count}>{m.reviews_helpful_count({ count: helpfulCount })}</span>
+      <span sx={styles.count}>
+        {m.reviews_helpful_count({ count: formatNumber(helpfulCount) })}
+      </span>
     )
   }
 
@@ -139,12 +191,12 @@ function HelpfulButton({ review }: { review: Review }) {
         vote.mutate(!viewer.voted)
       }}
       size="sm"
-      sx={viewer.voted && styles.voted}
+      sx={viewer.voted ? styles.voted : styles.muted}
       variant="ghost"
     >
       <ThumbsUp />
       {m.reviews_helpful()}
-      {helpfulCount === 0 ? null : <span>· {helpfulCount}</span>}
+      {helpfulCount === 0 ? null : <span sx={styles.tally}>{formatNumber(helpfulCount)}</span>}
     </Button>
   )
 }
@@ -260,8 +312,9 @@ export function ReviewCard({
           ) : (
             <Link
               params={{ mediaId: review.mediaId }}
+              title={media.title ?? undefined}
               to="/media/$mediaId"
-              {...stylex.props(styles.name)}
+              {...stylex.props(styles.name, styles.mediaTitle)}
             >
               {media.title ?? m.media_untitled()}
             </Link>
@@ -300,5 +353,38 @@ export function ReviewCard({
         </div>
       </div>
     </article>
+  )
+}
+
+/** Review cards' outlines, signed by an avatar or, on a profile, a cover. */
+export function ReviewCardSkeleton({
+  count = 3,
+  variant = "author",
+}: {
+  count?: number
+  variant?: "author" | "media"
+}) {
+  return (
+    <div aria-hidden sx={styles.skeletonList}>
+      {range(0, count).map((index) => (
+        <div key={index} sx={styles.card}>
+          <Skeleton
+            sx={variant === "author" ? [styles.avatar, styles.skeletonAvatar] : styles.cover}
+          />
+          <div sx={styles.body}>
+            <div sx={styles.header}>
+              <Skeleton sx={styles.skeletonName} />
+              <Skeleton sx={styles.skeletonPill} />
+            </div>
+            <div>
+              <Skeleton sx={styles.skeletonLine} />
+              <Skeleton sx={styles.skeletonLine} />
+              <Skeleton sx={styles.skeletonShort} />
+            </div>
+            <Skeleton sx={styles.skeletonAction} />
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
