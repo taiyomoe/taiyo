@@ -20,7 +20,7 @@ const DeleteAccountEmail = ({ name, url, expiresInMinutes }: Props) => (
       confirm it, while signed in. Once confirmed, your account and your personal data are deleted
       right away and cannot be recovered. The link works for {expiresInMinutes} minutes.
     </Text>
-    <EmailAction href={url} label="Delete my account" />
+    <EmailAction href={url} label="Review and delete my account" />
   </EmailBase>
 )
 

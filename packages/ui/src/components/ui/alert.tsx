@@ -32,6 +32,7 @@ const styles = stylex.create({
     color: colors.mutedForeground,
     display: "flex",
     flexDirection: "column",
+    overflowWrap: "anywhere",
   },
   action: {
     gap: "0.25rem",

@@ -7,6 +7,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear"
 import { tooltip } from "@tanstack/charts/tooltip"
 import { useMemo } from "react"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
+import { getDisplayName } from "@/components/user-name/user-link"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { ChartFrame, chartTheme } from "@/features/dashboard/components/overview/chart-frame"
 import { formatCompact, formatNumber } from "@/features/dashboard/lib/format"
@@ -26,7 +27,7 @@ export function TopUploaders({
   previousTone: string
 }) {
   const definition = useMemo(() => {
-    const names = new Map(topUploaders.map((uploader) => [uploader.id, uploader.displayUsername]))
+    const names = new Map(topUploaders.map((uploader) => [uploader.id, getDisplayName(uploader)]))
     const reach = (uploader: (typeof topUploaders)[number]) =>
       compare ? Math.max(uploader.chapters, uploader.previousChapters) : uploader.chapters
 
@@ -82,7 +83,7 @@ export function TopUploaders({
           point === undefined
             ? { rows: [] }
             : {
-                title: point.datum.displayUsername,
+                title: getDisplayName(point.datum),
                 rows: [
                   {
                     label: m.dashboard_this_period(),

@@ -24,6 +24,7 @@ const askForDeletion = async (page: Page, username: string, password?: string) =
   const confirm = dialog.getByRole("button", { name: "Email me the link" })
 
   await expect(dialog.getByText("Your comments show as deleted.")).toBeVisible()
+  await expect(dialog.getByLabel(`Type ${username} to confirm`)).toBeFocused()
   await dialog.getByLabel(`Type ${username} to confirm`).fill("someone-else")
 
   if (password === undefined) {

@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { Mail, Trash } from "@taiyomoe/ui/components/icons"
-import { Alert, AlertDescription, AlertTitle } from "@taiyomoe/ui/components/ui/alert"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@taiyomoe/ui/components/ui/alert"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Field, FieldLabel } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
@@ -9,7 +9,7 @@ import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import type { Session } from "@/lib/session"
 import {
   myAccountsQueryOptions,
@@ -20,6 +20,7 @@ import { PasswordConfirmDialog } from "@/features/settings/components/security/p
 import { SettingsSection } from "@/features/settings/components/settings-section"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
 import { getErrorMessage } from "@/lib/errors"
+import { richMessage } from "@/lib/rich-message"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -47,13 +48,34 @@ const styles = stylex.create({
     margin: 0,
     paddingInlineStart: "1.125rem",
   },
+  username: {
+    fontFamily: font.mono,
+  },
 })
 
 function DeletionBlockers() {
   const blockers = useQuery(myDeletionBlockersQueryOptions)
 
   if (blockers.data === undefined) {
-    return blockers.isError ? null : <Skeleton sx={settingsStyles.itemSkeleton} />
+    return blockers.isError ? (
+      <Alert variant="error">
+        <AlertTitle>{m.user_settings_delete_blockers_error()}</AlertTitle>
+        <AlertAction>
+          <Button
+            loading={blockers.isFetching}
+            onClick={() => {
+              void blockers.refetch()
+            }}
+            size="sm"
+            variant="outline"
+          >
+            {m.user_settings_delete_blockers_retry()}
+          </Button>
+        </AlertAction>
+      </Alert>
+    ) : (
+      <Skeleton sx={settingsStyles.itemSkeleton} />
+    )
   }
 
   const { ownedGroups, lastAdmin } = blockers.data
@@ -107,23 +129,32 @@ function DeleteAccountDialog({
 }) {
   const request = useRequestAccountDeletion()
   const blockers = useQuery(myDeletionBlockersQueryOptions)
+  const [open, setOpen] = useState(true)
   const [typed, setTyped] = useState("")
-  const username = user.username ?? ""
+  const confirmInput = useRef<HTMLInputElement>(null)
+  const phrase = user.username ?? user.email
   const blocked =
     blockers.data === undefined || blockers.data.ownedGroups.length > 0 || blockers.data.lastAdmin
 
   return (
     <PasswordConfirmDialog
-      confirmDisabled={blocked || typed.trim().toLowerCase() !== username.toLowerCase()}
+      confirmDisabled={blocked || typed.trim().toLowerCase() !== phrase.toLowerCase()}
       confirmLabel={m.user_settings_delete_confirm()}
       description={m.user_settings_delete_dialog_description()}
       destructive
       error={request.isError ? getErrorMessage(request.error) : null}
       hasPassword={hasPassword}
+      initialFocus={confirmInput}
       onClose={onClose}
       onConfirm={(password) => {
-        request.mutate(password, { onSuccess: onSent })
+        request.mutate(password, {
+          onSuccess: () => {
+            setOpen(false)
+            onSent()
+          },
+        })
       }}
+      open={open}
       pending={request.isPending}
       title={m.user_settings_delete_dialog_title()}
     >
@@ -152,13 +183,18 @@ function DeleteAccountDialog({
         </Link>
       </p>
       <Field>
-        <FieldLabel>{m.user_settings_delete_type_username({ username })}</FieldLabel>
+        <FieldLabel>
+          {richMessage(m.user_settings_delete_type_username({ username: "{username}" }), {
+            username: <span sx={styles.username}>{phrase}</span>,
+          })}
+        </FieldLabel>
         <Input
           autoCapitalize="none"
           autoComplete="off"
           onChange={(event) => {
             setTyped(event.target.value)
           }}
+          ref={confirmInput}
           spellCheck={false}
           value={typed}
         />
@@ -175,6 +211,9 @@ export function DeleteAccountSection({ user }: { user: Session["user"] }) {
     accounts.data === undefined
       ? null
       : accounts.data.some((account) => account.providerId === "credential")
+
+  // Loaded ahead, so the dialog opens with what blocks the deletion already in place.
+  useQuery(myDeletionBlockersQueryOptions)
 
   return (
     <>
@@ -216,7 +255,6 @@ export function DeleteAccountSection({ user }: { user: Session["user"] }) {
             setOpen(false)
           }}
           onSent={() => {
-            setOpen(false)
             setSent(true)
           }}
           user={user}

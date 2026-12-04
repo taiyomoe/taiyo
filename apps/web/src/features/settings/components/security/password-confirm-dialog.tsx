@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
@@ -36,6 +36,8 @@ export function PasswordConfirmDialog({
   error,
   onConfirm,
   onClose,
+  open = true,
+  initialFocus,
   children,
 }: {
   title: string
@@ -47,9 +49,15 @@ export function PasswordConfirmDialog({
   pending: boolean
   error: string | null
   onConfirm: (password: string | undefined) => void
+  /** Called once the dialog has closed and finished animating out. */
   onClose: () => void
+  /** False closes the dialog the way dismissing it does. */
+  open?: boolean
+  /** What takes focus on open, instead of the password field. */
+  initialFocus?: RefObject<HTMLElement | null>
   children?: ReactNode
 }) {
+  const [dismissed, setDismissed] = useState(false)
   const [password, setPassword] = useState("")
   // The mutation only reports pending after a tick, so a double click would confirm twice.
   const submitted = useRef(false)
@@ -62,14 +70,17 @@ export function PasswordConfirmDialog({
 
   return (
     <Dialog
-      defaultOpen
-      onOpenChange={(open) => {
-        if (!open) {
+      onOpenChange={(next) => {
+        setDismissed(!next)
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
           onClose()
         }
       }}
+      open={open && !dismissed}
     >
-      <DialogPopup>
+      <DialogPopup initialFocus={initialFocus}>
         <form
           sx={styles.contents}
           onSubmit={(event) => {
@@ -87,14 +98,13 @@ export function PasswordConfirmDialog({
           </DialogHeader>
           <DialogPanel>
             <div sx={settingsStyles.form}>
-              <ErrorAlert message={error} />
               {children}
               {hasPassword ? (
                 <Field>
                   <FieldLabel>{m.global_password()}</FieldLabel>
                   <PasswordInput
                     autoComplete="current-password"
-                    autoFocus
+                    autoFocus={initialFocus === undefined}
                     onChange={(event) => {
                       setPassword(event.target.value)
                     }}
@@ -103,6 +113,7 @@ export function PasswordConfirmDialog({
                   />
                 </Field>
               ) : null}
+              <ErrorAlert message={error} />
             </div>
           </DialogPanel>
           <DialogFooter>

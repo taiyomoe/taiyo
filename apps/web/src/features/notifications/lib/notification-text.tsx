@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
-import { Fragment } from "react"
 import type { Notification } from "@/features/notifications/api/notifications"
 import { ACHIEVEMENT_LABELS } from "@/features/users/lib/achievement-labels"
+import { richMessage } from "@/lib/rich-message"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -25,26 +25,6 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
 })
-/**
- * Fills a message whose placeholders are rich. The message is rendered with each
- * placeholder kept as `{name}`, then split on them, so translations keep their word order.
- */
-const richMessage = (template: string, values: Record<string, ReactNode>) => {
-  let offset = 0
-  const nodes = new Map(Object.entries(values))
-
-  return template
-    .split(/(\{\w+\})/)
-    .filter((part) => part !== "")
-    .map((part) => {
-      const key = /^\{(\w+)\}$/.exec(part)?.[1]
-      const start = offset
-
-      offset += part.length
-
-      return <Fragment key={start}>{key === undefined ? part : nodes.get(key)}</Fragment>
-    })
-}
 const Strong = ({ children }: { children: ReactNode }) => (
   <strong sx={styles.strong}>{children}</strong>
 )
