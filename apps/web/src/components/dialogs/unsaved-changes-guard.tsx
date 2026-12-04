@@ -14,10 +14,13 @@ import { m } from "@/paraglide/messages"
 export function UnsavedChangesGuard({
   dirty,
   allowSamePage = false,
+  onDiscard,
 }: {
   dirty: boolean
   /** Lets the page change its search params, for state the page keeps across them. */
   allowSamePage?: boolean
+  /** Drops what the page keeps of the changes elsewhere, such as a stored draft. */
+  onDiscard?: () => void
 }) {
   const blocker = useBlocker({
     shouldBlockFn: ({ current, next }) =>
@@ -47,6 +50,7 @@ export function UnsavedChangesGuard({
           <Button
             onClick={() => {
               if (blocker.status === "blocked") {
+                onDiscard?.()
                 blocker.proceed()
               }
             }}

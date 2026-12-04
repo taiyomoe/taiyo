@@ -111,7 +111,7 @@ const styles = stylex.create({
 export function ScoreCard({ mediaId, score }: { mediaId: string; score: number | null }) {
   const labelId = useId()
   const rate = useRateMedia(mediaId)
-  const review = useQuery(myReviewQueryOptions(mediaId))
+  const review = useQuery({ ...myReviewQueryOptions(mediaId), enabled: score !== null })
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [draft, setDraft] = useState<number | null | undefined>(undefined)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -259,7 +259,9 @@ export function ScoreCard({ mediaId, score }: { mediaId: string; score: number |
                   pending.current = undefined
                   setDraft(undefined)
 
-                  return rate.mutateAsync({ score: null, withReview: true })
+                  return rate.mutateAsync({ score: null, withReview: true }).then(() => {
+                    stars.current[0]?.focus()
+                  })
                 },
               }
             : null

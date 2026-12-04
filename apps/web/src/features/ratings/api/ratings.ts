@@ -4,7 +4,7 @@ import { type QueryClient, queryOptions, useMutation, useQueryClient } from "@ta
 import type { ContentRating } from "@/lib/settings"
 import { libraryEntryQueryOptions } from "@/features/library/api/library"
 import { applyScoreChange } from "@/features/ratings/lib/ratings"
-import { invalidateReviews, reviewKeys } from "@/features/reviews/api/reviews"
+import { invalidateReviews, reviewKeys, setCachedReviewScore } from "@/features/reviews/api/reviews"
 import { api } from "@/lib/api"
 import { unwrap } from "@/lib/envelope"
 import { getErrorMessage } from "@/lib/errors"
@@ -97,16 +97,18 @@ export function useRateMedia(mediaId: string) {
         type: "error",
       })
     },
-    onSuccess: (_, { withReview = false }) => {
+    onSuccess: (_, { score, withReview = false }) => {
       if (withReview) {
         queryClient.setQueryData(reviewKeys.mine(mediaId), null)
+        void invalidateReviews(queryClient, mediaId)
+      } else {
+        setCachedReviewScore(queryClient, mediaId, score)
       }
     },
     onSettled: () =>
       queryClient.isMutating({ mutationKey: ratingMutationKey(mediaId) }) > 1
         ? undefined
         : Promise.all([
-            invalidateReviews(queryClient, mediaId),
             queryClient.invalidateQueries({ queryKey: libraryEntryQueryOptions(mediaId).queryKey }),
             queryClient.invalidateQueries({ queryKey: statsKey(mediaId) }),
             queryClient.invalidateQueries({ queryKey: ["library", "list"] }),

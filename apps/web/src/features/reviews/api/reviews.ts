@@ -1,16 +1,20 @@
 import type { CommentReportReason } from "@taiyomoe/db/constants"
 import type { InferResponseType } from "hono/client"
+import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import {
   type InfiniteData,
   infiniteQueryOptions,
+  keepPreviousData,
   type QueryClient,
   queryOptions,
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query"
 import type { ContentRating } from "@/lib/settings"
+import { clearReviewDraft } from "@/features/reviews/lib/review-body"
 import { api } from "@/lib/api"
 import { unwrap, unwrapEnvelope } from "@/lib/envelope"
+import { getErrorMessage } from "@/lib/errors"
 
 export const REVIEW_SORTS = ["helpful", "newest", "highest", "lowest"] as const
 
@@ -61,6 +65,7 @@ export const mediaReviewsQueryOptions = (
       return { data, meta }
     },
     getNextPageParam: (last) => last.meta.nextCursor,
+    placeholderData: keepPreviousData,
   })
 
 export const reviewCountQueryOptions = (
@@ -170,7 +175,25 @@ export const invalidateReviews = (queryClient: QueryClient, mediaId: string) =>
     queryClient.invalidateQueries({ queryKey: ["review-reports"] }),
   ])
 
-export const useSaveReview = (mediaId: string) => {
+/**
+ * Shows the viewer's new score on their review wherever it is cached. Lists refetch only when
+ * next shown: the media's own list leaves the viewer's review out anyway.
+ */
+export const setCachedReviewScore = (
+  queryClient: QueryClient,
+  mediaId: string,
+  score: number | null,
+) => {
+  const mine = queryClient.getQueryData<Review | null>(reviewKeys.mine(mediaId))
+
+  if (mine !== undefined && mine !== null) {
+    mapCachedReview(queryClient, mine.id, (review) => ({ ...review, score }))
+  }
+
+  void queryClient.invalidateQueries({ queryKey: reviewKeys.lists, refetchType: "none" })
+}
+
+export const useSaveReview = ({ mediaId, userId }: { mediaId: string; userId: string }) => {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -180,9 +203,9 @@ export const useSaveReview = (mediaId: string) => {
       return unwrap<Awaited<ReturnType<typeof response.json>>>(response)
     },
     onSuccess: (review) => {
+      clearReviewDraft(userId, mediaId)
       queryClient.setQueryData(reviewKeys.mine(mediaId), review)
-
-      return invalidateReviews(queryClient, mediaId)
+      void invalidateReviews(queryClient, mediaId)
     },
   })
 }
@@ -213,7 +236,7 @@ export const useDeleteReview = () => {
         queryClient.setQueryData(reviewKeys.mine(review.mediaId), null)
       }
 
-      return invalidateReviews(queryClient, review.mediaId)
+      void invalidateReviews(queryClient, review.mediaId)
     },
   })
 }
@@ -228,6 +251,9 @@ const countWithVote = (review: Review, voted: boolean) => {
 
 export const useVoteReview = (id: string) => {
   const queryClient = useQueryClient()
+  const mutationKey = ["review-vote", id] as const
+  /** A later click is still on its way: its own result will settle the vote. */
+  const superseded = () => queryClient.isMutating({ mutationKey }) > 1
   const apply = (voted: boolean, helpfulCount?: number) => {
     mapCachedReview(queryClient, id, (review) => ({
       ...review,
@@ -237,6 +263,7 @@ export const useVoteReview = (id: string) => {
   }
 
   return useMutation({
+    mutationKey,
     scope: { id: `review-vote:${id}` },
     mutationFn: async (voted: boolean) => {
       const route = api.reviews[":id"].vote
@@ -246,22 +273,28 @@ export const useVoteReview = (id: string) => {
 
       return unwrap<Awaited<ReturnType<typeof response.json>>>(response)
     },
-    onMutate: async (voted) => {
-      await queryClient.cancelQueries({ queryKey: reviewKeys.all })
-
+    onMutate: (voted) => {
       const previous = getCachedReview(queryClient, id)
 
       apply(voted)
 
       return { voted: previous?.viewer?.voted ?? !voted, helpfulCount: previous?.helpfulCount }
     },
-    onError: (_, __, context) => {
+    onError: (error, _, context) => {
+      if (superseded()) {
+        return
+      }
+
       if (context !== undefined) {
         apply(context.voted, context.helpfulCount)
       }
+
+      toastManager.add({ title: getErrorMessage(error), type: "error" })
     },
     onSuccess: (result) => {
-      apply(result.viewerVoted, result.helpfulCount)
+      if (!superseded()) {
+        apply(result.viewerVoted, result.helpfulCount)
+      }
     },
   })
 }

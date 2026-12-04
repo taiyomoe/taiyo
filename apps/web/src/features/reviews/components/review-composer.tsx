@@ -6,11 +6,12 @@ import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import type { Review } from "@/features/reviews/api/reviews"
 import { type Confirmation, ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { UnsavedChangesGuard } from "@/components/dialogs/unsaved-changes-guard"
 import { ErrorAlert } from "@/components/feedback/error-alert"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import { useSaveReview } from "@/features/reviews/api/reviews"
 import {
   clearReviewDraft,
@@ -52,13 +53,6 @@ const styles = stylex.create({
   textarea: {
     lineHeight: 1.6,
   },
-  row: {
-    gap: "0.75rem",
-    alignItems: "center",
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
   spoilers: {
     gap: "0.5rem",
     alignItems: "center",
@@ -68,10 +62,12 @@ const styles = stylex.create({
     fontSize: "0.875rem",
   },
   counter: {
+    alignSelf: "flex-end",
     color: colors.mutedForeground,
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",
+    marginTop: "-0.375rem",
   },
   over: {
     color: colors.destructive,
@@ -97,12 +93,12 @@ const styles = stylex.create({
 })
 const describeLength = ({ missing, excess, length }: ReturnType<typeof measureReviewBody>) => {
   if (missing > 0) {
-    return m.reviews_counter_missing({ count: missing })
+    return m.reviews_counter_missing({ count: formatNumber(missing) })
   }
 
   return excess > 0
-    ? m.reviews_counter_excess({ count: excess })
-    : m.reviews_counter({ count: length, max: maxBodyLength })
+    ? m.reviews_counter_excess({ count: formatNumber(excess) })
+    : m.reviews_counter({ count: formatNumber(length), max: formatNumber(maxBodyLength) })
 }
 
 /** Writes or edits the viewer's review, keeping a draft in this browser until it is saved. */
@@ -110,25 +106,31 @@ export function ReviewComposer({
   mediaId,
   userId,
   review,
+  focusOnOpen = false,
   onDone,
 }: {
   mediaId: string
   userId: string
   review: Review | null
+  /** Moves the caret into the text box, when the viewer opened the composer themselves. */
+  focusOnOpen?: boolean
   onDone: () => void
 }) {
   const textareaId = useId()
+  const textarea = useRef<HTMLTextAreaElement | null>(null)
   const counterId = useId()
-  const save = useSaveReview(mediaId)
+  const save = useSaveReview({ mediaId, userId })
   const saved: ReviewDraft = {
     body: review?.body ?? "",
     containsSpoilers: review?.containsSpoilers ?? false,
   }
+  const isSaved = (next: ReviewDraft) =>
+    measureReviewBody(next.body).normalized === saved.body &&
+    next.containsSpoilers === saved.containsSpoilers
   const [initial] = useState(() => {
     const draft = loadReviewDraft(userId, mediaId)
 
-    return draft === null ||
-      (draft.body === saved.body && draft.containsSpoilers === saved.containsSpoilers)
+    return draft === null || isSaved(draft)
       ? { draft: saved, restored: false }
       : { draft, restored: true }
   })
@@ -141,7 +143,7 @@ export function ReviewComposer({
   const update = (next: ReviewDraft) => {
     setDraft(next)
 
-    if (next.body === saved.body && next.containsSpoilers === saved.containsSpoilers) {
+    if (isSaved(next)) {
       clearReviewDraft(userId, mediaId)
     } else {
       saveReviewDraft(userId, mediaId, next)
@@ -151,6 +153,12 @@ export function ReviewComposer({
     clearReviewDraft(userId, mediaId)
     onDone()
   }
+
+  useEffect(() => {
+    if (focusOnOpen) {
+      textarea.current?.focus()
+    }
+  }, [focusOnOpen])
 
   return (
     <form
@@ -164,7 +172,6 @@ export function ReviewComposer({
 
         save.mutate(draft, {
           onSuccess: () => {
-            clearReviewDraft(userId, mediaId)
             toastManager.add({
               title: review === null ? m.reviews_published() : m.reviews_updated(),
               type: "success",
@@ -194,6 +201,7 @@ export function ReviewComposer({
         </p>
       ) : null}
       <Textarea
+        ref={textarea}
         aria-describedby={counterId}
         aria-invalid={measure.excess > 0 ? true : undefined}
         dir="auto"
@@ -206,20 +214,18 @@ export function ReviewComposer({
         sx={styles.textarea}
         value={draft.body}
       />
-      <div sx={styles.row}>
-        <label sx={styles.spoilers}>
-          <Checkbox
-            checked={draft.containsSpoilers}
-            onCheckedChange={(checked) => {
-              update({ ...draft, containsSpoilers: checked })
-            }}
-          />
-          {m.reviews_contains_spoilers()}
-        </label>
-        <span id={counterId} sx={[styles.counter, measure.excess > 0 && styles.over]}>
-          {describeLength(measure)}
-        </span>
-      </div>
+      <span id={counterId} sx={[styles.counter, measure.excess > 0 && styles.over]}>
+        {describeLength(measure)}
+      </span>
+      <label sx={styles.spoilers}>
+        <Checkbox
+          checked={draft.containsSpoilers}
+          onCheckedChange={(checked) => {
+            update({ ...draft, containsSpoilers: checked })
+          }}
+        />
+        {m.reviews_contains_spoilers()}
+      </label>
       <p sx={styles.public}>
         <Globe aria-hidden size={14} {...stylex.props(styles.publicIcon)} />
         {m.reviews_public_notice()}
@@ -260,7 +266,13 @@ export function ReviewComposer({
         }}
         pending={false}
       />
-      <UnsavedChangesGuard allowSamePage dirty={dirty && !save.isSuccess} />
+      <UnsavedChangesGuard
+        allowSamePage
+        dirty={dirty && !save.isSuccess}
+        onDiscard={() => {
+          clearReviewDraft(userId, mediaId)
+        }}
+      />
     </form>
   )
 }
