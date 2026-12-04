@@ -35,7 +35,7 @@ const styles = stylex.create({
   backdrop: {
     inset: 0,
     backdropFilter: "blur(4px)",
-    backgroundColor: "rgb(0 0 0 / 32%)",
+    backgroundColor: colors.backdrop,
     opacity: {
       "[data-ending-style]": 0,
       "[data-starting-style]": 0,
@@ -98,7 +98,7 @@ const styles = stylex.create({
     },
     backgroundClip: "border-box",
     backgroundColor: {
-      "[data-nested-drawer-open]": `color-mix(in srgb, ${colors.popover}, #000 calc(4% * (var(--nested-drawers) - var(--stack-progress))))`,
+      "[data-nested-drawer-open]": `color-mix(in srgb, ${colors.popover}, ${colors.shadow} calc(4% * (var(--nested-drawers) - var(--stack-progress))))`,
       default: colors.popover,
     },
     boxShadow: {
@@ -485,8 +485,8 @@ const styles = stylex.create({
       default: null,
     },
     boxShadow: {
-      "[data-unchecked]": `inset 0 1px rgb(0 0 0 / 4%), ${shadows.sunken}`,
-      default: "inset 0 1px rgb(0 0 0 / 4%)",
+      "[data-unchecked]": `${shadows.track}, ${shadows.sunken}`,
+      default: shadows.track,
     },
     display: "inline-flex",
     flexShrink: 0,
@@ -514,7 +514,7 @@ const styles = stylex.create({
         "var(--thumb-size) / calc(var(--thumb-size) * 1.1)",
     },
     aspectRatio: "1",
-    backgroundColor: "#fff",
+    backgroundColor: colors.thumb,
     boxShadow: shadows.thumb,
     display: "block",
     pointerEvents: "none",

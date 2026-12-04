@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Close, Download } from "@taiyomoe/ui/components/icons"
 import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
-import { breakpoints, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, font, media } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { LightboxItem } from "@/features/media/components/image-lightbox/image-lightbox"
 import { OverlayButton } from "@/features/media/components/image-lightbox/overlay-button"
 import { useImageDownload } from "@/features/media/hooks/use-image-download"
@@ -13,7 +13,7 @@ const styles = stylex.create({
     paddingBlock: { default: "0.75rem", [breakpoints.sm]: "1.25rem" },
     paddingInline: { default: "0.75rem", [breakpoints.sm]: "1.5rem" },
     alignItems: "center",
-    color: "rgb(255 255 255 / 92%)",
+    color: media.foreground,
     display: "flex",
     minWidth: 0,
   },
@@ -35,13 +35,13 @@ const styles = stylex.create({
   detail: {
     gap: "0.5rem",
     alignItems: "center",
-    color: "rgb(255 255 255 / 60%)",
+    color: media.mutedForeground,
     display: "flex",
     fontSize: "0.8125rem",
     minWidth: 0,
   },
   counter: {
-    color: "rgb(255 255 255 / 60%)",
+    color: media.mutedForeground,
     fontFamily: font.mono,
     fontSize: "0.8125rem",
     fontVariantNumeric: "tabular-nums",

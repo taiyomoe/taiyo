@@ -42,7 +42,7 @@ const styles = stylex.create({
   // condition and the `:hover` above could resolve either way.
   tabActive: {
     backgroundColor: scene.paper,
-    color: "#1b0f0a",
+    color: scene.nightRaised,
   },
 })
 

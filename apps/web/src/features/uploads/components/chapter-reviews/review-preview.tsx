@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Globe } from "@taiyomoe/ui/components/icons"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { range } from "remeda"
 import { type ChapterSubmission, chapterQueryOptions } from "@/features/uploads/api/submissions"
@@ -38,8 +38,8 @@ const styles = stylex.create({
   pageIndex: {
     borderRadius: radius.sm,
     paddingInline: "0.375rem",
-    backgroundColor: "rgb(0 0 0 / 60%)",
-    color: "white",
+    backgroundColor: media.scrim,
+    color: colors.highlight,
     fontSize: "0.6875rem",
     fontVariantNumeric: "tabular-nums",
     position: "absolute",

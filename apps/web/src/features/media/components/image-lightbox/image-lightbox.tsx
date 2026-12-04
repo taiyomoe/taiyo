@@ -7,7 +7,7 @@ import {
   DialogPortal,
   DialogPrimitive,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { breakpoints, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, media, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { HotkeysProvider, useHotkeys } from "@tanstack/react-hotkeys"
 import { useEffect, useId, useRef, useState } from "react"
 import { LightboxBar } from "@/features/media/components/image-lightbox/lightbox-bar"
@@ -28,7 +28,7 @@ const styles = stylex.create({
   // Translucent, so the page stays faintly visible behind the image.
   backdrop: {
     backdropFilter: "blur(4px)",
-    backgroundColor: "rgb(0 0 0 / 62%)",
+    backgroundColor: media.scrim,
   },
   popup: {
     inset: 0,

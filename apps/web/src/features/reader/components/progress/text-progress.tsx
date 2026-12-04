@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { font, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 
 const styles = stylex.create({
   pill: {
@@ -8,8 +8,8 @@ const styles = stylex.create({
     paddingBlock: "0.25rem",
     paddingInline: "0.75rem",
     backdropFilter: "blur(8px)",
-    backgroundColor: "rgb(0 0 0 / 56%)",
-    color: "rgb(255 255 255 / 88%)",
+    backgroundColor: media.scrim,
+    color: media.foreground,
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",

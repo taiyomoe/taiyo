@@ -86,7 +86,7 @@ const styles = stylex.create({
     backgroundClip: "border-box",
     backgroundColor: {
       "[data-expanded]": colors.popover,
-      default: `color-mix(in srgb, ${colors.popover}, #000 calc(4% * max(0, var(--toast-index, 0))))`,
+      default: `color-mix(in srgb, ${colors.popover}, ${colors.shadow} calc(4% * max(0, var(--toast-index, 0))))`,
     },
     boxShadow: shadows.overlay,
     color: colors.popoverForeground,

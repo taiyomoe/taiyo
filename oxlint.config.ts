@@ -35,6 +35,37 @@ export default defineConfig({
       },
     },
     {
+      files: [
+        "apps/web/src/**",
+        "apps/maintenance/src/**",
+        "apps/storybook/**",
+        "packages/ui/src/**",
+      ],
+      rules: {
+        "taiyo/no-raw-colors": "error",
+      },
+    },
+    {
+      // Artwork, and renderers that cannot read CSS variables (WebGL, GLSL, OG images).
+      files: [
+        "**/__tests__/**",
+        "apps/storybook/src/stories/ColorPicker.stories.tsx",
+        "apps/web/src/components/avatar-border/borders/**",
+        "apps/web/src/components/user-name/user-name.tsx",
+        "apps/web/src/features/og/**",
+        "apps/web/src/features/reader/lib/reader-settings.ts",
+        "apps/web/src/features/settings/components/*-mascot.tsx",
+        "apps/web/src/features/shop/scene/**",
+        "packages/ui/src/components/logos/**",
+        "packages/ui/src/components/ui/color-picker.tsx",
+        "packages/ui/src/utils/color.ts",
+        "packages/ui/src/utils/scene/**",
+      ],
+      rules: {
+        "taiyo/no-raw-colors": "off",
+      },
+    },
+    {
       files: ["**/__integration-tests__/**", "**/__tests__/**"],
       rules: {
         "react-hooks/rules-of-hooks": "off",

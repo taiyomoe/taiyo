@@ -3,6 +3,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { getLocale } from "@/paraglide/runtime"
 import { routeTree } from "./routeTree.gen"
+import "@taiyomoe/ui/styles/css-vars.stylex"
 import "./styles.css"
 
 const router = createRouter({ routeTree })

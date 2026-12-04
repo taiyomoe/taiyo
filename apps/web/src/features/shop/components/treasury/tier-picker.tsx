@@ -1,6 +1,6 @@
 import type { LootBoxKey } from "@taiyomoe/db/loot-boxes"
 import * as stylex from "@stylexjs/stylex"
-import { colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, font, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { ShopLootBox } from "@/features/shop/api/shop"
 import { TIER_LABELS } from "@/features/shop/lib/tier-labels"
 import { CHEST_PALETTES } from "@/features/shop/scene/chest-palettes"
@@ -10,13 +10,13 @@ import { getLocale } from "@/paraglide/runtime"
 const styles = stylex.create({
   group: {
     padding: "0.3125rem",
-    borderColor: "rgb(255 255 255 / 8%)",
+    borderColor: media.border,
     borderRadius: radius.full,
     borderStyle: "solid",
     borderWidth: 1,
     gap: "0.25rem",
     backdropFilter: "blur(14px)",
-    backgroundColor: "rgb(10 10 14 / 62%)",
+    backgroundColor: media.glass,
     display: "inline-flex",
     maxWidth: "100%",
     overflowX: "auto",
@@ -29,11 +29,11 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       default: "transparent",
-      ":hover": "rgb(255 255 255 / 5%)",
+      ":hover": media.fill,
     },
     color: {
-      default: "rgb(255 255 255 / 62%)",
-      ":hover": "rgb(255 255 255 / 85%)",
+      default: media.mutedForeground,
+      ":hover": media.foreground,
     },
     cursor: "pointer",
     display: "flex",
@@ -51,9 +51,9 @@ const styles = stylex.create({
     transitionProperty: "background-color, color, box-shadow",
   },
   selected: {
-    backgroundColor: { default: "rgb(255 255 255 / 10%)", ":hover": "rgb(255 255 255 / 12%)" },
-    boxShadow: "inset 0 1px 0 rgb(255 255 255 / 10%), 0 6px 18px -8px rgb(0 0 0 / 80%)",
-    color: { default: "white", ":hover": "white" },
+    backgroundColor: { default: media.fill, ":hover": media.fillHover },
+    boxShadow: `inset 0 1px 0 color-mix(in srgb, ${colors.highlight} 10%, transparent), 0 6px 18px -8px color-mix(in srgb, ${colors.shadow} 80%, transparent)`,
+    color: { default: colors.highlight, ":hover": colors.highlight },
   },
   gem: (color: string) => ({
     borderRadius: 2,
@@ -65,7 +65,7 @@ const styles = stylex.create({
     width: "0.5rem",
   }),
   price: {
-    color: "rgb(255 255 255 / 45%)",
+    color: media.subtleForeground,
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",

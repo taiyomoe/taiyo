@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, font, media } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { ShopLootBox } from "@/features/shop/api/shop"
 import { PointsAmount } from "@/features/shop/components/points-amount"
 import { TIER_LABELS } from "@/features/shop/lib/tier-labels"
@@ -12,7 +12,7 @@ import { getLocale } from "@/paraglide/runtime"
 const styles = stylex.create({
   info: {
     gap: "0.875rem",
-    color: "white",
+    color: colors.highlight,
     display: "flex",
     flexDirection: "column",
     maxWidth: "19rem",
@@ -35,7 +35,7 @@ const styles = stylex.create({
   },
   tagline: {
     margin: 0,
-    color: "rgb(255 255 255 / 62%)",
+    color: media.mutedForeground,
     fontSize: "0.9375rem",
     lineHeight: 1.5,
   },
@@ -50,7 +50,7 @@ const styles = stylex.create({
     fontSize: "1.375rem",
   },
   hint: {
-    color: "rgb(255 255 255 / 50%)",
+    color: media.subtleForeground,
     fontSize: "0.75rem",
     width: "100%",
   },

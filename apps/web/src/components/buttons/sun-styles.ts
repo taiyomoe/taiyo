@@ -7,7 +7,7 @@ export const sunStyles = stylex.create({
     borderRadius: radius.full,
     borderStyle: "none",
     overflow: "hidden",
-    backgroundImage: `linear-gradient(95deg, ${scene.brand} 0%, #ff8a3d 50%, ${scene.gold} 100%)`,
+    backgroundImage: `linear-gradient(95deg, ${scene.brand} 0%, ${scene.flare} 50%, ${scene.gold} 100%)`,
     boxShadow: {
       default: `0 6px 18px color-mix(in srgb, ${scene.brand} 32%, transparent)`,
       ":disabled": `0 6px 18px color-mix(in srgb, ${scene.brand} 32%, transparent)`,

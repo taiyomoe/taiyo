@@ -112,7 +112,7 @@ const variantStyles = stylex.create({
       ":disabled": "none",
       ":active": shadows.pressed,
     },
-    color: "#fff",
+    color: colors.onDestructive,
   },
   destructiveOutline: {
     borderColor: {
@@ -280,7 +280,7 @@ const sizeStyles = stylex.create({
 })
 const spinnerColor = stylex.create({
   default: { color: colors.primaryForeground },
-  destructive: { color: "#fff" },
+  destructive: { color: colors.onDestructive },
   foreground: { color: colors.foreground },
   secondary: { color: colors.secondaryForeground },
 })

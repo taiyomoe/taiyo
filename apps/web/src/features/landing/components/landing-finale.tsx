@@ -2,7 +2,7 @@ import { Sun03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { font, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, font, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { SunLink } from "@/components/buttons/sun-link"
 import { CoverWall } from "@/features/landing/components/cover-wall"
@@ -49,7 +49,7 @@ const styles = stylex.create({
     fontWeight: font.weightBold,
     letterSpacing: "-0.04em",
     lineHeight: 0.94,
-    textShadow: "0 8px 60px rgba(0,0,0,0.6)",
+    textShadow: `0 8px 60px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
     textWrap: "balance",
   },
   body: {

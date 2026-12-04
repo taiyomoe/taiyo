@@ -7,6 +7,7 @@ export const metal = stylex.defineConsts({
   gold3: "#f5a623",
   gold4: "#a8650b",
   goldGlow: "#f5b62a",
+  goldShade: "#c47a0e",
   silver1: "#ffffff",
   silver2: "#dde2ea",
   silver3: "#a3abb8",
@@ -27,5 +28,14 @@ export const flame = stylex.defineConsts({
   amber: "#ffb547",
   peach: "#ff9a7a",
   honey: "#ffd98a",
+  cream: "#ffd9a0",
   violet: "oklch(60.6% 0.25 292.717)",
+})
+
+/** The light shafts and halo falling on the first place. */
+export const spotlight = stylex.defineConsts({
+  beam: "linear-gradient(180deg, rgb(255 236 180 / 0%) 0%, rgb(255 222 150 / 16%) 45%, rgb(255 205 110 / 22%) 80%, rgb(255 200 100 / 4%) 100%)",
+  beamCore:
+    "linear-gradient(180deg, rgb(255 245 210 / 0%), rgb(255 240 200 / 14%) 55%, rgb(255 230 170 / 0%))",
+  halo: "radial-gradient(ellipse at center, rgb(255 214 120 / 45%) 0%, rgb(245 166 35 / 18%) 40%, transparent 70%)",
 })

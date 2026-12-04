@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { PointsAmount } from "@/features/shop/components/points-amount"
+import { currency } from "@/features/shop/lib/shop.stylex"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -41,8 +42,7 @@ const styles = stylex.create({
     paddingBlock: "0.75rem",
     paddingInline: "1.125rem",
     backgroundColor: colors.card,
-    backgroundImage:
-      "radial-gradient(120% 140% at 100% 0%, rgb(245 158 11 / 14%), transparent 60%)",
+    backgroundImage: `radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, ${currency.points} 14%, transparent), transparent 60%)`,
     boxShadow: shadows.raised,
     display: "flex",
     flexDirection: "column",

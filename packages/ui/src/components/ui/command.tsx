@@ -29,7 +29,7 @@ const styles = stylex.create({
   backdrop: {
     inset: 0,
     backdropFilter: "blur(4px)",
-    backgroundColor: "rgb(0 0 0 / 32%)",
+    backgroundColor: colors.backdrop,
     position: "fixed",
     zIndex: 50,
   },

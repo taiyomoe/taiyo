@@ -2,6 +2,7 @@ import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
 import { Coins } from "@taiyomoe/ui/components/icons"
 import { font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { currency } from "@/features/shop/lib/shop.stylex"
 import { getLocale } from "@/paraglide/runtime"
 
 const styles = stylex.create({
@@ -14,7 +15,7 @@ const styles = stylex.create({
     fontWeight: 650,
   },
   icon: {
-    color: "#f59e0b",
+    color: currency.points,
     flexShrink: 0,
   },
 })

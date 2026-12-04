@@ -73,7 +73,7 @@ export const notificationRowStyles = stylex.create({
   cover: {
     borderRadius: radius.md,
     backgroundColor: colors.muted,
-    boxShadow: `0 1px 2px rgb(0 0 0 / 24%)`,
+    boxShadow: `0 1px 2px color-mix(in srgb, ${colors.shadow} 24%, transparent)`,
     flexShrink: 0,
     objectFit: "cover",
     height: "4.125rem",

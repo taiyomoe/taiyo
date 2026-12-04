@@ -1,6 +1,7 @@
 import type { ReaderSettings } from "@taiyomoe/schemas/reader-settings"
 import type { ReactNode, RefObject } from "react"
 import * as stylex from "@stylexjs/stylex"
+import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useRef, useState } from "react"
 import type { PageZoom } from "@/features/reader/hooks/use-page-zoom"
 import { getImageFilter, isLightColor } from "@/features/reader/lib/reader-filter"
@@ -11,14 +12,13 @@ const SWIPE_TIME = 600
 const DOUBLE_TAP_TIME = 300
 const DOUBLE_TAP_DISTANCE = 40
 const styles = stylex.create({
-  stage: (background: string, foreground: string) => ({
+  stage: (background: string) => ({
     WebkitTapHighlightColor: "transparent",
     inset: 0,
     outline: "none",
     overflow: "auto",
     overscrollBehavior: "contain",
     backgroundColor: background,
-    color: foreground,
     display: "flex",
     flexDirection: "column",
     position: "fixed",
@@ -39,6 +39,12 @@ const styles = stylex.create({
     overflow: "hidden",
     cursor: { default: "grab", ":active": "grabbing" },
     touchAction: "none",
+  },
+  inkOnLight: {
+    color: `color-mix(in srgb, ${colors.shadow} 72%, transparent)`,
+  },
+  inkOnDark: {
+    color: `color-mix(in srgb, ${colors.highlight} 72%, transparent)`,
   },
   zoom: (x: number, y: number, scale: number) => ({
     transform: `translate(${x}px, ${y}px) scale(${scale})`,
@@ -207,10 +213,8 @@ export function ReaderStage({
       }}
       ref={ref}
       sx={[
-        styles.stage(
-          settings.background,
-          isLightColor(settings.background) ? "rgb(0 0 0 / 72%)" : "rgb(255 255 255 / 72%)",
-        ),
+        styles.stage(settings.background),
+        isLightColor(settings.background) ? styles.inkOnLight : styles.inkOnDark,
         settings.cursorHints && hover !== null && !zoom.zoomed && styles[hover],
         hideCursor && styles.idle,
         zoom.zoomed && styles.zoomedStage,

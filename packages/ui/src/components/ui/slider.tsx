@@ -97,7 +97,7 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: 1,
     backgroundClip: "padding-box",
-    backgroundColor: "#fff",
+    backgroundColor: colors.thumb,
     boxShadow: {
       "[data-dragging]": "none",
       default: shadows.thumb,
@@ -115,7 +115,7 @@ const styles = stylex.create({
     "::before": {
       inset: 0,
       borderRadius: "inherit",
-      boxShadow: "0 1px rgb(0 0 0 / 4%)",
+      boxShadow: `0 1px color-mix(in srgb, ${colors.shadow} 4%, transparent)`,
       content: '""',
       position: "absolute",
     },

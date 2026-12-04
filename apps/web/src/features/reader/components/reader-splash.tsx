@@ -1,13 +1,14 @@
 import * as stylex from "@stylexjs/stylex"
 import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
+import { media } from "@taiyomoe/ui/styles/tokens.stylex"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
   splash: {
     inset: 0,
     alignItems: "center",
-    backgroundColor: "#000",
-    color: "rgb(255 255 255 / 64%)",
+    backgroundColor: media.background,
+    color: media.mutedForeground,
     display: "flex",
     justifyContent: "center",
     position: "fixed",

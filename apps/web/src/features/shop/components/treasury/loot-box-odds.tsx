@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, font, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { ShopLootBox } from "@/features/shop/api/shop"
 import { RARITY_COLORS } from "@/features/shop/lib/rarity-colors"
 import { RARITY_LABELS } from "@/features/users/lib/cosmetic-labels"
@@ -9,21 +9,21 @@ import { getLocale } from "@/paraglide/runtime"
 const styles = stylex.create({
   panel: {
     padding: "1.125rem",
-    borderColor: "rgb(255 255 255 / 8%)",
+    borderColor: media.border,
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
     gap: "0.875rem",
     backdropFilter: "blur(16px)",
-    backgroundColor: "rgb(10 10 14 / 58%)",
-    color: "white",
+    backgroundColor: media.glass,
+    color: colors.highlight,
     display: "flex",
     flexDirection: "column",
     width: "100%",
   },
   title: {
     margin: 0,
-    color: "rgb(255 255 255 / 55%)",
+    color: media.subtleForeground,
     fontSize: "0.6875rem",
     fontWeight: 700,
     letterSpacing: "0.12em",
@@ -47,14 +47,14 @@ const styles = stylex.create({
     fontWeight: 600,
   },
   chance: {
-    color: "rgb(255 255 255 / 70%)",
+    color: media.mutedForeground,
     fontFamily: font.mono,
     fontVariantNumeric: "tabular-nums",
   },
   track: {
     borderRadius: radius.full,
     overflow: "hidden",
-    backgroundColor: "rgb(255 255 255 / 7%)",
+    backgroundColor: media.fill,
     gridColumnEnd: -1,
     gridColumnStart: 1,
     height: "0.25rem",
@@ -68,11 +68,11 @@ const styles = stylex.create({
   }),
   footer: {
     gap: "0.25rem",
-    color: "rgb(255 255 255 / 55%)",
+    color: media.subtleForeground,
     display: "flex",
     flexDirection: "column",
     fontSize: "0.75rem",
-    borderTopColor: "rgb(255 255 255 / 8%)",
+    borderTopColor: media.border,
     borderTopStyle: "solid",
     borderTopWidth: 1,
     paddingTop: "0.75rem",

@@ -4,6 +4,7 @@ import ptSerifLatinBold from "@fontsource/pt-serif/files/pt-serif-latin-700-norm
 import ptSerifLatinExtBold from "@fontsource/pt-serif/files/pt-serif-latin-ext-700-normal.woff2?url"
 import { readSidebarCookies } from "@taiyomoe/ui/components/ui/sidebar"
 import { ToastProvider } from "@taiyomoe/ui/components/ui/toast"
+import { sceneChrome } from "@taiyomoe/ui/styles/scene.stylex"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import { HotkeysProvider, detectPlatform } from "@tanstack/react-hotkeys"
 import { hotkeysDevtoolsPlugin } from "@tanstack/react-hotkeys-devtools"
@@ -82,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Taiyō" },
       { name: "description", content: "Read, track, and organize the manga you love." },
       { name: "apple-mobile-web-app-title", content: "Taiyō" },
-      { name: "theme-color", content: "#120a07" },
+      { name: "theme-color", content: sceneChrome.themeColor },
       ...siteOgMeta(matches.map((match) => match.routeId)),
     ],
     links: [

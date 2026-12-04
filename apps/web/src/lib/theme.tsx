@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { darkShadows, darkTheme } from "@taiyomoe/ui/styles/themes"
+import { darkCssVars, darkShadows, darkTheme } from "@taiyomoe/ui/styles/themes"
 import { createContext, useState, useSyncExternalStore } from "react"
 
 export type ThemePreference = "light" | "dark" | "system"
@@ -9,7 +9,7 @@ export const THEME_COOKIE = "theme"
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 
 export const darkThemeClassName =
-  `dark ${stylex.props(darkTheme, darkShadows).className ?? ""}`.trim()
+  `dark ${stylex.props(darkTheme, darkShadows, darkCssVars).className ?? ""}`.trim()
 
 export const systemThemeScript = `if(matchMedia(${JSON.stringify(DARK_QUERY)}).matches)document.documentElement.className=${JSON.stringify(darkThemeClassName)}`
 

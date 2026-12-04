@@ -46,7 +46,7 @@ const styles = stylex.create({
         "var(--thumb-size) / calc(var(--thumb-size) * 1.1)",
     },
     aspectRatio: "1",
-    backgroundColor: "#fff",
+    backgroundColor: colors.thumb,
     boxShadow: shadows.thumb,
     display: "block",
     pointerEvents: "none",

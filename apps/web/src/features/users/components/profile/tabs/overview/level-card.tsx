@@ -5,6 +5,7 @@ import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { UserProfile } from "@/features/users/api/profile"
 import { profileStyles } from "@/features/users/components/profile/profile-styles"
+import { levelAccent } from "@/features/users/components/profile/tabs/overview/level-card.stylex"
 import { READER_RANK_LABELS } from "@/features/users/lib/level-labels"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
@@ -20,9 +21,9 @@ const styles = stylex.create({
   medal: {
     borderRadius: radius.xl,
     alignItems: "center",
-    backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${colors.primary} 70%, #ffb347), ${colors.primary})`,
-    boxShadow: `0 12px 28px -12px color-mix(in srgb, ${colors.primary} 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 25%)`,
-    color: "#fff",
+    backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${colors.primary} 70%, ${levelAccent.apricot}), ${colors.primary})`,
+    boxShadow: `0 12px 28px -12px color-mix(in srgb, ${colors.primary} 70%, transparent), inset 0 1px 0 color-mix(in srgb, ${colors.highlight} 25%, transparent)`,
+    color: colors.primaryForeground,
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
@@ -111,12 +112,12 @@ const styles = stylex.create({
     borderRadius: radius.full,
     overflow: "hidden",
     backgroundColor: colors.well,
-    boxShadow: "inset 0 1px 2px rgb(0 0 0 / 35%)",
+    boxShadow: `inset 0 1px 2px color-mix(in srgb, ${colors.shadow} 35%, transparent)`,
     height: "0.5rem",
   },
   fill: {
     borderRadius: radius.full,
-    backgroundImage: `linear-gradient(90deg, ${colors.primary}, color-mix(in srgb, ${colors.primary} 55%, #ffb347))`,
+    backgroundImage: `linear-gradient(90deg, ${colors.primary}, color-mix(in srgb, ${colors.primary} 55%, ${levelAccent.apricot}))`,
     height: "100%",
     minWidth: "0.5rem",
   },
