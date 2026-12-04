@@ -1,8 +1,10 @@
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue } from "react"
+import { range } from "remeda"
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { LIBRARY_STATUS_LABELS, LIBRARY_STATUSES } from "@/features/library/lib/library-statuses"
 import { type MediaStats as Stats, mediaStatsQueryOptions } from "@/features/ratings/api/ratings"
@@ -11,7 +13,6 @@ import { formatAverage, hasEnoughRatings } from "@/features/ratings/lib/ratings"
 import { profileStyles } from "@/features/users/components/profile/profile-styles"
 import { BarList } from "@/features/users/components/profile/tabs/bar-list"
 import { StatsCard } from "@/features/users/components/profile/tabs/stats-card"
-import { StatsTabSkeleton } from "@/features/users/components/profile/tabs/stats-skeleton"
 import { statsStyles } from "@/features/users/components/profile/tabs/stats-styles"
 import { getErrorMessage } from "@/lib/errors"
 import { useSettings } from "@/lib/settings"
@@ -59,6 +60,29 @@ const styles = stylex.create({
     height: "0.875rem",
     width: "0.875rem",
   },
+  skeletonAverage: {
+    height: "2.5rem",
+    width: "6rem",
+  },
+  skeletonBars: {
+    gap: "0.75rem",
+    display: "flex",
+    flexDirection: "column",
+  },
+  skeletonBar: {
+    gap: "0.375rem",
+    display: "flex",
+    flexDirection: "column",
+  },
+  skeletonLabel: {
+    marginBlock: "0.1875rem",
+    height: "0.875rem",
+    width: "4rem",
+  },
+  skeletonTrack: {
+    borderRadius: 4,
+    height: "0.5rem",
+  },
 })
 const ratingsNote = (count: number) =>
   count === 1 ? m.rating_count_one() : m.rating_count({ count: formatNumber(count) })
@@ -95,16 +119,47 @@ function Score({ rating }: { rating: Stats["rating"] }) {
   )
 }
 
+function BarsSkeleton({ rows }: { rows: number }) {
+  return (
+    <div sx={styles.skeletonBars}>
+      {range(0, rows).map((index) => (
+        <div key={index} sx={styles.skeletonBar}>
+          <Skeleton sx={styles.skeletonLabel} />
+          <Skeleton sx={styles.skeletonTrack} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function MediaStatsSkeleton() {
+  return (
+    <div aria-hidden sx={statsStyles.root}>
+      <div sx={styles.top}>
+        <StatsCard flush title={m.media_stats_score()}>
+          <Skeleton sx={styles.skeletonAverage} />
+        </StatsCard>
+        <StatsCard flush title={m.media_stats_distribution()}>
+          <BarsSkeleton rows={config.ratings.maxScore} />
+        </StatsCard>
+      </div>
+      <StatsCard title={m.media_stats_library()}>
+        <BarsSkeleton rows={LIBRARY_STATUSES.length} />
+      </StatsCard>
+    </div>
+  )
+}
+
 export function MediaStats({ mediaId }: { mediaId: string }) {
   const contentRatings = useDeferredValue(useSettings().contentRatings)
   const stats = useQuery(mediaStatsQueryOptions(mediaId, contentRatings))
 
-  if (stats.error !== null) {
-    return <p sx={profileStyles.empty}>{getErrorMessage(stats.error)}</p>
-  }
-
   if (stats.data === undefined) {
-    return <StatsTabSkeleton />
+    return stats.error === null ? (
+      <MediaStatsSkeleton />
+    ) : (
+      <p sx={profileStyles.empty}>{getErrorMessage(stats.error)}</p>
+    )
   }
 
   const { rating, library } = stats.data
