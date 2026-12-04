@@ -16,7 +16,7 @@ const styles = stylex.create({
   panel: {
     paddingBlock: "2rem",
     paddingInline: "clamp(28px,5vw,76px)",
-    backgroundImage: "linear-gradient(180deg, #1b0f0a, #150c08)",
+    backgroundImage: `linear-gradient(180deg, ${scene.nightRaised}, ${scene.night})`,
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",

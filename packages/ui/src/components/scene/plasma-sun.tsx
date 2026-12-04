@@ -19,8 +19,8 @@ const styles = stylex.create({
   disc: {
     inset: 0,
     borderRadius: "50%",
-    backgroundImage: `radial-gradient(circle at 50% 40%, ${scene.goldPale} 0%, #ffd060 26%, ${scene.gold} 46%, ${scene.brand} 70%, #c8301c 100%)`,
-    boxShadow: `0 0 140px 40px color-mix(in srgb, #ff8c28 55%, transparent), 0 0 280px 110px color-mix(in srgb, ${scene.gold} 30%, transparent)`,
+    backgroundImage: `radial-gradient(circle at 50% 40%, ${scene.goldPale} 0%, ${scene.sunCore} 26%, ${scene.gold} 46%, ${scene.brand} 70%, ${scene.sunRim} 100%)`,
+    boxShadow: `0 0 140px 40px color-mix(in srgb, ${scene.sunHalo} 55%, transparent), 0 0 280px 110px color-mix(in srgb, ${scene.gold} 30%, transparent)`,
     position: "absolute",
     transitionDuration: "600ms",
     transitionProperty: "opacity",

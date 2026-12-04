@@ -1,8 +1,9 @@
 import * as stylex from "@stylexjs/stylex"
-import { consts, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { LootBoxOpening } from "@/features/shop/api/shop"
 import { ItemPreview, type ShopViewer } from "@/features/shop/components/items/item-preview"
 import { RARITY_COLORS } from "@/features/shop/lib/rarity-colors"
+import { shopStage } from "@/features/shop/lib/shop.stylex"
 import {
   COSMETIC_KIND_LABELS,
   getCosmeticLabel,
@@ -32,7 +33,7 @@ const styles = stylex.create({
     animationTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
   },
   card: (glow: string) => ({
-    borderColor: `color-mix(in srgb, ${glow} 45%, rgb(255 255 255 / 10%))`,
+    borderColor: `color-mix(in srgb, ${glow} 45%, ${media.border})`,
     borderRadius: radius.xxxl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -46,9 +47,9 @@ const styles = stylex.create({
     animationName: { default: hover, [consts.reducedMotion]: "none" },
     animationTimingFunction: "ease-in-out",
     backdropFilter: "blur(24px) saturate(150%)",
-    backgroundColor: "rgb(8 8 12 / 82%)",
+    backgroundColor: shopStage.card,
     backgroundImage: `radial-gradient(100% 70% at 50% 0%, color-mix(in srgb, ${glow} 26%, transparent), transparent 70%)`,
-    boxShadow: `inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 0 1px rgb(0 0 0 / 40%), 0 30px 80px -20px color-mix(in srgb, ${glow} 55%, transparent)`,
+    boxShadow: `inset 0 1px 0 color-mix(in srgb, ${colors.highlight} 10%, transparent), 0 0 0 1px color-mix(in srgb, ${colors.shadow} 40%, transparent), 0 30px 80px -20px color-mix(in srgb, ${glow} 55%, transparent)`,
     display: "flex",
     flexDirection: "column",
     textAlign: "center",
@@ -77,7 +78,7 @@ const styles = stylex.create({
     letterSpacing: "-0.01em",
   },
   meta: {
-    color: "rgb(255 255 255 / 55%)",
+    color: media.subtleForeground,
     fontSize: "0.8125rem",
   },
   status: {
@@ -85,7 +86,7 @@ const styles = stylex.create({
     animationDuration: "500ms",
     animationFillMode: "both",
     animationName: fade,
-    color: "rgb(255 255 255 / 65%)",
+    color: media.mutedForeground,
     fontSize: "0.8125rem",
     fontWeight: 600,
   },

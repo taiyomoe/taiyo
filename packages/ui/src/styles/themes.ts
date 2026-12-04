@@ -1,18 +1,19 @@
 import * as stylex from "@stylexjs/stylex"
+import { cssVars } from "./css-vars.stylex"
 import { palette, surface } from "./palette.stylex"
+import { scene } from "./scene.stylex"
 import { colors, shadows } from "./tokens.stylex"
 
 /**
  * The dark theme, as one `createTheme` override per variable group.
  *
  * Themes live outside `*.stylex.ts` files: those may only export variable and
- * constant definitions. Apply both of these together, on the same element:
+ * constant definitions. Apply all three together, on the same element:
  *
- *     stylex.props(darkTheme, darkShadows)
+ *     stylex.props(darkTheme, darkShadows, darkCssVars)
  *
  * Both apps put them on `<html>`, so components rendered into portals inherit
- * the dark tokens too, next to the `dark` class that drives the plain CSS
- * custom properties in `./globals.css`.
+ * the dark tokens too.
  *
  * Do NOT reach for `createTheme` to re-point a single token for a subtree: the
  * class it emits redeclares the whole group, so every value you did not
@@ -45,6 +46,7 @@ export const darkTheme = stylex.createTheme(colors, {
   ring: palette.brand,
   destructive: `color-mix(in srgb, ${palette.red500} 90%, ${palette.white})`,
   destructiveForeground: palette.red400,
+  onDestructive: palette.white,
   info: palette.blue500,
   infoForeground: palette.blue400,
   success: palette.emerald500,
@@ -73,6 +75,11 @@ export const darkTheme = stylex.createTheme(colors, {
   sidebarRing: palette.brand,
   skeleton: `rgb(255 255 255 / 8%)`,
   skeletonHighlight: `rgb(255 255 255 / 7%)`,
+  thumb: palette.white,
+  sparkle: palette.amber400,
+  backdrop: `rgb(0 0 0 / 32%)`,
+  shadow: palette.black,
+  highlight: palette.white,
 })
 
 export const darkShadows = stylex.createTheme(shadows, {
@@ -84,4 +91,28 @@ export const darkShadows = stylex.createTheme(shadows, {
   emboss: "inset 0 1px rgb(255 255 255 / 16%)",
   pressed: "inset 0 1px rgb(0 0 0 / 8%)",
   thumb: "0 1px 2px rgb(0 0 0 / 40%)",
+  track: "inset 0 1px rgb(0 0 0 / 4%)",
+})
+
+/**
+ * `cssVars` points plain CSS custom properties at the tokens. A custom property
+ * that holds `var()` is resolved where it is declared, so the dark theme has to
+ * redeclare the same references on the element that carries `darkTheme`.
+ */
+export const darkCssVars = stylex.createTheme(cssVars, {
+  "--background": colors.background,
+  "--foreground": colors.foreground,
+  "--card": colors.card,
+  "--muted-foreground": colors.mutedForeground,
+  "--border": colors.border,
+  "--primary": colors.primary,
+  "--primary-foreground": colors.primaryForeground,
+  "--ring": colors.ring,
+  "--destructive": colors.destructive,
+  "--info": colors.info,
+  "--success": colors.success,
+  "--warning": colors.warning,
+  "--sidebar-accent-foreground": colors.sidebarAccentForeground,
+  "--scene-night": scene.night,
+  "--scene-night-deep": scene.nightDeep,
 })

@@ -1,7 +1,6 @@
 import type React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { palette } from "../../styles/palette.stylex"
 import { surface } from "../../styles/recipes"
 import {
   breakpoints,
@@ -136,7 +135,7 @@ const styles = stylex.create({
     },
     animationName: twinkle,
     animationTimingFunction: "ease-in-out",
-    color: palette.amber400,
+    color: colors.sparkle,
     pointerEvents: "none",
     position: "absolute",
   },

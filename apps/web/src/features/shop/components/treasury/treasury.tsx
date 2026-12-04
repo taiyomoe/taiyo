@@ -1,6 +1,6 @@
 import type { LootBoxKey } from "@taiyomoe/db/loot-boxes"
 import * as stylex from "@stylexjs/stylex"
-import { breakpoints, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useState } from "react"
 import type { Shop } from "@/features/shop/api/shop"
 import type { ShopViewer } from "@/features/shop/components/items/item-preview"
@@ -9,17 +9,18 @@ import { LootBoxOdds } from "@/features/shop/components/treasury/loot-box-odds"
 import { StageCanvas } from "@/features/shop/components/treasury/stage-canvas"
 import { TierInfo } from "@/features/shop/components/treasury/tier-info"
 import { TierPicker } from "@/features/shop/components/treasury/tier-picker"
+import { shopStage } from "@/features/shop/lib/shop.stylex"
 import { useChestScene } from "@/features/shop/scene/use-chest-scene"
 
 const styles = stylex.create({
   stage: {
-    borderColor: "rgb(255 255 255 / 7%)",
+    borderColor: media.border,
     borderRadius: radius.xxxl,
     borderStyle: "solid",
     borderWidth: 1,
     overflow: "hidden",
-    backgroundColor: "#060609",
-    boxShadow: "0 40px 120px -40px rgb(0 0 0 / 90%)",
+    backgroundColor: shopStage.background,
+    boxShadow: `0 40px 120px -40px color-mix(in srgb, ${colors.shadow} 90%, transparent)`,
     isolation: "isolate",
     position: "relative",
     minHeight: { default: "40rem", [breakpoints.md]: "36rem" },
@@ -32,9 +33,8 @@ const styles = stylex.create({
   scrim: {
     inset: 0,
     backgroundImage: {
-      default: "linear-gradient(180deg, transparent 30%, #060609 52%)",
-      [breakpoints.md]:
-        "linear-gradient(90deg, rgb(6 6 9 / 92%) 0%, rgb(6 6 9 / 30%) 30%, transparent 42%, transparent 62%, rgb(6 6 9 / 30%) 72%, rgb(6 6 9 / 88%) 100%)",
+      default: `linear-gradient(180deg, transparent 30%, ${shopStage.background} 52%)`,
+      [breakpoints.md]: `linear-gradient(90deg, color-mix(in srgb, ${shopStage.background} 92%, transparent) 0%, color-mix(in srgb, ${shopStage.background} 30%, transparent) 30%, transparent 42%, transparent 62%, color-mix(in srgb, ${shopStage.background} 30%, transparent) 72%, color-mix(in srgb, ${shopStage.background} 88%, transparent) 100%)`,
     },
     pointerEvents: "none",
     position: "absolute",

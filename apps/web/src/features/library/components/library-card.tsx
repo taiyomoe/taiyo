@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { Ellipsis, Play } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, consts, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { LibraryEntry } from "@/features/library/api/library"
 import { LibraryEntryMenu } from "@/features/library/components/library-entry-menu"
@@ -46,7 +46,7 @@ const styles = stylex.create({
   },
   shade: {
     inset: "auto 0 0 0",
-    backgroundImage: "linear-gradient(to top, rgb(0 0 0 / 72%), rgb(0 0 0 / 0%))",
+    backgroundImage: `linear-gradient(to top, ${media.scrimStrong}, transparent)`,
     pointerEvents: "none",
     position: "absolute",
     zIndex: 1,
@@ -56,8 +56,8 @@ const styles = stylex.create({
     borderRadius: radius.full,
     alignItems: "center",
     backdropFilter: "blur(10px)",
-    backgroundColor: "rgb(12 12 12 / 62%)",
-    boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 10%)",
+    backgroundColor: media.glass,
+    boxShadow: `inset 0 0 0 1px ${media.border}`,
     display: "flex",
     justifyContent: "center",
     position: "absolute",
@@ -71,7 +71,7 @@ const styles = stylex.create({
     borderRadius: radius.full,
     paddingInline: "0.5rem",
     backgroundColor: colors.primary,
-    boxShadow: "0 4px 12px rgb(0 0 0 / 35%)",
+    boxShadow: `0 4px 12px color-mix(in srgb, ${colors.shadow} 35%, transparent)`,
     color: colors.primaryForeground,
     fontFamily: font.mono,
     fontSize: "0.6875rem",
@@ -84,7 +84,7 @@ const styles = stylex.create({
     top: "0.5rem",
   },
   bar: {
-    backgroundColor: "rgb(255 255 255 / 18%)",
+    backgroundColor: media.fillHover,
     position: "absolute",
     zIndex: 2,
     bottom: 0,

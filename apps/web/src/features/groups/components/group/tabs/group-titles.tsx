@@ -66,7 +66,7 @@ const styles = stylex.create({
     paddingBlock: "0.125rem",
     paddingInline: "0.5rem",
     backgroundColor: colors.primary,
-    boxShadow: "0 1px 4px rgb(0 0 0 / 0.25)",
+    boxShadow: `0 1px 4px color-mix(in srgb, ${colors.shadow} 25%, transparent)`,
     color: colors.primaryForeground,
     fontFamily: font.mono,
     fontSize: "0.6875rem",

@@ -26,7 +26,7 @@ const styles = stylex.create({
     width: "min(92%, 44rem)",
   },
   vignette: {
-    background: `linear-gradient(180deg, ${scene.night} 0%, rgba(18,10,7,0.35) 26%, rgba(18,10,7,0.5) 50%, rgba(18,10,7,0.15) 78%, rgba(18,10,7,0.35) 100%)`,
+    background: `linear-gradient(180deg, ${scene.night} 0%, color-mix(in srgb, ${scene.night} 35%, transparent) 26%, color-mix(in srgb, ${scene.night} 50%, transparent) 50%, color-mix(in srgb, ${scene.night} 15%, transparent) 78%, color-mix(in srgb, ${scene.night} 35%, transparent) 100%)`,
     inset: 0,
     position: "absolute",
   },

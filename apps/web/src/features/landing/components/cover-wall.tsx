@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { consts, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { showcaseMediasQueryOptions } from "@/features/media/api/medias"
 import { Cover } from "@/features/media/components/cover"
@@ -39,7 +39,7 @@ const styles = stylex.create({
   },
   cover: {
     borderRadius: radius.lg,
-    boxShadow: "0 18px 40px rgba(0,0,0,0.55)",
+    boxShadow: `0 18px 40px color-mix(in srgb, ${colors.shadow} 55%, transparent)`,
     width: "clamp(8rem, 11vw, 11.5rem)",
   },
 })

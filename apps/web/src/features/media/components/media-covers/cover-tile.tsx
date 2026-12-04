@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Crown } from "@taiyomoe/ui/components/icons"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { MediaCover } from "@/features/media/lib/media-images"
 import { Cover } from "@/features/media/components/cover"
 import { m } from "@/paraglide/messages"
@@ -25,7 +25,7 @@ const styles = stylex.create({
   },
   cover: {
     boxShadow: {
-      default: `0 0 0 1px ${colors.border}, 0 10px 24px -14px rgb(0 0 0 / 50%)`,
+      default: `0 0 0 1px ${colors.border}, 0 10px 24px -14px color-mix(in srgb, ${colors.shadow} 50%, transparent)`,
       ":is(:focus-visible > *)": `0 0 0 2px ${colors.ring}`,
     },
     transform: { default: "translateY(0)", ":is(:hover > *)": "translateY(-2px)" },
@@ -41,8 +41,8 @@ const styles = stylex.create({
     paddingInline: "0.375rem",
     alignItems: "center",
     backdropFilter: "blur(8px)",
-    backgroundColor: "rgb(10 10 10 / 62%)",
-    color: "rgb(255 255 255 / 92%)",
+    backgroundColor: media.glass,
+    color: media.foreground,
     display: "inline-flex",
     pointerEvents: "none",
     position: "absolute",

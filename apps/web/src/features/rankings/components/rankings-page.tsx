@@ -18,7 +18,7 @@ import {
   RankingBoardError,
   RankingBoardSkeleton,
 } from "@/features/rankings/components/ranking-board"
-import { flame } from "@/features/rankings/lib/podium.stylex"
+import { flame, metal } from "@/features/rankings/lib/podium.stylex"
 import { RANKING_CATEGORIES, RANKING_PERIODS } from "@/features/rankings/lib/rankings"
 import { darkThemeClassName } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
@@ -68,7 +68,7 @@ const styles = stylex.create({
   blobAmber: {
     animationDuration: "19s",
     animationName: driftBack,
-    backgroundColor: "#f5a623",
+    backgroundColor: metal.gold3,
     opacity: 0.38,
     height: "23.75rem",
     right: "4%",

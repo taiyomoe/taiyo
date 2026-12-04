@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { AlertTriangle } from "@taiyomoe/ui/components/icons"
-import { breakpoints, consts, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, consts, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { hazard } from "@/features/media/components/media-lockdown/lockdown.stylex"
 import { m } from "@/paraglide/messages"
@@ -52,8 +52,7 @@ const styles = stylex.create({
     animationTimingFunction: "cubic-bezier(0.55, 0, 0.35, 1)",
     backgroundColor: hazard.yellow,
     backgroundImage: hazard.thinStripes,
-    boxShadow:
-      "0 2.5rem 4rem -1rem rgb(0 0 0 / 0.75), 0 0.75rem 1.5rem rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.35)",
+    boxShadow: `0 2.5rem 4rem -1rem color-mix(in srgb, ${colors.shadow} 75%, transparent), 0 0.75rem 1.5rem color-mix(in srgb, ${colors.shadow} 45%, transparent), inset 0 1px 0 color-mix(in srgb, ${colors.highlight} 35%, transparent)`,
     position: "relative",
     rotate: "-2.5deg",
   },
@@ -63,9 +62,8 @@ const styles = stylex.create({
     paddingInline: { default: "1.25rem", [breakpoints.sm]: "2.25rem" },
     alignItems: "center",
     backgroundColor: hazard.yellow,
-    backgroundImage:
-      "radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.28), transparent 60%), linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.08))",
-    boxShadow: "inset 0 0 0 2px rgb(0 0 0 / 0.85), inset 0 2px 0 3px rgb(255 255 255 / 0.25)",
+    backgroundImage: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${colors.highlight} 28%, transparent), transparent 60%), linear-gradient(180deg, transparent 70%, color-mix(in srgb, ${colors.shadow} 8%, transparent))`,
+    boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${colors.shadow} 85%, transparent), inset 0 2px 0 3px color-mix(in srgb, ${colors.highlight} 25%, transparent)`,
     color: hazard.black,
     display: "flex",
     flexDirection: "column",
@@ -76,9 +74,8 @@ const styles = stylex.create({
   },
   rivet: {
     borderRadius: "50%",
-    backgroundImage:
-      "radial-gradient(circle at 35% 30%, #fffbe6 0 18%, #a8a39a 32%, #4d4a44 70%, #2a2825 100%)",
-    boxShadow: "0 1px 1px rgb(0 0 0 / 0.5)",
+    backgroundImage: hazard.rivet,
+    boxShadow: `0 1px 1px color-mix(in srgb, ${colors.shadow} 50%, transparent)`,
     position: "absolute",
     height: "0.625rem",
     width: "0.625rem",
@@ -110,7 +107,7 @@ const styles = stylex.create({
     letterSpacing: "-0.05em",
     lineHeight: 0.85,
     paddingInlineEnd: "0.05em",
-    textShadow: "0 2px 0 rgb(255 255 255 / 0.35)",
+    textShadow: `0 2px 0 color-mix(in srgb, ${colors.highlight} 35%, transparent)`,
   },
   description: {
     margin: 0,
@@ -145,14 +142,14 @@ const styles = stylex.create({
   primary: {
     backgroundColor: {
       default: hazard.black,
-      ":hover": "#2c2c2c",
+      ":hover": hazard.blackHover,
     },
     color: hazard.yellow,
   },
   secondary: {
     backgroundColor: {
       default: "transparent",
-      ":hover": "rgb(0 0 0 / 0.08)",
+      ":hover": `color-mix(in srgb, ${hazard.black} 8%, transparent)`,
     },
     color: hazard.black,
   },

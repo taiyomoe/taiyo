@@ -5,7 +5,7 @@ import { Stars } from "@/components/scene/stars"
 
 const styles = stylex.create({
   slide: {
-    textShadow: "0 2px 18px rgba(10,5,3,0.7)",
+    textShadow: `0 2px 18px color-mix(in srgb, ${scene.nightDeep} 70%, transparent)`,
     minHeight: "11.75rem",
   },
   quote: {

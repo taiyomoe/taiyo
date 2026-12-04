@@ -15,7 +15,7 @@ const styles = stylex.create({
     aspectRatio: "16 / 5",
     backgroundColor: colors.well,
     boxShadow: {
-      default: `0 0 0 1px ${colors.border}, 0 14px 32px -18px rgb(0 0 0 / 60%)`,
+      default: `0 0 0 1px ${colors.border}, 0 14px 32px -18px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
       ":focus-visible": `0 0 0 2px ${colors.ring}`,
     },
     cursor: "zoom-in",

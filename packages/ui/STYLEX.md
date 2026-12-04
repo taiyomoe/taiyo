@@ -39,17 +39,40 @@ writing a new component.
    never applies; check the rendered DOM for the atom class before assuming
    the style itself is wrong.
 
-3. **Tokens only.** Colors, radii, shadows, fonts come from
-   `../../styles/tokens.stylex` — a relative import, because the StyleX
-   compiler cannot resolve tsconfig aliases for token files (`colors`, `radius`,
-   `shadows`, `spacing`, `text`, `font`, `breakpoints`, `containers`,
-   `consts`). Never hardcode a color. A component must never know which theme
-   is live: if light and dark need different values, add a semantic token pair
-   (light value in `colors`/`shadows`, dark value in `darkTheme`/`darkShadows`)
-   instead of branching.
+3. **Tokens only, in two layers.** Primitives are raw values with no meaning
+   (`palette.neutral900`, `surface.darkCard`) and live only in
+   `palette.stylex.ts`. Semantic tokens name a role and point at a primitive:
+   `colors.mutedForeground` points at `surface.lightMutedForeground` in light
+   and `palette.neutral450` in dark. Components use roles, never primitives
+   and never raw values; the `taiyo/no-raw-colors` lint rule rejects
+   hex/`rgb()`/`oklch()`/named colours outside `*.stylex.ts` files, and any
+   import of `palette.stylex` outside `src/styles`. Tokens come from `../../styles/tokens.stylex` — a relative
+   import, because the StyleX compiler cannot resolve tsconfig aliases for token
+   files (`colors`, `media`, `radius`, `shadows`, `spacing`, `text`, `font`,
+   `breakpoints`, `containers`, `consts`). A component must never know which
+   theme is live: if light and dark need different values, add a semantic token
+   pair (light value in `colors`/`shadows`, dark value in
+   `darkTheme`/`darkShadows`) instead of branching.
    Existing semantic tokens: `chip` (raised chip surface), `chipHover`, `field`
-   (input surface), `well` (sunken panel), and shadows `raised`, `overlay`,
-   `sunken`, `edge` (1px surface edge for ::before), `emboss`, `pressed`.
+   (input surface), `well` (sunken panel), `thumb` (switch/slider knob),
+   `backdrop` (modal dimmer), `onDestructive` (text on a destructive fill),
+   `shadow`/`highlight` (the colour of shadows and shines: mix them with an
+   alpha, `color-mix(in srgb, ${colors.shadow} 35%, transparent)`), and shadows
+   `raised`, `overlay`, `sunken`, `edge` (1px surface edge for ::before),
+   `emboss`, `pressed`, `track`.
+   `media` holds the roles for surfaces that stay dark in both themes (content
+   over images, viewers, the shop stage): `scrim`, `glass`, `foreground`,
+   `mutedForeground`, `border`, `fill`, `track`…
+   Art direction that is not a UI role (a feature's illustration palette, the
+   podium's metals, a QR code's black and white) is named in a `*.stylex.ts`
+   file beside the feature with `defineConsts`, which compiles to plain strings
+   and so also serves canvas, meta tags and other runtime uses. Pure artwork
+   that cannot read CSS variables (logos, WebGL, OG images, avatar borders) is
+   listed in the rule's exemption block in `oxlint.config.ts`.
+   Plain CSS (`structural.css`, the apps' `styles.css`) reads the
+   `--background`/`--primary`/… custom properties that `css-vars.stylex.ts`
+   points at the tokens; add a key there (and to `darkCssVars`) rather than
+   writing a colour in CSS.
 4. **Concentric radii.** An element inside a rounded, padded container takes
    `calc(<container radius> - <container padding>)`, never a fixed step from
    the scale. A `radius.sm` row inside a `radius.xl` popup reads as a square
@@ -213,7 +236,9 @@ same as looking the same:
   The types accept `createTheme(colors, { ring: gold })`, but the class it
   produces re-declares the WHOLE group: applying it resets every other colour
   on that subtree to the group's defaults (i.e. the light theme), silently
-  undoing `darkTheme` from `<html>`. Use it only for a complete theme. To
+  undoing `darkTheme` from `<html>`. Use it only for a complete theme. To force
+  a subtree into the dark theme, give it `darkThemeClassName` from
+  `apps/web/src/lib/theme.tsx`, which applies all three dark groups. To
   re-point one value for a subtree, set the plain CSS custom property that
   consumes it (`"--ring": scene.gold` in a `stylex.create`) instead.
 - **`stylex.defineMarker()` only compiles inside a `*.stylex.ts` file, bound

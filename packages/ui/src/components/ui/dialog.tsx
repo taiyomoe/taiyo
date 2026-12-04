@@ -25,7 +25,7 @@ const styles = stylex.create({
   backdrop: {
     inset: 0,
     backdropFilter: "blur(8px)",
-    backgroundColor: "rgb(0 0 0 / 32%)",
+    backgroundColor: colors.backdrop,
     opacity: {
       "[data-ending-style]": 0,
       "[data-starting-style]": 0,

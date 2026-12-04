@@ -54,7 +54,7 @@ const variantStyles = stylex.create({
   },
   destructive: {
     backgroundColor: colors.destructive,
-    color: "#fff",
+    color: colors.onDestructive,
   },
   error: {
     backgroundColor: `color-mix(in srgb, ${colors.destructive} 8%, transparent)`,

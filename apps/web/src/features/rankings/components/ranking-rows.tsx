@@ -78,7 +78,7 @@ const styles = stylex.create({
     backgroundColor: colors.card,
     boxShadow: {
       default: `${shadows.raised}, inset 0 0 0 1px ${colors.border}`,
-      ":hover": `${shadows.raised}, inset 0 0 0 1px rgb(242 69 45 / 35%)`,
+      ":hover": `${shadows.raised}, inset 0 0 0 1px color-mix(in srgb, ${colors.primary} 35%, transparent)`,
     },
     display: "flex",
     isolation: "isolate",
@@ -92,8 +92,7 @@ const styles = stylex.create({
   },
   spot: {
     inset: 0,
-    backgroundImage:
-      "radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(242 69 45 / 18%), transparent 60%)",
+    backgroundImage: `radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, ${colors.primary} 18%, transparent), transparent 60%)`,
     opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1 },
     pointerEvents: "none",
     position: "absolute",
@@ -103,7 +102,7 @@ const styles = stylex.create({
     zIndex: -1,
   },
   rank: {
-    color: "oklch(70% 0 0)",
+    color: colors.mutedForeground,
     flexShrink: 0,
     fontFamily: font.mono,
     fontSize: { default: "1rem", [containers.lg]: "1.25rem" },
@@ -170,7 +169,7 @@ const styles = stylex.create({
   bar: {
     borderRadius: radius.full,
     backgroundImage: `linear-gradient(90deg, ${flame.deep}, ${colors.primary} 40%, ${flame.amber})`,
-    boxShadow: "0 0 12px rgb(242 69 45 / 60%)",
+    boxShadow: `0 0 12px color-mix(in srgb, ${colors.primary} 60%, transparent)`,
     display: "block",
     height: "100%",
   },
@@ -204,7 +203,7 @@ const styles = stylex.create({
     padding: "1.5px",
     borderRadius: radius.xxl,
     backgroundColor: `color-mix(in oklch, ${colors.primary} 45%, transparent)`,
-    boxShadow: "0 12px 40px -16px rgb(242 69 45 / 60%)",
+    boxShadow: `0 12px 40px -16px color-mix(in srgb, ${colors.primary} 60%, transparent)`,
     isolation: "isolate",
     position: "relative",
     marginTop: "0.875rem",
@@ -258,7 +257,7 @@ const styles = stylex.create({
     width: "auto",
   },
   meThumb: {
-    boxShadow: `0 0 0 2px ${flame.orange}, 0 0 18px rgb(242 69 45 / 60%)`,
+    boxShadow: `0 0 0 2px ${flame.orange}, 0 0 18px color-mix(in srgb, ${colors.primary} 60%, transparent)`,
   },
   meBody: {
     gap: "0.25rem",
@@ -267,7 +266,7 @@ const styles = stylex.create({
     fontWeight: 700,
   },
   meSub: {
-    color: "oklch(80% 0 0)",
+    color: `color-mix(in srgb, ${colors.foreground} 80%, transparent)`,
     fontSize: "0.8125rem",
     lineHeight: "1.125rem",
   },
@@ -278,7 +277,7 @@ const styles = stylex.create({
     borderRadius: radius.lg,
     alignItems: "center",
     backgroundImage: `linear-gradient(135deg, ${flame.deep}, ${flame.orange})`,
-    color: "white",
+    color: colors.primaryForeground,
     display: "flex",
     flexShrink: 0,
     justifyContent: "center",

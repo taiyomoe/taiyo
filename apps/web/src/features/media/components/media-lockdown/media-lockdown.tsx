@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { consts } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useHydrated } from "@tanstack/react-router"
 import { useEffect } from "react"
 import { CautionTape } from "@/features/media/components/media-lockdown/caution-tape"
@@ -40,8 +40,7 @@ const styles = stylex.create({
     animationName: { default: dim, [consts.reducedMotion]: "none" },
     animationTimingFunction: "ease-out",
     backdropFilter: "grayscale(0.8) blur(2px)",
-    backgroundImage:
-      "radial-gradient(120% 120% at 50% 50%, rgb(10 10 10 / 0.45), rgb(10 10 10 / 0.8))",
+    backgroundImage: `radial-gradient(120% 120% at 50% 50%, color-mix(in srgb, ${colors.shadow} 45%, transparent), color-mix(in srgb, ${colors.shadow} 80%, transparent))`,
     position: "absolute",
   },
   stage: {

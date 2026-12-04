@@ -77,7 +77,7 @@ export const initialsOf = (name: string) => {
 export const glowingFallback = (tone: string) => ({
   backgroundImage: `radial-gradient(120% 120% at 30% 20%, color-mix(in oklch, ${tone} 55%, ${colors.card}), color-mix(in oklch, ${tone} 18%, ${colors.card}) 70%)`,
   color: colors.foreground,
-  textShadow: "0 1px 8px rgb(0 0 0 / 35%)",
+  textShadow: `0 1px 8px color-mix(in srgb, ${colors.shadow} 35%, transparent)`,
 })
 
 export function GroupAvatar({

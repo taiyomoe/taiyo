@@ -35,8 +35,7 @@ const styles = stylex.create({
     maxWidth: "55rem",
   },
   scrim: {
-    backgroundImage:
-      "radial-gradient(60% 56% at 50% 46%, rgba(14,7,4,0.62), rgba(14,7,4,0.28) 60%, transparent 78%)",
+    backgroundImage: `radial-gradient(60% 56% at 50% 46%, color-mix(in srgb, ${scene.nightDeep} 62%, transparent), color-mix(in srgb, ${scene.nightDeep} 28%, transparent) 60%, transparent 78%)`,
     filter: "blur(8px)",
     pointerEvents: "none",
     position: "absolute",
@@ -55,7 +54,7 @@ const styles = stylex.create({
     fontWeight: font.weightBold,
     letterSpacing: "-0.03em",
     lineHeight: 0.98,
-    textShadow: "0 4px 40px rgba(10,5,3,0.6)",
+    textShadow: `0 4px 40px color-mix(in srgb, ${scene.nightDeep} 60%, transparent)`,
     textWrap: "balance",
   },
   subtitle: {

@@ -3,7 +3,7 @@ import { Close } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { DialogPrimitive } from "@taiyomoe/ui/components/ui/dialog"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
-import { breakpoints, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, font, media, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useEffect, useRef } from "react"
 import type { ShopLootBox } from "@/features/shop/api/shop"
 import type { ShopViewer } from "@/features/shop/components/items/item-preview"
@@ -12,6 +12,7 @@ import { useOpeningSequence } from "@/features/shop/components/opening/use-openi
 import { SoundToggle } from "@/features/shop/components/sound-toggle"
 import { StageCanvas } from "@/features/shop/components/treasury/stage-canvas"
 import { toEquipPatch } from "@/features/shop/lib/equip-patch"
+import { shopStage } from "@/features/shop/lib/shop.stylex"
 import { TIER_LABELS } from "@/features/shop/lib/tier-labels"
 import { useSoundPreference } from "@/features/shop/lib/use-sound-preference"
 import { useChestScene } from "@/features/shop/scene/use-chest-scene"
@@ -28,7 +29,7 @@ const fadeUp = stylex.keyframes({
 const styles = stylex.create({
   backdrop: {
     inset: 0,
-    backgroundColor: "#040406",
+    backgroundColor: shopStage.void,
     opacity: { default: 1, ":is([data-ending-style])": 0, ":is([data-starting-style])": 0 },
     position: "fixed",
     transitionDuration: "320ms",
@@ -37,7 +38,7 @@ const styles = stylex.create({
   },
   popup: {
     inset: 0,
-    color: "white",
+    color: colors.highlight,
     display: "flex",
     flexDirection: "column",
     opacity: { default: 1, ":is([data-ending-style])": 0, ":is([data-starting-style])": 0 },
@@ -67,7 +68,7 @@ const styles = stylex.create({
   },
   status: {
     margin: 0,
-    color: "rgb(255 255 255 / 55%)",
+    color: media.subtleForeground,
     fontSize: "0.8125rem",
   },
   tools: {
@@ -76,7 +77,7 @@ const styles = stylex.create({
     display: "flex",
   },
   ghost: {
-    color: { default: "rgb(255 255 255 / 70%)", ":hover": "white" },
+    color: { default: media.mutedForeground, ":hover": colors.highlight },
   },
   reveal: {
     paddingInline: "1.25rem",
@@ -108,13 +109,13 @@ const styles = stylex.create({
     justifyContent: "center",
   },
   balance: {
-    color: "rgb(255 255 255 / 50%)",
+    color: media.subtleForeground,
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",
   },
   error: {
-    color: "#fca5a5",
+    color: shopStage.danger,
     fontSize: "0.875rem",
   },
 })

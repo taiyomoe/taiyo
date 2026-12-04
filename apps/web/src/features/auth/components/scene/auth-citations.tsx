@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { scene } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useState } from "react"
 import { CarouselDots } from "@/components/carousel-dots/carousel-dots"
@@ -30,8 +31,7 @@ const styles = stylex.create({
     maxWidth: "32.5rem",
   },
   scrim: {
-    background:
-      "radial-gradient(58% 72% at 32% 52%, rgba(8,4,2,0.82), rgba(8,4,2,0.45) 55%, transparent 78%)",
+    background: `radial-gradient(58% 72% at 32% 52%, color-mix(in srgb, ${scene.nightDeep} 82%, transparent), color-mix(in srgb, ${scene.nightDeep} 45%, transparent) 55%, transparent 78%)`,
     insetBlock: "-3rem",
     insetInline: "-4.5rem",
     filter: "blur(10px)",

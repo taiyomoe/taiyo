@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
+import { scene } from "@taiyomoe/ui/styles/scene.stylex"
 
 const sheenSweep = stylex.keyframes({
   "0%": { transform: "translateX(-130%) skewX(-18deg)" },
@@ -32,7 +33,7 @@ const styles = stylex.create({
     animationIterationCount: "infinite",
     animationName: sheenSweep,
     animationTimingFunction: "ease-in-out",
-    backgroundImage: "linear-gradient(90deg, transparent, rgba(255,249,236,0.55), transparent)",
+    backgroundImage: `linear-gradient(90deg, transparent, color-mix(in srgb, ${scene.paper} 55%, transparent), transparent)`,
     pointerEvents: "none",
     position: "absolute",
     zIndex: 1,

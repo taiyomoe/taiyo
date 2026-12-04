@@ -1,6 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
 import { Edit, Image } from "@taiyomoe/ui/components/icons"
-import { breakpoints, colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  media,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import type { UserProfile } from "@/features/users/api/profile"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
 import { ProfileImageMenu } from "@/features/users/components/profile/profile-image-menu"
@@ -28,8 +35,8 @@ const styles = stylex.create({
     borderStyle: "none",
     gap: "0.375rem",
     alignItems: "center",
-    backgroundColor: "rgb(0 0 0 / 52%)",
-    color: "white",
+    backgroundColor: media.scrim,
+    color: media.foreground,
     cursor: "pointer",
     display: { default: "flex", [consts.pointerCoarse]: "none" },
     flexDirection: "column",

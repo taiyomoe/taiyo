@@ -8,7 +8,7 @@ import type { RankingCategory } from "@/features/rankings/lib/rankings"
 import { RankingTag } from "@/features/rankings/components/ranking-chips"
 import { EntryLink } from "@/features/rankings/components/ranking-entry-link"
 import { RankingThumb } from "@/features/rankings/components/ranking-thumb"
-import { metal } from "@/features/rankings/lib/podium.stylex"
+import { metal, spotlight } from "@/features/rankings/lib/podium.stylex"
 import { formatMetric } from "@/features/rankings/lib/ranking-entries"
 import { spinning } from "@/features/rankings/lib/spinning"
 import { m } from "@/paraglide/messages"
@@ -74,8 +74,7 @@ const styles = stylex.create({
     width: "min(100%, calc(560 * var(--px)))",
     "::before": {
       inset: 0,
-      backgroundImage:
-        "linear-gradient(180deg, rgb(255 236 180 / 0%) 0%, rgb(255 222 150 / 16%) 45%, rgb(255 205 110 / 22%) 80%, rgb(255 200 100 / 4%) 100%)",
+      backgroundImage: spotlight.beam,
       clipPath: "polygon(41% 0, 59% 0, 100% 100%, 0 100%)",
       content: "''",
       position: "absolute",
@@ -88,8 +87,7 @@ const styles = stylex.create({
     width: "calc(200 * var(--px))",
     "::before": {
       inset: 0,
-      backgroundImage:
-        "linear-gradient(180deg, rgb(255 245 210 / 0%), rgb(255 240 200 / 14%) 55%, rgb(255 230 170 / 0%))",
+      backgroundImage: spotlight.beamCore,
       clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)",
       content: "''",
       position: "absolute",
@@ -120,7 +118,7 @@ const styles = stylex.create({
     animationName: bob,
     animationTimingFunction: "ease-in-out",
     display: "flex",
-    filter: "drop-shadow(0 6px 18px rgb(245 182 42 / 60%))",
+    filter: `drop-shadow(0 6px 18px color-mix(in srgb, ${metal.goldGlow} 60%, transparent))`,
     height: "calc(36 * max(var(--px), 0.7px))",
     marginBottom: "calc(10 * var(--px))",
     width: "calc(44 * max(var(--px), 0.7px))",
@@ -179,7 +177,7 @@ const styles = stylex.create({
         [stylex.when.ancestor(":hover")]: sweep,
       },
       animationTimingFunction: motion.easeOut,
-      backgroundImage: "linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent)",
+      backgroundImage: `linear-gradient(90deg, transparent, color-mix(in srgb, ${colors.highlight} 10%, transparent), transparent)`,
       content: "''",
       pointerEvents: "none",
       position: "absolute",
@@ -207,8 +205,8 @@ const styles = stylex.create({
     marginTop: "0.14em",
   },
   floor: {
-    backgroundImage: `linear-gradient(90deg, transparent, rgb(245 182 42 / 70%) 30%, ${metal.gold2} 50%, rgb(245 182 42 / 70%) 70%, transparent)`,
-    boxShadow: "0 0 28px 3px rgb(245 182 42 / 35%)",
+    backgroundImage: `linear-gradient(90deg, transparent, color-mix(in srgb, ${metal.goldGlow} 70%, transparent) 30%, ${metal.gold2} 50%, color-mix(in srgb, ${metal.goldGlow} 70%, transparent) 70%, transparent)`,
+    boxShadow: `0 0 28px 3px color-mix(in srgb, ${metal.goldGlow} 35%, transparent)`,
     gridColumnEnd: "-1",
     gridColumnStart: "1",
     position: "relative",
@@ -221,8 +219,7 @@ const styles = stylex.create({
     animationIterationCount: "infinite",
     animationName: breathe,
     animationTimingFunction: "ease-in-out",
-    backgroundImage:
-      "radial-gradient(ellipse at center, rgb(255 214 120 / 45%) 0%, rgb(245 166 35 / 18%) 40%, transparent 70%)",
+    backgroundImage: spotlight.halo,
     filter: "blur(8px)",
     pointerEvents: "none",
     position: "absolute",
@@ -389,7 +386,7 @@ function Crown() {
         <linearGradient id="ranking-crown" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor={metal.gold1} />
           <stop offset="0.45" stopColor={metal.gold2} />
-          <stop offset="1" stopColor="#c47a0e" />
+          <stop offset="1" stopColor={metal.goldShade} />
         </linearGradient>
       </defs>
       <path

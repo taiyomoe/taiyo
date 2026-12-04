@@ -2,22 +2,24 @@ import type { CosmeticKind } from "@taiyomoe/db/cosmetics"
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
 import { Avatar, AvatarFallback, AvatarImage } from "@taiyomoe/ui/components/ui/avatar"
+import { colors, media } from "@taiyomoe/ui/styles/tokens.stylex"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { UserName } from "@/components/user-name/user-name"
+import { shopStage } from "@/features/shop/lib/shop.stylex"
 import { TitleBadge } from "@/features/users/components/profile/title-badge"
 
 export type ShopViewer = { id: string; displayUsername: string; image: string | null }
 
 const styles = stylex.create({
   avatar: (size: string) => ({
-    boxShadow: "0 8px 24px -10px rgb(0 0 0 / 80%)",
+    boxShadow: `0 8px 24px -10px color-mix(in srgb, ${colors.shadow} 80%, transparent)`,
     height: size,
     width: size,
   }),
   fallback: (size: string) => ({
-    backgroundColor: "#2a2a30",
-    backgroundImage: "linear-gradient(160deg, #3a3a42, #1c1c21)",
-    color: "rgb(255 255 255 / 80%)",
+    backgroundColor: shopStage.item,
+    backgroundImage: `linear-gradient(160deg, ${shopStage.itemLight}, ${shopStage.itemDark})`,
+    color: media.foreground,
     fontSize: `calc(${size} * 0.38)`,
     fontWeight: 650,
   }),

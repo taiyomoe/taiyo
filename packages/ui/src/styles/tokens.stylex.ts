@@ -28,6 +28,7 @@ export const colors = stylex.defineVars({
   ring: palette.brand,
   destructive: palette.red500,
   destructiveForeground: palette.red700,
+  onDestructive: palette.white,
   info: palette.blue500,
   infoForeground: palette.blue700,
   success: palette.emerald500,
@@ -56,6 +57,11 @@ export const colors = stylex.defineVars({
   sidebarRing: palette.brand,
   skeleton: `rgb(0 0 0 / 6%)`,
   skeletonHighlight: `rgb(255 255 255 / 64%)`,
+  thumb: palette.white,
+  sparkle: palette.amber400,
+  backdrop: `rgb(0 0 0 / 32%)`,
+  shadow: palette.black,
+  highlight: palette.white,
 })
 
 export const shadows = stylex.defineVars({
@@ -67,6 +73,23 @@ export const shadows = stylex.defineVars({
   emboss: "inset 0 1px rgb(255 255 255 / 16%)",
   pressed: "inset 0 1px rgb(0 0 0 / 8%)",
   thumb: "0 1px 2px rgb(0 0 0 / 18%), 0 0 0 1px rgb(0 0 0 / 5%)",
+  track: "inset 0 1px rgb(0 0 0 / 4%)",
+})
+
+export const media = stylex.defineVars({
+  background: palette.black,
+  scrim: "rgb(0 0 0 / 56%)",
+  scrimStrong: "rgb(0 0 0 / 72%)",
+  glass: "rgb(12 12 14 / 62%)",
+  glassHover: "rgb(48 48 52 / 82%)",
+  foreground: "rgb(255 255 255 / 92%)",
+  mutedForeground: "rgb(255 255 255 / 64%)",
+  subtleForeground: "rgb(255 255 255 / 48%)",
+  border: "rgb(255 255 255 / 10%)",
+  fill: "rgb(255 255 255 / 8%)",
+  fillHover: "rgb(255 255 255 / 14%)",
+  track: "rgb(128 128 128 / 32%)",
+  trackFill: "rgb(128 128 128 / 56%)",
 })
 
 export const radius = stylex.defineVars({

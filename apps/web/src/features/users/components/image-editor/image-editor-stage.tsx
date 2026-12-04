@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Image as ImageIcon } from "@taiyomoe/ui/components/icons"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
-import { breakpoints, colors, consts, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, consts, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useHotkeys } from "@tanstack/react-hotkeys"
 import { useCallback, useEffect, useRef } from "react"
 import {
@@ -24,16 +24,12 @@ const PAN_KEYS = [
   ["ArrowUp", 0, -1],
   ["ArrowDown", 0, 1],
 ] as const
-const DIM = "rgb(9 9 11 / 64%)"
-const DIM_ACTIVE = "rgb(9 9 11 / 38%)"
-const RING = "0 0 0 1.5px rgb(255 255 255 / 92%), 0 0 0 4px rgb(0 0 0 / 18%)"
 const styles = stylex.create({
   stage: {
     borderRadius: radius.xl,
     overflow: "hidden",
-    backgroundColor: "#0c0c0f",
-    backgroundImage:
-      "conic-gradient(rgb(255 255 255 / 5%) 25%, transparent 0 50%, rgb(255 255 255 / 5%) 0 75%, transparent 0)",
+    backgroundColor: media.background,
+    backgroundImage: `conic-gradient(${media.fill} 25%, transparent 0 50%, ${media.fill} 0 75%, transparent 0)`,
     backgroundSize: "18px 18px",
     cursor: { "[data-dragging]": "grabbing", default: "grab" },
     isolation: "isolate",
@@ -66,7 +62,7 @@ const styles = stylex.create({
     visibility: "hidden",
   },
   frame: {
-    boxShadow: `${RING}, 0 0 0 9999px ${DIM}`,
+    boxShadow: `0 0 0 1.5px ${media.foreground}, 0 0 0 4px color-mix(in srgb, ${colors.shadow} 18%, transparent), 0 0 0 9999px ${media.scrim}`,
     pointerEvents: "none",
     position: "absolute",
     transform: "translate(-50%, -50%)",
@@ -76,7 +72,7 @@ const styles = stylex.create({
     top: "50%",
   },
   frameActive: {
-    boxShadow: `${RING}, 0 0 0 9999px ${DIM_ACTIVE}`,
+    boxShadow: `0 0 0 1.5px ${media.foreground}, 0 0 0 4px color-mix(in srgb, ${colors.shadow} 18%, transparent), 0 0 0 9999px color-mix(in srgb, ${media.scrim} 68%, transparent)`,
   },
   frameSize: (width: number, height: number) => ({ height, width }),
   round: {
@@ -98,8 +94,8 @@ const styles = stylex.create({
     opacity: 1,
   },
   line: {
-    backgroundColor: "rgb(255 255 255 / 55%)",
-    boxShadow: "0 0 2px rgb(0 0 0 / 45%)",
+    backgroundColor: media.subtleForeground,
+    boxShadow: `0 0 2px color-mix(in srgb, ${colors.shadow} 45%, transparent)`,
     position: "absolute",
   },
   vertical: {
@@ -125,11 +121,11 @@ const styles = stylex.create({
     top: "66.667%",
   },
   avatarHint: {
-    borderColor: "rgb(255 255 255 / 75%)",
+    borderColor: media.mutedForeground,
     borderRadius: "50%",
     borderStyle: "dashed",
     borderWidth: 1.5,
-    backgroundColor: "rgb(255 255 255 / 16%)",
+    backgroundColor: media.fillHover,
     position: "absolute",
   },
   avatarHintBox: (size: number, left: number, bottom: number) => ({
@@ -141,7 +137,7 @@ const styles = stylex.create({
   loading: {
     inset: 0,
     alignItems: "center",
-    color: "rgb(255 255 255 / 70%)",
+    color: media.mutedForeground,
     display: "flex",
     justifyContent: "center",
     position: "absolute",
@@ -158,8 +154,8 @@ const styles = stylex.create({
     borderStyle: "dashed",
     borderWidth: 2,
     alignItems: "center",
-    backgroundColor: "rgb(9 9 11 / 72%)",
-    color: "#fff",
+    backgroundColor: media.scrimStrong,
+    color: media.foreground,
     display: "flex",
     fontWeight: 500,
     justifyContent: "center",

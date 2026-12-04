@@ -124,6 +124,97 @@ const noInlineQueries: Rule = {
     }
   },
 }
+const RAW_COLOR =
+  /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i
+const NAMED_COLOR = /^(?:white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|gold)$/i
+const STYLE_ATTRIBUTE = /^(?:style|fill|stroke|color|stopColor|floodColor|lightingColor)$/
+const MASK_PROPERTY = /^(?:mask|WebkitMask)/
+const PALETTE_SOURCE = /(?:^|\/)palette\.stylex$/
+
+type Visitor = ReturnType<NonNullable<Rule["create"]>>
+type Node =
+  | Parameters<NonNullable<Visitor["Literal"]>>[0]
+  | Parameters<NonNullable<Visitor["TemplateLiteral"]>>[0]
+
+function styleContext(node: Node) {
+  let inStyle = false
+
+  for (
+    let current: Node["parent"] | null = node.parent;
+    current !== null;
+    current = current.parent
+  ) {
+    if (current.type === "Property") {
+      if (
+        (current.key.type === "Identifier" && MASK_PROPERTY.test(current.key.name)) ||
+        (current.key.type === "Literal" && MASK_PROPERTY.test(String(current.key.value)))
+      ) {
+        return "mask"
+      }
+    } else if (
+      (current.type === "JSXAttribute" &&
+        current.name.type === "JSXIdentifier" &&
+        STYLE_ATTRIBUTE.test(current.name.name)) ||
+      (current.type === "CallExpression" &&
+        current.callee.type === "MemberExpression" &&
+        current.callee.object.type === "Identifier" &&
+        current.callee.object.name === "stylex")
+    ) {
+      inStyle = true
+    }
+  }
+
+  return inStyle ? "style" : "other"
+}
+
+const noRawColors: Rule = {
+  meta: {
+    type: "problem",
+    messages: {
+      rawColor:
+        "`{{value}}` is a raw color: use a semantic token (`colors`, `shadows`, `media` from @taiyomoe/ui/styles/tokens.stylex), or name it as a primitive in a `*.stylex.ts` file.",
+      paletteImport:
+        "Primitives from palette.stylex are only for the token files: use the semantic token that names this role instead.",
+    },
+  },
+  create(context) {
+    const isTokenFile = context.filename.includes("/packages/ui/src/styles/")
+
+    if (context.filename.endsWith(".stylex.ts") || context.filename.endsWith("/styles/themes.ts")) {
+      return {}
+    }
+
+    function check(node: Node, value: string) {
+      const where = styleContext(node)
+
+      if (where === "mask") {
+        return
+      }
+
+      if (RAW_COLOR.test(value) || (where === "style" && NAMED_COLOR.test(value))) {
+        const shown = value.length > 60 ? `${value.slice(0, 57)}...` : value
+
+        context.report({ node, messageId: "rawColor", data: { value: shown } })
+      }
+    }
+
+    return {
+      ImportDeclaration(node) {
+        if (!isTokenFile && PALETTE_SOURCE.test(node.source.value)) {
+          context.report({ node, messageId: "paletteImport" })
+        }
+      },
+      Literal(node) {
+        if (typeof node.value === "string" && node.parent.type !== "ImportDeclaration") {
+          check(node, node.value)
+        }
+      },
+      TemplateLiteral(node) {
+        check(node, node.quasis.map((quasi) => quasi.value.cooked ?? "").join("…"))
+      },
+    }
+  },
+}
 const MUTATING_METHODS = new Set(["post", "put", "patch", "delete"])
 const requireAuditedRoute: Rule = {
   meta: {
@@ -174,6 +265,7 @@ export default {
     "no-sx-on-third-party": noSxOnThirdParty,
     "sx-requires-stylex-import": sxRequiresStylexImport,
     "no-inline-queries": noInlineQueries,
+    "no-raw-colors": noRawColors,
     "require-audited-route": requireAuditedRoute,
   },
 }

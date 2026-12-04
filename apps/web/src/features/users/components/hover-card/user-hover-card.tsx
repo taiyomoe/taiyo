@@ -13,12 +13,12 @@ import { hoverCardStyles } from "@/features/users/components/hover-card/user-hov
 import { FollowButton } from "@/features/users/components/profile/follow-button"
 import { TitleBadge } from "@/features/users/components/profile/title-badge"
 import { UserRoleBadge } from "@/features/users/components/users/user-role-badge"
+import { bannerPlaceholder } from "@/features/users/lib/banner-placeholder"
 import { READER_RANK_LABELS } from "@/features/users/lib/level-labels"
 import { pickLocalized } from "@/lib/locale"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
-const TONES = ["#f59e0b", "#f43f5e", "#8b5cf6", "#0ea5e9", "#10b981"]
 const styles = stylex.create({
   image: {
     display: "block",
@@ -112,8 +112,6 @@ export function UserHoverCard({ username }: { username: string }) {
   const joined = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
     new Date(profile.createdAt),
   )
-  const first = Number.parseInt(profile.id.slice(0, 2), 16) % TONES.length
-  const second = (first + 2) % TONES.length
   const canFollow = session !== null && session.user.id !== profile.id
   const level = getLevelProgress(profile.xp)
   const counts = [
@@ -138,7 +136,7 @@ export function UserHoverCard({ username }: { username: string }) {
         {profile.bannerUrl === null ? (
           <div
             style={{
-              backgroundImage: `radial-gradient(120% 140% at 15% 0%, ${TONES[first]}55, transparent 60%), radial-gradient(120% 140% at 90% 100%, ${TONES[second]}55, transparent 60%)`,
+              backgroundImage: bannerPlaceholder(profile.id),
             }}
             sx={styles.fill}
           />
