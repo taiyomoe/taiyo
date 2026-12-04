@@ -1,7 +1,15 @@
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, consts, font, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+  shadows,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { type KeyboardEvent, useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { useRateMedia } from "@/features/ratings/api/ratings"
 import { StarGlyph } from "@/features/ratings/components/star-glyph"
@@ -29,7 +37,7 @@ const styles = stylex.create({
     alignItems: "center",
     display: "flex",
     justifyContent: "space-between",
-    minHeight: "1.5rem",
+    minHeight: { default: "1.75rem", [breakpoints.sm]: "1.5rem" },
   },
   label: {
     color: colors.mutedForeground,
@@ -73,10 +81,10 @@ const styles = stylex.create({
     outlineOffset: -2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transform: { default: null, ":active": "scale(0.88)" },
-    transitionDuration: { default: motion.enter, [consts.reducedMotion]: "0s" },
+    transform: { default: null, ":active": "scale(0.94)" },
+    transitionDuration: { default: motion.exit, [consts.reducedMotion]: "0s" },
     transitionProperty: "color, transform",
-    minWidth: "1.5rem",
+    transitionTimingFunction: motion.easeOut,
   },
   filled: {
     color: colors.warning,
@@ -89,7 +97,10 @@ const styles = stylex.create({
     width: "78%",
   },
   clear: {
-    marginRight: "-0.5rem",
+    marginInlineEnd: "-0.5rem",
+  },
+  placeholder: {
+    cursor: "default",
   },
 })
 
@@ -176,6 +187,7 @@ export function ScoreCard({ mediaId, score }: { mediaId: string; score: number |
               aria-label={m.rating_clear()}
               onClick={() => {
                 choose(null)
+                stars.current[0]?.focus()
               }}
               size="xs"
               sx={styles.clear}
@@ -226,5 +238,23 @@ export function ScoreCard({ mediaId, score }: { mediaId: string; score: number |
         ))}
       </div>
     </section>
+  )
+}
+
+/** Holds the score card's place, star for star, while the viewer's score loads. */
+export function ScoreCardSkeleton() {
+  return (
+    <div aria-hidden sx={styles.card}>
+      <div sx={styles.header}>
+        <span sx={styles.label}>{m.rating_your_score()}</span>
+      </div>
+      <div sx={styles.stars}>
+        {SCORES.map((value) => (
+          <span key={value} sx={[styles.star, styles.placeholder]}>
+            <StarGlyph sx={styles.icon} />
+          </span>
+        ))}
+      </div>
+    </div>
   )
 }
