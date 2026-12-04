@@ -158,7 +158,7 @@ export const getUserProfileHandler = new Hono().get(
         sql<string | null>`to_char("userProfiles"."birthDate", 'YYYY-MM-DD')`.as("birthDate"),
         sql<string>`to_char("users"."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`.as("createdAt"),
       ])
-      .where(sql`lower("users"."username")`, "=", username.toLowerCase())
+      .where("users.username", "=", username.toLowerCase())
       .$if(!can("user.list"), (query) => query.where(notBanned))
       .executeTakeFirst()
 
