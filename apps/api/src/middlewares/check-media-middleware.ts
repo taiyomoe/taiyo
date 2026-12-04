@@ -7,7 +7,17 @@ const paramSchema = z.object({
   id: z.uuid().meta({ description: "The ID of the media." }),
 })
 
-export const checkMedia = (opts: { includeDeleted?: boolean; refuseLocked?: boolean } = {}) =>
+export const checkMedia = (
+  opts: {
+    includeDeleted?: boolean
+    refuseLocked?: boolean
+    /**
+     * Keeps the media row key-share locked until the transaction ends, so a write to what hangs off
+     * the media waits for a merge that is moving it, then sees the duplicate deleted.
+     */
+    lockForWrite?: boolean
+  } = {},
+) =>
   withRequestSpec(
     createMiddleware<{
       Variables: { media: Selectable<Media> }
@@ -25,7 +35,9 @@ export const checkMedia = (opts: { includeDeleted?: boolean; refuseLocked?: bool
 
       const base = db.selectFrom("medias").selectAll().where("id", "=", id)
       const query = opts.includeDeleted === true ? base : base.where("deletedAt", "is", null)
-      const media = await query.executeTakeFirst()
+      const media = await (
+        opts.lockForWrite === true ? query.forKeyShare() : query
+      ).executeTakeFirst()
 
       if (!media) {
         return c.fail("MEDIA_NOT_FOUND")
