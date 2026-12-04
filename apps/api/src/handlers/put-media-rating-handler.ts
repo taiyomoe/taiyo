@@ -54,7 +54,7 @@ export const putMediaRatingHandler = new Hono().put(
   rateLimit({ prefix: "rate-media", windowMs: 60_000, limit: 30 }),
   validateJson(bodySchema),
   withTransaction,
-  checkMedia({ refuseLocked: true }),
+  checkMedia({ refuseLocked: true, lockForWrite: true }),
   async (c) => {
     const { db, user, media } = c.var
     const { score } = c.var.json

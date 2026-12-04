@@ -38,7 +38,7 @@ export const deleteMediaRatingHandler = new Hono().delete(
   withAuth(),
   rateLimit({ prefix: "rate-media", windowMs: 60_000, limit: 30 }),
   withTransaction,
-  checkMedia(),
+  checkMedia({ lockForWrite: true }),
   async (c) => {
     const { db, user, media } = c.var
 

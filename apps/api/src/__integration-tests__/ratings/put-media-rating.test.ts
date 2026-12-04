@@ -3,6 +3,7 @@ import { describe, expect } from "vitest"
 import type { Services } from "../../services"
 import { findAuditLogs } from "../helpers/audit"
 import { signInAs } from "../helpers/auth"
+import { mergeAwayWhileWaited } from "../helpers/merge-lock"
 import { api } from "../helpers/request"
 import { seedMedia } from "../helpers/seed"
 import { test } from "../setup"
@@ -171,6 +172,22 @@ describe("PUT /medias/:id/rating", () => {
     }
 
     expect(res.body.code).toBe("MEDIA_NOT_FOUND")
+  })
+
+  test("waits for a merge that removes the media, then returns MEDIA_NOT_FOUND", async ({
+    app,
+    services,
+  }) => {
+    const { headers, userId } = await signInAs(services)
+    const mediaId = await seedMedia(services, userId)
+    const finishMerge = await mergeAwayWhileWaited(services, mediaId)
+    const [res] = await Promise.all([
+      api(app, `/medias/${mediaId}/rating`, { method: "PUT", headers, json: { score: 7 } }),
+      finishMerge(),
+    ])
+
+    expect(res.status).toBe(404)
+    expect(await getStats(services, mediaId)).toBeUndefined()
   })
 
   test("returns MEDIA_NOT_FOUND for a media your content ratings hide", async ({
