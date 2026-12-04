@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { LegalSection } from "@/features/legal/components/legal-page"
 
 const styles = stylex.create({
@@ -19,16 +19,19 @@ const styles = stylex.create({
   tocList: {
     margin: 0,
     padding: 0,
-    gap: "0.4375rem",
     display: "flex",
     flexDirection: "column",
     listStyleType: "none",
   },
+  // The padding stands in for the gap between items, so the whole row is the link; a finger
+  // gets taller rows than a mouse.
   tocLink: {
+    paddingBlock: { default: "0.21875rem", [consts.pointerCoarse]: "0.5rem" },
     color: {
       default: `color-mix(in srgb, ${scene.paper} 58%, transparent)`,
       ":hover": scene.goldLight,
     },
+    display: "block",
     fontSize: "0.875rem",
     lineHeight: 1.45,
     textDecorationLine: "none",

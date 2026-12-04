@@ -111,6 +111,8 @@ export const text = stylex.defineVars({
 })
 
 export const breakpoints = stylex.defineConsts({
+  // Past the narrowest phones (320px), from a 384px one up.
+  xs: "@media (width >= 24rem)",
   sm: "@media (width >= 40rem)",
   md: "@media (width >= 48rem)",
   lg: "@media (width >= 64rem)",
@@ -121,6 +123,9 @@ export const breakpoints = stylex.defineConsts({
   maxLg: "@media (width < 64rem)",
   maxXl: "@media (width < 80rem)",
   max2xl: "@media (width < 96rem)",
+  // Where a text field may drop below 16px. iOS zooms into any field under 16px on focus, and a
+  // tablet is wider than `sm`, so the denser size is kept for mouse and trackpad users.
+  smFine: "@media (width >= 40rem) and (pointer: fine)",
 })
 
 export const containers = stylex.defineConsts({

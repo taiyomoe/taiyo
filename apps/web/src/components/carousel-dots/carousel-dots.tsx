@@ -13,7 +13,12 @@ const styles = stylex.create({
   dot: {
     borderStyle: "none",
     paddingBlock: "0.5rem",
-    paddingInline: { default: "0.1875rem", [breakpoints.md]: "0.25rem" },
+    // At least 24px wide under a finger; a mouse keeps the tighter row.
+    paddingInline: {
+      default: "0.1875rem",
+      [breakpoints.md]: "0.25rem",
+      [consts.pointerCoarse]: "0.5rem",
+    },
     backgroundColor: "transparent",
     cursor: "pointer",
     display: "flex",

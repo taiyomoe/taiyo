@@ -21,6 +21,7 @@ import { AuthSwitchLink } from "@/features/auth/components/auth-switch-link"
 import { SignUpAgreeLabel } from "@/features/auth/components/sign-up-agree-label"
 import { SignUpConfirmation } from "@/features/auth/components/sign-up-confirmation"
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form"
+import { useCaptchaSize } from "@/features/auth/hooks/use-captcha-size"
 import { m } from "@/paraglide/messages"
 
 const signUpSchema = z.object({
@@ -55,6 +56,7 @@ export const SignUpForm = () => {
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileInstance | null>(null)
+  const captchaSize = useCaptchaSize()
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
     mode: "onTouched",
@@ -137,6 +139,7 @@ export const SignUpForm = () => {
 
           <div sx={sx.captchaGroup}>
             <Turnstile
+              key={captchaSize}
               ref={turnstileRef}
               siteKey={env.VITE_TURNSTILE_SITE_KEY}
               onSuccess={(token) => {
@@ -148,7 +151,7 @@ export const SignUpForm = () => {
               onError={() => {
                 setCaptchaToken(null)
               }}
-              options={{ theme: "dark", size: "flexible" }}
+              options={{ theme: "dark", size: captchaSize }}
             />
 
             <SunButton

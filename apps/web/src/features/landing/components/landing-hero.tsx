@@ -7,6 +7,7 @@ import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useRef } from "react"
 import { SunLink } from "@/components/buttons/sun-link"
+import { sunStyles } from "@/components/buttons/sun-styles"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -72,14 +73,17 @@ const styles = stylex.create({
     justifyContent: "center",
     marginTop: "0.375rem",
   },
+  // A 46px square around the arrow: wide enough to hit, without turning the whole bottom
+  // strip of the hero into an invisible link.
   scrollCue: {
-    insetInline: 0,
+    padding: "0.75rem",
     color: `color-mix(in srgb, ${scene.paper} 40%, transparent)`,
     display: "flex",
-    justifyContent: "center",
     position: "absolute",
+    transform: "translateX(-50%)",
     zIndex: 4,
-    bottom: "1.375rem",
+    bottom: "0.625rem",
+    left: "50%",
   },
 })
 
@@ -97,7 +101,7 @@ export const LandingHero = () => {
         <p sx={styles.subtitle}>{m.landing_hero_subtitle()}</p>
         <div sx={styles.actions}>
           <SunLink to="/auth/sign-up">
-            <HugeiconsIcon icon={Sun03Icon} size={20} />
+            <HugeiconsIcon icon={Sun03Icon} size={20} {...stylex.props(sunStyles.icon)} />
             {m.landing_hero_cta_primary()}
           </SunLink>
         </div>

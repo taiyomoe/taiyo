@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { LockPassword, PasswordValidation, Unlink } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
+import { useHydrated } from "@tanstack/react-router"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -47,6 +48,9 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
     defaultValues: { newPassword: "", confirmPassword: "" },
   })
   const isSubmitting = form.formState.isSubmitting
+  // Before hydration the form has no submit handler: the browser would send it itself and put the
+  // password in the address. A disabled submit button also blocks submitting with Enter.
+  const hydrated = useHydrated()
   const onSubmit = form.handleSubmit(async ({ newPassword }) => {
     if (token === undefined) {
       return
@@ -124,7 +128,7 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
             autoComplete="new-password"
             placeholder="••••••••"
           />
-          <SunButton block type="submit" sx={sx.submit} loading={isSubmitting}>
+          <SunButton block type="submit" sx={sx.submit} loading={isSubmitting} disabled={!hydrated}>
             {m.auth_reset_password_submit()}
           </SunButton>
         </Form>

@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { colors, consts, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
+import { type RefObject, useEffect, useRef, useState } from "react"
 import { showcaseMediasQueryOptions } from "@/features/media/api/medias"
 import { Cover } from "@/features/media/components/cover"
 
@@ -43,17 +44,51 @@ const styles = stylex.create({
     width: "clamp(8rem, 11vw, 11.5rem)",
   },
 })
+const prefersReducedData = () =>
+  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
+/**
+ * Whether the wall is within a screen of the viewport. The covers are full-size images, megabytes
+ * for a dimmed backdrop: they are only requested once the visitor gets near them, never during the
+ * first load, and not at all when the browser asks to save data.
+ */
+const useNearViewport = (ref: RefObject<HTMLElement | null>) => {
+  const [near, setNear] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+
+    if (el === null || prefersReducedData() || typeof IntersectionObserver === "undefined") {
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: "100% 0px" },
+    )
+
+    observer.observe(el)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [ref])
+
+  return near
+}
 
 export const CoverWall = () => {
+  const ref = useRef<HTMLDivElement>(null)
+  const near = useNearViewport(ref)
   const { data: medias = [] } = useQuery(showcaseMediasQueryOptions())
 
-  if (medias.length === 0) {
-    return null
-  }
-
   return (
-    <div aria-hidden sx={styles.wall}>
-      {ROWS.map((row) => {
+    <div ref={ref} aria-hidden sx={styles.wall}>
+      {(near && medias.length > 0 ? ROWS : []).map((row) => {
         const rotated = [...medias.slice(row.offset), ...medias.slice(0, row.offset)]
         const strip = [...rotated, ...rotated]
 

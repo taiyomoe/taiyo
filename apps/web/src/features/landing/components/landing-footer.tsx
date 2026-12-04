@@ -26,13 +26,15 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     maxWidth: "26rem",
   },
+  // Each link carries its own vertical padding as a hit area, and the row gives it back.
   links: {
+    marginBlock: "-0.5rem",
     columnGap: "1.75rem",
     display: "flex",
     flexWrap: "wrap",
-    rowGap: "0.75rem",
   },
   link: {
+    paddingBlock: "0.5rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 55%, transparent)`,
       ":hover": `color-mix(in srgb, ${scene.paper} 80%, transparent)`,
