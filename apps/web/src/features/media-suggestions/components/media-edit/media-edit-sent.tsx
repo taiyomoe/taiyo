@@ -1,4 +1,4 @@
-import { CheckCircle } from "@taiyomoe/ui/components/icons"
+import { PaperPlaneIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -17,8 +17,8 @@ export function MediaEditSent({ mediaId }: { mediaId: string }) {
     <DashboardPage title={m.media_edit_suggest_title()}>
       <Empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <CheckCircle />
+          <EmptyMedia>
+            <PaperPlaneIllustration />
           </EmptyMedia>
           <EmptyTitle>{m.media_edit_sent_title()}</EmptyTitle>
           <EmptyDescription>{m.media_edit_sent_description()}</EmptyDescription>

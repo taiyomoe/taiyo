@@ -1,4 +1,5 @@
-import { CancelCircle, CheckCircle, Flag } from "@taiyomoe/ui/components/icons"
+import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { FlagIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -165,7 +166,7 @@ export function PageReportsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Flag,
+                illustration: FlagIllustration,
                 title: m.page_reports_empty_title(),
                 description:
                   filter.search === undefined && filter.reason === undefined

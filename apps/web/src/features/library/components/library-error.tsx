@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { AlertCircle } from "@taiyomoe/ui/components/icons"
+import { UnpluggedIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -21,8 +21,8 @@ export function LibraryError({ onRetry }: { onRetry: () => void }) {
   return (
     <Empty sx={styles.empty}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <AlertCircle />
+        <EmptyMedia>
+          <UnpluggedIllustration />
         </EmptyMedia>
         <EmptyTitle>{m.library_error_title()}</EmptyTitle>
         <EmptyDescription>{m.library_error_description()}</EmptyDescription>

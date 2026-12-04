@@ -1,4 +1,5 @@
-import { Library, Plus, Refresh, Trash } from "@taiyomoe/ui/components/icons"
+import { Plus, Refresh, Trash } from "@taiyomoe/ui/components/icons"
+import { ShelfIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -151,7 +152,7 @@ export function MediasPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Library,
+                illustration: ShelfIllustration,
                 title: m.catalog_media_empty_title(),
                 description: m.catalog_empty_description(),
               }

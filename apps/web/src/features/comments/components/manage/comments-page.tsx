@@ -1,4 +1,5 @@
-import { Comment, Trash, User } from "@taiyomoe/ui/components/icons"
+import { Trash, User } from "@taiyomoe/ui/components/icons"
+import { BubblesIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -125,7 +126,7 @@ export function CommentsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Comment,
+                illustration: BubblesIllustration,
                 title: m.comments_manage_empty_title(),
                 description: m.catalog_empty_description(),
               }

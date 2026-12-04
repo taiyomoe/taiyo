@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { EyeOff, List, Plus } from "@taiyomoe/ui/components/icons"
+import { EyeOff, Plus } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -55,8 +56,8 @@ export function ListItems({ list, isOwner }: { list: ListDetail; isOwner: boolea
         {list.hiddenItemCount > 0 ? null : (
           <Empty>
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <List />
+              <EmptyMedia>
+                <ClipboardIllustration />
               </EmptyMedia>
               <EmptyTitle>{m.list_empty_title()}</EmptyTitle>
               <EmptyDescription>

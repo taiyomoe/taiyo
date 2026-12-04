@@ -1,13 +1,12 @@
 import * as stylex from "@stylexjs/stylex"
 import {
-  Bell,
-  BookOpenText,
-  Comment,
-  Search,
-  Shield,
-  ThumbsUp,
-  Trophy,
-} from "@taiyomoe/ui/components/icons"
+  BubblesIllustration,
+  FlagIllustration,
+  MailboxIllustration,
+  OpenBookIllustration,
+  PodiumIllustration,
+  SearchIllustration,
+} from "@taiyomoe/ui/components/illustrations"
 import {
   Empty,
   EmptyDescription,
@@ -27,30 +26,33 @@ const styles = stylex.create({
   query: {
     overflowWrap: "anywhere",
   },
+  compactArt: {
+    width: "8rem",
+  },
 })
 const CATEGORY_EMPTY = {
   chapters: {
-    icon: BookOpenText,
+    illustration: OpenBookIllustration,
     title: m.notifications_empty_chapters,
     description: m.notifications_empty_chapters_description,
   },
   replies: {
-    icon: Comment,
+    illustration: BubblesIllustration,
     title: m.notifications_empty_replies,
     description: m.notifications_empty_replies_description,
   },
   activity: {
-    icon: ThumbsUp,
+    illustration: MailboxIllustration,
     title: m.notifications_empty_activity,
     description: m.notifications_empty_activity_description,
   },
   rewards: {
-    icon: Trophy,
+    illustration: PodiumIllustration,
     title: m.notifications_empty_rewards,
     description: m.notifications_empty_rewards_description,
   },
   moderation: {
-    icon: Shield,
+    illustration: FlagIllustration,
     title: m.notifications_empty_moderation,
     description: m.notifications_empty_moderation_description,
   },
@@ -66,7 +68,7 @@ const emptyStateOf = ({
 }) => {
   if (query !== "") {
     return {
-      icon: Search,
+      illustration: SearchIllustration,
       title: () => m.notifications_empty_search({ query }),
       description: m.notifications_empty_search_description,
     }
@@ -74,14 +76,18 @@ const emptyStateOf = ({
 
   if (unread) {
     return {
-      icon: Bell,
+      illustration: MailboxIllustration,
       title: m.notifications_empty_unread,
       description: m.notifications_empty_unread_description,
     }
   }
 
   return category === undefined
-    ? { icon: Bell, title: m.notifications_empty, description: m.notifications_empty_description }
+    ? {
+        illustration: MailboxIllustration,
+        title: m.notifications_empty,
+        description: m.notifications_empty_description,
+      }
     : CATEGORY_EMPTY[category]
 }
 
@@ -96,13 +102,17 @@ export function NotificationEmpty({
   query?: string
   compact?: boolean
 }) {
-  const { icon: Icon, title, description } = emptyStateOf({ category, unread, query })
+  const {
+    illustration: Illustration,
+    title,
+    description,
+  } = emptyStateOf({ category, unread, query })
 
   return (
     <Empty sx={compact && styles.compact}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Icon />
+        <EmptyMedia>
+          <Illustration sx={compact && styles.compactArt} />
         </EmptyMedia>
         <EmptyTitle sx={styles.query}>{title()}</EmptyTitle>
         <EmptyDescription>{description()}</EmptyDescription>

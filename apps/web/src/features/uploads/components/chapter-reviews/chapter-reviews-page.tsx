@@ -1,4 +1,5 @@
 import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -64,12 +65,12 @@ export function ChapterReviewsPage() {
   const empty =
     filter.search === undefined && filter.language === undefined
       ? {
-          icon: CheckCircle,
+          illustration: TrayIllustration,
           title: m.review_empty_title(),
           description: m.review_chapters_empty(),
         }
       : {
-          icon: CheckCircle,
+          illustration: SearchIllustration,
           title: m.catalog_chapter_empty_title(),
           description: m.catalog_empty_description(),
         }

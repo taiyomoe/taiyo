@@ -1,6 +1,7 @@
 import type { Permissions } from "@taiyomoe/permissions"
 import * as stylex from "@stylexjs/stylex"
-import { Mail, Undo } from "@taiyomoe/ui/components/icons"
+import { Undo } from "@taiyomoe/ui/components/icons"
+import { EnvelopeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
@@ -135,7 +136,7 @@ export function PendingInvitations({
         empty={
           invitations?.length === 0
             ? {
-                icon: Mail,
+                illustration: EnvelopeIllustration,
                 title: m.invitations_pending_empty_title(),
                 description: m.invitations_pending_empty_description(),
               }

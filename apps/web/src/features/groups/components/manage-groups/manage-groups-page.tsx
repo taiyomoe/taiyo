@@ -1,4 +1,5 @@
-import { Search, Undo, Users } from "@taiyomoe/ui/components/icons"
+import { Search, Undo } from "@taiyomoe/ui/components/icons"
+import { MeetingIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -114,7 +115,7 @@ export function ManageGroupsPage() {
           empty={
             groups?.length === 0
               ? {
-                  icon: Users,
+                  illustration: MeetingIllustration,
                   title: m.my_groups_empty_title(),
                   description: m.my_groups_empty_description(),
                 }

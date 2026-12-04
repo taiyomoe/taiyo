@@ -1,4 +1,5 @@
-import { Banner, Plus } from "@taiyomoe/ui/components/icons"
+import { Plus } from "@taiyomoe/ui/components/icons"
+import { BannerIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -132,7 +133,7 @@ export function BannersPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Banner,
+                illustration: BannerIllustration,
                 title: m.catalog_banner_empty_title(),
                 description: m.catalog_empty_description(),
               }

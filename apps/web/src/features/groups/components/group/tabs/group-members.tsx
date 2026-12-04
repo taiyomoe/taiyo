@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { BadgeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { breakpoints, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -8,6 +9,7 @@ import { formatNumber } from "@/features/dashboard/lib/format"
 import { groupMembersQueryOptions } from "@/features/groups/api/groups"
 import { GroupPeopleRow } from "@/features/groups/components/group/profile/group-people-row"
 import { groupProfileStyles } from "@/features/groups/components/group/profile/group-profile-styles"
+import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import { RoleBadge } from "@/features/groups/components/role-badge"
 import { formatMonthYear } from "@/features/groups/lib/group-format"
 import { m } from "@/paraglide/messages"
@@ -60,7 +62,7 @@ function MemberSections({ groupId }: { groupId: string }) {
   ].filter((section) => section.members.length > 0)
 
   if (sections.length === 0) {
-    return <p sx={groupProfileStyles.empty}>{m.group_members_empty()}</p>
+    return <GroupTabEmpty illustration={BadgeIllustration}>{m.group_members_empty()}</GroupTabEmpty>
   }
 
   return (

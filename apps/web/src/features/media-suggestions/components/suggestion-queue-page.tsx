@@ -1,4 +1,5 @@
 import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -115,7 +116,7 @@ export function SuggestionQueuePage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: CheckCircle,
+                illustration: filter.search === undefined ? TrayIllustration : SearchIllustration,
                 title:
                   filter.search === undefined
                     ? m.review_empty_title()

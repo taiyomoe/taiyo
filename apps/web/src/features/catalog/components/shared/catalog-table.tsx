@@ -1,6 +1,6 @@
-import type { IconProps } from "@taiyomoe/ui/components/icons"
+import type { Illustration } from "@taiyomoe/ui/components/illustrations"
 import type { Sx } from "@taiyomoe/ui/styles/sx"
-import type { ReactElement, ReactNode } from "react"
+import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
 import {
@@ -130,7 +130,7 @@ export function CatalogTable({
   /** Placeholder rows are on screen while the next page or filter loads. */
   fetching?: boolean
   empty: {
-    icon: (props: IconProps) => ReactElement
+    illustration: Illustration
     title: string
     description: string
   } | null
@@ -138,7 +138,7 @@ export function CatalogTable({
   bulkBar?: ReactNode
   children: ReactNode
 }) {
-  const Icon = empty?.icon
+  const Illustration = empty?.illustration
   const columns: readonly CatalogColumn[] =
     selection === undefined
       ? ownColumns
@@ -163,11 +163,11 @@ export function CatalogTable({
     <section sx={styles.section}>
       {toolbar}
       <Frame sx={styles.frame}>
-        {empty !== null && Icon !== undefined && !loading ? (
+        {empty !== null && Illustration !== undefined && !loading ? (
           <Empty sx={styles.empty}>
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Icon />
+              <EmptyMedia>
+                <Illustration />
               </EmptyMedia>
               <EmptyTitle>{empty.title}</EmptyTitle>
               <EmptyDescription>{empty.description}</EmptyDescription>

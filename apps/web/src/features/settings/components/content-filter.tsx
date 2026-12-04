@@ -1,6 +1,7 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
 import { Eye } from "@taiyomoe/ui/components/icons"
+import { BlindsIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -98,8 +99,8 @@ export function ContentFilterEmpty({
   return (
     <Empty sx={sx}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Eye />
+        <EmptyMedia>
+          <BlindsIllustration />
         </EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>

@@ -1,7 +1,7 @@
 import type { Permissions } from "@taiyomoe/permissions"
 import type { ReactNode } from "react"
 import { CONTENT_RATINGS } from "@taiyomoe/db/constants"
-import { ListNumbered } from "@taiyomoe/ui/components/icons"
+import { OpenBookIllustration } from "@taiyomoe/ui/components/illustrations"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
@@ -114,7 +114,7 @@ export function GroupChaptersPanel({
           chapters={published.data?.data}
           dateLabel={m.catalog_column_added()}
           empty={{
-            icon: ListNumbered,
+            illustration: OpenBookIllustration,
             title: m.group_chapters_empty_title(),
             description: m.group_chapters_empty_description(),
           }}
