@@ -68,6 +68,7 @@ export const API_ERROR_MESSAGES = {
   DATA_EXPORT_COOLDOWN: m.error_api_data_export_cooldown,
   DATA_EXPORT_NOT_FOUND: m.error_api_data_export_not_found,
   DATA_EXPORT_NOT_READY: m.error_api_data_export_not_ready,
+  NOT_WHILE_IMPERSONATING: m.error_api_not_while_impersonating,
   USER_REPORT_SELF: m.error_api_user_report_self,
   USER_REPORT_EXISTS: m.error_api_user_report_exists,
   USER_REPORT_NOT_FOUND: m.error_api_report_not_found,

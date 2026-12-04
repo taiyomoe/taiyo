@@ -1,4 +1,3 @@
-// oxlint-disable-next-line no-unused-vars
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { Download, Package } from "@taiyomoe/ui/components/icons"
@@ -24,6 +23,11 @@ import { getLocale } from "@/paraglide/runtime"
 
 type DataExport = NonNullable<DataExportState["latest"]>
 
+const styles = stylex.create({
+  inheritSize: {
+    fontSize: "inherit",
+  },
+})
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(getLocale(), { dateStyle: "long", timeStyle: "short" }).format(
     new Date(iso),
@@ -47,7 +51,13 @@ function ExportStatus({ latest }: { latest: DataExport }) {
         <Spinner sx={settingsStyles.itemIcon} />
         <div sx={settingsStyles.itemMain}>
           <span sx={settingsStyles.itemTitle}>{m.user_settings_data_preparing_title()}</span>
-          <span sx={settingsStyles.itemMeta}>{m.user_settings_data_preparing()}</span>
+          <span sx={settingsStyles.itemMeta}>
+            <span>{m.user_settings_data_preparing()}</span>
+            <span>
+              {m.user_settings_data_requested()}{" "}
+              <TimeAgo date={latest.requestedAt} length="long" sx={styles.inheritSize} />
+            </span>
+          </span>
         </div>
       </li>
     )
@@ -89,7 +99,8 @@ function ExportStatus({ latest }: { latest: DataExport }) {
             m.user_settings_data_failed()
           ) : (
             <span>
-              {m.user_settings_data_requested()} <TimeAgo date={latest.requestedAt} />
+              {m.user_settings_data_requested()}{" "}
+              <TimeAgo date={latest.requestedAt} length="long" sx={styles.inheritSize} />
             </span>
           )}
         </span>
@@ -113,7 +124,8 @@ export function DataExportSection() {
   const download = useDownloadDataExport()
   const latest = state.data?.latest ?? null
   const nextRequestAt = state.data?.nextRequestAt ?? null
-  const error = state.error ?? request.error ?? download.error
+  // A poll that fails once is retried on the next tick: only a first load that failed is worth saying.
+  const error = (state.data === undefined ? state.error : null) ?? request.error ?? download.error
   const canRequest =
     state.data !== undefined && latest?.status !== "PENDING" && nextRequestAt === null
 
@@ -156,24 +168,27 @@ export function DataExportSection() {
     >
       <div sx={settingsStyles.form}>
         <ErrorAlert message={error === null ? null : getErrorMessage(error)} />
-        {state.data === undefined ? (
-          <Skeleton sx={settingsStyles.itemSkeleton} />
-        ) : (
-          <>
-            {latest === null ? (
-              <p sx={settingsStyles.muted}>{m.user_settings_data_never()}</p>
-            ) : (
-              <ul aria-live="polite" sx={settingsStyles.list}>
-                <ExportStatus latest={latest} />
-              </ul>
-            )}
-            {nextRequestAt === null || latest?.status === "PENDING" ? null : (
-              <p sx={settingsStyles.muted}>
-                {m.user_settings_data_next()} <TimeAgo date={nextRequestAt} future length="long" />
-              </p>
-            )}
-          </>
-        )}
+        <div aria-busy={state.data === undefined} aria-live="polite" sx={settingsStyles.form}>
+          {state.data === undefined ? (
+            <Skeleton sx={settingsStyles.itemSkeleton} />
+          ) : (
+            <>
+              {latest === null ? (
+                <p sx={settingsStyles.muted}>{m.user_settings_data_never()}</p>
+              ) : (
+                <ul sx={settingsStyles.list}>
+                  <ExportStatus latest={latest} />
+                </ul>
+              )}
+              {nextRequestAt === null || latest?.status === "PENDING" ? null : (
+                <p sx={settingsStyles.muted}>
+                  {m.user_settings_data_next()}{" "}
+                  <TimeAgo date={nextRequestAt} future length="long" sx={styles.inheritSize} />
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </SettingsSection>
   )

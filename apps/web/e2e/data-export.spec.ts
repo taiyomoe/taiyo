@@ -6,6 +6,8 @@ const API = `http://localhost:${process.env.API_PORT ?? "3002"}`
 
 test.describe("your data", () => {
   test("a reader asks for a copy of their data and downloads it", async ({ browser }) => {
+    test.setTimeout(120_000)
+
     const { context } = await newThrowawayUser(browser)
 
     try {
@@ -27,7 +29,7 @@ test.describe("your data", () => {
       })
 
       await expect(page.getByRole("button", { name: "Download" })).toBeVisible({ timeout: 60_000 })
-      await expect(page.getByText("You can ask for a new copy")).toBeVisible()
+      await expect(page.getByText("You can request a new copy")).toBeVisible()
       await expect(page.getByRole("button", { name: "Request my data" })).toHaveCount(0)
 
       const downloading = page.waitForEvent("download")
@@ -61,7 +63,7 @@ test.describe("your data", () => {
       const page = await context.newPage()
 
       await page.goto("/settings?tab=privacy")
-      await expect(page.getByText("You can ask for a new copy")).toBeVisible({ timeout: 60_000 })
+      await expect(page.getByText("You can request a new copy")).toBeVisible()
     } finally {
       await context.close()
     }

@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { api } from "@/lib/api"
 import { ApiError, unwrap } from "@/lib/envelope"
 
+const MAX_TIMER_MS = 2 ** 31 - 1
 const POLL_MS = 5000
 
 export const myDataExportQueryOptions = queryOptions({
@@ -11,7 +12,23 @@ export const myDataExportQueryOptions = queryOptions({
 
     return unwrap<Awaited<ReturnType<typeof response.json>>>(response)
   },
-  refetchInterval: (query) => (query.state.data?.latest?.status === "PENDING" ? POLL_MS : false),
+  refetchInterval: (query) => {
+    const data = query.state.data
+
+    if (data?.latest?.status === "PENDING") {
+      return POLL_MS
+    }
+
+    if (data?.nextRequestAt === undefined || data.nextRequestAt === null) {
+      return false
+    }
+
+    // Asks again once the cooldown ends, so the request button comes back on its own.
+    return Math.min(
+      Math.max(new Date(data.nextRequestAt).getTime() - Date.now() + 1000, POLL_MS),
+      MAX_TIMER_MS,
+    )
+  },
 })
 
 export type DataExportState = NonNullable<

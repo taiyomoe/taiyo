@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { config } from "@taiyomoe/config"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { env } from "@/env/client"
 import { LegalContact, LegalPage, prose } from "@/features/legal/components/legal-page"
@@ -20,7 +21,7 @@ function RouteComponent() {
     <LegalPage
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="23 November 2026"
+      updated="4 December 2026"
       intro="This policy explains what Taiyō collects, why we collect it, who else sees it, and the control you have over it. We have tried to write it in plain language rather than in the shape of a liability shield."
       sections={[
         {
@@ -232,7 +233,8 @@ function RouteComponent() {
                 their own schedule.
               </p>
               <p sx={prose.p}>
-                A copy of your data you ask for is deleted 7 days after it is ready.
+                A copy of your data you request is deleted {config.dataExports.expiryDays} days
+                after it is ready.
               </p>
             </>
           ),
@@ -259,12 +261,13 @@ function RouteComponent() {
                 <Link search={{ tab: "privacy" }} to="/settings" {...stylex.props(prose.a)}>
                   Settings, under Privacy
                 </Link>
-                , ask for your data. A few minutes later you get an email and a notification, and
+                , request your data. A few minutes later you get an email and a notification, and
                 you can download a ZIP archive of JSON files with your account, profile, settings,
-                library, reading history, lists, comments, follows, reports, requests,
-                notifications, rewards, purchases and sign-in sessions, along with your avatar,
-                banner and comment images. You can ask once a day. Passwords, two-factor secrets and
-                sign-in tokens are left out, as are reports other people filed about you.
+                library, reading history, lists, ratings, reviews, comments, follows, reports,
+                requests, notifications, rewards, purchases and sign-in sessions, along with your
+                avatar, banner and comment images. You can request one a day. Passwords, two-factor
+                secrets and sign-in tokens are left out, as are reports other people filed about
+                you.
               </p>
               <p sx={prose.p}>
                 For anything else, write to{" "}
