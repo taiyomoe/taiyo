@@ -122,7 +122,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     outlineStyle: "none",
     minWidth: "3rem",
@@ -268,7 +268,7 @@ const styles = stylex.create({
     flexWrap: "wrap",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     position: "relative",
     transitionProperty: "box-shadow, border-color",

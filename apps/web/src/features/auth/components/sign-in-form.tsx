@@ -3,7 +3,7 @@ import { LockPasswordIcon, Mail01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
 import { Form } from "@taiyomoe/ui/components/ui/form"
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -37,6 +37,9 @@ export const SignInForm = () => {
     disabled: auth.disabled,
   })
   const isSubmitting = form.formState.isSubmitting
+  // Before hydration the form has no submit handler: the browser would send it itself and put the
+  // password in the address. A disabled submit button also blocks submitting with Enter.
+  const hydrated = useHydrated()
   const isBusy = isSubmitting || auth.disabled
   const onSubmit = form.handleSubmit(async (values) => {
     const result = await auth.signIn(values)
@@ -108,7 +111,13 @@ export const SignInForm = () => {
             </Link>
           </div>
           <LastUsed active={lastUsed === "email"}>
-            <SunButton block type="submit" sx={sx.submit} loading={isSubmitting} disabled={isBusy}>
+            <SunButton
+              block
+              type="submit"
+              sx={sx.submit}
+              loading={isSubmitting}
+              disabled={isBusy || !hydrated}
+            >
               {m.auth_sign_in()}
             </SunButton>
           </LastUsed>

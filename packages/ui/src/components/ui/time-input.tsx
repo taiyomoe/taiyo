@@ -80,7 +80,7 @@ const styles = stylex.create({
     flexShrink: 0,
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     fontVariantNumeric: "tabular-nums",
     outlineColor: colors.ring,

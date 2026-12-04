@@ -120,7 +120,7 @@ const styles = stylex.create({
     fontFamily: "inherit",
     fontFeatureSettings: '"kern" 0, "calt" 0, "liga" 0',
     fontKerning: "none",
-    fontSize: { default: "1rem", [breakpoints.sm]: "0.875rem" },
+    fontSize: { default: "1rem", [breakpoints.smFine]: "0.875rem" },
     fontVariantLigatures: "none",
     fontWeight: 400,
     gridColumnEnd: 2,

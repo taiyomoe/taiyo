@@ -43,7 +43,7 @@ const styles = stylex.create({
     display: "flex",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     justifyContent: "space-between",
     opacity: {

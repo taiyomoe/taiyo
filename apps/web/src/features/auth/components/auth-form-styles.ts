@@ -18,14 +18,18 @@ export const authFormStyles = stylex.create({
     display: "flex",
     justifyContent: "space-between",
   },
+  // The padding widens the hit area under a finger; the margin gives the space back when the
+  // link is a flex item, and has no effect when it sits inline in a sentence.
   link: {
+    marginBlock: "-0.5rem",
+    paddingBlock: "0.5rem",
     color: scene.goldLight,
     fontWeight: 700,
     textDecorationLine: { default: "none", ":hover": "underline" },
   },
   textButton: {
-    padding: 0,
     borderStyle: "none",
+    paddingInline: 0,
     backgroundColor: "transparent",
     cursor: "pointer",
     fontFamily: "inherit",

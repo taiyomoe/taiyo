@@ -24,7 +24,7 @@ const styles = stylex.create({
     display: "inline-flex",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     outlineColor: `color-mix(in srgb, ${colors.ring} 24%, transparent)`,
     outlineOffset: 0,

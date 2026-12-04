@@ -9,9 +9,9 @@ import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
   lockup: {
-    gap: "0.75rem",
+    gap: { default: "0.5rem", [breakpoints.sm]: "0.75rem" },
     fontFamily: sceneFont.display,
-    fontSize: "23px",
+    fontSize: { default: "21px", [breakpoints.sm]: "23px" },
     fontWeight: 700,
     letterSpacing: "-0.02em",
   },
@@ -54,7 +54,10 @@ const styles = stylex.create({
     alignItems: "center",
     display: { default: "none", [breakpoints.sm]: "flex" },
   },
+  // Text links get a taller hit area than their line box, without moving the row.
   link: {
+    marginBlock: "-0.75rem",
+    paddingBlock: "0.75rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 72%, transparent)`,
       ":hover": scene.paper,
@@ -72,12 +75,22 @@ const styles = stylex.create({
     display: "flex",
   },
   signIn: {
+    marginBlock: "-0.75rem",
+    paddingBlock: "0.75rem",
     color: scene.paper,
     display: { default: "none", [breakpoints.sm]: "inline" },
     fontFamily: font.sans,
     fontSize: text.base,
     fontWeight: font.weightBold,
     textDecorationLine: "none",
+  },
+  // On a phone the lockup and the call to action share one row, so the button tightens up
+  // rather than running off the right edge; it stays 44px tall for the thumb.
+  cta: {
+    paddingInline: { default: "1rem", [breakpoints.sm]: "1.5rem" },
+    fontSize: { default: "0.875rem", [breakpoints.sm]: text.base },
+    whiteSpace: "nowrap",
+    minHeight: { default: "2.75rem", [breakpoints.sm]: "3rem" },
   },
 })
 
@@ -115,7 +128,7 @@ export const LandingNav = () => {
           <Link to="/auth/sign-in" {...stylex.props(styles.signIn)}>
             {m.auth_sign_in()}
           </Link>
-          <SunLink to="/auth/sign-up" size="md">
+          <SunLink to="/auth/sign-up" size="md" sx={styles.cta}>
             {m.landing_nav_start()}
           </SunLink>
         </div>

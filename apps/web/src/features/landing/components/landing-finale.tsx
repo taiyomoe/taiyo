@@ -5,6 +5,7 @@ import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { font, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { SunLink } from "@/components/buttons/sun-link"
+import { sunStyles } from "@/components/buttons/sun-styles"
 import { CoverWall } from "@/features/landing/components/cover-wall"
 import { Reveal } from "@/features/landing/components/reveal"
 import { m } from "@/paraglide/messages"
@@ -69,6 +70,7 @@ const styles = stylex.create({
     marginTop: "0.5rem",
   },
   signIn: {
+    paddingBlock: "0.75rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 66%, transparent)`,
       ":hover": `color-mix(in srgb, ${scene.paper} 86%, transparent)`,
@@ -92,7 +94,7 @@ export const LandingFinale = () => (
         <p sx={styles.body}>{m.landing_cta_body()}</p>
         <div sx={styles.actions}>
           <SunLink to="/auth/sign-up">
-            <HugeiconsIcon icon={Sun03Icon} size={20} />
+            <HugeiconsIcon icon={Sun03Icon} size={20} {...stylex.props(sunStyles.icon)} />
             {m.landing_cta_primary()}
           </SunLink>
           <Link to="/auth/sign-in" {...stylex.props(styles.signIn)}>
