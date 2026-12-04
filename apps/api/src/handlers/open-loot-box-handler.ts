@@ -11,13 +11,8 @@ import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import {
-  cosmeticRefSchema,
-  creditPoints,
-  grantCosmetic,
-  isImpersonating,
-  spendPoints,
-} from "../utils/shop"
+import { isImpersonating } from "../utils/session-freshness"
+import { cosmeticRefSchema, creditPoints, grantCosmetic, spendPoints } from "../utils/shop"
 
 const paramSchema = z.object({
   box: z
