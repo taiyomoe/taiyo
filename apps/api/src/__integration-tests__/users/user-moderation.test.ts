@@ -319,6 +319,37 @@ describe("GET /users", () => {
 
     expect(res.body).toMatchObject({ data: [{ id: banned.userId, banned: true }] })
   })
+
+  test("filters users who are not banned, counting a ban that ran out", async ({
+    app,
+    services,
+  }) => {
+    const admin = await signInAs(services, { role: "ADMIN" })
+    const active = await signInAs(services)
+    const banned = await signInAs(services)
+    const lapsed = await signInAs(services)
+    const listNotBanned = async (userId: string) => {
+      const search = userId.replace(/-/g, "").slice(0, 12)
+      const res = await api<ManagedUser[]>(app, `/users?banned=false&search=${search}`, {
+        headers: admin.headers,
+      })
+
+      return res.body
+    }
+
+    await ban(app, banned.userId, admin.headers)
+    await services.db
+      .updateTable("users")
+      .set({ banned: true, banExpires: new Date(Date.now() - 60_000) })
+      .where("id", "=", lapsed.userId)
+      .execute()
+
+    expect(await listNotBanned(active.userId)).toMatchObject({ data: [{ id: active.userId }] })
+    expect(await listNotBanned(lapsed.userId)).toMatchObject({
+      data: [{ id: lapsed.userId, banned: false }],
+    })
+    expect(await listNotBanned(banned.userId)).toMatchObject({ data: [] })
+  })
 })
 
 describe("GET /users/me/overview", () => {
