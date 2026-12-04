@@ -44,7 +44,7 @@ export const deleteMediaReviewHandler = new Hono().delete(
   withAuth(),
   rateLimit({ prefix: "review-media", windowMs: 60_000, limit: 10 }),
   withTransaction,
-  checkMedia(),
+  checkMedia({ lockForWrite: true }),
   async (c) => {
     const { db, user, media } = c.var
     const deleted = await deleteOwnReview(db, { userId: user.id, mediaId: media.id })

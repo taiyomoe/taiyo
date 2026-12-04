@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest"
 import { findAuditLogs } from "../helpers/audit"
 import { signInAs } from "../helpers/auth"
+import { mergeAwayWhileWaited } from "../helpers/merge-lock"
 import { api } from "../helpers/request"
 import { seedMedia } from "../helpers/seed"
 import { test } from "../setup"
@@ -262,5 +263,40 @@ describe("DELETE /medias/:id/rating with a review", () => {
     ])
 
     expect(review === undefined || rating !== undefined).toBe(true)
+  })
+
+  test("keeps one review when the first one is sent several times at once", async ({
+    app,
+    services,
+  }) => {
+    const { headers, userId } = await signInAs(services)
+
+    await rate(app, headers, 7)
+
+    const results = await Promise.all(Array.from({ length: 5 }, () => writeReview(app, headers)))
+    const reviews = await services.db
+      .selectFrom("mediaReviews")
+      .select("id")
+      .where("userId", "=", userId)
+      .where("deletedAt", "is", null)
+      .execute()
+
+    expect(results.map((res) => res.status)).toEqual([200, 200, 200, 200, 200])
+    expect(reviews).toHaveLength(1)
+  })
+
+  test("waits for a merge that removes the media, then returns MEDIA_NOT_FOUND", async ({
+    app,
+    services,
+  }) => {
+    const { headers, userId } = await signInAs(services)
+    const mediaId = await seedMedia(services, userId)
+
+    await rate(app, headers, 7, mediaId)
+
+    const finishMerge = await mergeAwayWhileWaited(services, mediaId)
+    const [res] = await Promise.all([writeReview(app, headers, {}, mediaId), finishMerge()])
+
+    expect(failure(res)).toEqual({ status: 404, code: "MEDIA_NOT_FOUND" })
   })
 })

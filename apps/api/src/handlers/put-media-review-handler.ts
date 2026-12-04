@@ -50,7 +50,7 @@ export const putMediaReviewHandler = new Hono().put(
   rateLimit({ prefix: "review-media", windowMs: 60_000, limit: 10 }),
   validateJson(bodySchema),
   withTransaction,
-  checkMedia({ refuseLocked: true }),
+  checkMedia({ refuseLocked: true, lockForWrite: true }),
   async (c) => {
     const { db, user, media } = c.var
     const { body, containsSpoilers } = c.var.json
@@ -64,7 +64,7 @@ export const putMediaReviewHandler = new Hono().put(
       .select("score")
       .where("userId", "=", user.id)
       .where("mediaId", "=", media.id)
-      .forShare()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 
     if (rating === undefined) {

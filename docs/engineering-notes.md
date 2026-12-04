@@ -298,12 +298,20 @@ in JavaScript, so concurrent ratings serialise on the row lock and never lose
 an update. CHECK constraints keep the totals coherent, and `scoreCounts` is an
 `integer[]` with index 0 counting 1s.
 
+Rating and review writes still take a `FOR KEY SHARE` lock on the media row
+(`checkMedia({ lockForWrite: true })`). Edits don't conflict with it, but a
+merge's `FOR UPDATE` does, so a write to the duplicate waits for the merge and
+then finds the media deleted, rather than landing on it after its ratings and
+reviews were moved, or deadlocking against `mergeRatings`.
+
 ### Reviews
 
 A review needs its author's rating, and the two are written by separate
 endpoints, so the invariant is held with row locks: `PUT /medias/{id}/review`
-reads the rating `FOR SHARE`, and `DELETE /medias/{id}/rating` reads it
-`FOR UPDATE` before looking for a review. A rating delete that finds a live
+reads the rating `FOR NO KEY UPDATE`, and `DELETE /medias/{id}/rating` reads it
+`FOR UPDATE` before looking for a review. The review write takes the stronger
+lock so two first submissions queue behind each other: with a shared lock both
+would find no review and the second insert would hit the unique index. A rating delete that finds a live
 review fails with `RATING_HAS_REVIEW` unless it is sent with `withReview=true`,
 which soft-deletes the review in the same transaction; the web app asks before
 sending it. A review whose rating is gone anyway (a merge, a race this misses)
