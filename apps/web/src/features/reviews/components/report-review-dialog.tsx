@@ -96,6 +96,7 @@ export function ReportReviewDialog({
           <Field>
             <FieldLabel>{m.comments_report_details()}</FieldLabel>
             <Textarea
+              dir="auto"
               maxLength={config.reviews.maxReportDetailsLength}
               onChange={(event) => {
                 setDetails(event.target.value)

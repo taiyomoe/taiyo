@@ -196,7 +196,11 @@ export function ReviewReportDialog({
                     {renderWithName(m.comment_reports_reported_by, report.reporter, { link: true })}
                     <TimeAgo date={report.createdAt} length="long" />
                   </span>
-                  {report.details === null ? null : <p sx={styles.details}>{report.details}</p>}
+                  {report.details === null ? null : (
+                    <p dir="auto" sx={styles.details}>
+                      {report.details}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
