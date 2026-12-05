@@ -5,6 +5,7 @@ import {
   SegmentedControlItem,
 } from "@taiyomoe/ui/components/ui/segmented-control"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
+import { themeRoot } from "@taiyomoe/ui/styles/themes"
 import { breakpoints, colors, containers, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { CatchBoundary, getRouteApi } from "@tanstack/react-router"
 import { Suspense } from "react"
@@ -20,7 +21,6 @@ import {
 } from "@/features/rankings/components/ranking-board"
 import { flame, metal } from "@/features/rankings/lib/podium.stylex"
 import { RANKING_CATEGORIES, RANKING_PERIODS } from "@/features/rankings/lib/rankings"
-import { darkThemeClassName } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
 
 const routeApi = getRouteApi("/rankings")
@@ -216,7 +216,7 @@ export function RankingsPage() {
   const { session } = routeApi.useRouteContext()
   const { category, period } = routeApi.useLoaderDeps()
   const { user } = session
-  const scene = stylex.props(styles.scene)
+  const scene = stylex.props(themeRoot(true), styles.scene)
 
   return (
     <AppShell overlayNavbar user={user}>
@@ -238,7 +238,7 @@ export function RankingsPage() {
           </div>
         </section>
         <div sx={[pageFrame.frame, styles.board]}>
-          <div className={`${darkThemeClassName} ${scene.className ?? ""}`} style={scene.style}>
+          <div {...scene}>
             <CatchBoundary
               errorComponent={RankingBoardError}
               getResetKey={() => `${category}:${period}`}

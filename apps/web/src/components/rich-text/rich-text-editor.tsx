@@ -5,6 +5,7 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { KbdHotkey } from "@taiyomoe/ui/components/ui/kbd"
 import { FieldPrimitive, mergeProps } from "@taiyomoe/ui/components/ui/textarea"
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@taiyomoe/ui/components/ui/tooltip"
+import { field } from "@taiyomoe/ui/styles/recipes"
 import { breakpoints, colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { type HotkeyChord, useHotkeys } from "@tanstack/react-hotkeys"
 import {
@@ -80,7 +81,6 @@ const styles = stylex.create({
     display: "flex",
   },
   field: {
-    borderColor: { default: colors.input, ":focus-within": colors.ring },
     borderStyle: "solid",
     borderWidth: 1,
     marginInline: "-1px",
@@ -95,21 +95,10 @@ const styles = stylex.create({
     color: colors.foreground,
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
-    outlineColor: `color-mix(in srgb, ${colors.ring} 24%, transparent)`,
-    outlineOffset: 0,
-    outlineStyle: { default: "none", ":focus-within": "solid" },
-    outlineWidth: 3,
     position: "relative",
     transitionProperty: "box-shadow, border-color",
     marginBottom: "-1px",
     minWidth: 0,
-  },
-  fieldInvalid: {
-    borderColor: {
-      default: `color-mix(in srgb, ${colors.destructive} 36%, transparent)`,
-      ":focus-within": `color-mix(in srgb, ${colors.destructive} 64%, transparent)`,
-    },
-    outlineColor: `color-mix(in srgb, ${colors.destructive} 16%, transparent)`,
   },
   surface: {
     margin: 0,
@@ -422,10 +411,9 @@ export function RichTextEditor({
       </div>
       <div
         sx={[
+          field.focus,
           styles.field,
-          props["aria-invalid"] !== undefined &&
-            props["aria-invalid"] !== false &&
-            styles.fieldInvalid,
+          props["aria-invalid"] !== undefined && props["aria-invalid"] !== false && field.invalid,
         ]}
       >
         <div aria-hidden sx={[styles.surface, styles.mirror]}>

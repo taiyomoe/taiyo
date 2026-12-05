@@ -2,15 +2,12 @@ import type * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
+import { field } from "../../styles/recipes"
 import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
   control: {
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -26,13 +23,6 @@ const styles = stylex.create({
       default: "1rem",
       [breakpoints.smFine]: "0.875rem",
     },
-    outlineColor: `color-mix(in srgb, ${colors.ring} 24%, transparent)`,
-    outlineOffset: 0,
-    outlineStyle: {
-      default: "none",
-      ":focus-within": "solid",
-    },
-    outlineWidth: 3,
     position: "relative",
     transitionProperty: "box-shadow, border-color",
     width: "100%",
@@ -50,13 +40,6 @@ const styles = stylex.create({
   },
   controlDisabled: {
     opacity: 0.64,
-  },
-  controlInvalid: {
-    borderColor: {
-      default: `color-mix(in srgb, ${colors.destructive} 36%, transparent)`,
-      ":focus-within": `color-mix(in srgb, ${colors.destructive} 64%, transparent)`,
-    },
-    outlineColor: `color-mix(in srgb, ${colors.destructive} 16%, transparent)`,
   },
   input: {
     WebkitTextFillColor: {
@@ -149,9 +132,10 @@ export function Input({
     props.type === "file" && styles.inputFile,
   )
   const controlProps = stylex.props(
+    !unstyled && field.focus,
     !unstyled && styles.control,
     !unstyled && props.disabled === true && styles.controlDisabled,
-    !unstyled && props["aria-invalid"] !== undefined && styles.controlInvalid,
+    !unstyled && props["aria-invalid"] !== undefined && field.invalid,
     sx,
   )
 

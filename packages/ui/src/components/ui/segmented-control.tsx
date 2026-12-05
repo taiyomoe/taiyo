@@ -50,6 +50,7 @@ const styles = stylex.create({
     width: rect.width,
   }),
   item: {
+    "--taiyo-icon-size": "1rem",
     borderColor: "transparent",
     borderRadius: radius.full,
     borderStyle: "solid",

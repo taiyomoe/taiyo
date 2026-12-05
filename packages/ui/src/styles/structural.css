@@ -1,35 +1,26 @@
 @layer structural {
+  /*
+   * A component sizes the icons a consumer puts in it by setting `--taiyo-icon-size` in its own
+   * StyleX styles, and the nearest ancestor that sets it wins. Where none does, both declarations
+   * are invalid and compute to `auto`, so the svg keeps the size its width and height attributes
+   * give it. An svg with a StyleX size of its own beats this layer either way.
+   */
+  svg {
+    height: var(--taiyo-icon-size);
+    width: var(--taiyo-icon-size);
+  }
+
+  [data-slot="autocomplete-start-addon"] > svg,
   [data-slot="button"] svg,
-  [data-slot="tabs-tab"] svg,
-  [data-slot="menu-item"] > svg {
-    margin-inline: -0.125rem;
-  }
-
-  [data-slot="badge"] svg {
-    height: 0.875rem;
-    width: 0.875rem;
-  }
-
-  [data-slot="segmented-control-item"] svg {
-    flex-shrink: 0;
-    height: 1rem;
-    pointer-events: none;
-    width: 1rem;
-  }
-
-  [data-slot="menu-checkbox-item"] svg,
-  [data-slot="menu-radio-item"] svg {
-    flex-shrink: 0;
-    pointer-events: none;
-  }
-
-  [data-slot="menu-checkbox-item"] svg,
-  [data-slot="menu-radio-item"] svg {
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
-  [data-slot="menu-sub-trigger"] > svg:not(:last-child) {
+  [data-slot="command-item"] svg,
+  [data-slot="drawer-menu-checkbox-item"] > svg,
+  [data-slot="drawer-menu-item"] > svg,
+  [data-slot="drawer-menu-radio-item"] > svg,
+  [data-slot="drawer-menu-trigger"] svg,
+  [data-slot="input-group-addon"] svg,
+  [data-slot="menu-item"] > svg,
+  [data-slot="menu-sub-trigger"] > svg:not(:last-child),
+  [data-slot="tabs-tab"] svg {
     margin-inline: -0.125rem;
   }
 
@@ -62,48 +53,11 @@
   }
 
   [data-slot="popover-popup"]:has([data-slot="calendar"]) {
-    border-radius: 1.225rem;
+    border-radius: var(--taiyo-radius-xl);
   }
 
   [data-slot="popover-viewport"]:has([data-slot="calendar"]) {
     padding: 0.5rem;
-  }
-
-  [data-slot="button"][data-size="xl"] svg,
-  [data-slot="button"][data-size="icon-xl"] svg {
-    height: 1.25rem;
-    width: 1.25rem;
-  }
-
-  [data-slot="button"][data-size="xs"] svg,
-  [data-slot="button"][data-size="icon-xs"] svg {
-    height: 1rem;
-    width: 1rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="badge"] svg {
-      height: 0.75rem;
-      width: 0.75rem;
-    }
-
-    [data-slot="menu-checkbox-item"] svg,
-    [data-slot="menu-radio-item"] svg {
-      height: 1rem;
-      width: 1rem;
-    }
-
-    [data-slot="button"][data-size="xl"] svg,
-    [data-slot="button"][data-size="icon-xl"] svg {
-      height: 1.125rem;
-      width: 1.125rem;
-    }
-
-    [data-slot="button"][data-size="xs"] svg,
-    [data-slot="button"][data-size="icon-xs"] svg {
-      height: 0.875rem;
-      width: 0.875rem;
-    }
   }
 
   [data-slot="frame-panel"] + [data-slot="frame-panel"] {
@@ -128,19 +82,19 @@
   }
 
   [data-slot="alert"][data-variant="default"] > svg {
-    color: var(--muted-foreground);
+    color: var(--taiyo-muted-foreground);
   }
   [data-slot="alert"][data-variant="error"] > svg {
-    color: var(--destructive);
+    color: var(--taiyo-destructive);
   }
   [data-slot="alert"][data-variant="info"] > svg {
-    color: var(--info);
+    color: var(--taiyo-info);
   }
   [data-slot="alert"][data-variant="success"] > svg {
-    color: var(--success);
+    color: var(--taiyo-success);
   }
   [data-slot="alert"][data-variant="warning"] > svg {
-    color: var(--warning);
+    color: var(--taiyo-warning);
   }
 
   [data-slot="alert"] > svg ~ [data-slot="alert-title"],
@@ -230,17 +184,7 @@
   [data-slot="group"] > [data-slot="separator"]:has(+ [data-slot="input-control"]:focus-within),
   [data-slot="group"] > [data-slot="separator"]:has(+ [data-slot="input-group"]:focus-within),
   [data-slot="group"] > [data-slot="separator"]:has(+ [data-slot="number-field"]:focus-within) {
-    background-color: var(--ring);
-  }
-
-  [data-slot="empty-media"] svg {
-    flex-shrink: 0;
-    pointer-events: none;
-  }
-
-  [data-slot="empty-media"][data-variant="icon"] svg {
-    height: 1.125rem;
-    width: 1.125rem;
+    background-color: var(--taiyo-ring);
   }
 
   [data-slot="empty-description"] > a {
@@ -249,7 +193,7 @@
   }
 
   [data-slot="empty-description"] > a:hover {
-    color: var(--primary);
+    color: var(--taiyo-primary);
   }
 
   [data-slot="empty-title"] + [data-slot="empty-description"] {
@@ -257,26 +201,26 @@
   }
 
   [data-variant="card"] [data-slot="table-body"] > tr:first-child > td:first-child {
-    border-start-start-radius: 1.225rem;
+    border-start-start-radius: var(--taiyo-radius-xl);
   }
   [data-variant="card"] [data-slot="table-body"] > tr:first-child > td:last-child {
-    border-start-end-radius: 1.225rem;
+    border-start-end-radius: var(--taiyo-radius-xl);
   }
   [data-variant="card"] [data-slot="table-body"] > tr:last-child > td:first-child {
-    border-end-start-radius: 1.225rem;
+    border-end-start-radius: var(--taiyo-radius-xl);
   }
   [data-variant="card"] [data-slot="table-body"] > tr:last-child > td:last-child {
-    border-end-end-radius: 1.225rem;
+    border-end-end-radius: var(--taiyo-radius-xl);
   }
   [data-variant="card"] [data-slot="table-body"] > tr:not(:first-child) > td {
     border-top-width: 0;
   }
   [data-variant="card"] [data-slot="table-body"] > tr[data-state="selected"] > td {
-    background-color: color-mix(in srgb, var(--card), var(--foreground) 4%);
+    background-color: color-mix(in srgb, var(--taiyo-card), var(--taiyo-foreground) 4%);
   }
 
   [data-slot="table-header"] tr {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--taiyo-border);
   }
 
   [data-slot="table-head"]:has([role="checkbox"]),
@@ -300,22 +244,6 @@
 
   [data-slot="table-footer"]:last-child > tr {
     border-bottom-width: 0;
-  }
-
-  [data-slot="number-field-decrement"] svg,
-  [data-slot="number-field-increment"] svg {
-    flex-shrink: 0;
-    height: 1.125rem;
-    pointer-events: none;
-    width: 1.125rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="number-field-decrement"] svg,
-    [data-slot="number-field-increment"] svg {
-      height: 1rem;
-      width: 1rem;
-    }
   }
 
   [data-slot="input-group"] > [data-slot="input-control"],
@@ -373,29 +301,20 @@
   }
 
   [data-slot="input-group"]:has(input[aria-invalid], textarea[aria-invalid]) {
-    border-color: color-mix(in srgb, var(--destructive) 36%, transparent);
-    outline-color: color-mix(in srgb, var(--destructive) 16%, transparent);
+    border-color: color-mix(in srgb, var(--taiyo-destructive) 36%, transparent);
+    outline-color: color-mix(in srgb, var(--taiyo-destructive) 16%, transparent);
   }
 
   [data-slot="input-group"]:has(input[aria-invalid], textarea[aria-invalid]):focus-within {
-    border-color: color-mix(in srgb, var(--destructive) 64%, transparent);
+    border-color: color-mix(in srgb, var(--taiyo-destructive) 64%, transparent);
   }
 
   [data-slot="input-group-addon"]:has(> button) {
     margin-inline: -0.5rem;
   }
 
-  [data-slot="input-group-addon"] svg {
-    margin-inline: -0.125rem;
-  }
-
-  [data-slot="input-group-addon"] svg {
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
   .calendar-today > *::after {
-    background-color: var(--primary);
+    background-color: var(--taiyo-primary);
     border-radius: 9999px;
     bottom: 0.25rem;
     content: "";
@@ -410,7 +329,7 @@
   }
 
   .calendar-today[data-selected]:not(.range-middle) > *::after {
-    background-color: var(--primary-foreground);
+    background-color: var(--taiyo-primary-foreground);
   }
 
   [data-slot="calendar"] .range-start > * {
@@ -426,27 +345,11 @@
   }
 
   .calendar-today[data-disabled] > *::after {
-    background-color: color-mix(in srgb, var(--foreground) 30%, transparent);
+    background-color: color-mix(in srgb, var(--taiyo-foreground) 30%, transparent);
   }
 
   [data-slot="calendar"] .rdp-dropdowns span {
     font-weight: 500;
-  }
-
-  [data-slot="autocomplete-start-addon"] > svg {
-    margin-inline: -0.125rem;
-  }
-
-  [data-slot="autocomplete-start-addon"] > svg {
-    height: 0.875rem;
-    width: 0.875rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="autocomplete-start-addon"] > svg {
-      height: 0.75rem;
-      width: 0.75rem;
-    }
   }
 
   [role="group"] + [data-slot="autocomplete-group"] {
@@ -458,32 +361,13 @@
   }
 
   [data-slot="command-panel"]:not(:has(+ [data-slot="command-footer"])) {
-    border-end-end-radius: 1.575rem;
-    border-end-start-radius: 1.575rem;
-    clip-path: inset(0 1px 1px 1px round 0 0 calc(1.575rem - 1px) calc(1.575rem - 1px));
+    border-end-end-radius: var(--taiyo-radius-xxl);
+    border-end-start-radius: var(--taiyo-radius-xxl);
+    clip-path: inset(
+      0 1px 1px 1px round 0 0 calc(var(--taiyo-radius-xxl) - 1px)
+        calc(var(--taiyo-radius-xxl) - 1px)
+    );
     margin-bottom: -1px;
-  }
-
-  [data-slot="command-item"] svg {
-    flex-shrink: 0;
-    margin-inline: -0.125rem;
-    pointer-events: none;
-  }
-
-  [data-slot="command-item"] svg {
-    opacity: 0.8;
-  }
-
-  [data-slot="command-item"] svg {
-    height: 1rem;
-    width: 1rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="command-item"] svg {
-      height: 0.875rem;
-      width: 0.875rem;
-    }
   }
 
   [data-slot="command-panel"] [data-slot="scroll-area-scrollbar"] {
@@ -493,19 +377,6 @@
   [data-slot="combobox-start-addon"] > svg {
     margin-left: -0.125rem;
     margin-right: -0.375rem;
-    pointer-events: none;
-  }
-
-  [data-slot="combobox-start-addon"] > svg {
-    height: 0.875rem;
-    width: 0.875rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="combobox-start-addon"] > svg {
-      height: 0.75rem;
-      width: 0.75rem;
-    }
   }
 
   [role="group"] + [data-slot="combobox-group"] {
@@ -526,8 +397,8 @@
   }
 
   [data-slot="combobox-chips"]:has(input[aria-invalid]) {
-    border-color: color-mix(in srgb, var(--destructive) 36%, transparent);
-    outline-color: color-mix(in srgb, var(--destructive) 16%, transparent);
+    border-color: color-mix(in srgb, var(--taiyo-destructive) 36%, transparent);
+    outline-color: color-mix(in srgb, var(--taiyo-destructive) 16%, transparent);
   }
 
   [data-slot="drawer-popup"]:has([data-slot="drawer-bar"])[data-position="bottom"] {
@@ -562,20 +433,20 @@
   }
 
   [data-position="top"] [data-slot="drawer-footer"] {
-    border-end-end-radius: calc(1.575rem - 1px);
-    border-end-start-radius: calc(1.575rem - 1px);
+    border-end-end-radius: calc(var(--taiyo-radius-xxl) - 1px);
+    border-end-start-radius: calc(var(--taiyo-radius-xxl) - 1px);
   }
   [data-position="left"] [data-slot="drawer-footer"] {
-    border-end-end-radius: calc(1.575rem - 1px);
+    border-end-end-radius: calc(var(--taiyo-radius-xxl) - 1px);
   }
   [data-position="right"] [data-slot="drawer-footer"] {
-    border-end-start-radius: calc(1.575rem - 1px);
+    border-end-start-radius: calc(var(--taiyo-radius-xxl) - 1px);
   }
 
   @media (width >= 40rem) {
     [data-variant="inset"][data-slot="drawer-popup"] [data-slot="drawer-footer"] {
-      border-end-end-radius: calc(1.575rem - 1px);
-      border-end-start-radius: calc(1.575rem - 1px);
+      border-end-end-radius: calc(var(--taiyo-radius-xxl) - 1px);
+      border-end-start-radius: calc(var(--taiyo-radius-xxl) - 1px);
     }
   }
 
@@ -587,146 +458,58 @@
   }
 
   [data-slot="sidebar-menu-sub-button"] > svg {
-    color: var(--sidebar-accent-foreground);
-  }
-
-  @media (width >= 48rem) {
+    color: var(--taiyo-sidebar-accent-foreground);
   }
 
   [data-mobile="true"][data-slot="sidebar"] > button {
     display: none;
   }
 
-  [data-slot="kbd"] svg,
-  [data-slot="kbd-group"] svg {
-    height: 0.875rem;
-    width: 0.875rem;
-  }
-
+  [data-slot="badge"] svg,
   [data-slot="button"] svg,
-  [data-slot="toggle"] svg,
-  [data-slot="tabs-tab"] svg,
-  [data-slot="select-trigger"] svg,
-  [data-slot="select-button"] svg,
-  [data-slot="menu-item"] > svg,
-  [data-slot="menu-sub-trigger"] svg,
-  [data-slot="pagination-link"] svg,
-  [data-slot="sidebar-trigger"] svg,
-  [data-slot="toolbar-button"] svg,
-  [data-slot="toolbar-link"] svg,
   [data-slot="collapsible-trigger"] svg,
-  [data-slot="badge"] svg {
-    flex-shrink: 0;
-    pointer-events: none;
-  }
-
-  [data-slot="button"] svg,
-  [data-slot="toggle"] svg,
-  [data-slot="select-trigger"] svg,
-  [data-slot="select-button"] svg,
-  [data-slot="menu-item"] > svg,
-  [data-slot="badge"] svg {
-    opacity: 0.8;
-  }
-
-  [data-slot="button"] svg,
-  [data-slot="toggle"] svg,
-  [data-slot="tabs-tab"] svg,
-  [data-slot="select-trigger"] svg,
-  [data-slot="select-button"] svg,
-  [data-slot="menu-item"] > svg,
-  [data-slot="menu-sub-trigger"] svg,
-  [data-slot="pagination-link"] svg,
-  [data-slot="sidebar-trigger"] svg,
-  [data-slot="toolbar-button"] svg,
-  [data-slot="toolbar-link"] svg,
-  [data-slot="collapsible-trigger"] svg {
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="button"] svg,
-    [data-slot="toggle"] svg,
-    [data-slot="tabs-tab"] svg,
-    [data-slot="select-trigger"] svg,
-    [data-slot="select-button"] svg,
-    [data-slot="menu-item"] > svg,
-    [data-slot="menu-sub-trigger"] svg {
-      height: 1rem;
-      width: 1rem;
-    }
-
-    [data-slot="badge"] svg {
-      height: 0.75rem;
-      width: 0.75rem;
-    }
-
-    [data-slot="menu-checkbox-item"] svg,
-    [data-slot="menu-radio-item"] svg {
-      height: 1rem;
-      width: 1rem;
-    }
-
-    [data-slot="button"][data-size="xl"] svg,
-    [data-slot="button"][data-size="icon-xl"] svg {
-      height: 1.125rem;
-      width: 1.125rem;
-    }
-
-    [data-slot="button"][data-size="xs"] svg,
-    [data-slot="button"][data-size="icon-xs"] svg {
-      height: 0.875rem;
-      width: 0.875rem;
-    }
-  }
-
+  [data-slot="combobox-start-addon"] > svg,
+  [data-slot="command-item"] svg,
+  [data-slot="drawer-menu-checkbox-item"] > svg,
   [data-slot="drawer-menu-item"] > svg,
+  [data-slot="drawer-menu-radio-item"] > svg,
   [data-slot="drawer-menu-trigger"] svg,
-  [data-slot="drawer-menu-checkbox-item"] > svg,
-  [data-slot="drawer-menu-radio-item"] > svg {
+  [data-slot="empty-media"] svg,
+  [data-slot="menu-checkbox-item"] svg,
+  [data-slot="menu-item"] > svg,
+  [data-slot="menu-radio-item"] svg,
+  [data-slot="menu-sub-trigger"] svg,
+  [data-slot="number-field-decrement"] svg,
+  [data-slot="number-field-increment"] svg,
+  [data-slot="pagination-link"] svg,
+  [data-slot="segmented-control-item"] svg,
+  [data-slot="select-button"] svg,
+  [data-slot="select-trigger"] svg,
+  [data-slot="sidebar-group-action"] > svg,
+  [data-slot="sidebar-group-label"] > svg,
+  [data-slot="sidebar-menu-action"] > svg,
+  [data-slot="sidebar-menu-button"] > svg,
+  [data-slot="sidebar-menu-sub-button"] > svg,
+  [data-slot="sidebar-trigger"] svg,
+  [data-slot="tabs-tab"] svg,
+  [data-slot="toggle"] svg,
+  [data-slot="toolbar-button"] svg,
+  [data-slot="toolbar-link"] svg {
     flex-shrink: 0;
-    margin-inline: -0.125rem;
     pointer-events: none;
   }
 
-  [data-slot="drawer-menu-item"] > svg,
+  [data-slot="badge"] svg,
+  [data-slot="button"] svg,
+  [data-slot="command-item"] svg,
   [data-slot="drawer-menu-checkbox-item"] > svg,
-  [data-slot="drawer-menu-radio-item"] > svg {
+  [data-slot="drawer-menu-item"] > svg,
+  [data-slot="drawer-menu-radio-item"] > svg,
+  [data-slot="menu-item"] > svg,
+  [data-slot="select-button"] svg,
+  [data-slot="select-trigger"] svg,
+  [data-slot="toggle"] svg {
     opacity: 0.8;
-  }
-
-  [data-slot="drawer-menu-item"] > svg,
-  [data-slot="drawer-menu-checkbox-item"] > svg,
-  [data-slot="drawer-menu-radio-item"] > svg {
-    height: 1.125rem;
-    width: 1.125rem;
-  }
-
-  @media (width >= 40rem) {
-    [data-slot="drawer-menu-item"] > svg,
-    [data-slot="drawer-menu-checkbox-item"] > svg,
-    [data-slot="drawer-menu-radio-item"] > svg {
-      height: 1rem;
-      width: 1rem;
-    }
-  }
-
-  [data-slot="sidebar-menu-button"] > svg,
-  [data-slot="sidebar-menu-sub-button"] > svg,
-  [data-slot="sidebar-group-label"] > svg,
-  [data-slot="sidebar-group-action"] > svg,
-  [data-slot="sidebar-menu-action"] > svg {
-    flex-shrink: 0;
-  }
-
-  [data-slot="sidebar-menu-button"] > svg,
-  [data-slot="sidebar-menu-sub-button"] > svg,
-  [data-slot="sidebar-group-label"] > svg,
-  [data-slot="sidebar-group-action"] > svg,
-  [data-slot="sidebar-menu-action"] > svg {
-    height: 1rem;
-    width: 1rem;
   }
 
   [data-slot="sidebar-menu-item"]:has([data-slot="sidebar-menu-action"])
@@ -753,7 +536,7 @@
   [data-slot="sidebar-menu-button"]:hover ~ [data-slot="sidebar-menu-badge"],
   [data-slot="sidebar-menu-button"][data-active="true"] ~ [data-slot="sidebar-menu-action"],
   [data-slot="sidebar-menu-button"][data-active="true"] ~ [data-slot="sidebar-menu-badge"] {
-    color: var(--sidebar-accent-foreground);
+    color: var(--taiyo-sidebar-accent-foreground);
   }
 
   @media (width >= 48rem) {
