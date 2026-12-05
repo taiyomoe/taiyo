@@ -34,7 +34,7 @@ export const buildMediaForm = (
   }
 
   for (const [language, text] of Object.entries(draft.synopsis)) {
-    if (text !== undefined && text.trim() !== "") {
+    if (text.trim() !== "") {
       append(`synopsis.${language}`, text.trim())
     }
   }
@@ -61,7 +61,7 @@ export const buildMediaForm = (
   }
 
   for (const [provider, value] of Object.entries(draft.links)) {
-    if (value !== undefined && value !== "") {
+    if (value !== "") {
       append(`links.${provider}`, value)
     }
   }

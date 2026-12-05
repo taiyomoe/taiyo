@@ -61,13 +61,11 @@ export const toDraft = (view: MediaEditView) =>
 const cleanSynopsis = (synopsis: MediaEditDraft["synopsis"]) =>
   Object.fromEntries(
     Object.entries(synopsis).flatMap(([language, text]) =>
-      text === undefined || text.trim() === "" ? [] : [[language, text.trim()]],
+      text.trim() === "" ? [] : [[language, text.trim()]],
     ),
   )
 const cleanLinks = (links: MediaEditDraft["links"]) =>
-  Object.fromEntries(
-    Object.entries(links).filter(([, value]) => value !== undefined && value !== ""),
-  )
+  Object.fromEntries(Object.entries(links).filter(([, value]) => value !== ""))
 
 export const toChanges = (draft: MediaEditDraft, fields: readonly MediaEditField[]) => {
   const has = (field: MediaEditField) => fields.includes(field)
