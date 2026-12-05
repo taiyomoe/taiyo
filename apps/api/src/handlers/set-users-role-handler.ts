@@ -8,11 +8,10 @@ import { authorizeUser } from "../middlewares/authorize-user-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { setUsersRole } from "../user-account"
 import { bulkIdsSchema, bulkResultSchema, partitionFound, skippedSchema } from "../utils/bulk"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { setUsersRole } from "../utils/user-role"
 
 const setUsersRoleSchema = z.object({
   userIds: bulkIdsSchema("users", [
@@ -58,7 +57,7 @@ export const setUsersRoleHandler = new Hono().patch(
   validateJson(setUsersRoleSchema),
   withTransaction,
   async (c) => {
-    const { auth, can, db, user } = c.var
+    const { can, db, user } = c.var
     const { userIds, role } = c.var.json
     const rows = await db
       .selectFrom("users")
@@ -77,12 +76,8 @@ export const setUsersRoleHandler = new Hono().patch(
     const allowed = found.filter((row) => getSkipReason(row.id) === null)
     const done = allowed.map((row) => row.id)
 
-    await setUsersRole(db, done, role)
+    await setUsersRole(c.var, done, role)
 
-    // Better Auth serves its own routes (admin plugin included) from the user cached in each session.
-    c.var.afterCommit(async () => {
-      await Promise.all(done.map((id) => refreshUserSessions(auth, id)))
-    })
     c.var.audit.set({
       changes: {
         before: { roles: Object.fromEntries(allowed.map((row) => [row.id, row.role])) },

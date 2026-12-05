@@ -7,9 +7,9 @@ import { audited } from "../middlewares/audited-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { equipCosmetics } from "../user-account"
 import { bulkIdsSchema, bulkResultSchema, partitionFound, skippedSchema } from "../utils/bulk"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
 const grantUsersCosmeticSchema = z
@@ -72,7 +72,7 @@ export const grantUsersCosmeticHandler = new Hono().post(
   validateJson(grantUsersCosmeticSchema),
   withTransaction,
   async (c) => {
-    const { auth, db } = c.var
+    const { db } = c.var
     const { userIds, kind, key, equip } = c.var.json
     const rows = await db
       .selectFrom("users")
@@ -91,24 +91,8 @@ export const grantUsersCosmeticHandler = new Hono().post(
         .execute()
     }
 
-    if (equip && done.length > 0) {
-      if (kind === "TITLE") {
-        await db
-          .insertInto("userProfiles")
-          .values(done.map((userId) => ({ userId, title: key })))
-          .onConflict((oc) => oc.column("userId").doUpdateSet({ title: key }))
-          .execute()
-      } else {
-        await db
-          .updateTable("users")
-          .set(kind === "NAME_EFFECT" ? { nameEffect: key } : { avatarBorder: key })
-          .where("id", "in", done)
-          .execute()
-
-        c.var.afterCommit(async () => {
-          await Promise.all(done.map((id) => refreshUserSessions(auth, id)))
-        })
-      }
+    if (equip) {
+      await equipCosmetics(c.var, done, { [kind]: key })
     }
 
     c.var.audit.set({ changes: { after: { userIds: done, kind, key, equip } } })

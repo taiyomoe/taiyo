@@ -1,6 +1,5 @@
 import { userAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { sql } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -8,10 +7,9 @@ import { audited } from "../middlewares/audited-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { renameUser } from "../user-account"
 import { auditChanges } from "../utils/audit"
-import { isUniqueViolation } from "../utils/database-errors"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope, displayNameSchema } from "../utils/schemas"
 
 const bodySchema = z.object({
@@ -57,7 +55,7 @@ export const updateMyAccountHandler = new Hono().patch(
   validateJson(bodySchema),
   withTransaction,
   async (c) => {
-    const { auth, db, user } = c.var
+    const { db, user } = c.var
     const { username, displayName } = c.var.json
     const before = await db
       .selectFrom("users")
@@ -65,66 +63,19 @@ export const updateMyAccountHandler = new Hono().patch(
       .where("id", "=", user.id)
       .forUpdate()
       .executeTakeFirstOrThrow()
-    const patch = {
-      ...(username === undefined ? {} : { username: username.toLowerCase() }),
-      ...(displayName === undefined ? {} : { displayUsername: displayName, name: displayName }),
-    }
 
-    if (Object.keys(patch).length === 0) {
+    if (username === undefined && displayName === undefined) {
       return c.ok(before)
     }
 
-    if (patch.username !== undefined && patch.username !== before.username) {
-      const taken = await db
-        .selectFrom("users")
-        .select("id")
-        .where("username", "=", patch.username)
-        .where("id", "!=", user.id)
-        .executeTakeFirst()
+    const renamed = await renameUser(c.var, user.id, { username, displayName })
 
-      if (taken !== undefined) {
-        return c.fail("USERNAME_TAKEN")
-      }
+    if (!renamed.ok) {
+      return c.fail(renamed.error)
     }
 
-    if (patch.displayUsername !== undefined) {
-      const taken = await db
-        .selectFrom("users")
-        .select("id")
-        .where(sql`lower(${sql.ref("displayUsername")})`, "=", patch.displayUsername.toLowerCase())
-        .where("id", "!=", user.id)
-        .executeTakeFirst()
+    c.var.audit.set({ changes: auditChanges(before, renamed.user) })
 
-      if (taken !== undefined) {
-        return c.fail("DISPLAY_NAME_TAKEN")
-      }
-    }
-
-    c.var.audit.set({ changes: auditChanges(before, patch) })
-
-    let updated: typeof before
-
-    try {
-      updated = await db
-        .updateTable("users")
-        .set(patch)
-        .where("id", "=", user.id)
-        .returning(["username", "displayUsername", "name"])
-        .executeTakeFirstOrThrow()
-    } catch (err) {
-      if (isUniqueViolation(err, "users_username_key")) {
-        return c.fail("USERNAME_TAKEN")
-      }
-
-      if (isUniqueViolation(err, "users_displayUsername_lower_key")) {
-        return c.fail("DISPLAY_NAME_TAKEN")
-      }
-
-      throw err
-    }
-
-    c.var.afterCommit(() => refreshUserSessions(auth, user.id))
-
-    return c.ok(updated)
+    return c.ok(renamed.user)
   },
 )
