@@ -1,5 +1,4 @@
-import type { DB, Kysely } from "@taiyomoe/db"
-import { config } from "@taiyomoe/config"
+import { type DB, type Kysely, userSettingsSchema } from "@taiyomoe/db"
 
 /** The content ratings of the user's settings, or the default setting when signed out. */
 export const getUserContentRatings = async (db: Kysely<DB>, userId: string | null) => {
@@ -7,8 +6,6 @@ export const getUserContentRatings = async (db: Kysely<DB>, userId: string | nul
     userId === null
       ? undefined
       : await db.selectFrom("users").select("settings").where("id", "=", userId).executeTakeFirst()
-  const saved = row?.settings.contentRating
 
-  // An empty setting would turn into an `in: []` filter, which the search skips.
-  return saved && saved.length > 0 ? saved : [...config.settings.contentRating]
+  return userSettingsSchema.parse(row?.settings ?? {}).contentRating
 }

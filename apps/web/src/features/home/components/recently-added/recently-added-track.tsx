@@ -48,7 +48,7 @@ const styles = stylex.create({
 })
 
 export function RecentlyAddedTrack({ viewportRef }: { viewportRef: EmblaRootNodeRefType }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(
     recentlyAddedQueryOptions(contentRatings, 1, RECENTLY_ADDED_COUNT),
   )

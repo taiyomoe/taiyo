@@ -1,82 +1,13 @@
 import type { DB, Kysely } from "@taiyomoe/db"
-import {
-  adminAudit,
-  anonymousActor,
-  type AuditActionEntry,
-  authAudit,
-  userActor,
-  userAudit,
-} from "@taiyomoe/audit"
+import { anonymousActor, authAudit, userActor } from "@taiyomoe/audit"
+import { AUTH_BASE_PATH, authEndpoints } from "@taiyomoe/auth/server"
 import { createMiddleware } from "hono/factory"
 import { z } from "zod"
 import { auditChanges, resolveAuditOutcome } from "../utils/audit"
 
-const AUTH_BASE_PATH = "/api/auth"
+// Better Auth does not tell a provider callback that created the user from one that signed an
+// existing user in: a user created around the time the request started counts as a social sign-up.
 const NEW_USER_TOLERANCE_MS = 1000
-const auditedAuthPaths: Record<string, AuditActionEntry> = {
-  "/sign-up/email": authAudit.SIGN_UP,
-  "/sign-in/email": authAudit.SIGN_IN,
-  "/sign-in/username": authAudit.SIGN_IN,
-  "/sign-in/social": authAudit.SOCIAL_SIGN_IN_START,
-  "/sign-in/magic-link": authAudit.MAGIC_LINK_REQUEST,
-  "/magic-link/verify": authAudit.SIGN_IN,
-  "/callback/:id": authAudit.SIGN_IN,
-  "/sign-out": authAudit.SIGN_OUT,
-  "/verify-email": authAudit.EMAIL_VERIFY,
-  "/send-verification-email": authAudit.VERIFICATION_EMAIL_SEND,
-  "/request-password-reset": authAudit.PASSWORD_RESET_REQUEST,
-  "/reset-password": authAudit.PASSWORD_RESET,
-  "/change-password": authAudit.PASSWORD_CHANGE,
-  "/verify-password": authAudit.PASSWORD_VERIFY,
-  "/change-email": authAudit.EMAIL_CHANGE,
-  "/update-session": authAudit.SESSION_UPDATE,
-  "/revoke-session": authAudit.SESSION_REVOKE,
-  "/revoke-sessions": authAudit.SESSIONS_REVOKE,
-  "/revoke-other-sessions": authAudit.OTHER_SESSIONS_REVOKE,
-  "/link-social": authAudit.ACCOUNT_LINK,
-  "/unlink-account": authAudit.ACCOUNT_UNLINK,
-  "/two-factor/enable": authAudit.TWO_FACTOR_ENABLE,
-  "/two-factor/disable": authAudit.TWO_FACTOR_DISABLE,
-  "/two-factor/verify-totp": authAudit.TWO_FACTOR_VERIFY,
-  "/two-factor/verify-backup-code": authAudit.TWO_FACTOR_VERIFY,
-  "/two-factor/generate-backup-codes": authAudit.BACKUP_CODES_GENERATE,
-  "/refresh-token": authAudit.TOKEN_REFRESH,
-  "/get-access-token": authAudit.ACCESS_TOKEN_READ,
-  "/update-user": userAudit.PROFILE_UPDATE,
-  "/delete-user": userAudit.DELETE,
-  "/delete-user/callback": userAudit.DELETE,
-  "/admin/create-user": adminAudit.USER_CREATE,
-  "/admin/update-user": adminAudit.USER_UPDATE,
-  "/admin/remove-user": adminAudit.USER_REMOVE,
-  "/admin/set-role": adminAudit.ROLE_SET,
-  "/admin/ban-user": adminAudit.USER_BAN,
-  "/admin/unban-user": adminAudit.USER_UNBAN,
-  "/admin/impersonate-user": adminAudit.USER_IMPERSONATE,
-  "/admin/stop-impersonating": adminAudit.IMPERSONATION_STOP,
-  "/admin/revoke-user-session": adminAudit.USER_SESSION_REVOKE,
-  "/admin/revoke-user-sessions": adminAudit.USER_SESSIONS_REVOKE,
-  "/admin/set-user-password": adminAudit.USER_PASSWORD_SET,
-  "/admin/list-users": adminAudit.USER_LIST,
-  "/admin/get-user": adminAudit.USER_GET,
-  "/admin/list-user-sessions": adminAudit.USER_SESSIONS_LIST,
-}
-const signInMethods: Record<string, string> = {
-  "/sign-up/email": "email",
-  "/sign-in/email": "email",
-  "/sign-in/username": "username",
-  "/magic-link/verify": "magic-link",
-}
-const responseUserPaths = new Set(["/sign-up/email", "/sign-in/email", "/sign-in/username"])
-const snapshotPaths = new Set([
-  "/update-user",
-  "/change-email",
-  "/verify-email",
-  "/admin/update-user",
-  "/admin/set-role",
-  "/admin/ban-user",
-  "/admin/unban-user",
-])
-const selfTargetedAdminPaths = new Set(["/admin/list-users", "/admin/stop-impersonating"])
 const requestBodySchema = z
   .object({
     userId: z.string().optional(),
@@ -154,20 +85,20 @@ const findUserIdByIdentifier = async (
 
 export const auditAuthRequest = createMiddleware(async (c, next) => {
   const path = toAuthPath(c.req.path)
-  const entry = auditedAuthPaths[path]
+  const endpoint = authEndpoints[path]
 
-  if (entry === undefined) {
+  if (endpoint === undefined) {
     return next()
   }
 
   const { auth, db, log } = c.var
   const startedAt = Date.now()
   const body = requestBodySchema.parse(await readJson(c.req.raw))
-  const isAdminPath = path.startsWith("/admin/") && !selfTargetedAdminPaths.has(path)
   const session = await auth.api.getSession({ headers: c.req.raw.headers })
-  const requestedUserId = isAdminPath ? (body.userId ?? c.req.query("id")) : session?.user.id
+  const requestedUserId =
+    endpoint.target === undefined ? session?.user.id : (body.userId ?? c.req.query("id"))
   const userBefore =
-    snapshotPaths.has(path) && requestedUserId !== undefined
+    endpoint.snapshot === true && requestedUserId !== undefined
       ? await getUserSnapshot(db, requestedUserId)
       : undefined
 
@@ -176,12 +107,10 @@ export const auditAuthRequest = createMiddleware(async (c, next) => {
   const redirectError = readRedirectError(c.res)
   const outcome = redirectError === undefined ? resolveAuditOutcome(c.res.status) : "failure"
   const response = responseBodySchema.parse(
-    outcome === "success" && !responseUserPaths.has(path) && path !== "/admin/create-user"
-      ? {}
-      : await readJson(c.res),
+    outcome === "success" && endpoint.returnsUser !== true ? {} : await readJson(c.res),
   )
   const responseUserId = response.user?.id
-  const createdUserId = path === "/admin/create-user" ? responseUserId : undefined
+  const createdUserId = endpoint.target === "created" ? responseUserId : undefined
   let signedInUserId = session === null && outcome === "success" ? responseUserId : undefined
 
   if (session === null && outcome === "success" && signedInUserId === undefined) {
@@ -200,7 +129,7 @@ export const auditAuthRequest = createMiddleware(async (c, next) => {
   const actor = session?.user ?? signedInUser
   const targetId =
     createdUserId ??
-    (isAdminPath ? requestedUserId : actor?.id) ??
+    (endpoint.target === undefined ? actor?.id : requestedUserId) ??
     (await findUserIdByIdentifier(db, body))
   const isNewSocialUser =
     path === "/callback/:id" &&
@@ -215,10 +144,10 @@ export const auditAuthRequest = createMiddleware(async (c, next) => {
       ? auditChanges(userBefore, userAfter)
       : undefined
   const method =
-    signInMethods[path] ?? (path === "/callback/:id" ? c.req.path.split("/").at(-1) : body.provider)
+    endpoint.method ?? (path === "/callback/:id" ? c.req.path.split("/").at(-1) : body.provider)
   const reason =
     outcome === "success" ? undefined : (redirectError ?? response.code ?? response.message)
-  const action = isNewSocialUser ? authAudit.SIGN_UP : entry
+  const action = isNewSocialUser ? authAudit.SIGN_UP : endpoint.audit
 
   log.audit({
     action: action.action,

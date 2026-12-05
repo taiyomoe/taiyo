@@ -1,5 +1,4 @@
-import { config } from "@taiyomoe/config"
-import { sql } from "@taiyomoe/db"
+import { userSettingSql } from "@taiyomoe/db"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -45,7 +44,7 @@ export const listFollowersHandler = new Hono().get(
       .$if(viewer?.id !== targetUser.id, (qb) =>
         qb.where((eb) =>
           eb.or([
-            sql<boolean>`coalesce((${sql.ref("users.settings")} ->> 'showFollowing')::boolean, ${config.settings.showFollowing})`,
+            userSettingSql("showFollowing", "users"),
             eb("users.id", "=", viewer?.id ?? null),
           ]),
         ),

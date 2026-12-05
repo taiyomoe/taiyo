@@ -11,7 +11,7 @@ import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { renameUser } from "../user-account"
 import { auditChanges } from "../utils/audit"
-import { notifyModeration } from "../utils/notifications/moderation"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import {
   apiSuccessEnvelope,
@@ -132,7 +132,7 @@ export const updateUserProfileHandler = new Hono().patch(
             .executeTakeFirstOrThrow()
 
     if (fields.length > 0) {
-      await notifyModeration(c.var, [
+      await notify(c.var, [
         { type: "PROFILE_MODERATED", userId: targetUser.id, payload: { fields } },
       ])
     }

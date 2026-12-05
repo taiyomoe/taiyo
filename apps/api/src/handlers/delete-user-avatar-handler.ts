@@ -10,7 +10,7 @@ import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { updateUser } from "../user-account"
 import { auditChanges } from "../utils/audit"
-import { notifyModeration } from "../utils/notifications/moderation"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 import { getOwnedAvatarKey } from "./update-my-avatar-handler"
@@ -69,7 +69,7 @@ export const deleteUserAvatarHandler = new Hono().delete(
     }
 
     if (targetUser.image !== null) {
-      await notifyModeration(c.var, [
+      await notify(c.var, [
         { type: "PROFILE_MODERATED", userId: targetUser.id, payload: { fields: ["avatar"] } },
       ])
     }

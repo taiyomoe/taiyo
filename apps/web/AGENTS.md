@@ -86,7 +86,8 @@ The client-side ones are validated in `src/env/client.ts` (`@t3-oss/env-core`,
 | `UMAMI_INTERNAL_URL`      | server (optional)           | Umami, which `/u/*` relays the tracker to; 404 if unset.      |
 
 Every key is registered in root `turbo.json` `globalEnv`; add new ones there too,
-or Turbo's cache will not notice them. If you later add server functions that need
+or Turbo's cache will not notice them (`tooling/scripts/src/__tests__/turbo-env.test.ts`
+fails on any `VITE_` key it is missing). If you later add server functions that need
 secrets, follow the `apps/api` pattern (`dotenv -e ../../.env --` via a `with-env`
 script) rather than reading `process.env` directly.
 
@@ -143,9 +144,10 @@ and configure the Nitro preset. Default `vite build` + `vite preview` works loca
 The app reads `apps/api` through **Hono RPC**, not `fetch` and not an
 OpenAPI-generated client.
 
-- **The client** is `src/lib/api.ts`: `hc<AppType>(env.VITE_API_URL, { init: {
-  credentials: "include" } })`, where `AppType` comes from
-  `@taiyomoe/api/app`. `@taiyomoe/api` is a **devDependency** and must only ever
+- **The client** is `api` in `src/lib/api.ts`, built by `createApiClient` on
+  `hc<AppType>`, where `AppType` comes from `@taiyomoe/api/app`. On the server it
+  calls `API_INTERNAL_URL` and forwards the visitor's `cf-connecting-ip` (and
+  cookie, unless built with `withSession: false`). `@taiyomoe/api` is a **devDependency** and must only ever
   be reached with `import type` — importing it as a value would pull a module
   containing a live `serve()` call into the client graph.
 - **Every response is an envelope.** Success is `{ success: true, data, timestamp,
@@ -305,9 +307,10 @@ non-suspending `useQuery` with its own inline skeleton.
   import `@takumi-rs/helpers/jsx`: its types add a `tw` prop to every React
   element and break `@taiyomoe/ui`. Takumi has no browser fonts, so every
   script a title can use needs a family in `OG_FONT_FAMILIES`.
-- **The cards fetch data anonymously**, through their own Hono client: the
-  app's `api` forwards the viewer's cookie, and a cached card must never show a
-  private list.
+- **The cards fetch data anonymously**, through `createApiClient({ withSession:
+  false })`: the app's `api` forwards the viewer's cookie, and a cached card
+  must never show a private list. It still forwards the visitor's IP and uses
+  `API_INTERNAL_URL`, like every server-side call.
 - **The stress test** (`src/features/og/lib/__tests__/og-cards.test.ts`)
   checks that no text leaves the card, runs into a picture or overlaps other
   text, for very long, unbroken, CJK, RTL and emoji names. Run it with

@@ -46,7 +46,7 @@ describe("PATCH /users/role", () => {
       done: [moderator.userId, user.userId],
       skipped: [
         { id: missing, reason: "NOT_FOUND" },
-        { id: admin.userId, reason: "SELF" },
+        { id: admin.userId, reason: "FORBIDDEN" },
       ],
     })
 

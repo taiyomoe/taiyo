@@ -1,8 +1,5 @@
-import type { Meilisearch } from "meilisearch"
-import { type DB, type Kysely, sql } from "@taiyomoe/db"
-import { isNullish } from "remeda"
-import { INDEXES_BATCH_SIZE } from "../utils/constants"
-import { getMediaDocument, type MediaDocument } from "./get-media-document"
+import type { MediaDocument } from "./get-media-document"
+import { type DrainSearchOutboxDeps, drainSearchOutbox } from "./drain-search-outbox"
 
 const filterableAttributes = [
   "type",
@@ -72,16 +69,15 @@ const displayedAttributes = [
   "ratingAverage",
 ] satisfies Array<keyof MediaDocument>
 
-export const initMediasIndex = async ({
-  db,
-  meili,
-  mediasIndex,
-}: {
-  db: Kysely<DB>
-  meili: Meilisearch
-  mediasIndex: string
-}) => {
-  await meili.createIndex(mediasIndex, { primaryKey: "id" }).catch(() => {})
+export const initMediasIndex = async (deps: DrainSearchOutboxDeps) => {
+  const { db, meili, mediasIndex } = deps
+  const created = await meili.createIndex(mediasIndex, { primaryKey: "id" }).waitTask()
+
+  if (created.status !== "succeeded" && created.error?.code !== "index_already_exists") {
+    throw new Error(
+      `Could not create Meilisearch index ${mediasIndex}: ${created.error?.message ?? created.status}`,
+    )
+  }
 
   await meili
     .index(mediasIndex)
@@ -93,29 +89,19 @@ export const initMediasIndex = async ({
     })
     .waitTask()
 
-  const coveredOutboxIds = await db.selectFrom("searchOutbox").select("id").execute()
-  const ids = await db.selectFrom("medias").select("id").where("deletedAt", "is", null).execute()
+  // Going through the outbox gives the rebuild the drain's guarantees: per-media locks, and rows
+  // removed only once Meilisearch applied their push. A failed rebuild leaves its rows to the worker.
+  const enqueued = await db
+    .insertInto("searchOutbox")
+    .columns(["mediaId"])
+    .expression(db.selectFrom("medias").select("id").where("deletedAt", "is", null))
+    .executeTakeFirst()
 
   // oxlint-disable-next-line no-console
-  console.log(`Reindexing ${ids.length} medias in batches of ${INDEXES_BATCH_SIZE}...`)
+  console.log(`Reindexing ${enqueued.numInsertedOrUpdatedRows} medias...`)
 
-  const pushedIds: string[] = []
+  const { synced, removed } = await drainSearchOutbox(deps, { limit: Number.POSITIVE_INFINITY })
 
-  for (let i = 0; i < ids.length; i += INDEXES_BATCH_SIZE) {
-    const batch = ids.slice(i, i + INDEXES_BATCH_SIZE)
-    const rawDocuments = await Promise.all(batch.map((row) => getMediaDocument(db, row.id)))
-    const filtered = rawDocuments.filter((doc) => !isNullish(doc))
-
-    await meili.index(mediasIndex).addDocuments(filtered)
-    pushedIds.push(...filtered.map((doc) => doc.id))
-
-    // oxlint-disable-next-line no-console
-    console.log(`  pushed ${i + batch.length} / ${ids.length}`)
-  }
-
-  await db
-    .deleteFrom("searchOutbox")
-    .where(sql<boolean>`id = any(${coveredOutboxIds.map((row) => row.id)}::bigint[])`)
-    .where(sql<boolean>`"mediaId" = any(${pushedIds}::uuid[])`)
-    .execute()
+  // oxlint-disable-next-line no-console
+  console.log(`  pushed ${synced}, removed ${removed}`)
 }

@@ -25,6 +25,28 @@ export const requireEnvValue = (values: EnvValues, key: string, path: string) =>
   return value
 }
 
+// The `cli` script preloads apps/api/.env, so a key missing from the given file would silently keep its local dev value.
+export const loadEnvFileAlone = (path: string, requiredKeys: readonly string[]) => {
+  if (!existsSync(path)) {
+    throw new Error(`No env file at ${path}.`)
+  }
+
+  const values = readEnvFile(path)
+  const missing = requiredKeys.filter((key) => values[key] === undefined || values[key] === "")
+
+  if (missing.length > 0) {
+    throw new Error(`${path} is missing ${missing.join(", ")}.`)
+  }
+
+  for (const key of Object.keys(readEnvFile(resolve(repoRoot, "apps/api/.env")))) {
+    Reflect.deleteProperty(process.env, key)
+  }
+
+  Object.assign(process.env, values)
+
+  return values
+}
+
 export const writeEnvValues = (path: string, values: EnvValues) => {
   const lines = readFileSync(path, "utf8").split("\n")
   const pending = new Map(Object.entries(values))
