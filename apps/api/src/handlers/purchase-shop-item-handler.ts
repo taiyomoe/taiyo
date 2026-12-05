@@ -1,5 +1,5 @@
 import { shopAudit } from "@taiyomoe/audit"
-import { COSMETIC_KINDS, getCosmeticDefinition } from "@taiyomoe/db/cosmetics"
+import { COSMETIC_KINDS, getCosmeticDefinition } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

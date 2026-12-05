@@ -1,5 +1,6 @@
 import {
   type AuditLogField,
+  type AuditLogFieldName,
   type KqlNode,
   type KqlRangeOperator,
   type KqlValue,
@@ -20,9 +21,11 @@ export class AuditLogQueryError extends Error {
 }
 
 type Column = RawBuilder<unknown>
+/** The fields read from one column: `actor` spans several and `changed` reads the changes. */
+type ColumnFieldName = Exclude<AuditLogFieldName, "actor" | "changed">
 
 const event = sql.ref("auditLogs.event")
-const columns: Record<string, Column> = {
+const columns: Record<ColumnFieldName, Column> = {
   action: sql`${sql.ref("auditLogs.action")}`,
   category: sql`split_part(${sql.ref("auditLogs.action")}, '.', 1)`,
   outcome: sql`${sql.ref("auditLogs.outcome")}::text`,
@@ -65,8 +68,11 @@ const allOf = (conditions: Array<RawBuilder<SqlBool>>) =>
 const toPattern = (text: string) =>
   text.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_").replaceAll("*", "%")
 const isWildcard = (value: KqlValue) => !value.quoted && value.text.includes("*")
+const isColumnField = (name: string): name is ColumnFieldName => Object.hasOwn(columns, name)
 const getColumn = (field: AuditLogField): Column =>
-  columns[field.name] ?? sql`${event}->'audit'->'target'->>${field.name.slice("target.".length)}`
+  isColumnField(field.name)
+    ? columns[field.name]
+    : sql`${event}->'audit'->'target'->>${field.name.slice("target.".length)}`
 const matchText = (column: Column, value: KqlValue, contains: boolean) => {
   if (isWildcard(value)) {
     return sql<SqlBool>`${column} ilike ${toPattern(value.text)}`

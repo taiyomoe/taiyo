@@ -1,7 +1,5 @@
 import type React from "react"
 import * as stylex from "@stylexjs/stylex"
-import type { Sx } from "../../styles/sx"
-import { cn } from "../../utils/cn"
 import { type IconProps, Spinner as SpinnerIcon } from "../icons"
 
 const spin = stylex.keyframes({
@@ -18,22 +16,6 @@ const styles = stylex.create({
   },
 })
 
-export function Spinner({
-  className,
-  sx,
-  ...props
-}: IconProps & {
-  sx?: Sx
-}): React.ReactElement {
-  const styleProps = stylex.props(styles.base, sx)
-
-  return (
-    <SpinnerIcon
-      aria-label="Loading"
-      className={cn(styleProps.className, className)}
-      role="status"
-      style={styleProps.style}
-      {...props}
-    />
-  )
+export function Spinner({ sx, ...props }: IconProps): React.ReactElement {
+  return <SpinnerIcon aria-label="Loading" role="status" sx={[styles.base, sx]} {...props} />
 }

@@ -5,19 +5,6 @@ import { unwrap } from "@/lib/envelope"
 
 export type StaffOption = InferResponseType<typeof api.staffs.$get, 200>["data"][number]
 
-export const staffSearchQueryOptions = (search: string) =>
-  queryOptions({
-    queryKey: ["staffs", "search", search],
-    queryFn: async ({ signal }) =>
-      unwrap(
-        await api.staffs.$get(
-          { query: { search, page: "1", perPage: "12" } },
-          { init: { signal } },
-        ),
-      ),
-    staleTime: 5 * 60_000,
-  })
-
 export const staffQueryOptions = (staffId: string) =>
   queryOptions({
     queryKey: ["staffs", staffId],

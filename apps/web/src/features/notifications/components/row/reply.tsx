@@ -10,10 +10,10 @@ import {
   useMarkNotificationRead,
   useUpvoteFromNotification,
 } from "@/features/notifications/api/notifications"
-import { CommentLink } from "@/features/notifications/lib/notification-links"
+import { CommentLink } from "@/features/notifications/lib/notification-kinds"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
-import type { NotificationRowVariant } from "./notification-kinds"
+import type { NotificationRowVariant } from "./notification-row-styles"
 import { notificationRowStyles as styles } from "./notification-row-styles"
 
 export function ReplyActions({

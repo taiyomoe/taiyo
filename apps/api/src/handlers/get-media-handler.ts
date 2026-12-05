@@ -8,6 +8,7 @@ import {
   STAFF_ROLES,
 } from "@taiyomoe/db"
 import { getBannerUrl, getCoverUrl } from "@taiyomoe/s3"
+import { mediaLinksSchema } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -16,7 +17,6 @@ import { getOpenApiResponses } from "../utils/openapi-helper"
 import {
   apiSuccessEnvelope,
   contentRatingSchema,
-  mediaLinksSchema,
   storedLanguageSchema,
   storedLocalizedTextSchema,
 } from "../utils/schemas"

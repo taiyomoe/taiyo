@@ -1,5 +1,10 @@
 import { defineConfig } from "oxlint"
 
+const relativePackageImport = {
+  regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
+  message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
+}
+
 export default defineConfig({
   plugins: [
     "eslint",
@@ -43,6 +48,31 @@ export default defineConfig({
       ],
       rules: {
         "taiyo/no-raw-colors": "error",
+      },
+    },
+    {
+      files: ["apps/web/src/**", "apps/maintenance/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "@taiyomoe/db",
+                message:
+                  "The root entry pulls the database driver into the bundle. Import a browser-safe subpath (@taiyomoe/db/constants, /cosmetics, …).",
+              },
+            ],
+            patterns: [
+              relativePackageImport,
+              {
+                regex: "^@hugeicons/",
+                message:
+                  "Use the icons in @taiyomoe/ui/components/icons: they take `sx`, raw Hugeicons do not.",
+              },
+            ],
+          },
+        ],
       },
     },
     {
@@ -125,12 +155,7 @@ export default defineConfig({
     "no-restricted-imports": [
       "error",
       {
-        patterns: [
-          {
-            regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
-            message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
-          },
-        ],
+        patterns: [relativePackageImport],
       },
     ],
     "no-return-assign": ["error", "always"],

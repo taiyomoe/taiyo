@@ -27,12 +27,12 @@ const createCoversSchema = z.object({
       file: fileSchema("The image of the cover."),
       language: mediaLanguageSchema("The language of the cover."),
       contentRating: contentRatingSchema("The content rating of the cover."),
-      main: z.boolean().default(false).meta({
+      main: z.stringbool().default(false).meta({
         description:
           "Whether the cover becomes the main cover of the media, replacing the previous one.",
         example: false,
       }),
-      volume: z.number().min(1).optional().meta({
+      volume: z.coerce.number().min(1).optional().meta({
         description: "The volume the cover belongs to.",
         example: 1,
       }),

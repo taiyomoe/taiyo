@@ -1,5 +1,13 @@
-import { COUNTRIES, GENDERS, isBannedSql, LANGUAGES, sql } from "@taiyomoe/db"
-import { GROUP_MEMBERSHIP_ROLES, ROLES } from "@taiyomoe/permissions"
+import {
+  COUNTRIES,
+  GENDERS,
+  GROUP_MEMBERSHIP_ROLES,
+  isBannedSql,
+  LANGUAGES,
+  ROLES,
+  sql,
+  userSettingsSchema,
+} from "@taiyomoe/db"
 import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -278,7 +286,8 @@ export const getUserProfileHandler = new Hono().get(
       xp: Number(counts.xp ?? 0),
       followerCount: Number(counts.followers ?? 0),
       followingCount: Number(counts.following ?? 0),
-      followingHidden: user.settings.showFollowing === false && viewerId !== user.id,
+      followingHidden:
+        !userSettingsSchema.parse(user.settings).showFollowing && viewerId !== user.id,
       uploadCount: Number(counts.uploads ?? 0),
       commentCount: Number(counts.comments ?? 0),
       achievementCount: Number(counts.achievements ?? 0),

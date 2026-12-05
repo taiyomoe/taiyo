@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import type { Notification } from "@/features/notifications/api/notifications"
 
 const CHAPTER_NUMBER_COLOR = `color-mix(in srgb, ${colors.primary} 78%, ${colors.foreground})`
 const MODERATION_COLORS = { text: colors.destructiveForeground, tint: colors.destructive }
@@ -18,7 +19,9 @@ export const KIND_COLORS = {
   LIST_MODERATED: MODERATION_COLORS,
   PROFILE_MODERATED: MODERATION_COLORS,
   REPORT_REVIEWED: MODERATION_COLORS,
-} as const
+} as const satisfies Record<Notification["type"], { text: string; tint: string }>
+
+export type NotificationRowVariant = "popover" | "page"
 
 export const notificationRowStyles = stylex.create({
   row: {

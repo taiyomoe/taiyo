@@ -609,3 +609,10 @@ export const errors = {
 } as const
 
 export type ErrorCode = keyof typeof errors
+
+// c.fail requires these details for these codes, because the web reads them.
+export type ErrorDetails = {
+  MEDIA_LOCKED: { mediaId: string }
+}
+
+export type ErrorCodeWithoutDetails = Exclude<ErrorCode, keyof ErrorDetails>

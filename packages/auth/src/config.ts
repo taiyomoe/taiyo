@@ -1,10 +1,10 @@
-import type { DB, Kysely, Role, UserSettings } from "@taiyomoe/db"
+import type { DB, Kysely, Role, SavedUserSettings } from "@taiyomoe/db"
 import { kyselyAdapter } from "@better-auth/kysely-adapter"
 import { cacheClient } from "@taiyomoe/cache"
 import { config } from "@taiyomoe/config"
 import { createPermissions } from "@taiyomoe/permissions"
 import { loadActor } from "@taiyomoe/permissions/actor"
-import { betterAuth } from "better-auth"
+import { BASE_ERROR_CODES, betterAuth } from "better-auth"
 import { emailHarmony } from "better-auth-harmony"
 import { APIError, createAuthMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api"
 import {
@@ -19,23 +19,15 @@ import {
 import { DateTime } from "luxon"
 import { z } from "zod"
 import { adminPluginRoles } from "./admin-roles"
+import { AUTH_BASE_PATH, authEndpoints } from "./endpoints"
 import { clientEnv } from "./env/client"
 import { serverEnv } from "./env/server"
-import { afterHook } from "./utils/after-hook"
+import { AUTH_HOOK_ERROR_CODES } from "./error-codes"
 import {
   createBeforeUserCreatedHook,
   isUnverifiedSocialSignUp,
 } from "./utils/before-user-created-hook"
 
-const ADMIN_ACTIONS = new Map(
-  Object.entries({
-    "/admin/impersonate-user": "user.impersonate",
-    "/admin/set-user-password": "user.setPassword",
-    "/admin/list-user-sessions": "user.manageSessions",
-    "/admin/revoke-user-sessions": "user.manageSessions",
-    "/admin/revoke-user-session": "user.manageSessions",
-  } as const),
-)
 const adminBodySchema = z.object({
   userId: z.uuid().optional(),
   sessionToken: z.string().optional(),
@@ -88,6 +80,7 @@ export const createAuth = ({
   betterAuth({
     appName: "Taiyō",
     baseURL: clientEnv.VITE_BETTER_AUTH_URL,
+    basePath: AUTH_BASE_PATH,
     trustedOrigins,
     // Profile edits go through /users/me/account and /users/me/avatar, which enforce the display
     // name policy and the owned-avatar rule that Better Auth's generic endpoint would skip.
@@ -181,9 +174,9 @@ export const createAuth = ({
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        const action = ADMIN_ACTIONS.get(ctx.path)
+        const permission = authEndpoints[ctx.path]?.permission
 
-        if (action !== undefined) {
+        if (permission !== undefined) {
           // Same session and same target as the admin endpoint itself, and refuse whenever either
           // cannot be resolved: a request the hook cannot read must not skip the target rule.
           const session = await getAuthoritativeSessionFromCtx(ctx)
@@ -194,10 +187,7 @@ export const createAuth = ({
           }
 
           if (!body.success) {
-            throw new APIError("BAD_REQUEST", {
-              code: "INVALID_USER_ID",
-              message: "Invalid user id",
-            })
+            throw APIError.from("BAD_REQUEST", AUTH_HOOK_ERROR_CODES.INVALID_USER_ID)
           }
 
           const { userId, sessionToken } = body.data
@@ -218,11 +208,12 @@ export const createAuth = ({
                   .executeTakeFirst(),
           ])
 
-          if (actor === null || target === undefined || !createPermissions(actor)(action, target)) {
-            throw new APIError("FORBIDDEN", {
-              code: "FORBIDDEN_TARGET",
-              message: "You can't do this for this user",
-            })
+          if (
+            actor === null ||
+            target === undefined ||
+            !createPermissions(actor)(permission, target)
+          ) {
+            throw APIError.from("FORBIDDEN", AUTH_HOOK_ERROR_CODES.FORBIDDEN_TARGET)
           }
 
           return
@@ -242,10 +233,7 @@ export const createAuth = ({
             freshAge !== 0 &&
             Date.now() - new Date(session.session.createdAt).getTime() >= freshAge * 1000
           ) {
-            throw new APIError("FORBIDDEN", {
-              code: "SESSION_NOT_FRESH",
-              message: "Session is not fresh",
-            })
+            throw APIError.from("FORBIDDEN", BASE_ERROR_CODES.SESSION_NOT_FRESH)
           }
 
           return
@@ -264,10 +252,7 @@ export const createAuth = ({
           // Unlinking the password would let a session alone set a new one (POST
           // /users/me/password) and turn off 2FA, which otherwise both need the password.
           if (account?.providerId === "credential") {
-            throw new APIError("BAD_REQUEST", {
-              code: "CANNOT_UNLINK_PASSWORD",
-              message: "Change or reset your password instead",
-            })
+            throw APIError.from("BAD_REQUEST", AUTH_HOOK_ERROR_CODES.CANNOT_UNLINK_PASSWORD)
           }
 
           return
@@ -329,17 +314,16 @@ export const createAuth = ({
             const timeLimit = DateTime.now().minus({ hours: 1 })
 
             if (lastVerificationSentAt > timeLimit) {
-              throw new APIError("FORBIDDEN", {
-                code: "VERIFICATION_EMAIL_ALREADY_SENT",
-                message: "Verification email already sent",
-              })
+              throw APIError.from(
+                "FORBIDDEN",
+                AUTH_HOOK_ERROR_CODES.VERIFICATION_EMAIL_ALREADY_SENT,
+              )
             }
           }
 
           await cacheController.set(user.id, new Date())
         }
       }),
-      after: afterHook,
     },
     databaseHooks: {
       user: {
@@ -408,7 +392,7 @@ export const createAuth = ({
               banReason: string | null | undefined
               banExpires: Date | null | undefined
               role: Role
-              settings: UserSettings
+              settings: SavedUserSettings
               nameEffect: string | null | undefined
               twoFactorEnabled: boolean | null | undefined
               avatarBorder: string | null | undefined
@@ -423,7 +407,7 @@ export type Auth = ReturnType<typeof createAuth>
 
 export type User = Omit<Auth["$Infer"]["Session"]["user"], "settings"> & {
   role: Role
-  settings: UserSettings
+  settings: SavedUserSettings
 }
 
 export type Session = Omit<Auth["$Infer"]["Session"], "user"> & {

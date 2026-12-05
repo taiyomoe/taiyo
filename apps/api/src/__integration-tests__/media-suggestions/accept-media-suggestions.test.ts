@@ -34,6 +34,10 @@ describe("POST /media-suggestions/accept", () => {
     const deletedStaff = await getSuggestionId(app, otherMediaId, other.headers, {
       staffs: [{ staffId, role: "AUTHOR" }],
     })
+    const linkedMediaId = await getMedia(services, reviewer.userId)
+    const linkTaken = await getSuggestionId(app, linkedMediaId, author.headers, {
+      links: { anilist: 42 },
+    })
     const missing = randomUUID()
 
     await api(app, `/medias/${mediaId}`, {
@@ -51,12 +55,17 @@ describe("POST /media-suggestions/accept", () => {
       .set({ deletedAt: new Date() })
       .where("id", "=", staffId)
       .execute()
+    await services.db
+      .updateTable("medias")
+      .set({ links: { anilist: 42 } })
+      .where("id", "=", otherMediaId)
+      .execute()
 
     const res = await api<BulkResult>(app, "/media-suggestions/accept", {
       method: "POST",
       headers: reviewer.headers,
       json: {
-        suggestionIds: [accepted, changedSince, rejected, deletedStaff, missing],
+        suggestionIds: [accepted, changedSince, rejected, deletedStaff, linkTaken, missing],
         note: "Thanks!",
       },
     })
@@ -68,12 +77,13 @@ describe("POST /media-suggestions/accept", () => {
     }
 
     expect(res.body.data.done).toEqual([accepted])
-    expect(res.body.data.skipped).toHaveLength(4)
+    expect(res.body.data.skipped).toHaveLength(5)
     expect(res.body.data.skipped).toEqual(
       expect.arrayContaining([
         { id: changedSince, reason: "CONFLICT" },
         { id: rejected, reason: "NOT_PENDING" },
-        { id: deletedStaff, reason: "CONFLICT" },
+        { id: deletedStaff, reason: "STAFF_NOT_FOUND" },
+        { id: linkTaken, reason: "LINK_CONFLICT" },
         { id: missing, reason: "NOT_FOUND" },
       ]),
     )
@@ -92,7 +102,7 @@ describe("POST /media-suggestions/accept", () => {
     const rows = await services.db
       .selectFrom("mediaSuggestions")
       .select(["id", "status", "acceptedFields", "reviewerId", "reviewerNote"])
-      .where("id", "in", [accepted, changedSince, deletedStaff])
+      .where("id", "in", [accepted, changedSince, deletedStaff, linkTaken])
       .execute()
     const byId = new Map(rows.map((row) => [row.id, row]))
 
@@ -106,6 +116,7 @@ describe("POST /media-suggestions/accept", () => {
     })
     expect(byId.get(changedSince)).toMatchObject({ status: "PENDING", reviewerId: null })
     expect(byId.get(deletedStaff)).toMatchObject({ status: "PENDING", reviewerId: null })
+    expect(byId.get(linkTaken)).toMatchObject({ status: "PENDING", reviewerId: null })
 
     const [log] = await findAuditLogs(services, "media.suggestion.ACCEPT_MANY")
 

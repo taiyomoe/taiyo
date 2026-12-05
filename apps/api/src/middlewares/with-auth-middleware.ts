@@ -44,6 +44,10 @@ export const withOptionalAuth = createMiddleware<{
   const result = await c.var.auth.api.getSession({ headers: c.req.raw.headers })
   const viewer = result ? await loadActor(c.var.db, result.user.id) : null
 
+  if (viewer !== null) {
+    c.set("actor", viewer)
+  }
+
   c.set("viewer", viewer)
   c.set("can", createPermissions(viewer))
 

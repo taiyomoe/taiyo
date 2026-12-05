@@ -12,7 +12,7 @@ import { m } from "@/paraglide/messages"
 const toSearch = (page: number) => ({ page: page === 1 ? undefined : page })
 
 export function RecentlyAddedPageContent({ page }: { page: number }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(recentlyAddedQueryOptions(contentRatings, page))
   const navigate = useNavigate()
   const pageCount = Math.ceil(Math.min(data.meta.total, SEARCH_MAX_RESULTS) / SEARCH_PER_PAGE)
