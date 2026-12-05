@@ -46,18 +46,23 @@ endpoint that reads chapters belongs in that test.
 ## Media edits are compared in one canonical form
 
 `PATCH /medias/:id` and media suggestions both go through
-`apps/api/src/utils/media-edit.ts`. `readMediaEdits` reads a media in the same
-shape the request schema accepts, and `normalizeMediaEdit` puts both sides in a
-canonical form before `diffMediaEdit` compares them: titles main first, then by
-language in the order given, synopsis entries trimmed and empty ones dropped,
-staff credits sorted, dates as UTC ISO strings. Only the fields that differ are
-stored in a suggestion or written to the media.
+`apps/api/src/utils/media-edit.ts`, and `POST /medias` runs the same
+`checkMediaEdit`.
+`readMediaEdits` reads a media in the same shape the request schema accepts, and
+`normalizeMediaEdit` puts both sides in a canonical form before `diffMediaEdit`
+compares them: titles main first, then by language in the order given, synopsis
+entries trimmed and empty ones dropped, staff credits sorted and deduplicated,
+dates as UTC ISO strings. Only the fields that differ are stored in a suggestion
+or written to the media.
 
-A field added to the edit shape needs the same treatment on both sides, or
-every suggestion will report it as changed and conflict detection will flag it
-on every pending suggestion. The web form keeps a matching comparison in
-`apps/web/src/components/media-edit/media-edit-model.ts` so it only sends the
-fields the user touched.
+The canonical form, `sameValue`, the title rules and the link schema live in
+`packages/schemas/src/media-edit.ts`, which has no database code, so the web
+form uses the very same functions: `sameField` in
+`apps/web/src/features/media-suggestions/lib/media-edit-model.ts` normalizes
+what it would send and compares it the way the API will, so it only sends the
+fields the user touched. A field added to the edit shape needs its treatment in
+that module, or every suggestion will report it as changed and conflict
+detection will flag it on every pending suggestion.
 
 ## The two chapter feeds share one row shape
 

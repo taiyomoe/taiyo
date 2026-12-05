@@ -7,6 +7,7 @@ import {
   type MediaEditField,
   sql,
 } from "@taiyomoe/db"
+import { normalizeMediaEdit, sameValue } from "@taiyomoe/schemas/media-edit"
 import z from "zod"
 import { bulkIdsSchema } from "./bulk"
 import { escapeLike } from "./escape-like"
@@ -20,10 +21,8 @@ import {
   mediaEditFieldSchema,
   mediaEditSchema,
   mediaEditViewSchema,
-  normalizeMediaEdit,
   readMediaEdit,
   readMediaEdits,
-  sameValue,
 } from "./media-edit"
 import { userSummarySchema } from "./schemas"
 

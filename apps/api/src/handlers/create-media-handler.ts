@@ -9,8 +9,8 @@ import {
   type NewBanner,
   type NewCover,
   STAFF_ROLES,
-  sql,
 } from "@taiyomoe/db"
+import { compactSynopsis } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import { pick } from "remeda"
@@ -23,6 +23,7 @@ import { transcodeSlot } from "../middlewares/transcode-slot-middleware"
 import { validateFormData } from "../middlewares/validate-form-data-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { checkMediaEdit } from "../utils/media-edit"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import {
   apiSuccessEnvelope,
@@ -242,46 +243,13 @@ export const createMediaHandler = new Hono().post(
     const { db, log } = c.var
     const body = c.var.formData
     const mediaId = crypto.randomUUID()
-    const links = Object.entries(body.links)
 
     log.set({ media: { id: mediaId } })
 
-    if (links.length > 0) {
-      const existing = await db
-        .selectFrom("medias")
-        .select("id")
-        .where((eb) =>
-          eb.or(
-            links.map(
-              ([key, value]) => sql<boolean>`links @> ${JSON.stringify({ [key]: value })}::jsonb`,
-            ),
-          ),
-        )
-        .limit(1)
-        .executeTakeFirst()
+    const error = await checkMediaEdit(db, mediaId, { links: body.links, staffs: body.staffs })
 
-      if (existing) {
-        return c.fail("MEDIA_LINK_CONFLICT", {
-          conflictingMediaId: existing.id,
-          providedLinks: Object.fromEntries(links),
-        })
-      }
-    }
-
-    if (body.staffs.length > 0) {
-      const staffIds = Array.from(new Set(body.staffs.map((s) => s.staffId)))
-      const found = await db
-        .selectFrom("staffs")
-        .select("id")
-        .where("id", "in", staffIds)
-        .where("deletedAt", "is", null)
-        .execute()
-      const foundIds = new Set(found.map((row) => row.id))
-      const missing = staffIds.filter((id) => !foundIds.has(id))
-
-      if (missing.length > 0) {
-        return c.fail("STAFF_NOT_FOUND", { missingStaffIds: missing })
-      }
+    if (error !== null) {
+      return c.fail(error.code, error.details)
     }
 
     const media = await db
@@ -289,10 +257,8 @@ export const createMediaHandler = new Hono().post(
       .values({
         id: mediaId,
         creatorId: c.var.user.id,
-        links: Object.fromEntries(links),
-        synopsis: Object.fromEntries(
-          Object.entries(body.synopsis).filter(([, text]) => text.trim() !== ""),
-        ),
+        links: body.links,
+        synopsis: compactSynopsis(body.synopsis),
         startDate: body.startDate === undefined ? null : new Date(body.startDate),
         endDate: body.endDate === undefined ? null : new Date(body.endDate),
         ...pick(body, [
