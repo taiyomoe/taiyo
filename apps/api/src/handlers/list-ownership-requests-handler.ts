@@ -1,4 +1,5 @@
 import { GROUP_OWNERSHIP_REQUEST_STATUSES, sql } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -125,7 +126,7 @@ export const listOwnershipRequestsHandler = new Hono().get(
         group: {
           id: row.groupId,
           name: row.groupName,
-          logo: row.groupLogo,
+          logoUrl: row.groupLogo === null ? null : getPublicImageUrl(row.groupLogo),
           owned: Boolean(row.owned),
         },
         requester: {
