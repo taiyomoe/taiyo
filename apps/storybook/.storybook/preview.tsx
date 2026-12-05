@@ -2,13 +2,9 @@ import addonDocs from "@storybook/addon-docs"
 import { withThemeByClassName } from "@storybook/addon-themes"
 import { definePreview } from "@storybook/react-vite"
 import * as stylex from "@stylexjs/stylex"
-import { darkCssVars, darkShadows, darkTheme } from "@taiyomoe/ui/styles/themes"
-import { useEffect } from "react"
+import { themeRoot } from "@taiyomoe/ui/styles/themes"
 import "@taiyomoe/ui/style.css"
 
-const darkClassNames = (stylex.props(darkTheme, darkShadows, darkCssVars).className ?? "")
-  .split(" ")
-  .filter(Boolean)
 const styles = stylex.create({
   canvas: {
     alignItems: "center",
@@ -29,27 +25,16 @@ export default definePreview({
   },
   decorators: [
     withThemeByClassName({
-      themes: { light: "light", dark: "dark" },
+      themes: {
+        light: stylex.props(themeRoot(false)).className ?? "",
+        dark: stylex.props(themeRoot(true)).className ?? "",
+      },
       defaultTheme: "light",
     }),
-    (Story, context) => {
-      const isDark = context.globals.theme === "dark"
-
-      useEffect(() => {
-        const root = document.documentElement
-
-        if (isDark) {
-          root.classList.add(...darkClassNames)
-        } else {
-          root.classList.remove(...darkClassNames)
-        }
-      }, [isDark])
-
-      return (
-        <div {...stylex.props(styles.canvas)}>
-          <Story />
-        </div>
-      )
-    },
+    (Story) => (
+      <div {...stylex.props(styles.canvas)}>
+        <Story />
+      </div>
+    ),
   ],
 })

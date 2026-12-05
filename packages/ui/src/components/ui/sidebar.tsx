@@ -166,6 +166,7 @@ const styles = stylex.create({
     boxShadow: shadows.raised,
   },
   trigger: {
+    "--taiyo-icon-size": "1.125rem",
     height: "1.75rem",
     width: "1.75rem",
   },
@@ -313,6 +314,7 @@ const styles = stylex.create({
     width: "100%",
   },
   groupLabel: {
+    "--taiyo-icon-size": "1rem",
     borderRadius: radius.lg,
     paddingInline: "0.5rem",
     alignItems: "center",
@@ -356,6 +358,7 @@ const styles = stylex.create({
     position: "relative",
   },
   menuButton: {
+    "--taiyo-icon-size": "1rem",
     padding: "0.5rem",
     borderRadius: radius.lg,
     gap: "0.5rem",
@@ -485,6 +488,7 @@ const styles = stylex.create({
     position: "relative",
   },
   menuSubButton: {
+    "--taiyo-icon-size": "1rem",
     borderRadius: radius.lg,
     gap: "0.5rem",
     overflow: "hidden",
@@ -541,6 +545,7 @@ const styles = stylex.create({
     width: "100%",
   },
   groupAction: {
+    "--taiyo-icon-size": "1rem",
     padding: 0,
     borderRadius: radius.lg,
     alignItems: "center",
@@ -576,6 +581,7 @@ const styles = stylex.create({
     },
   },
   menuAction: {
+    "--taiyo-icon-size": "1rem",
     padding: 0,
     borderRadius: radius.lg,
     alignItems: "center",
@@ -1074,7 +1080,7 @@ export function SidebarResizeHandle({
           setOpen(false)
           window.setTimeout(() => {
             setWidth(current.startWidth)
-          }, 300)
+          }, Number.parseFloat(motion.slide))
 
           return
         }

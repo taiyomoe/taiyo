@@ -12,6 +12,7 @@ export type ToggleSize = "default" | "lg" | "sm"
 
 const styles = stylex.create({
   base: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: radius.lg,
     borderStyle: "solid",
     borderWidth: 1,

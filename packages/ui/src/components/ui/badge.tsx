@@ -21,6 +21,7 @@ export type BadgeSize = "default" | "lg" | "sm"
 
 const styles = stylex.create({
   base: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     borderColor: "transparent",
     borderRadius: radius.full,
     borderStyle: "solid",

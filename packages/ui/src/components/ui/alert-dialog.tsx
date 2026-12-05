@@ -4,7 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { HotkeysProvider } from "@tanstack/react-hotkeys"
 import { useId } from "react"
 import type { Sx } from "../../styles/sx"
-import { surface } from "../../styles/recipes"
+import { backdrop, surface } from "../../styles/recipes"
 import {
   breakpoints,
   colors,
@@ -17,24 +17,6 @@ import {
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
-  backdrop: {
-    inset: 0,
-    backdropFilter: "blur(8px)",
-    backgroundColor: colors.backdrop,
-    opacity: {
-      "[data-ending-style]": 0,
-      "[data-starting-style]": 0,
-      default: 1,
-    },
-    position: "fixed",
-    transitionDuration: {
-      "[data-ending-style]": motion.exitLarge,
-      default: motion.enterLarge,
-    },
-    transitionProperty: "all",
-    transitionTimingFunction: motion.easeOut,
-    zIndex: 50,
-  },
   viewport: {
     inset: 0,
     padding: "1rem",
@@ -224,7 +206,7 @@ export function AlertDialogBackdrop({
 }: AlertDialogPrimitive.Backdrop.Props & {
   sx?: Sx
 }): React.ReactElement {
-  const styleProps = stylex.props(styles.backdrop, sx)
+  const styleProps = stylex.props(backdrop.base, backdrop.fade, sx)
 
   return (
     <AlertDialogPrimitive.Backdrop

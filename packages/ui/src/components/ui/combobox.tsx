@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
 import { comboboxPopupMarker } from "../../styles/markers.stylex"
-import { focus, surface, transitions } from "../../styles/recipes"
+import { field, surface, transitions } from "../../styles/recipes"
 import { breakpoints, colors, consts, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Check, ChevronsUpDown, Close } from "../icons"
@@ -28,6 +28,7 @@ const styles = stylex.create({
     width: "100%",
   },
   startAddon: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     insetBlock: 0,
     alignItems: "center",
     color: colors.mutedForeground,
@@ -249,10 +250,6 @@ const styles = stylex.create({
   },
   chips: {
     padding: "calc(0.375rem - 1px)",
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -290,6 +287,7 @@ const styles = stylex.create({
     },
   },
   chipsStartAddon: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     alignItems: "center",
     display: "flex",
     flexShrink: 0,
@@ -752,7 +750,7 @@ export function ComboboxChips({
   sx?: Sx
 }): React.ReactElement {
   const { chipsRef } = React.useContext(ComboboxContext)
-  const styleProps = stylex.props(focus.field, styles.chips, sx)
+  const styleProps = stylex.props(field.focus, styles.chips, sx)
   const addonProps = stylex.props(styles.chipsStartAddon)
 
   return (

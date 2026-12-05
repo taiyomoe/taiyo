@@ -64,6 +64,7 @@ const styles = stylex.create({
     justifyContent: "center",
   },
   pages: {
+    "--taiyo-icon-size": "1.125rem",
     position: "relative",
     height: "8.5rem",
     marginBottom: "0.5rem",

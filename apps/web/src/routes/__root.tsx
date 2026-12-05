@@ -26,8 +26,8 @@ import {
   THEME_COOKIE,
   ThemeContext,
   type ThemePreference,
-  darkThemeClassName,
   systemThemeScript,
+  themeClassName,
   useThemeState,
 } from "@/lib/theme"
 import { getLocale } from "@/paraglide/runtime"
@@ -147,11 +147,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const theme = useThemeState(themePreference)
 
   return (
-    <html
-      className={theme.dark ? darkThemeClassName : undefined}
-      lang={getLocale()}
-      suppressHydrationWarning
-    >
+    <html className={themeClassName(theme.dark)} lang={getLocale()} suppressHydrationWarning>
       <head>
         {theme.preference === "system" ? (
           <script dangerouslySetInnerHTML={{ __html: systemThemeScript }} />
