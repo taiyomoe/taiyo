@@ -1,26 +1,29 @@
 import z from "zod"
 
-const fraction = z.coerce.number().min(0).max(1)
+/** A number sent as multipart text. A blank value is missing, not 0. */
+const formNumber = <T extends z.ZodType<number, number>>(schema: T) =>
+  z.string().trim().min(1).pipe(z.coerce.number()).pipe(schema)
+const fraction = z.number().min(0).max(1)
 
 export const imageCropSchema = z
   .object({
-    x: fraction.meta({
+    x: formNumber(fraction).meta({
       description: "The left edge of the crop, as a fraction of the transformed image's width.",
       example: 0.1,
     }),
-    y: fraction.meta({
+    y: formNumber(fraction).meta({
       description: "The top edge of the crop, as a fraction of the transformed image's height.",
       example: 0.05,
     }),
-    width: fraction.gt(0).meta({
+    width: formNumber(fraction.gt(0)).meta({
       description: "The width of the crop, as a fraction of the transformed image's width.",
       example: 0.8,
     }),
-    height: fraction.gt(0).meta({
+    height: formNumber(fraction.gt(0)).meta({
       description: "The height of the crop, as a fraction of the transformed image's height.",
       example: 0.8,
     }),
-    rotation: z.coerce.number().min(-180).max(180).default(0).meta({
+    rotation: formNumber(z.number().min(-180).max(180)).default(0).meta({
       description:
         "The clockwise rotation in degrees, applied after flipping. The crop is measured on the bounding box of the rotated image. GIFs only accept 0.",
     }),
