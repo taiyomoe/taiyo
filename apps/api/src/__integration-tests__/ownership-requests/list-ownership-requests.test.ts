@@ -38,7 +38,7 @@ describe("GET /ownership-requests", () => {
       reviewerNote: null,
       createdAt: anyString,
       updatedAt: anyString,
-      group: { id: groupId, name: groupName, logo: null, owned: false },
+      group: { id: groupId, name: groupName, logoUrl: null, owned: false },
       requester: {
         id: requester.userId,
         username: handle,
