@@ -1,6 +1,6 @@
 import { commentImageAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { DeleteObjectsCommand, PutObjectCommand } from "@taiyomoe/s3"
+import { getCommentImageKey } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import { bodyLimit } from "hono/body-limit"
@@ -8,7 +8,6 @@ import z from "zod"
 import {
   COMMENT_IMAGE_MIME_TYPES,
   CommentImageError,
-  getCommentImageKey,
   isCommentImageBlocked,
   processCommentImage,
   toCommentImage,
@@ -75,7 +74,7 @@ export const uploadCommentImageHandler = new Hono().post(
   transcodeSlot,
   withTransaction,
   async (c) => {
-    const { db, s3, s3Bucket, user } = c.var
+    const { db, storage, user } = c.var
     const input = Buffer.from(await c.var.formData.file.arrayBuffer())
     let processed: Awaited<ReturnType<typeof processCommentImage>>
 
@@ -112,19 +111,12 @@ export const uploadCommentImageHandler = new Hono().post(
     const id = crypto.randomUUID()
     const key = getCommentImageKey(id)
 
-    await s3.send(
-      new PutObjectCommand({
-        Bucket: s3Bucket,
-        Key: key,
-        Body: processed.body,
-        ContentType: "image/webp",
-        CacheControl: "public, max-age=31536000, immutable",
-      }),
-    )
+    await storage.put(key, processed.body, {
+      contentType: "image/webp",
+      cacheControl: "public, max-age=31536000, immutable",
+    })
     const deleteUpload = async () => {
-      await s3.send(
-        new DeleteObjectsCommand({ Bucket: s3Bucket, Delete: { Objects: [{ Key: key }] } }),
-      )
+      await storage.deleteKeys([key])
     }
 
     c.var.onRollback(deleteUpload)

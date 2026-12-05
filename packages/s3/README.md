@@ -1,6 +1,6 @@
 # @taiyomoe/s3
 
-S3 client configuration for the Taiyō monorepo.
+The bucket's object-key layout and storage operations for the Taiyō monorepo.
 
 ## Environment Variables
 
@@ -28,15 +28,14 @@ Integration tests do not need this: each test creates and drops its own bucket.
 ## Usage
 
 ```typescript
-import { PutObjectCommand, getS3Bucket, getS3Client } from "@taiyomoe/s3"
+import { createStorage, getCoverKey, getMediaPrefix } from "@taiyomoe/s3"
 
-const s3 = getS3Client()
+const storage = createStorage()
 
-await s3.send(
-  new PutObjectCommand({
-    Bucket: getS3Bucket(),
-    Key: "path/to/file.txt",
-    Body: "Hello, World!",
-  }),
-)
+await storage.put(getCoverKey(mediaId, coverId, "jpg"), body, { contentType: "image/jpeg" })
+await storage.deleteKeys(await storage.listPrefix(getMediaPrefix(mediaId)))
 ```
+
+Build every key with the helpers in `src/keys.ts`. `deleteKeys` logs and returns
+the keys it could not delete instead of throwing. `storage.client` and
+`storage.bucket` stay available for bucket configuration and tests.

@@ -1,10 +1,9 @@
 import {
   CreateBucketCommand,
-  getS3Bucket,
-  getS3Client,
   PutBucketCorsCommand,
   PutBucketPolicyCommand,
-} from "@taiyomoe/s3"
+} from "@aws-sdk/client-s3"
+import { createStorage } from "@taiyomoe/s3"
 import { defineCommand } from "citty"
 
 export default defineCommand({
@@ -14,8 +13,7 @@ export default defineCommand({
       "Create the configured S3 bucket if it does not exist, let anonymous clients read its objects, and let the web app upload chapter pages to it.",
   },
   run: async () => {
-    const s3 = getS3Client()
-    const bucket = getS3Bucket()
+    const { client: s3, bucket } = createStorage()
 
     console.log(`Creating bucket "${bucket}"...`)
 

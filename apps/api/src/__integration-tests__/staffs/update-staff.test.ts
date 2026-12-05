@@ -31,8 +31,11 @@ describe("PATCH /staffs/:id", () => {
     }
     const first = await upload()
     const second = await upload()
-    const listed = await services.s3.send(
-      new ListObjectsV2Command({ Bucket: services.s3Bucket, Prefix: `staffs/${KODACHI_ID}/` }),
+    const listed = await services.storage.client.send(
+      new ListObjectsV2Command({
+        Bucket: services.storage.bucket,
+        Prefix: `staffs/${KODACHI_ID}/`,
+      }),
     )
 
     expect(second).not.toBe(first)

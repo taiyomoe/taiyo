@@ -1,6 +1,5 @@
 import { commentImageAudit } from "@taiyomoe/audit"
 import { sql } from "@taiyomoe/db"
-import { DeleteObjectsCommand } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -61,7 +60,7 @@ export const removeCommentImageHandler = new Hono().delete(
   validateJson(bodySchema),
   withTransaction,
   async (c) => {
-    const { db, s3, s3Bucket, user } = c.var
+    const { db, storage, user } = c.var
     const { id } = c.var.param
     const { block } = c.var.json
     const image = await db
@@ -100,9 +99,7 @@ export const removeCommentImageHandler = new Hono().delete(
       .executeTakeFirstOrThrow()
 
     c.var.afterCommit(async () => {
-      await s3.send(
-        new DeleteObjectsCommand({ Bucket: s3Bucket, Delete: { Objects: [{ Key: image.key }] } }),
-      )
+      await storage.deleteKeys([image.key])
     })
     c.var.audit.set({ target: { uploaderId: image.uploaderId, block, sha256: image.sha256 } })
 

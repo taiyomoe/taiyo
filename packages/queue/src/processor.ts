@@ -8,14 +8,7 @@ import {
 } from "@taiyomoe/db"
 import { createPermissions, publishesChapter } from "@taiyomoe/permissions"
 import { loadActor } from "@taiyomoe/permissions/actor"
-import {
-  DeleteObjectsCommand,
-  GetObjectCommand,
-  getChapterPageKey,
-  HeadObjectCommand,
-  PutObjectCommand,
-  type S3Client,
-} from "@taiyomoe/s3"
+import { getChapterPageKey, type Storage } from "@taiyomoe/s3"
 import { sql, type Kysely, type Transaction } from "kysely"
 import { filetypeinfo } from "magic-bytes.js"
 import sharp from "sharp"
@@ -27,7 +20,7 @@ import {
   chapterUploadManifestSchema,
 } from "./types"
 
-export type ProcessorDeps = { db: Kysely<DB>; s3: S3Client; s3Bucket: string }
+export type ProcessorDeps = { db: Kysely<DB>; storage: Storage }
 
 // create-chapter only decided `UPLOADING` at creation: the right to publish without review is
 // checked again here, since the uploader may have been removed, demoted or banned since.
@@ -60,19 +53,9 @@ const chapterReferencesManifest = async (
   return pages.some(({ pageId }) => referenced.has(pageId))
 }
 const deleteProcessedPages = (
-  { s3, s3Bucket }: ProcessorDeps,
+  { storage }: ProcessorDeps,
   { mediaId, chapterId, pages }: ChapterUploadManifest,
-) =>
-  s3.send(
-    new DeleteObjectsCommand({
-      Bucket: s3Bucket,
-      Delete: {
-        Objects: pages.map(({ pageId }) => ({
-          Key: getChapterPageKey(mediaId, chapterId, pageId),
-        })),
-      },
-    }),
-  )
+) => storage.deleteKeys(pages.map(({ pageId }) => getChapterPageKey(mediaId, chapterId, pageId)))
 
 export const transcodeChapterPage = async (pageId: string, buffer: Buffer) => {
   if (buffer.byteLength > config.images.maxChapterPageSizeBytes) {
@@ -98,7 +81,7 @@ export const processChapterUpload = async (
   { taskId }: ChapterUploadJobData,
   { isFinalAttempt }: JobContext,
 ) => {
-  const { db, s3, s3Bucket } = deps
+  const { db, storage } = deps
   const task = await db
     .selectFrom("tasks")
     .selectAll()
@@ -123,32 +106,21 @@ export const processChapterUpload = async (
     manifest = chapterUploadManifestSchema.parse(task.payload)
 
     for (const { pageId, stagingKey } of manifest.pages) {
-      const { ContentLength } = await s3.send(
-        new HeadObjectCommand({ Bucket: s3Bucket, Key: stagingKey }),
-      )
+      const size = await storage.getSize(stagingKey)
 
-      if (ContentLength === undefined || ContentLength > config.images.maxChapterPageSizeBytes) {
+      if (size === undefined || size > config.images.maxChapterPageSizeBytes) {
         throw new Error(`page ${pageId} exceeds max size`)
-      }
-
-      const obj = await s3.send(new GetObjectCommand({ Bucket: s3Bucket, Key: stagingKey }))
-
-      if (obj.Body === undefined) {
-        throw new Error(`page ${pageId} has no body`)
       }
 
       const processed = await transcodeChapterPage(
         pageId,
-        Buffer.from(await obj.Body.transformToByteArray()),
+        Buffer.from(await storage.get(stagingKey)),
       )
 
-      await s3.send(
-        new PutObjectCommand({
-          Bucket: s3Bucket,
-          Key: getChapterPageKey(manifest.mediaId, manifest.chapterId, pageId),
-          Body: processed,
-          ContentType: "image/jpeg",
-        }),
+      await storage.put(
+        getChapterPageKey(manifest.mediaId, manifest.chapterId, pageId),
+        processed,
+        { contentType: "image/jpeg" },
       )
     }
 
@@ -212,14 +184,7 @@ export const processChapterUpload = async (
       .where("id", "=", taskId)
       .execute()
 
-    await s3
-      .send(
-        new DeleteObjectsCommand({
-          Bucket: s3Bucket,
-          Delete: { Objects: manifest.pages.map(({ stagingKey }) => ({ Key: stagingKey })) },
-        }),
-      )
-      .catch(() => {})
+    await storage.deleteKeys(manifest.pages.map(({ stagingKey }) => stagingKey))
 
     return {
       chapterId: manifest.chapterId,
@@ -242,7 +207,7 @@ export const processChapterUpload = async (
       !pagesCommitted &&
       !(await chapterReferencesManifest(db, manifest))
     ) {
-      await deleteProcessedPages(deps, manifest).catch(() => {})
+      await deleteProcessedPages(deps, manifest)
     }
 
     throw err

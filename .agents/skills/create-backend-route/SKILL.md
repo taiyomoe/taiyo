@@ -162,7 +162,7 @@ For each test the fixture provides:
 - A fresh Postgres database, cloned from a template that already has migrations + `pnpm -F db kysely seed run` applied.
 - A fresh S3 bucket, created on the first S3 command.
 - Its own Meilisearch index name, with no index behind it. Tests that read the index opt in with `test.override({ search: true })` at the top of their file or `describe`: the index is then created with its primary key, its settings and the seeded medias. Meilisearch runs tasks one at a time, so the other tests stay out of its queue.
-- A `services` bundle (`Services` in `src/services.ts`), including a `cache` whose keys carry the test's own namespace.
+- A `services` bundle (`Services` in `src/services.ts`), including a `storage` on the test's own bucket and a `cache` whose keys carry the test's own namespace.
 - An `app` built via `createApp(services, { exposeErrors: true })`.
 
 Everything is cleaned up for you: buckets and indexes after each test, databases at the end of their file. **Do not** add `beforeEach`/`afterEach` for cleanup, do not truncate tables, do not manage state across tests.
@@ -203,7 +203,7 @@ The template DB is pre-seeded — your test starts with whatever the kysely seed
 
 - **Happy path** — drive the route to success and assert end-state on **every** surface it touches:
   - DB rows: `services.db.selectFrom(...).executeTakeFirst()`.
-  - S3 objects (for uploads): `services.s3.send(new ListObjectsV2Command({ Bucket: services.s3Bucket, Prefix: ... }))`.
+  - S3 objects (for uploads): `services.storage.listPrefix(...)`, or `services.storage.client.send(...)` with `Bucket: services.storage.bucket` for anything else.
 - **One test per `c.fail("…")` code** listed in `getOpenApiResponses`. If you declared `409: "…"` in the OpenAPI spec, there must be a test that triggers that 409.
 - **Rollback** — for any route wrapping mutations in `withTransaction` that also uploads files: force a mid-handler failure (a `c.fail` from a pre-check that runs after the upload) and assert nothing leaked — no DB row, no S3 object.
 
@@ -237,7 +237,7 @@ expect(after).toHaveLength(before.length + 1)  // or +0 for rollback
 ### Style rules (match the rest of the codebase)
 
 - Helpers used only once are inlined. Helpers used 2+ times sit at the top of the test file.
-- Functions that return a value use the `get` prefix (e.g. `getForm`, `getPng`) — matching the package-level `getDb` / `getS3Bucket` convention.
+- Functions that return a value use the `get` prefix (e.g. `getForm`, `getPng`) — matching the package-level `getDb` / `getCoverKey` convention.
 
 ## Final checklist
 

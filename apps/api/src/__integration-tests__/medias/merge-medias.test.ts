@@ -29,7 +29,9 @@ const getPageKey = (mediaId: string, chapterId: string, pageId: string) =>
   `medias/${mediaId}/chapters/${chapterId}/${pageId}.jpg`
 const hasObject = async (services: Services, key: string) => {
   try {
-    await services.s3.send(new HeadObjectCommand({ Bucket: services.s3Bucket, Key: key }))
+    await services.storage.client.send(
+      new HeadObjectCommand({ Bucket: services.storage.bucket, Key: key }),
+    )
 
     return true
   } catch {
@@ -171,9 +173,9 @@ describe("POST /medias/:id/merge", () => {
       .insertInto("comments")
       .values({ threadId: thread.id, authorId: other.userId, content: "Finally on Taiyō" })
       .execute()
-    await services.s3.send(
+    await services.storage.client.send(
       new PutObjectCommand({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Key: getPageKey(duplicateId, moved, movedPage.id),
         Body: "page",
       }),

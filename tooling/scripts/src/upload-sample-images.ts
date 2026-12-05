@@ -1,5 +1,5 @@
 import { IMAGE_MIME_TYPES } from "@taiyomoe/db"
-import { getS3Bucket, getS3Client, PutObjectCommand } from "@taiyomoe/s3"
+import { createStorage } from "@taiyomoe/s3"
 import { defineCommand } from "citty"
 import { readdir, readFile } from "node:fs/promises"
 import { extname, join, relative, resolve, sep } from "node:path"
@@ -29,24 +29,18 @@ export default defineCommand({
     },
   },
   run: async ({ args }) => {
-    const s3 = getS3Client()
-    const bucket = getS3Bucket()
+    const storage = createStorage()
     const dir = resolve(repoRoot, args.dir)
     const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
       .filter((entry) => entry.isFile() && !entry.name.endsWith(".part"))
       .map((entry) => join(entry.parentPath, entry.name))
 
-    console.log(`Uploading ${files.length} images from ${dir} into "${bucket}"...`)
+    console.log(`Uploading ${files.length} images from ${dir} into "${storage.bucket}"...`)
 
     await forEachConcurrently(files, Number(args.concurrency), async (file, index) => {
-      await s3.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: relative(dir, file).split(sep).join("/"),
-          Body: await readFile(file),
-          ContentType: CONTENT_TYPES.get(extname(file)) ?? "application/octet-stream",
-        }),
-      )
+      await storage.put(relative(dir, file).split(sep).join("/"), await readFile(file), {
+        contentType: CONTENT_TYPES.get(extname(file)) ?? "application/octet-stream",
+      })
 
       if ((index + 1) % 1000 === 0) {
         console.log(`  ${index + 1} / ${files.length}`)

@@ -50,9 +50,9 @@ describe("POST /medias/:id/covers", () => {
 
     expect(coversAfter).toHaveLength(coversBefore.length + 1)
 
-    const s3Listing = await services.s3.send(
+    const s3Listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `medias/${SEEDED_MEDIA_ID}/covers/${coverId}`,
       }),
     )
@@ -130,9 +130,9 @@ describe("POST /medias/:id/covers", () => {
 
     expect(row.extension).toBe("gif")
 
-    const s3Listing = await services.s3.send(
+    const s3Listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `medias/${SEEDED_MEDIA_ID}/covers/${coverId}`,
       }),
     )

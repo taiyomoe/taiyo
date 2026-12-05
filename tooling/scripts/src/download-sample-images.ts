@@ -39,24 +39,17 @@ export default defineCommand({
       "S3_PUBLIC_URL",
     ])
 
-    const {
-      GetObjectCommand,
-      getBannerKey,
-      getChapterPageKey,
-      getCoverKey,
-      getS3Bucket,
-      getS3Client,
-    } = await import("@taiyomoe/s3")
+    const { createStorage, getBannerKey, getChapterPageKey, getCoverKey } =
+      await import("@taiyomoe/s3")
     const { readSampleRows } = await import("@taiyomoe/db/sample")
-    const s3 = getS3Client()
-    const bucket = getS3Bucket()
+    const storage = createStorage()
     const out = resolve(repoRoot, args.out)
     const covers = await readSampleRows("covers")
     const banners = await readSampleRows("banners")
     const chapters = await readSampleRows("chapters")
     const keys = [
-      ...covers.map((cover) => getCoverKey(cover.mediaId, `${cover.id}.${cover.extension}`)),
-      ...banners.map((banner) => getBannerKey(banner.mediaId, `${banner.id}.${banner.extension}`)),
+      ...covers.map((cover) => getCoverKey(cover.mediaId, cover.id, cover.extension)),
+      ...banners.map((banner) => getBannerKey(banner.mediaId, banner.id, banner.extension)),
       ...chapters.flatMap((chapter) =>
         (chapter.pages ?? []).map((page) =>
           getChapterPageKey(chapter.mediaId, chapter.id, page.id),
@@ -65,14 +58,10 @@ export default defineCommand({
     ]
     const download = async (key: string, target: string, attempt = 1): Promise<boolean> => {
       try {
-        const { Body } = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
-
-        if (Body === undefined) {
-          throw new Error(`${key} has no body.`)
-        }
+        const body = await storage.get(key)
 
         await mkdir(dirname(target), { recursive: true })
-        await writeFile(`${target}.part`, await Body.transformToByteArray())
+        await writeFile(`${target}.part`, body)
         await rename(`${target}.part`, target)
 
         return true
@@ -95,7 +84,7 @@ export default defineCommand({
     const missing: string[] = []
     let skipped = 0
 
-    console.log(`Downloading ${keys.length} images from "${bucket}" into ${out}...`)
+    console.log(`Downloading ${keys.length} images from "${storage.bucket}" into ${out}...`)
 
     await forEachConcurrently(keys, Number(args.concurrency), async (key, index) => {
       const target = join(out, key)

@@ -150,7 +150,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     expect(await findAuditLogs(services, "media.mangadex.START")).toHaveLength(1)
 
     const processed = await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )
@@ -211,9 +211,9 @@ describe("POST /medias/:id/mangadex-sync", () => {
 
     expect(owners).toEqual([])
 
-    const pages = await services.s3.send(
+    const pages = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `medias/${mediaId}/chapters/${chapters[0]?.id}/`,
       }),
     )
@@ -265,7 +265,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     const syncId = res.body.success ? res.body.data.id : ""
 
     await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )
@@ -331,7 +331,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     const syncId = res.body.success ? res.body.data.id : ""
 
     await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )
@@ -369,7 +369,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     const syncId = res.body.success ? res.body.data.id : ""
 
     await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )
@@ -408,7 +408,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
       .where("id", "=", mediaId)
       .execute()
     await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )
@@ -460,7 +460,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     expect(cancel.status).toBe(201)
 
     await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )
@@ -548,9 +548,9 @@ describe("failStaleMangaDexSyncs", () => {
       .set({ entityId })
       .where("id", "=", item.id)
       .execute()
-    await services.s3.send(
+    await services.storage.client.send(
       new PutObjectCommand({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Key: `${prefix}page.jpg`,
         Body: Buffer.from("page"),
       }),
@@ -559,7 +559,9 @@ describe("failStaleMangaDexSyncs", () => {
     return { syncId, itemId: item.id, entityId, prefix }
   }
   const listPrefix = (services: Services, prefix: string) =>
-    services.s3.send(new ListObjectsV2Command({ Bucket: services.s3Bucket, Prefix: prefix }))
+    services.storage.client.send(
+      new ListObjectsV2Command({ Bucket: services.storage.bucket, Prefix: prefix }),
+    )
   const getSyncStatus = async (services: Services, syncId: string) =>
     (
       await services.db
@@ -580,8 +582,7 @@ describe("failStaleMangaDexSyncs", () => {
     )
     const failed = await failStaleMangaDexSyncs({
       db: services.db,
-      s3: services.s3,
-      s3Bucket: services.s3Bucket,
+      storage: services.storage,
       mangaDex: mangaDex.client,
       getJobState: () => Promise.resolve("unknown" as const),
     })
@@ -611,8 +612,7 @@ describe("failStaleMangaDexSyncs", () => {
     )
     const failed = await failStaleMangaDexSyncs({
       db: services.db,
-      s3: services.s3,
-      s3Bucket: services.s3Bucket,
+      storage: services.storage,
       mangaDex: mangaDex.client,
       getJobState: () => Promise.resolve("active" as const),
     })
@@ -629,8 +629,7 @@ describe("failStaleMangaDexSyncs", () => {
     )
     const failed = await failStaleMangaDexSyncs({
       db: services.db,
-      s3: services.s3,
-      s3Bucket: services.s3Bucket,
+      storage: services.storage,
       mangaDex: mangaDex.client,
       getJobState: () => Promise.resolve("unknown" as const),
     })
@@ -650,7 +649,7 @@ describe("failStaleMangaDexSyncs", () => {
     )
 
     await runMangaDexSync(
-      { db: services.db, s3: services.s3, s3Bucket: services.s3Bucket, mangaDex: mangaDex.client },
+      { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
       { isFinalAttempt: true },
     )

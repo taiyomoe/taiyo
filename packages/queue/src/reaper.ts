@@ -1,15 +1,12 @@
 import type { DB } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
-import { DeleteObjectsCommand, getChapterPageKey, type S3Client } from "@taiyomoe/s3"
+import { getChapterPageKey, type Storage } from "@taiyomoe/s3"
 import { sql, type Kysely } from "kysely"
 import { chapterUploadManifestSchema } from "./types"
 
-export type ReaperDeps = { db: Kysely<DB>; s3: S3Client; s3Bucket: string }
+export type ReaperDeps = { db: Kysely<DB>; storage: Storage }
 
-export const reapStaleChapterUploads = async (
-  { db, s3, s3Bucket }: ReaperDeps,
-  now = new Date(),
-) => {
+export const reapStaleChapterUploads = async ({ db, storage }: ReaperDeps, now = new Date()) => {
   const cutoff = new Date(now.getTime() - config.images.staleUploadReapHours * 60 * 60 * 1000)
   const abandoned = await db
     .updateTable("chapters")
@@ -52,7 +49,7 @@ export const reapStaleChapterUploads = async (
     chapters.map((c) => [c.id, new Set((c.pages ?? []).map((p) => p.id))]),
   )
   const keys = tasks.flatMap(({ manifest: m }) => {
-    const stagingKeys = m.pages.map((p) => ({ Key: p.stagingKey }))
+    const stagingKeys = m.pages.map((p) => p.stagingKey)
     const referenced = referencedPageIds.get(m.chapterId) ?? new Set<string>()
 
     if (m.pages.some((p) => referenced.has(p.pageId))) {
@@ -61,21 +58,11 @@ export const reapStaleChapterUploads = async (
 
     return [
       ...stagingKeys,
-      ...m.pages.map((p) => ({ Key: getChapterPageKey(m.mediaId, m.chapterId, p.pageId) })),
+      ...m.pages.map((p) => getChapterPageKey(m.mediaId, m.chapterId, p.pageId)),
     ]
   })
 
-  // DeleteObjects caps at 1000 keys/call; chunk. Deleting absent keys is a no-op.
-  for (let i = 0; i < keys.length; i += 1000) {
-    await s3
-      .send(
-        new DeleteObjectsCommand({
-          Bucket: s3Bucket,
-          Delete: { Objects: keys.slice(i, i + 1000) },
-        }),
-      )
-      .catch(() => {})
-  }
+  await storage.deleteKeys(keys)
 
   await db
     .deleteFrom("tasks")

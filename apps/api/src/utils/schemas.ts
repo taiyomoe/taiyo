@@ -11,6 +11,7 @@ import {
 } from "@taiyomoe/db"
 import { httpUrlSchema, mediaLinksSchema } from "@taiyomoe/schemas/media-edit"
 import z from "zod"
+import { IMAGE_MIME_TYPE_LIST } from "./is-image-mime-type"
 
 const envelopeTimestampSchema = z.iso
   .datetime()
@@ -87,7 +88,7 @@ export const contentRatingsQuerySchema = z
   })
 
 export const fileSchema = (description: string) =>
-  z.file().mime(["image/png", "image/jpeg", "image/gif", "image/webp"]).meta({ description })
+  z.file().mime(IMAGE_MIME_TYPE_LIST).meta({ description })
 
 export const mediaTagsSchema = z
   .object({
