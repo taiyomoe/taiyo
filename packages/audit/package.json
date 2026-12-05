@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@taiyomoe/db": "workspace:^",
-    "evlog": "^2.35.1"
+    "evlog": "^2.37.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.6"
