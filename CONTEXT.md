@@ -32,7 +32,7 @@
 
 **Owned group / unowned group**: a group is owned while at least one `groupMemberships` row for it has the OWNER role, and unowned otherwise. Groups created in bulk start unowned.
 
-**Group membership**: a user's MEMBER or OWNER role in a group. Every change to it goes through the group membership module (`apps/api/src/group-membership.ts`), which locks the group so an owned group never loses its last owner through a membership operation. Deleting the only owner's account is the exception: the group becomes unowned.
+**Group membership**: a user's MEMBER or OWNER role in a group. Every change to it goes through the group membership module (`apps/api/src/group-membership.ts`), which locks the group so an owned group never loses its last owner through a membership operation unless an admin makes it (`canLoseOwner` in `@taiyomoe/permissions`). Deleting the only owner's account is the other exception. Either way the group becomes unowned.
 
 **Claim**: making the first owner of an unowned group, which happens when a moderator approves an ownership request. It fails if the group became owned in the meantime.
 

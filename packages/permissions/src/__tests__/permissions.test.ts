@@ -6,6 +6,7 @@ import {
   allows,
   type ChapterTarget,
   buildRules,
+  canLoseOwner,
   createPermissions,
   getChapterGroupIds,
   GROUP_PERMISSIONS,
@@ -67,6 +68,7 @@ const STATIC_MATRIX: Record<StaticPermissionPath, readonly Role[]> = {
   "group.create": ["UPLOADER", "ADMIN"],
   "group.delete": ["ADMIN"],
   "group.list": ["UPLOADER", "MODERATOR", "ADMIN"],
+  "group.removeLastOwner": ["ADMIN"],
   "pageReport.create": ROLES,
   "pageReport.review": ["UPLOADER", "MODERATOR", "ADMIN"],
   "ownershipRequest.create": ROLES,
@@ -489,6 +491,31 @@ describe("groups", () => {
       expect(can("group.updateMember", { member: elsewhere, permissions: [] })).toBe(false)
       expect(can("group.removeMember", elsewhere)).toBe(false)
       expect(can("group.promoteMember", elsewhere)).toBe(false)
+    })
+  })
+
+  describe("the last owner", () => {
+    const ownerTarget = target({ role: "OWNER" })
+
+    it("can step down, leave or be removed while another owner remains", () => {
+      const can = createPermissions(actor("USER", [owner(GROUP_A)]))
+
+      expect(canLoseOwner(can, ownerTarget, 2)).toBe(true)
+    })
+
+    it("can only be taken away by admins", () => {
+      for (const role of ROLES) {
+        const can = createPermissions(actor(role, [owner(GROUP_A)]))
+
+        expect(canLoseOwner(can, ownerTarget, 1)).toBe(role === "ADMIN")
+      }
+
+      expect(canLoseOwner(createPermissions(actor("ADMIN", [], true)), ownerTarget, 1)).toBe(false)
+      expect(canLoseOwner(createPermissions(null), ownerTarget, 1)).toBe(false)
+    })
+
+    it("does not hold members back", () => {
+      expect(canLoseOwner(createPermissions(actor("USER")), target(), 1)).toBe(true)
     })
   })
 
