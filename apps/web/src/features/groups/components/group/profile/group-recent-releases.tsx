@@ -94,7 +94,7 @@ const styles = stylex.create({
 })
 
 export function GroupRecentReleases({ groupId }: { groupId: string }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const latest = useQuery(
     groupChaptersQueryOptions(groupId, contentRatings, 1, GROUP_LATEST_RELEASES),
   )

@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { myListsQueryOptions, topListsQueryOptions } from "@/features/lists/api/lists"
 import { ListsPage } from "@/features/lists/components/lists-page/lists-page"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const searchSchema = z.object({
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/lists/")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
   loader: async ({ context, deps: { page } }) => {
-    const contentRatings = getContentRatings(context.session)
+    const contentRatings = getSettings(context.session).contentRating
     const prefetch = Promise.all([
       context.queryClient.query(topListsQueryOptions(page, contentRatings)),
       context.session === null

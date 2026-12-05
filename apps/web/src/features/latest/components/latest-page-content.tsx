@@ -23,7 +23,7 @@ const styles = stylex.create({
 })
 
 export function LatestPageContent({ page }: { page: number }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(
     latestMediaUpdatesQueryOptions(contentRatings, page, LATEST_MEDIAS_PER_PAGE),
   )

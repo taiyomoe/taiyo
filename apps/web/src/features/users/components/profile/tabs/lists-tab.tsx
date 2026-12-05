@@ -43,7 +43,7 @@ export function ListsTab({
   page: number
   isOwner: boolean
 }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(userListsQueryOptions(profile.id, page, contentRatings))
   const navigate = routeApi.useNavigate()
   const pageCount = Math.ceil(data.meta.total / USER_LISTS_PER_PAGE)

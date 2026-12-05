@@ -6,7 +6,7 @@ import { LATEST_UPDATES_PER_PAGE } from "@/features/home/lib/latest-updates"
 import { RECENTLY_ADDED_COUNT } from "@/features/home/lib/recently-added"
 import { featuredMediasQueryOptions, showcaseMediasQueryOptions } from "@/features/media/api/medias"
 import { recentlyAddedQueryOptions } from "@/features/recently-added/api/recently-added"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/")({
@@ -22,12 +22,25 @@ export const Route = createFileRoute("/")({
     const { queryClient, session } = context
     const prefetch = session
       ? Promise.all([
-          queryClient.query(featuredMediasQueryOptions(getContentRatings(session))).catch(noop),
           queryClient
-            .query(latestChaptersQueryOptions(getContentRatings(session), LATEST_UPDATES_PER_PAGE))
+            .query(featuredMediasQueryOptions(getSettings(session).contentRating))
             .catch(noop),
           queryClient
-            .query(recentlyAddedQueryOptions(getContentRatings(session), 1, RECENTLY_ADDED_COUNT))
+            .query(
+              latestChaptersQueryOptions(
+                getSettings(session).contentRating,
+                LATEST_UPDATES_PER_PAGE,
+              ),
+            )
+            .catch(noop),
+          queryClient
+            .query(
+              recentlyAddedQueryOptions(
+                getSettings(session).contentRating,
+                1,
+                RECENTLY_ADDED_COUNT,
+              ),
+            )
             .catch(noop),
         ])
       : queryClient.query(showcaseMediasQueryOptions()).catch(noop)

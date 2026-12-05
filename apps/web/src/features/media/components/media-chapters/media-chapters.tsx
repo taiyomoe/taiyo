@@ -49,7 +49,7 @@ export function MediaChapters({
   const signedIn = user !== null
   const search = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const sort = search.sort ?? "newest"
   const page = search.page ?? 1
   const unread = signedIn && search.unread === true

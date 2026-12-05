@@ -16,6 +16,7 @@ import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { Fragment } from "react"
 import type { Notification } from "@/features/notifications/api/notifications"
+import { commentLocation } from "@/features/comments/lib/comment-location"
 import { ACHIEVEMENT_LABELS } from "@/features/users/lib/achievement-labels"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
@@ -180,47 +181,7 @@ export function CommentLink({
   commentId,
   ...props
 }: LinkProps & { target: CommentTarget; commentId: string }) {
-  if (target.type === "MEDIA") {
-    return (
-      <Link
-        {...props}
-        params={{ mediaId: target.id }}
-        search={{ tab: "comments", comment: commentId }}
-        to="/media/$mediaId"
-      />
-    )
-  }
-
-  if (target.type === "CHAPTER") {
-    return (
-      <Link
-        {...props}
-        params={{ chapterId: target.id }}
-        search={{ comment: commentId }}
-        to="/chapters/$chapterId"
-      />
-    )
-  }
-
-  if (target.type === "GROUP") {
-    return (
-      <Link
-        {...props}
-        params={{ groupId: target.id }}
-        search={{ tab: "comments", comment: commentId }}
-        to="/groups/$groupId"
-      />
-    )
-  }
-
-  return (
-    <Link
-      {...props}
-      params={{ username: target.username ?? "" }}
-      search={{ tab: "comments", comment: commentId }}
-      to="/users/$username"
-    />
-  )
+  return <Link {...props} {...commentLocation(target, commentId)} />
 }
 
 /** Each type's icon, label, text and link: a type missing here fails the type check. */

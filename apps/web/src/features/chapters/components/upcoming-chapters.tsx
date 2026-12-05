@@ -82,7 +82,7 @@ export function UpcomingChapters({
   mediaId: string
   user: Session["user"] | null
 }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data = [] } = useQuery(upcomingChaptersQueryOptions({ contentRatings, mediaId }))
   const can = usePermissions(user)
   const [expanded, setExpanded] = useState(false)

@@ -1,7 +1,6 @@
 import type { NotificationEvents } from "@taiyomoe/cache/notification-events"
 import type z from "zod"
-import { config } from "@taiyomoe/config"
-import { type DB, type Kysely, type NotificationType, sql } from "@taiyomoe/db"
+import { type DB, type Kysely, type NotificationType, sql, userSettingSql } from "@taiyomoe/db"
 import type { moderationPayloadSchemas } from "./schemas"
 
 type ModerationNotice = {
@@ -42,11 +41,7 @@ const isEnabled = async (db: Kysely<DB>, notice: Notice) => {
 
   const recipient = await db
     .selectFrom("users")
-    .select(
-      sql<boolean>`coalesce(("settings" ->> ${setting})::boolean, ${config.settings[setting]})`.as(
-        "enabled",
-      ),
-    )
+    .select(userSettingSql(setting).as("enabled"))
     .where("id", "=", notice.userId)
     .executeTakeFirst()
 

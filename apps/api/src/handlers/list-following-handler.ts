@@ -1,3 +1,4 @@
+import { userSettingsSchema } from "@taiyomoe/db"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -36,7 +37,10 @@ export const listFollowingHandler = new Hono().get(
     const { db, targetUser, viewer } = c.var
     const { page, perPage } = c.var.query
 
-    if (targetUser.settings.showFollowing === false && viewer?.id !== targetUser.id) {
+    if (
+      !userSettingsSchema.parse(targetUser.settings).showFollowing &&
+      viewer?.id !== targetUser.id
+    ) {
       return c.ok([], { page, perPage, total: 0 })
     }
 

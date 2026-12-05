@@ -1,4 +1,5 @@
 import {
+  ACHIEVEMENT_METRICS,
   type AchievementMetric,
   type AchievementProgress,
   type DB,
@@ -6,6 +7,7 @@ import {
   METRIC_ACHIEVEMENTS,
 } from "@taiyomoe/db"
 import { type Kysely, type RawBuilder, sql } from "kysely"
+import { mapValues } from "remeda"
 
 /** The current value of each metric for one user, as a scalar subquery. */
 const metricSql = (userId: string): Record<AchievementMetric, RawBuilder<string>> => ({
@@ -31,20 +33,10 @@ const metricSql = (userId: string): Record<AchievementMetric, RawBuilder<string>
 export const getAchievementProgress = async (db: Kysely<DB>, userId: string) => {
   const metrics = metricSql(userId)
   const row = await db
-    .selectNoFrom([
-      metrics.chaptersRead.as("chaptersRead"),
-      metrics.chaptersUploaded.as("chaptersUploaded"),
-      metrics.followers.as("followers"),
-      metrics.commentsWritten.as("commentsWritten"),
-    ])
+    .selectNoFrom(ACHIEVEMENT_METRICS.map((metric) => metrics[metric].as(metric)))
     .executeTakeFirstOrThrow()
 
-  return {
-    chaptersRead: Number(row.chaptersRead),
-    chaptersUploaded: Number(row.chaptersUploaded),
-    followers: Number(row.followers),
-    commentsWritten: Number(row.commentsWritten),
-  } satisfies AchievementProgress
+  return mapValues(row, Number) satisfies AchievementProgress
 }
 
 /**
@@ -55,12 +47,8 @@ export const getAchievementProgress = async (db: Kysely<DB>, userId: string) => 
 export const awardMetricAchievements = async (db: Kysely<DB>, userId: string) => {
   const metrics = metricSql(userId)
   const { rows } = await sql<{ key: string }>`
-    with "progress" as (
-      select
-        ${metrics.chaptersRead} as "chaptersRead",
-        ${metrics.chaptersUploaded} as "chaptersUploaded",
-        ${metrics.followers} as "followers",
-        ${metrics.commentsWritten} as "commentsWritten"
+    with "progress" ("metric", "value") as (
+      values ${sql.join(ACHIEVEMENT_METRICS.map((metric) => sql`(${metric}, ${metrics[metric]})`))}
     ),
     "reached" as (
       select "a"."key", "a"."points"
@@ -72,13 +60,8 @@ export const awardMetricAchievements = async (db: Kysely<DB>, userId: string) =>
           ),
         )}
       ) as "a"("key", "metric", "threshold", "points")
-      cross join "progress" as "p"
-      where case "a"."metric"
-          when 'chaptersRead' then "p"."chaptersRead"
-          when 'chaptersUploaded' then "p"."chaptersUploaded"
-          when 'followers' then "p"."followers"
-          else "p"."commentsWritten"
-        end >= "a"."threshold"
+      inner join "progress" as "p" on "p"."metric" = "a"."metric"
+      where "p"."value" >= "a"."threshold"
     ),
     "earned" as (
       insert into "userAchievements" ("userId", "key")

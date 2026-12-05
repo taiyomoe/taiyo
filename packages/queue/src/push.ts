@@ -7,7 +7,7 @@ import type {
 } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
 import { webPaths } from "@taiyomoe/config/web-paths"
-import { isAchievementKey } from "@taiyomoe/db"
+import { isAchievementKey, userSettingSql } from "@taiyomoe/db"
 import { getCoverUrl } from "@taiyomoe/s3"
 import { getCommentText } from "@taiyomoe/schemas/comment-content"
 import { sql, type Kysely } from "kysely"
@@ -334,7 +334,6 @@ const toMessage = (row: PushRow) => {
   } satisfies PushMessage
 }
 const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
-  const defaults = config.settings
   const { rows } = await sql<PushRow>`
     SELECT
       "n"."id" AS "notificationId",
@@ -446,7 +445,7 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
           AND "m"."deletedAt" IS NULL
           AND (
             (
-              coalesce(("u"."settings" ->> 'pushLibraryChapters')::boolean, ${defaults.pushLibraryChapters})
+              ${userSettingSql("pushLibraryChapters", "u")}
               AND EXISTS (
                 SELECT 1 FROM "userLibraryEntries" AS "le"
                 WHERE "le"."userId" = "n"."userId"
@@ -456,7 +455,7 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
               )
             )
             OR (
-              coalesce(("u"."settings" ->> 'pushGroupChapters')::boolean, ${defaults.pushGroupChapters})
+              ${userSettingSql("pushGroupChapters", "u")}
               AND EXISTS (
                 SELECT 1 FROM "chapterGroups" AS "cg"
                 INNER JOIN "groupFollows" AS "gf" ON "gf"."groupId" = "cg"."groupId"
@@ -469,18 +468,18 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
           "n"."type" = 'COMMENT_REPLY'
           AND "c"."deletedAt" IS NULL
           AND "au"."id" IS NOT NULL
-          AND coalesce(("u"."settings" ->> 'pushReplies')::boolean, ${defaults.pushReplies})
+          AND ${userSettingSql("pushReplies", "u")}
         )
         OR (
           "n"."type" = 'COMMENT_LIKE'
           AND "c"."deletedAt" IS NULL
           AND "act"."count" > 0
-          AND coalesce(("u"."settings" ->> 'pushLikes')::boolean, ${defaults.pushLikes})
+          AND ${userSettingSql("pushLikes", "u")}
         )
         OR (
           "n"."type" = 'FOLLOW'
           AND "act"."count" > 0
-          AND coalesce(("u"."settings" ->> 'pushFollows')::boolean, ${defaults.pushFollows})
+          AND ${userSettingSql("pushFollows", "u")}
         )
         OR ("n"."type" = 'RANKING_REWARD' AND "rr"."id" IS NOT NULL)
         OR "n"."type" = 'ACHIEVEMENT_EARNED'
