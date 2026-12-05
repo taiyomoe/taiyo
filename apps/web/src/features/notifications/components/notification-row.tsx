@@ -6,9 +6,9 @@ import {
   type Notification,
   useMarkNotificationRead,
 } from "@/features/notifications/api/notifications"
-import { notificationText } from "@/features/notifications/lib/notification-text"
+import { kindOf } from "@/features/notifications/lib/notification-kinds"
 import { m } from "@/paraglide/messages"
-import type { NotificationRowVariant } from "./row/notification-kinds"
+import type { NotificationRowVariant } from "./row/notification-row-styles"
 import { ChapterContent } from "./row/chapter-content"
 import { notificationRowStyles as styles } from "./row/notification-row-styles"
 import { PageActions } from "./row/page-actions"
@@ -73,7 +73,12 @@ export function NotificationRow({
       <div sx={styles.body}>
         {page ? <KindLabel notification={notification} /> : null}
         {notification.type === "CHAPTER_PUBLISHED" ? (
-          <ChapterContent notification={notification} onOpen={onOpen} variant={variant} />
+          <ChapterContent
+            notification={notification}
+            onOpen={onOpen}
+            variant={variant}
+            viewerId={viewerId}
+          />
         ) : (
           <PrimaryLink
             notification={notification}
@@ -82,7 +87,7 @@ export function NotificationRow({
             onShowFollowers={onShowFollowers}
             sx={styles.sentence}
           >
-            {notificationText(notification, viewerId)}
+            {kindOf(notification).text(notification, viewerId)}
           </PrimaryLink>
         )}
         {notification.type === "COMMENT_REPLY" ? (

@@ -11,7 +11,7 @@ import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { auditChanges } from "../utils/audit"
-import { notifyModeration } from "../utils/notifications/moderation"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 import {
@@ -131,7 +131,7 @@ export const updateListHandler = new Hono().patch(
     }
 
     if (changes !== undefined) {
-      await notifyModeration(c.var, [
+      await notify(c.var, [
         {
           type: "LIST_MODERATED",
           userId: list.userId,

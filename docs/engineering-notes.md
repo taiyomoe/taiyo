@@ -349,3 +349,28 @@ What remains open is popularity: `libraryCount` and `chapterCount` are global,
 so "popular" orderings rank across all ratings even when results are filtered.
 Decide whether to compute them per audience — a globally ranked NSFW title
 surfacing on a filtered browse page is the failure mode.
+
+## Notifications
+
+Every notification the API writes goes through `notify` in
+`apps/api/src/utils/notifications/notify.ts`. It skips the signed-in user (nobody hears of
+their own actions) and recipients who turned the type off in their settings, gathers follows
+and upvotes per target, and registers the inbox publish with `afterCommit` itself. It throws
+outside a transaction: the gathering takes an advisory lock that only lasts until the
+transaction ends, and a publish before commit would tell inboxes about rows they cannot read
+yet. The worker's writers (chapter fan-out, achievements, ranking closures) live in
+`@taiyomoe/queue` and publish once their own transaction commits.
+
+Report rewards are not a notification concern: `settleReports`
+(`apps/api/src/utils/report-outcomes.ts`) credits `config.reports.rewardPoints` to the
+reporter of each resolved report and puts the points in the notification.
+
+Push messages and emails link to the web app through `webPaths` (`@taiyomoe/config/web-paths`),
+since the worker cannot import the web app's typed router. `apps/web/src/lib/__tests__/web-paths.test.ts`
+builds each path again with `linkOptions`, so renaming a route or a search param fails its type
+check or its assertion. On the web, `apps/web/src/features/notifications/lib/notification-kinds.tsx`
+holds each type's icon, label, text and link in one record typed over every notification type.
+
+The achievement names in `packages/queue/src/push-texts.ts` repeat the web app's messages: the
+worker's image leaves `apps/web` out, so it cannot read them. `push-texts.test.ts` fails when
+they drift apart.

@@ -2,8 +2,9 @@ import "@stylexjs/stylex"
 import type { Notification } from "@/features/notifications/api/notifications"
 import { LanguageFlag } from "@/components/flags/flags"
 import { TimeAgo } from "@/components/time/time-ago"
+import { kindOf } from "@/features/notifications/lib/notification-kinds"
 import { m } from "@/paraglide/messages"
-import type { NotificationRowVariant } from "./notification-kinds"
+import type { NotificationRowVariant } from "./notification-row-styles"
 import { notificationRowStyles as styles } from "./notification-row-styles"
 import { PrimaryLink } from "./primary-link"
 import { UnreadDot } from "./row-parts"
@@ -12,13 +13,14 @@ export function ChapterContent({
   notification,
   variant,
   onOpen,
+  viewerId,
 }: {
   notification: Extract<Notification, { type: "CHAPTER_PUBLISHED" }>
   variant: NotificationRowVariant
   onOpen: () => void
+  viewerId: string
 }) {
   const { chapter } = notification
-  const title = chapter.mediaTitle ?? m.notifications_untitled_media()
   const groups = chapter.groups.map((group) => group.name).join(", ")
 
   return (
@@ -30,7 +32,7 @@ export function ChapterContent({
           onOpen={onOpen}
           sx={[styles.title, variant === "page" && styles.titlePage]}
         >
-          <span title={title}>{title}</span>
+          {kindOf(notification).text(notification, viewerId)}
         </PrimaryLink>
       </span>
       <span sx={styles.chapterLine}>

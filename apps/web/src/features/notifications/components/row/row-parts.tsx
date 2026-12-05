@@ -5,8 +5,8 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "@taiyomoe/ui/components/u
 import type { Notification } from "@/features/notifications/api/notifications"
 import { TimeAgo } from "@/components/time/time-ago"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
+import { kindOf } from "@/features/notifications/lib/notification-kinds"
 import { m } from "@/paraglide/messages"
-import { KINDS } from "./notification-kinds"
 import { KIND_COLORS, notificationRowStyles as styles } from "./notification-row-styles"
 
 export function UnreadDot({
@@ -57,7 +57,7 @@ export function IconAction({
 }
 
 export function KindLabel({ notification }: { notification: Notification }) {
-  const { icon: Icon, label } = KINDS[notification.type]
+  const { icon: Icon, label } = kindOf(notification)
 
   return (
     <span sx={[styles.label, styles.kind(KIND_COLORS[notification.type].text)]}>
@@ -92,7 +92,7 @@ export function Thumbnail({ notification, page }: { notification: Notification; 
     )
   }
 
-  const Icon = KINDS[notification.type].icon
+  const Icon = kindOf(notification).icon
 
   return (
     <span
