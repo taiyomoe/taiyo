@@ -25,9 +25,9 @@
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.1",
-    "remeda": "^2.62.2"
+    "remeda": "^2.62.4"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0"
+    "@types/react": "^19.3.3"
   }
 }

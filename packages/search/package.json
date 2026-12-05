@@ -14,10 +14,10 @@
     "@taiyomoe/db": "workspace:^",
     "@taiyomoe/schemas": "workspace:^",
     "meilisearch": "^0.63.0",
-    "remeda": "^2.62.2",
+    "remeda": "^2.62.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.11"
   }
 }
