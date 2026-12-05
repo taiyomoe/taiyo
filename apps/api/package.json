@@ -19,7 +19,7 @@
     "@hono-rate-limiter/redis": "^0.1.4",
     "@hono/node-server": "^2.1.11",
     "@react-email/render": "^2.3.1",
-    "@scalar/api-reference": "^1.78.1",
+    "@scalar/api-reference": "^1.85.0",
     "@scalar/hono-api-reference": "^0.12.26",
     "@t3-oss/env-core": "^0.13.11",
     "@taiyomoe/audit": "workspace:^",
