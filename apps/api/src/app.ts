@@ -1,6 +1,6 @@
 import { Scalar } from "@scalar/hono-api-reference"
 import { createAuditLogDrain } from "@taiyomoe/audit"
-import { config } from "@taiyomoe/config"
+import { AUTH_BASE_PATH } from "@taiyomoe/auth/server"
 import { drainPlugin } from "evlog"
 import { evlog } from "evlog/hono"
 import { Hono } from "hono"
@@ -42,9 +42,11 @@ import { staffsRouter } from "./routers/staffs-router"
 import { userReportsRouter } from "./routers/user-reports-router"
 import { usersRouter } from "./routers/users-router"
 import { enrichAudit } from "./utils/audit"
+import { MAX_JSON_BODY_BYTES } from "./utils/body-limits"
+import { API_DESCRIPTION, API_TITLE } from "./utils/openapi-helper"
 
 const jsonBodyLimit = bodyLimit({
-  maxSize: config.input.maxJsonBodyBytes,
+  maxSize: MAX_JSON_BODY_BYTES,
   onError: (c) => c.fail("PAYLOAD_TOO_LARGE"),
 })
 // The reference runs on the session origin: serve its bundle from the locked dependency rather
@@ -159,7 +161,9 @@ export const createApp = (services: Services, { exposeErrors = false } = {}) => 
         exposeErrors ? { error: err.message, stack: err.stack } : undefined,
       )
     })
-    .on(["GET", "POST"], "/api/auth/*", auditAuthRequest, (c) => services.auth.handler(c.req.raw))
+    .on(["GET", "POST"], `${AUTH_BASE_PATH}/*`, auditAuthRequest, (c) =>
+      services.auth.handler(c.req.raw),
+    )
     .get("/ping", (c) => c.json({ version: packageJson.version }))
     .route("/medias", mediasRouter)
     .route("/covers", coversRouter)
@@ -194,9 +198,9 @@ export const createApp = (services: Services, { exposeErrors = false } = {}) => 
         defaultValidationErrorResponse: false,
         documentation: {
           info: {
-            title: config.openapi.title,
+            title: API_TITLE,
             version: packageJson.version,
-            description: config.openapi.description,
+            description: API_DESCRIPTION,
           },
           ...scalarExtensions,
           tags: [
@@ -397,7 +401,7 @@ export const createApp = (services: Services, { exposeErrors = false } = {}) => 
         const nonce = c.get("secureHeadersNonce")
 
         return {
-          pageTitle: config.openapi.title,
+          pageTitle: API_TITLE,
           favicon: "/docs/favicon.svg",
           theme: "deepSpace",
           url: "/openapi.json",

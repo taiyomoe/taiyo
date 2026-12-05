@@ -1,3 +1,5 @@
+import { AUDIT_ACTOR_TYPES, AUDIT_OUTCOMES, AUDIT_SEVERITIES } from "@taiyomoe/db/constants"
+
 export type AuditLogFieldType = "keyword" | "text" | "enum" | "number" | "date"
 
 export type AuditLogField = {
@@ -9,12 +11,9 @@ export type AuditLogField = {
   suggest?: boolean
 }
 
-const AUDIT_LOG_OUTCOMES = ["success", "failure", "denied"] as const
-const AUDIT_LOG_SEVERITIES = ["low", "medium", "high", "critical"] as const
-const AUDIT_LOG_ACTOR_TYPES = ["user", "system", "api", "agent"] as const
 const AUDIT_LOG_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const
 
-export const AUDIT_LOG_FIELDS: readonly AuditLogField[] = [
+export const AUDIT_LOG_FIELDS = [
   {
     name: "action",
     type: "keyword",
@@ -31,13 +30,13 @@ export const AUDIT_LOG_FIELDS: readonly AuditLogField[] = [
     name: "outcome",
     type: "enum",
     description: "Whether it succeeded, failed or was denied",
-    values: AUDIT_LOG_OUTCOMES,
+    values: AUDIT_OUTCOMES,
   },
   {
     name: "severity",
     type: "enum",
     description: "How sensitive the action is, from low to critical",
-    values: AUDIT_LOG_SEVERITIES,
+    values: AUDIT_SEVERITIES,
     range: true,
   },
   {
@@ -51,7 +50,7 @@ export const AUDIT_LOG_FIELDS: readonly AuditLogField[] = [
     name: "actor.type",
     type: "enum",
     description: "user, system, api or agent",
-    values: AUDIT_LOG_ACTOR_TYPES,
+    values: AUDIT_ACTOR_TYPES,
   },
   {
     name: "actor.impersonating",
@@ -86,7 +85,9 @@ export const AUDIT_LOG_FIELDS: readonly AuditLogField[] = [
   { name: "status", type: "number", description: "The HTTP status code", range: true },
   { name: "timestamp", type: "date", description: "When it happened", range: true },
   { name: "id", type: "keyword", description: "The id of the audit log entry" },
-]
+] as const satisfies readonly AuditLogField[]
+
+export type AuditLogFieldName = (typeof AUDIT_LOG_FIELDS)[number]["name"]
 
 const FIELD_ALIASES: Record<string, string> = {
   user: "actor",
@@ -94,7 +95,9 @@ const FIELD_ALIASES: Record<string, string> = {
   time: "timestamp",
 }
 const TARGET_EXTRA_FIELD = /^target\.[A-Za-z][A-Za-z0-9_]{0,63}$/
-const fieldsByName = new Map(AUDIT_LOG_FIELDS.map((field) => [field.name, field]))
+const fieldsByName = new Map<string, AuditLogField>(
+  AUDIT_LOG_FIELDS.map((field) => [field.name, field]),
+)
 
 export const getAuditLogField = (name: string): AuditLogField | undefined => {
   const canonical = FIELD_ALIASES[name] ?? name

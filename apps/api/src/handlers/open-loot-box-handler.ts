@@ -1,5 +1,5 @@
 import { shopAudit } from "@taiyomoe/audit"
-import { LOOT_BOX_KEYS, LOOT_BOX_POOL, LOOT_BOXES, rollLootBox } from "@taiyomoe/db/loot-boxes"
+import { LOOT_BOX_KEYS, LOOT_BOX_POOL, LOOT_BOXES, rollLootBox } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import { randomInt } from "node:crypto"

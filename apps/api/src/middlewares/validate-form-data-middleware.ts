@@ -2,8 +2,8 @@ import type z from "zod"
 import { config } from "@taiyomoe/config"
 import { bodyLimit } from "hono/body-limit"
 import { createMiddleware } from "hono/factory"
+import { MAX_MULTIPART_BODY_BYTES } from "../utils/body-limits"
 import { buildFormDataObject } from "../utils/build-form-data-object"
-import { coerceFormDataValue } from "../utils/coerce-form-data-value"
 import { withRequestSpec } from "../utils/openapi-helper"
 
 type Env<TSchema extends z.ZodType> = {
@@ -14,7 +14,7 @@ type Env<TSchema extends z.ZodType> = {
 
 // A limit applied after the body was read throws, so it lives here, before formData().
 const multipartBodyLimit = bodyLimit({
-  maxSize: config.input.maxMultipartBodyBytes,
+  maxSize: MAX_MULTIPART_BODY_BYTES,
   onError: (c) => c.fail("PAYLOAD_TOO_LARGE"),
 })
 
@@ -45,11 +45,7 @@ export const validateFormData = <TSchema extends z.ZodType>(schema: TSchema) =>
       const tooLarge = await multipartBodyLimit(c, async () => {
         const formData = await c.req.formData()
 
-        validated = validate(
-          buildFormDataObject(
-            [...formData.entries()].map(([key, value]) => [key, coerceFormDataValue(value)]),
-          ),
-        )
+        validated = validate(buildFormDataObject(formData.entries()))
         await validated
       })
 

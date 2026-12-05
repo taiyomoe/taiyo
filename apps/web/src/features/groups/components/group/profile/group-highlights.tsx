@@ -84,7 +84,7 @@ type Tile = {
 }
 
 export function GroupActivityTiles({ group }: { group: Group }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const stats = useQuery(groupStatsQueryOptions(group.id, contentRatings))
 
   if (stats.data === undefined) {

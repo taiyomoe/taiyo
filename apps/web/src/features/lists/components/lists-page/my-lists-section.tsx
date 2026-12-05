@@ -36,7 +36,7 @@ const styles = stylex.create({
 })
 
 export function MyListsSection({ username }: { username: string | null | undefined }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(myListsQueryOptions(contentRatings))
 
   return (

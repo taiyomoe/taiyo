@@ -16,11 +16,8 @@ export function CommentsTab({
 
   return (
     <CommentSection
-      getPermalink={(id) =>
-        `/users/${encodeURIComponent(profile.username)}?tab=comments&comment=${id}`
-      }
       linkedCommentId={comment ?? null}
-      target={{ type: "USER", id: profile.id }}
+      target={{ type: "USER", id: profile.id, username: profile.username }}
       viewer={viewer}
     />
   )

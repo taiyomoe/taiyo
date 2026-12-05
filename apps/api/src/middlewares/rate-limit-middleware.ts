@@ -35,12 +35,14 @@ const createLimiter = (cache: Cache, { prefix, windowMs, limit }: RateLimitOptio
     windowMs,
     limit: (c) => (c.var.actor?.role === "ADMIN" ? Number.POSITIVE_INFINITY : limit),
     standardHeaders: "draft-7",
-    // Cloudflare sets cf-connecting-ip; the client writes X-Forwarded-For.
-    keyGenerator: (c) => c.var.user?.id ?? c.req.header("cf-connecting-ip") ?? "anon",
+    // Cloudflare sets cf-connecting-ip; the client writes X-Forwarded-For. A request without it
+    // skipped Cloudflare, so nothing about its origin is trustworthy: all of them share one budget.
+    keyGenerator: (c) => c.var.actor?.id ?? c.req.header("cf-connecting-ip") ?? "anon",
     // oxlint-disable-next-line typescript/strict-void-return
     handler: (c) => c.fail("RATE_LIMITED"),
   })
 
+// Keys on `actor`, so a route that knows its caller mounts this after withAuth or withOptionalAuth.
 export const rateLimit = (options: RateLimitOptions): MiddlewareHandler => {
   // Routers are shared by every app, and each app brings its own cache.
   const limiters = new WeakMap<Cache, MiddlewareHandler>()

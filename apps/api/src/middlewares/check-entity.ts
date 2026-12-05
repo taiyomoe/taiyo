@@ -2,12 +2,12 @@ import type { DB } from "@taiyomoe/db"
 import type { Kysely } from "kysely"
 import { createMiddleware } from "hono/factory"
 import z from "zod"
-import type { ErrorCode } from "../utils/errors"
+import type { ErrorCodeWithoutDetails } from "../utils/errors"
 import { withRequestSpec } from "../utils/openapi-helper"
 
 // C reaches the middleware's inferred response type, which apps/web's RPC client reads.
 // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-export const checkEntity = <K extends string, Row, C extends ErrorCode>({
+export const checkEntity = <K extends string, Row, C extends ErrorCodeWithoutDetails>({
   key,
   description,
   notFound,

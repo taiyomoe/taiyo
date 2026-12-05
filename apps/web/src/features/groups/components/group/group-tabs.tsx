@@ -102,7 +102,6 @@ export function GroupTabs({
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection
-          getPermalink={(id) => `/groups/${group.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "GROUP", id: group.id }}
           viewer={user}

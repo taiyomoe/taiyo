@@ -8,7 +8,12 @@ import type { z } from "zod"
 import { createMiddleware } from "hono/factory"
 import type { Services } from "../services"
 import type { apiErrorEnvelope } from "../utils/schemas"
-import { type ErrorCode, errors } from "../utils/errors"
+import {
+  type ErrorCode,
+  type ErrorCodeWithoutDetails,
+  type ErrorDetails,
+  errors,
+} from "../utils/errors"
 
 // The envelope is defined once, by the schemas the OpenAPI document shows.
 type ApiErrorEnvelope = z.infer<typeof apiErrorEnvelope>
@@ -35,10 +40,16 @@ type AppContext = {
       meta: M,
     ): JsonResponse<PaginatedEnvelope<T, M>, 200 | 201>
   }
-  fail: <C extends ErrorCode>(
-    errorCode: C,
-    details?: unknown,
-  ) => JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+  fail: {
+    <C extends keyof ErrorDetails>(
+      errorCode: C,
+      details: ErrorDetails[C],
+    ): JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+    <C extends ErrorCodeWithoutDetails>(
+      errorCode: C,
+      details?: unknown,
+    ): JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+  }
 }
 
 /** What the middlewares learn about the request on its way to the handler. */

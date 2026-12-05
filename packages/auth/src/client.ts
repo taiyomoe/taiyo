@@ -10,6 +10,8 @@ import { createAuthClient } from "better-auth/react"
 import type { Auth } from "./config"
 import { clientEnv } from "./env/client"
 
+export type { AuthHookErrorCode } from "./error-codes"
+
 export const authClient = createAuthClient({
   baseURL: clientEnv.VITE_BETTER_AUTH_URL,
   plugins: [

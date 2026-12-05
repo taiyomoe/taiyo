@@ -220,6 +220,23 @@ describe("PUT /users/me/avatar", () => {
     expect(res.body.code).toBe("INVALID_CROP")
   })
 
+  test("rejects a blank crop value instead of reading it as 0", async ({ app, services }) => {
+    const { headers } = await signInAs(services)
+    const res = await api(app, "/users/me/avatar", {
+      method: "PUT",
+      headers,
+      form: cropForm(await tinyPng(), { x: "" }),
+    })
+
+    expect(res.status).toBe(422)
+
+    if (res.body.success) {
+      throw new Error("Expected failure")
+    }
+
+    expect(res.body.code).toBe("VALIDATION_ERROR")
+  })
+
   test("rejects a GIF with too many frames, or too many output pixels", async ({
     app,
     services,

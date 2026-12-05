@@ -1,4 +1,4 @@
-import type { GroupMembershipRole } from "@taiyomoe/permissions"
+import type { GroupMembershipRole } from "@taiyomoe/db/constants"
 import * as stylex from "@stylexjs/stylex"
 import { Crown } from "@taiyomoe/ui/components/icons"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"

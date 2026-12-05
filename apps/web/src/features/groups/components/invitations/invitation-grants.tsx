@@ -1,4 +1,4 @@
-import type { GroupPermission } from "@taiyomoe/permissions"
+import type { GroupPermission } from "@taiyomoe/db/constants"
 import * as stylex from "@stylexjs/stylex"
 import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { GROUP_PERMISSION_LABELS } from "@/features/groups/lib/group-permission-labels"

@@ -36,7 +36,7 @@ const styles = stylex.create({
 export function GroupBanner({ group }: { group: Group }) {
   return (
     <div sx={[styles.banner, navbarBleed.banner]}>
-      {group.banner === null || group.banner === "" ? (
+      {group.bannerUrl === null ? (
         <div aria-hidden sx={styles.placeholder(toneFor(group.id))} />
       ) : (
         <img
@@ -44,7 +44,7 @@ export function GroupBanner({ group }: { group: Group }) {
           decoding="async"
           draggable={false}
           fetchPriority="high"
-          src={group.banner}
+          src={group.bannerUrl}
           sx={styles.image}
         />
       )}

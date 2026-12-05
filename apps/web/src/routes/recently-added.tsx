@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { recentlyAddedQueryOptions } from "@/features/recently-added/api/recently-added"
 import { RecentlyAddedPage } from "@/features/recently-added/components/recently-added-page"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const FIRST_PAGE = 1
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/recently-added")({
   loaderDeps: ({ search: { page } }) => ({ page: page ?? FIRST_PAGE }),
   loader: async ({ context, deps: { page } }) => {
     const prefetch = context.queryClient
-      .query(recentlyAddedQueryOptions(getContentRatings(context.session), page))
+      .query(recentlyAddedQueryOptions(getSettings(context.session).contentRating, page))
       .catch(noop)
 
     if (import.meta.env.SSR) {

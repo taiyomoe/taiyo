@@ -46,18 +46,23 @@ endpoint that reads chapters belongs in that test.
 ## Media edits are compared in one canonical form
 
 `PATCH /medias/:id` and media suggestions both go through
-`apps/api/src/utils/media-edit.ts`. `readMediaEdits` reads a media in the same
-shape the request schema accepts, and `normalizeMediaEdit` puts both sides in a
-canonical form before `diffMediaEdit` compares them: titles main first, then by
-language in the order given, synopsis entries trimmed and empty ones dropped,
-staff credits sorted, dates as UTC ISO strings. Only the fields that differ are
-stored in a suggestion or written to the media.
+`apps/api/src/utils/media-edit.ts`, and `POST /medias` runs the same
+`checkMediaEdit`.
+`readMediaEdits` reads a media in the same shape the request schema accepts, and
+`normalizeMediaEdit` puts both sides in a canonical form before `diffMediaEdit`
+compares them: titles main first, then by language in the order given, synopsis
+entries trimmed and empty ones dropped, staff credits sorted and deduplicated,
+dates as UTC ISO strings. Only the fields that differ are stored in a suggestion
+or written to the media.
 
-A field added to the edit shape needs the same treatment on both sides, or
-every suggestion will report it as changed and conflict detection will flag it
-on every pending suggestion. The web form keeps a matching comparison in
-`apps/web/src/components/media-edit/media-edit-model.ts` so it only sends the
-fields the user touched.
+The canonical form, `sameValue`, the title rules and the link schema live in
+`packages/schemas/src/media-edit.ts`, which has no database code, so the web
+form uses the very same functions: `sameField` in
+`apps/web/src/features/media-suggestions/lib/media-edit-model.ts` normalizes
+what it would send and compares it the way the API will, so it only sends the
+fields the user touched. A field added to the edit shape needs its treatment in
+that module, or every suggestion will report it as changed and conflict
+detection will flag it on every pending suggestion.
 
 ## The two chapter feeds share one row shape
 
@@ -223,6 +228,8 @@ rebuilds them:
   drain that failed is retried rather than lost: Meilisearch down, a process
   crash, a push still pending at the timeout, or a task Meilisearch accepted and
   then failed. A drain removes rows only once their push succeeded.
+- The forced reindex route enqueues its media and drains only that media's
+  rows (`mediaIds`), so a backlog never runs inside an admin's request.
 
 A staff update or delete enqueues every media that credits the staff, through
 `mediaStaffs`. A chapter moved between medias enqueues both.
@@ -247,9 +254,10 @@ Two invariants keep the drain correct, and both are easy to break while
   rows for the same media otherwise race, and the one that read older data can
   push last.
 
-`initMediasIndex` clears the outbox rows that existed when the full rebuild
-started, for the medias it pushed; rows for medias it skipped (deleted, or
-missing a main title or cover) stay so their removal still reaches Meilisearch.
+`initMediasIndex`, the full rebuild, does not push documents itself: it
+enqueues every live media and drains the outbox, so it keeps both invariants
+and can run while other drains do. A rebuild that fails leaves its rows for the
+worker.
 
 ### Popularity signals
 
@@ -341,3 +349,28 @@ What remains open is popularity: `libraryCount` and `chapterCount` are global,
 so "popular" orderings rank across all ratings even when results are filtered.
 Decide whether to compute them per audience — a globally ranked NSFW title
 surfacing on a filtered browse page is the failure mode.
+
+## Notifications
+
+Every notification the API writes goes through `notify` in
+`apps/api/src/utils/notifications/notify.ts`. It skips the signed-in user (nobody hears of
+their own actions) and recipients who turned the type off in their settings, gathers follows
+and upvotes per target, and registers the inbox publish with `afterCommit` itself. It throws
+outside a transaction: the gathering takes an advisory lock that only lasts until the
+transaction ends, and a publish before commit would tell inboxes about rows they cannot read
+yet. The worker's writers (chapter fan-out, achievements, ranking closures) live in
+`@taiyomoe/queue` and publish once their own transaction commits.
+
+Report rewards are not a notification concern: `settleReports`
+(`apps/api/src/utils/report-outcomes.ts`) credits `config.reports.rewardPoints` to the
+reporter of each resolved report and puts the points in the notification.
+
+Push messages and emails link to the web app through `webPaths` (`@taiyomoe/config/web-paths`),
+since the worker cannot import the web app's typed router. `apps/web/src/lib/__tests__/web-paths.test.ts`
+builds each path again with `linkOptions`, so renaming a route or a search param fails its type
+check or its assertion. On the web, `apps/web/src/features/notifications/lib/notification-kinds.tsx`
+holds each type's icon, label, text and link in one record typed over every notification type.
+
+The achievement names in `packages/queue/src/push-texts.ts` repeat the web app's messages: the
+worker's image leaves `apps/web` out, so it cannot read them. `push-texts.test.ts` fails when
+they drift apart.

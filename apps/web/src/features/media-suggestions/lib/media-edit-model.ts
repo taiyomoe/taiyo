@@ -1,5 +1,18 @@
 import { isTagKey } from "@taiyomoe/config"
-import { isMediaLanguage, isSupportedLanguage, type MediaEditField } from "@taiyomoe/db/constants"
+import {
+  isMediaLanguage,
+  isSupportedLanguage,
+  MEDIA_LINK_KEYS,
+  type MediaEditField,
+  type MediaLink,
+} from "@taiyomoe/db/constants"
+import {
+  hasOneMainTitle,
+  hasUniqueTitles,
+  mediaLinksSchema,
+  normalizeMediaEdit,
+  sameValue,
+} from "@taiyomoe/schemas/media-edit"
 import type {
   MediaEditChanges,
   MediaEditView,
@@ -55,43 +68,6 @@ const cleanLinks = (links: MediaEditDraft["links"]) =>
   Object.fromEntries(
     Object.entries(links).filter(([, value]) => value !== undefined && value !== ""),
   )
-const comparable = (field: MediaEditField, draft: MediaEditDraft) => {
-  if (field === "titles") {
-    return draft.titles.map((title) => ({ ...title, title: title.title.trim() }))
-  }
-
-  if (field === "synopsis") {
-    return cleanSynopsis(draft.synopsis)
-  }
-
-  if (field === "links") {
-    return cleanLinks(draft.links)
-  }
-
-  if (field === "staffs") {
-    return draft.staffs.map(({ staffId, role }) => `${role}:${staffId}`).sort()
-  }
-
-  return draft[field]
-}
-const stable = (value: unknown): unknown => {
-  if (Array.isArray(value)) {
-    return value.map(stable)
-  }
-
-  if (typeof value === "object" && value !== null) {
-    return Object.fromEntries(
-      Object.entries(value)
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([key, inner]) => [key, stable(inner)]),
-    )
-  }
-
-  return value
-}
-
-export const sameField = (field: MediaEditField, a: MediaEditDraft, b: MediaEditDraft) =>
-  JSON.stringify(stable(comparable(field, a))) === JSON.stringify(stable(comparable(field, b)))
 
 export const toChanges = (draft: MediaEditDraft, fields: readonly MediaEditField[]) => {
   const has = (field: MediaEditField) => fields.includes(field)
@@ -127,6 +103,13 @@ export const toChanges = (draft: MediaEditDraft, fields: readonly MediaEditField
   } satisfies MediaEditChanges
 }
 
+/** Whether the API would see no change between the two drafts in this field. */
+export const sameField = (field: MediaEditField, a: MediaEditDraft, b: MediaEditDraft) =>
+  sameValue(
+    normalizeMediaEdit(toChanges(a, [field]))[field],
+    normalizeMediaEdit(toChanges(b, [field]))[field],
+  )
+
 export const getTitlesError = (titles: readonly MediaEditTitle[]) => {
   if (titles.some((title) => title.title.trim() === "")) {
     return m.media_edit_titles_empty()
@@ -136,28 +119,23 @@ export const getTitlesError = (titles: readonly MediaEditTitle[]) => {
     return m.media_edit_titles_language()
   }
 
-  if (titles.filter((title) => title.isMainTitle).length !== 1) {
+  if (!hasOneMainTitle(titles)) {
     return m.media_edit_titles_main()
   }
 
-  const keys = titles.map((title) => `${title.language}:${title.title.trim().toLowerCase()}`)
-
-  return new Set(keys).size === keys.length ? null : m.media_edit_titles_duplicate()
+  return hasUniqueTitles(titles) ? null : m.media_edit_titles_duplicate()
 }
 
-const HTTP_URL = /^https?:\/\/[^\s/$.?#].\S*$/i
-const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
-
-export const getLinkError = (key: string, value: string | number | undefined) => {
+export const getLinkError = (key: MediaLink, value: string | number | undefined) => {
   if (value === undefined || value === "" || typeof value === "number") {
     return null
   }
 
-  if (key === "mangaDex") {
-    return UUID.test(value) ? null : m.media_edit_link_uuid()
+  if (mediaLinksSchema.shape[key].safeParse(value).success) {
+    return null
   }
 
-  return HTTP_URL.test(value) ? null : m.media_edit_link_url()
+  return key === "mangaDex" ? m.media_edit_link_uuid() : m.media_edit_link_url()
 }
 
 export const getFieldsError = (draft: MediaEditDraft, fields: readonly MediaEditField[]) =>
@@ -167,7 +145,7 @@ export const getFieldsError = (draft: MediaEditDraft, fields: readonly MediaEdit
     ? m.media_edit_synopsis_language()
     : null) ??
   (fields.includes("links")
-    ? (Object.entries(draft.links)
-        .map(([key, value]) => getLinkError(key, value))
-        .find((error) => error !== null) ?? null)
+    ? (MEDIA_LINK_KEYS.map((key) => getLinkError(key, draft.links[key])).find(
+        (error) => error !== null,
+      ) ?? null)
     : null)

@@ -39,7 +39,7 @@ type CoverSearch = ReturnType<typeof routeApi.useSearch>
 export function MediaCovers({ media, canManage }: { media: Media; canManage: boolean }) {
   const search = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const [openId, setOpenId] = useState<string | null>(null)
   const title = getMainTitle(media.titles) ?? ""
   const visible = sortCovers(

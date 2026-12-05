@@ -6,6 +6,7 @@ import {
   MEDIA_TYPES,
   sql,
   USER_LIBRARY_STATUSES,
+  userSettingsSchema,
 } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -330,7 +331,8 @@ export const getUserStatsHandler = new Hono().get(
   async (c) => {
     const { db, targetUser, viewer, cache } = c.var
     const { contentRating } = c.var.query
-    const visible = targetUser.settings.showLibrary !== false || viewer?.id === targetUser.id
+    const visible =
+      userSettingsSchema.parse(targetUser.settings).showLibrary || viewer?.id === targetUser.id
     const stats = await cache.cached<Stats>(
       `users:stats:${targetUser.id}:${visible ? "all" : "public"}:${contentRating.join(",")}`,
       CACHE_TTL_SECONDS,

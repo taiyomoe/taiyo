@@ -1,11 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { LockPasswordIcon, Mail01Icon, UserAccountIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile"
 // StyleX only compiles the `sx` props of files that import it.
 // oxlint-disable-next-line no-unused-vars
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
+import { LockPassword, Mail, UserAccount } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
 import { type SubmitEvent, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
@@ -112,7 +111,7 @@ export const SignUpForm = () => {
             name="name"
             control={form.control}
             label={m.auth_display_name()}
-            startIcon={<HugeiconsIcon icon={UserAccountIcon} />}
+            startIcon={<UserAccount />}
             size="lg"
             placeholder={m.auth_display_name_placeholder()}
             autoComplete="name"
@@ -122,7 +121,7 @@ export const SignUpForm = () => {
             control={form.control}
             label={m.global_email()}
             type="email"
-            startIcon={<HugeiconsIcon icon={Mail01Icon} />}
+            startIcon={<Mail />}
             size="lg"
             placeholder={m.auth_email_placeholder()}
             autoComplete="email"
@@ -131,7 +130,7 @@ export const SignUpForm = () => {
             name="password"
             control={form.control}
             size="lg"
-            startIcon={<HugeiconsIcon icon={LockPasswordIcon} />}
+            startIcon={<LockPassword />}
             placeholder="••••••••"
             autoComplete="new-password"
           />

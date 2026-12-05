@@ -1,4 +1,4 @@
-import { ROLES, type Role } from "@taiyomoe/permissions"
+import { ROLES, type Role } from "@taiyomoe/db"
 import { randomUUID } from "node:crypto"
 import { describe, expect } from "vitest"
 import { signInAs } from "../helpers/auth"

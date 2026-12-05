@@ -5,6 +5,7 @@ import { signInAs } from "../helpers/auth"
 import { api } from "../helpers/request"
 import { test } from "../setup"
 
+const anyString: unknown = expect.any(String)
 const seedGroup = async (services: Services, creatorId: string) => {
   const id = randomUUID()
 
@@ -43,6 +44,47 @@ describe("GET /ownership-requests/mine", () => {
 
     expect(res.body.data).toHaveLength(1)
     expect(res.body.data[0]?.message).toBe("mine")
+  })
+
+  test("returns the request's fields and its group, without its reviewer", async ({
+    app,
+    services,
+  }) => {
+    const { userId: adminId } = await signInAs(services, { role: "ADMIN" })
+    const { headers, userId } = await signInAs(services)
+    const groupId = await seedGroup(services, adminId)
+    const { id } = await services.db
+      .insertInto("groupOwnershipRequests")
+      .values({
+        userId,
+        groupId,
+        status: "REJECTED",
+        message: "It's mine.",
+        proofLinks: ["https://example.com/proof"],
+        reviewerId: adminId,
+        reviewerNote: "No proof of ownership.",
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow()
+    const res = await api(app, "/ownership-requests/mine", { headers })
+
+    if (!res.body.success) {
+      throw new Error(`Expected success: ${JSON.stringify(res.body)}`)
+    }
+
+    expect(res.body.data).toStrictEqual([
+      {
+        id,
+        status: "REJECTED",
+        message: "It's mine.",
+        proofLinks: ["https://example.com/proof"],
+        reviewerNote: "No proof of ownership.",
+        createdAt: anyString,
+        updatedAt: anyString,
+        groupId,
+        group: { id: groupId, name: `Group ${groupId}`, logoUrl: null },
+      },
+    ])
   })
 
   test("filters by status", async ({ app, services }) => {

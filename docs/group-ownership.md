@@ -126,7 +126,7 @@ Members hold a subset of `UPLOAD_CHAPTERS`, `EDIT_CHAPTERS`, `DELETE_CHAPTERS`,
 | DELETE | `/groups/:id/members/:userId`         | owner, `MANAGE_MEMBERS`, admin | refuses last-owner case unless an admin does it.            |
 | POST   | `/groups/:id/members/:userId/promote` | owner, admin                   | MEMBER → OWNER.                                             |
 | POST   | `/groups/:id/members/:userId/demote`  | the owner themselves, admin    | OWNER → MEMBER. Refuses last-owner unless an admin does it. |
-| POST   | `/groups/:id/leave`                   | self                           | refuses last-owner case (must promote / transfer first).    |
+| POST   | `/groups/:id/leave`                   | self                           | refuses last-owner case unless an admin does it.            |
 | POST   | `/groups/:id/transfer`                | owner                          | body `{ toUserId }`. Atomic promote-target + demote-self.   |
 
 ### Invitations
@@ -161,6 +161,11 @@ Each operation locks the group's row (`SELECT … FOR UPDATE` on `groups`) befor
 reading roles, so two concurrent changes on one group run one after the other
 and the second sees the first's result. That is what keeps "at least one OWNER"
 true when two owners leave or step down at the same moment.
+
+The last-owner rule itself is `canLoseOwner` in `packages/permissions`: the
+group may lose an owner while another one remains, and only an admin may take
+away the last one. The API applies it to the owner count read inside the lock;
+the web app applies it to the member list to decide which actions to offer.
 
 The permission check for a membership change also runs inside the lock,
 against the caller's and the target's memberships as they are at that point.

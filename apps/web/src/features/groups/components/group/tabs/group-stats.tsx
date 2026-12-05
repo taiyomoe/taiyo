@@ -173,7 +173,7 @@ export function GroupStats({ groupId }: { groupId: string }) {
 }
 
 function GroupStatsContent({ groupId }: { groupId: string }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: stats } = useSuspenseQuery(groupStatsQueryOptions(groupId, contentRatings))
 
   if (stats.chapterCount === 0) {

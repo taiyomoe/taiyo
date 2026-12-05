@@ -1,15 +1,7 @@
 import { Kysely, PostgresDialect } from "kysely"
-import pg from "pg"
 import type { DB } from "./database"
 import { env } from "./env"
 import { createPool } from "./pool"
-
-// Timestamps are stored as UTC without a zone: read and write them as UTC whatever the process zone.
-pg.defaults.parseInputDatesAsUTC = true
-pg.types.setTypeParser(
-  pg.types.builtins.TIMESTAMP,
-  (value) => new Date(`${value.replace(" ", "T")}Z`),
-)
 
 export const getDb = (connectionString = env.DATABASE_URL) =>
   new Kysely<DB>({
@@ -29,6 +21,10 @@ export * from "./cosmetics"
 export type { DB }
 
 export * from "./json-types"
+
+export * from "./levels"
+
+export * from "./loot-boxes"
 
 export * from "./moderation"
 
@@ -157,5 +153,9 @@ export * from "./models/user-model"
 export * from "./models/verification-model"
 
 export * from "./rankings"
+
+export * from "./user-settings"
+
+export * from "./user-settings-sql"
 
 export type { Json } from "./types"

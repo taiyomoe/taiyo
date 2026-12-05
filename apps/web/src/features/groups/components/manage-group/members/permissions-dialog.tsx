@@ -1,4 +1,5 @@
-import { GROUP_PERMISSIONS, type GroupPermission, type Permissions } from "@taiyomoe/permissions"
+import type { Permissions } from "@taiyomoe/permissions"
+import { GROUP_PERMISSIONS, type GroupPermission } from "@taiyomoe/db/constants"
 import { useState } from "react"
 import { omit } from "remeda"
 import type { GroupMember } from "@/features/groups/api/groups"
