@@ -223,6 +223,8 @@ rebuilds them:
   drain that failed is retried rather than lost: Meilisearch down, a process
   crash, a push still pending at the timeout, or a task Meilisearch accepted and
   then failed. A drain removes rows only once their push succeeded.
+- The forced reindex route enqueues its media and drains only that media's
+  rows (`mediaIds`), so a backlog never runs inside an admin's request.
 
 A staff update or delete enqueues every media that credits the staff, through
 `mediaStaffs`. A chapter moved between medias enqueues both.
