@@ -10,6 +10,7 @@ import { pageOgMeta } from "@/features/og/lib/og-meta"
 import { serveLinkPreview } from "@/features/og/lib/og-preview"
 import { chapterReaderQueryOptions } from "@/features/reader/api/reader"
 import { ReaderPage } from "@/features/reader/components/reader-page"
+import { getInitialPage } from "@/features/reader/lib/reader-initial-page"
 import { chapterQueryOptions } from "@/features/uploads/api/submissions"
 import { getLockedMediaId } from "@/lib/envelope"
 import { getContentRatings } from "@/lib/settings"
@@ -55,17 +56,20 @@ export const Route = createFileRoute("/chapters/$chapterId/")({
       return null
     })
     const mediaData = await media.catch(() => null)
-    const history = import.meta.env.SSR ? await reader.then((data) => data.history, noop) : null
     const pages = chapterData?.pages ?? []
-    const resumed =
-      history === undefined || history === null || history.completed
-        ? -1
-        : pages.findIndex((page) => page.id === history.pageId)
     const requestedPage = searchSchema.parse(location.search).page
+    const history = import.meta.env.SSR
+      ? await reader.then((data) => data.history, noop)
+      : undefined
+    // The `resume` setting lives in the browser's storage and client navigations do not wait for
+    // the history, so only preload a page the reader opens whatever they turn out to be.
+    const initialPage = (resume: boolean) =>
+      getInitialPage({ pages, requestedPage, history: history ?? null, resume })
     const firstPage =
-      requestedPage === undefined
-        ? pages[Math.max(resumed, 0)]
-        : pages[Math.min(requestedPage, pages.length) - 1]
+      (requestedPage !== undefined || history !== undefined) &&
+      initialPage(true) === initialPage(false)
+        ? pages[initialPage(true)]
+        : undefined
     const labels =
       chapterData === null || mediaData === null
         ? null
