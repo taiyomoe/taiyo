@@ -28,6 +28,17 @@ export const allows = (actor: Actor | null, path: StaticPermissionPath) => {
   return rules[entity]?.[action] === true
 }
 
+/**
+ * Whether the group may lose `member` as an owner (they leave, step down or are removed),
+ * given how many owners it has now. Only admins may take away its last owner, which makes
+ * the group claimable again.
+ */
+export const canLoseOwner = (
+  can: Permissions,
+  member: { role: GroupMembershipRole },
+  owners: number,
+) => member.role !== "OWNER" || owners > 1 || can("group.removeLastOwner")
+
 export { GROUP_MEMBERSHIP_ROLES, GROUP_PERMISSIONS, ROLES }
 
 export type { GroupMembershipRole, GroupPermission, Role }

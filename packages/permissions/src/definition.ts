@@ -91,6 +91,7 @@ export type PermissionsDefinition = ValidateDefinition<{
     "create",
     "delete",
     "list",
+    "removeLastOwner",
     { name: "update"; type: GroupTarget; required: true },
     { name: "uploadChapters"; type: GroupTarget; required: true },
     { name: "manageMembers"; type: GroupTarget; required: true },
