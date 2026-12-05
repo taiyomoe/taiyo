@@ -1,4 +1,5 @@
 import { GROUP_OWNERSHIP_REQUEST_STATUSES } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -92,7 +93,11 @@ export const listMyOwnershipRequestsHandler = new Hono().get(
     return c.ok(
       rows.map(({ groupName, groupLogo, ...row }) => ({
         ...row,
-        group: { id: row.groupId, name: groupName, logo: groupLogo },
+        group: {
+          id: row.groupId,
+          name: groupName,
+          logoUrl: groupLogo === null ? null : getPublicImageUrl(groupLogo),
+        },
       })),
     )
   },

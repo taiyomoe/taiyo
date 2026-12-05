@@ -435,7 +435,7 @@ export const userSummarySchema = z.object({
 export const groupSummarySchema = z.object({
   id: z.uuid().meta({ description: "The ID of the group." }),
   name: z.string().meta({ description: "The name of the group.", example: "Akira Scans" }),
-  logo: z.string().nullable().meta({ description: "The key of the group's logo image, if any." }),
+  logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
 })
 
 const emptyToNull = z.literal("").transform(() => null)

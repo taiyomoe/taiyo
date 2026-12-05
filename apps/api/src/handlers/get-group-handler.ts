@@ -18,7 +18,6 @@ const groupDetailSchema = z.object({
     description: "The description of the group, if any.",
     example: "Translating seinen manga into English since 2019.",
   }),
-  logo: z.string().nullable().meta({ description: "The key of the group's logo image, if any." }),
   logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
   banner: z
     .string()
@@ -124,7 +123,6 @@ export const getGroupHandler = new Hono().get(
       id: group.id,
       name: group.name,
       description: group.description,
-      logo: group.logo,
       logoUrl: group.logo === null ? null : getPublicImageUrl(group.logo),
       banner: group.banner,
       website: group.website,

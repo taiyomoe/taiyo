@@ -144,7 +144,6 @@ export const group = (images: string, overrides: Partial<Group> = {}): Group => 
   id: ID,
   name: "God Hand Scans",
   description: "We translate seinen classics into Brazilian Portuguese, one chapter a week.",
-  logo: "groups/logo.jpg",
   logoUrl: `${images}/logo.jpg`,
   banner: "",
   website: "",
