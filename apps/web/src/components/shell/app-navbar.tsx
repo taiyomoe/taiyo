@@ -33,6 +33,7 @@ const styles = stylex.create({
     position: "fixed",
     zIndex: 30,
     height: "var(--navbar-height)",
+    paddingTop: "env(safe-area-inset-top, 0px)",
     top: 0,
   },
   surface: {
@@ -48,8 +49,9 @@ const styles = stylex.create({
     borderBottomStyle: "solid",
     borderBottomWidth: 1,
   },
+  // Over a cover, the bar starts clear and fills in as the page scrolls (see `AppNavbar`).
   paneOverlay: {
-    opacity: "var(--navbar-fill, 0)",
+    opacity: 0,
   },
   sidePane: {
     flexShrink: 0,
@@ -93,21 +95,27 @@ export function AppNavbar({
   user: Session["user"] | null
   overlay?: boolean
 }) {
-  const header = useRef<HTMLElement>(null)
-  const { open, resizing } = useSidebar()
+  const surface = useRef<HTMLDivElement>(null)
+  const paneStyles = [styles.pane, overlay && styles.paneOverlay]
+  const { open, instant } = useSidebar()
 
   useEffect(() => {
-    const element = header.current
+    const element = surface.current
 
     if (!overlay || element === null) {
       return undefined
     }
 
+    // Written on each pane, on every scroll event: a custom property set on the header would
+    // restyle everything inside it (the search, the bell, the menu) each time. Not on the surface
+    // around them either: a parent below full opacity would leave the blur nothing to blur.
+    const panes = [...element.children].filter((pane) => pane instanceof HTMLElement)
     const update = () => {
-      element.style.setProperty(
-        "--navbar-fill",
-        String(Math.min(window.scrollY / FILL_DISTANCE, 1)),
-      )
+      const fill = String(Math.min(window.scrollY / FILL_DISTANCE, 1))
+
+      for (const pane of panes) {
+        pane.style.opacity = fill
+      }
     }
 
     update()
@@ -115,23 +123,20 @@ export function AppNavbar({
 
     return () => {
       window.removeEventListener("scroll", update)
-      element.style.removeProperty("--navbar-fill")
+
+      for (const pane of panes) {
+        pane.style.removeProperty("opacity")
+      }
     }
   }, [overlay])
 
   return (
-    <header ref={header} sx={styles.header}>
-      <div aria-hidden sx={styles.surface}>
+    <header sx={styles.header}>
+      <div aria-hidden ref={surface} sx={styles.surface}>
         <div
-          sx={[
-            styles.pane,
-            overlay && styles.paneOverlay,
-            styles.sidePane,
-            open && styles.sidePaneOpen,
-            resizing && styles.instant,
-          ]}
+          sx={[paneStyles, styles.sidePane, open && styles.sidePaneOpen, instant && styles.instant]}
         />
-        <div sx={[styles.pane, overlay && styles.paneOverlay, styles.mainPane]} />
+        <div sx={[paneStyles, styles.mainPane]} />
       </div>
       <AppNavbarBrand />
       <div sx={styles.actions}>

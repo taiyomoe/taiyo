@@ -107,7 +107,9 @@ export function FeaturedCarouselView({ medias }: { medias: FeaturedMedia[] }) {
             label: m.home_featured_go_to({ title: media.title ?? index + 1 }),
           }))}
           onComplete={() => emblaApi?.goToNext()}
-          onSelect={(index) => emblaApi?.goTo(index)}
+          // A dot jumps straight to its slide under reduced motion: sliding across the whole
+          // banner is movement the visitor asked to be spared. Dragging still tracks the finger.
+          onSelect={(index) => emblaApi?.goTo(index, reducedMotion)}
           paused={paused}
           reducedMotion={reducedMotion}
           selected={selected}

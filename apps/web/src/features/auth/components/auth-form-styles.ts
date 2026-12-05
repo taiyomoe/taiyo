@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene } from "@taiyomoe/ui/styles/scene.stylex"
+import { captchaQueries } from "@/features/auth/components/auth.stylex"
 
 export const authFormStyles = stylex.create({
   stack: {
@@ -81,5 +82,13 @@ export const authFormStyles = stylex.create({
     display: "flex",
     flexDirection: "column",
     marginTop: "0.5rem",
+  },
+  // The Turnstile widget is an iframe Cloudflare's script injects after hydration: until then
+  // its container is empty, and the widget arriving pushed the submit button down by its height,
+  // under a finger already on its way to it. The slot holds the widget's size from the first
+  // paint: 65px for the flexible widget, 140px for the compact one that `useCaptchaSize` picks
+  // below 22.25rem, the same query here so the server's markup already reserves the right one.
+  captchaSlot: {
+    minHeight: { default: "65px", [captchaQueries.compact]: "140px" },
   },
 })

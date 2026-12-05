@@ -47,19 +47,24 @@ const styles = stylex.create({
   },
   popup: {
     padding: 0,
-    width: "min(24rem, calc(100vw - 1rem))",
+    width: "min(24rem, var(--available-width))",
   },
+  // As tall as the inbox once its list fills (its own height, less the popup's padding it bleeds
+  // into), so the popup doesn't grow by half and push its footer down when the chunk arrives.
   fallback: {
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    height: "20rem",
+    height: "calc(min(40rem, calc(var(--available-height) - 0.5rem)) - 2rem)",
   },
 })
 
 export function NotificationBell({ viewerId }: { viewerId: string }) {
   const [open, setOpen] = useState(false)
   const [followers, setFollowers] = useState<"unmounted" | "open" | "closed">("unmounted")
+  // The people in the notification that opened the list: at least that many follow the viewer,
+  // which sizes the placeholder rows closer than a guess.
+  const [followerCount, setFollowerCount] = useState(0)
   const unread = useQuery(notificationCountsQueryOptions()).data?.unread ?? 0
   const preload = () => {
     void loadInbox()
@@ -100,8 +105,9 @@ export function NotificationBell({ viewerId }: { viewerId: string }) {
             <NotificationInbox
               fallback={inboxFallback}
               onClose={close}
-              onShowFollowers={() => {
+              onShowFollowers={(count) => {
                 close()
+                setFollowerCount(count)
                 setFollowers("open")
               }}
               viewerId={viewerId}
@@ -113,6 +119,7 @@ export function NotificationBell({ viewerId }: { viewerId: string }) {
         <Suspense>
           <FollowListDialog
             retry={followers}
+            counts={{ followers: followerCount, following: 0 }}
             direction={followers === "open" ? "followers" : null}
             hiddenFor={null}
             onClose={() => {

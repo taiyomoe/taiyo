@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene } from "@taiyomoe/ui/styles/scene.stylex"
-import { font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { consts, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { m } from "@/paraglide/messages"
 
@@ -27,15 +27,21 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 70%, transparent)`,
-      ":hover": scene.paper,
+      // A tap fires a hover that sticks until the next tap elsewhere.
+      ":hover": { default: null, [consts.hover]: scene.paper },
     },
     cursor: "pointer",
     fontFamily: font.sans,
     fontSize: "0.875rem",
     fontWeight: 700,
     textDecorationLine: "none",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color",
+    // Pressed, the tab gives under the finger before the other form replaces this one.
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.press}`,
+    transitionProperty: "background-color, color, transform",
+    transitionTimingFunction: `ease, ease, ${motion.easeOut}`,
+    // A long press on a control selects its label on iOS.
+    userSelect: "none",
   },
   // Applied after `tab` rather than through a `[data-active]` condition:
   // a later argument to stylex.props() always wins, whereas an attribute

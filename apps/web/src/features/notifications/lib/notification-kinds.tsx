@@ -18,6 +18,7 @@ import { Fragment } from "react"
 import type { Notification } from "@/features/notifications/api/notifications"
 import { commentLocation } from "@/features/comments/lib/comment-location"
 import { ACHIEVEMENT_LABELS } from "@/features/users/lib/achievement-labels"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -219,7 +220,7 @@ const KINDS: { [Type in Notification["type"]]: Kind<NotificationOf[Type]> } = {
       return richMessage(m.notifications_upvotes({ readers: "{readers}", target: "{target}" }), {
         readers: (
           <Strong>
-            {upvoteCount === 1
+            {isSingular(upvoteCount)
               ? m.notifications_readers_one({ count })
               : m.notifications_readers_many({ count })}
           </Strong>

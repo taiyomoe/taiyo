@@ -13,13 +13,17 @@ import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
+  // The row may shrink and wrap onto a second line. On a 320px phone, claim, report, share and
+  // follow next to the emblem are wider than the screen, and a row that could not shrink ran
+  // past its edge.
   root: {
     gap: "0.5rem",
     alignItems: "center",
     display: "flex",
-    flexShrink: 0,
+    flexShrink: 1,
     flexWrap: "wrap",
     justifyContent: "flex-end",
+    minWidth: 0,
   },
 })
 

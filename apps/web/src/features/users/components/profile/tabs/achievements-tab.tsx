@@ -63,6 +63,7 @@ const styles = stylex.create({
     color: colors.mutedForeground,
     fontFamily: font.mono,
     fontSize: "0.8125rem",
+    fontVariantNumeric: "tabular-nums",
   },
   grid: {
     gap: "0.875rem",
@@ -197,6 +198,14 @@ const styles = stylex.create({
   skeletonCard: {
     borderRadius: radius.xxl,
     height: "9rem",
+  },
+  // The summary and a section heading come before the cards, so the placeholder keeps their
+  // lines, in their own type: without them the first cards land 4rem lower once the tab loads.
+  skeletonSummary: {
+    width: "min(14rem, 60%)",
+  },
+  skeletonHeading: {
+    width: "8rem",
   },
 })
 const formatDate = (iso: string) =>
@@ -352,10 +361,16 @@ export function AchievementsTab({ profile }: { profile: UserProfile }) {
 
 export function AchievementsTabSkeleton() {
   return (
-    <div aria-hidden sx={styles.grid}>
-      {range(0, 6).map((index) => (
-        <Skeleton key={index} sx={styles.skeletonCard} />
-      ))}
+    <div aria-hidden sx={styles.root}>
+      <Skeleton sx={[styles.summary, styles.skeletonSummary]} text />
+      <div sx={styles.section}>
+        <Skeleton sx={[styles.sectionTitle, styles.skeletonHeading]} text />
+        <div sx={styles.grid}>
+          {range(0, 6).map((index) => (
+            <Skeleton key={index} sx={styles.skeletonCard} />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

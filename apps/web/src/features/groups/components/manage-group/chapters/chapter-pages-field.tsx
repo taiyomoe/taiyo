@@ -1,32 +1,30 @@
-import * as stylex from "@stylexjs/stylex"
 import { Field, FieldDescription, FieldLabel } from "@taiyomoe/ui/components/ui/field"
-import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import type { GridPage } from "@/features/uploads/components/sortable-page"
+import { VisuallyHidden } from "@/features/catalog/components/shared/catalog-table"
 import { SortablePageGrid } from "@/features/uploads/components/sortable-page-grid"
 import { m } from "@/paraglide/messages"
 
-const styles = stylex.create({
-  loading: {
-    margin: 0,
-    color: colors.mutedForeground,
-  },
-})
-
+/**
+ * The pages of the chapter, to reorder. While they load, as many blank tiles as the chapter has
+ * pages hold their place, so the dialog doesn't grow from a line of text to the grid.
+ */
 export function ChapterPagesField({
   pages,
+  loading,
   onReorder,
 }: {
-  pages: Array<{ key: string; url: string | null }> | undefined
+  pages: GridPage[]
+  loading: boolean
   onReorder: (keys: string[]) => void
 }) {
   return (
     <Field>
       <FieldLabel>{m.upload_pages()}</FieldLabel>
       <FieldDescription>{m.group_chapter_pages_hint()}</FieldDescription>
-      {pages === undefined ? (
-        <p sx={styles.loading}>{m.upload_pages_loading()}</p>
-      ) : (
-        <SortablePageGrid onReorder={onReorder} pages={pages} />
-      )}
+      <div aria-busy={loading || undefined}>
+        {loading ? <VisuallyHidden>{m.upload_pages_loading()}</VisuallyHidden> : null}
+        <SortablePageGrid disabled={loading} onReorder={onReorder} pages={pages} />
+      </div>
     </Field>
   )
 }

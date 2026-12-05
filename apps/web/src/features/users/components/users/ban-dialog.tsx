@@ -12,7 +12,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import {
   Select,
   SelectItem,
@@ -114,9 +114,10 @@ export function BanDialog({
                 rows={3}
                 value={reason}
               />
-              {touched && reason.trim() === "" ? (
-                <FieldError match>{m.users_ban_reason_required()}</FieldError>
-              ) : null}
+              <FieldMessage
+                description={m.users_ban_reason_required()}
+                error={touched && reason.trim() === "" ? m.users_ban_reason_required() : null}
+              />
             </Field>
             <Field>
               <FieldLabel>{m.users_ban_length()}</FieldLabel>
@@ -145,7 +146,7 @@ export function BanDialog({
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>{m.cancel()}</DialogClose>
           <Button
-            disabled={ban.isPending}
+            loading={ban.isPending}
             onClick={() => {
               setTouched(true)
 

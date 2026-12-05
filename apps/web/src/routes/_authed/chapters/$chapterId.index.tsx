@@ -4,12 +4,14 @@ import { z } from "zod"
 import { isNotFoundError } from "@/components/boundaries/not-found-page"
 import { ChapterNotFoundPage } from "@/features/chapters/components/chapter-not-found-page"
 import { getChapterLabel } from "@/features/chapters/lib/chapter-label"
+import { commentCountQueryOptions } from "@/features/comments/api/comments"
 import { mediaQueryOptions } from "@/features/media/api/medias"
 import { getMainTitle } from "@/features/media/lib/media-labels"
 import { pageOgMeta } from "@/features/og/lib/og-meta"
 import { serveLinkPreview } from "@/features/og/lib/og-preview"
 import { chapterReaderQueryOptions } from "@/features/reader/api/reader"
 import { ReaderPage } from "@/features/reader/components/reader-page"
+import { ReaderSplash } from "@/features/reader/components/reader-splash"
 import { getInitialPage } from "@/features/reader/lib/reader-initial-page"
 import { chapterQueryOptions } from "@/features/uploads/api/submissions"
 import { getLockedMediaId } from "@/lib/envelope"
@@ -37,6 +39,14 @@ export const Route = createFileRoute("/_authed/chapters/$chapterId/")({
       chapterReaderQueryOptions(chapterId, getSettings(context.session).contentRating),
     )
     const prefetch = Promise.all([media, reader]).catch(noop)
+
+    // The toolbar's comments button grows from an icon to a labelled count once the count is
+    // known, which shifts the button under a reader's finger. Asking for it with the chapter
+    // usually lands it before the reader mounts. It is not awaited: a chapter that is not
+    // published has no count, and the first paint must not wait on it.
+    void context.queryClient
+      .query(commentCountQueryOptions({ type: "CHAPTER", id: chapterId }))
+      .catch(noop)
 
     if (import.meta.env.SSR) {
       await prefetch
@@ -96,5 +106,7 @@ export const Route = createFileRoute("/_authed/chapters/$chapterId/")({
         : [{ rel: "preload", as: "image", href: loaderData.firstPageUrl, fetchPriority: "high" }],
   }),
   component: ReaderPage,
+  // The reader's own loading screen: the reader has no app shell to keep.
+  pendingComponent: ReaderSplash,
   notFoundComponent: ChapterNotFoundPage,
 })

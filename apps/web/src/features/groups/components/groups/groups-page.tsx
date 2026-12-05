@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
@@ -59,6 +60,33 @@ export function GroupsPage() {
   const { q: search, page } = routeApi.useLoaderDeps()
 
   return (
+    <GroupsPageFrame search={search}>
+      <Suspense fallback={<GroupsGridSkeleton />}>
+        <GroupsGrid page={page} search={search} />
+      </Suspense>
+    </GroupsPageFrame>
+  )
+}
+
+/** The route's pending state: the page's frame around its own skeleton, so the grid fills in. */
+export function GroupsPagePending() {
+  const { q: search } = routeApi.useLoaderDeps()
+
+  return (
+    <GroupsPageFrame search={search}>
+      <GroupsGridSkeleton />
+    </GroupsPageFrame>
+  )
+}
+
+function GroupsPageFrame({
+  search,
+  children,
+}: {
+  search: string | undefined
+  children: ReactNode
+}) {
+  return (
     <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
@@ -68,9 +96,7 @@ export function GroupsPage() {
           </div>
           <GroupsSearch search={search} />
         </div>
-        <Suspense fallback={<GroupsGridSkeleton />}>
-          <GroupsGrid page={page} search={search} />
-        </Suspense>
+        {children}
         <p sx={styles.footer}>
           {m.groups_request_cta()}{" "}
           <Link {...stylex.props(styles.footerLink)} to="/dashboard/groups">

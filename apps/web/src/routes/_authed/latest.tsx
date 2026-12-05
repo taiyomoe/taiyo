@@ -2,7 +2,7 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { latestMediaUpdatesQueryOptions } from "@/features/chapters/api/chapters"
-import { LatestPage } from "@/features/latest/components/latest-page"
+import { LatestPage, LatestPagePending } from "@/features/latest/components/latest-page"
 import { LATEST_MEDIAS_PER_PAGE } from "@/features/latest/lib/pagination"
 import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
@@ -32,4 +32,5 @@ export const Route = createFileRoute("/_authed/latest")({
     }
   },
   component: LatestPage,
+  pendingComponent: LatestPagePending,
 })

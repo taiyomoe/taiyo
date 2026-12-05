@@ -195,6 +195,7 @@ export function PageReportsPage() {
         }
         loading={data === undefined}
         selection={queue ? selection : undefined}
+        skeletonRows={PAGE_REPORTS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Plus } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
@@ -56,6 +57,29 @@ export function ListsPage() {
   const { page } = routeApi.useLoaderDeps()
 
   return (
+    <ListsPageFrame>
+      <Suspense fallback={<MyListsSkeleton />}>
+        <MyListsSection username={user.username} />
+      </Suspense>
+      <Suspense fallback={<TopListsSkeleton />}>
+        <TopListsSection page={page} />
+      </Suspense>
+    </ListsPageFrame>
+  )
+}
+
+/** The route's pending state: the page's frame around its own skeletons, so the lists fill in. */
+export function ListsPagePending() {
+  return (
+    <ListsPageFrame>
+      <MyListsSkeleton />
+      <TopListsSkeleton />
+    </ListsPageFrame>
+  )
+}
+
+function ListsPageFrame({ children }: { children: ReactNode }) {
+  return (
     <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
@@ -68,12 +92,7 @@ export function ListsPage() {
             {m.lists_new()}
           </Button>
         </div>
-        <Suspense fallback={<MyListsSkeleton />}>
-          <MyListsSection username={user.username} />
-        </Suspense>
-        <Suspense fallback={<TopListsSkeleton />}>
-          <TopListsSection page={page} />
-        </Suspense>
+        {children}
       </div>
     </AppShell>
   )

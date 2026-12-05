@@ -63,7 +63,7 @@ const styles = stylex.create({
     justifyContent: "center",
     opacity: {
       default: 0.8,
-      ":hover": 1,
+      ":hover": { default: null, [consts.hover]: 1 },
     },
     outlineStyle: "none",
     position: "absolute",

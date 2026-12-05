@@ -38,7 +38,7 @@ const styles = stylex.create({
     gap: "0.75rem",
     display: "flex",
     flexDirection: "column",
-    width: "min(26rem, calc(100vw - 2rem))",
+    width: "min(26rem, calc(var(--available-width) - 2 * var(--viewport-inline-padding) - 2px))",
   },
   helpTitle: {
     margin: 0,

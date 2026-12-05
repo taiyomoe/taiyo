@@ -38,7 +38,11 @@ export function TrendCard({
       title={title}
     >
       {overview === undefined ? (
-        <CardSkeleton />
+        // The chart's own minimum height, and its legend, which does not depend on the data.
+        <>
+          <CardSkeleton minHeight={minHeight} />
+          {compare ? <PeriodLegend shape="line" tone={tone} /> : null}
+        </>
       ) : (
         <MetricChart empty={empty} metric={overview.metrics[metric]}>
           <TrendChart

@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@taiyomoe/ui/components/ui/
 import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useState } from "react"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
+import { initialOf, initialsOf } from "@/lib/initials"
 
 const TONES = [colors.chart1, colors.chart5, colors.chart3, colors.chart2, colors.chart4]
 const styles = stylex.create({
@@ -59,20 +60,6 @@ const styles = stylex.create({
 export const toneFor = (id: string) =>
   TONES[Number.parseInt(id.replace(/-/g, "").slice(0, 8), 16) % TONES.length] ?? colors.primary
 
-/** Up to two initials: the first letters of the first two words, or the first two of one word. */
-export const initialsOf = (name: string) => {
-  const words = name
-    .split(/\s+/)
-    .map((word) => word.replace(/[^\p{L}\p{N}]/gu, ""))
-    .filter((word) => word !== "")
-  const letters =
-    words.length === 1
-      ? Array.from(words[0] ?? "").slice(0, 2)
-      : words.map((word) => word.charAt(0))
-
-  return letters.slice(0, 2).join("").toUpperCase()
-}
-
 /** The lit tile behind the initials of a person or group without an image, for showcase spots. */
 export const glowingFallback = (tone: string) => ({
   backgroundImage: `radial-gradient(120% 120% at 30% 20%, color-mix(in oklch, ${tone} 55%, ${colors.card}), color-mix(in oklch, ${tone} 18%, ${colors.card}) 70%)`,
@@ -112,15 +99,7 @@ export function GroupAvatar({
       }
       sx={[styles.tile, styles[size], sx]}
     >
-      {glow
-        ? initialsOf(name)
-        : name
-            .split(/\s+/)
-            .map((word) => word.replace(/[^\p{L}\p{N}]/gu, ""))
-            .filter((word) => word !== "")
-            .slice(0, 2)
-            .map((word) => word.charAt(0).toUpperCase())
-            .join("")}
+      {initialsOf(name, { wordsOnly: !glow })}
       {logoUrl === null || logoUrl === failedUrl ? null : (
         <img
           alt=""
@@ -169,9 +148,7 @@ export function PersonAvatar({
           }
           sx={[styles.personFallback, fallbackSx]}
         >
-          {glow
-            ? initialsOf(person.displayUsername)
-            : person.displayUsername.charAt(0).toUpperCase()}
+          {glow ? initialsOf(person.displayUsername) : initialOf(person.displayUsername)}
         </AvatarFallback>
       </Avatar>
     </AvatarBorder>

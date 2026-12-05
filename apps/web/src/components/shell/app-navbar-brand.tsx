@@ -11,10 +11,15 @@ import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
   brand: {
-    paddingInline: { default: layout.gutter, [breakpoints.md]: "1.5rem" },
     alignItems: "center",
     display: "flex",
     flexShrink: 0,
+    // Beside the sidebar, the logo lines up with its items, which start after the safe-area inset.
+    paddingInlineEnd: { default: layout.gutter, [breakpoints.md]: "1.5rem" },
+    paddingInlineStart: {
+      default: layout.gutter,
+      [breakpoints.md]: "calc(1.5rem + env(safe-area-inset-left, 0px))",
+    },
     transitionDuration: {
       default: motion.slide,
       [consts.reducedMotion]: "0s",
@@ -29,7 +34,7 @@ const styles = stylex.create({
   brandCollapsed: {
     width: {
       default: "auto",
-      [breakpoints.md]: "12.5rem",
+      [breakpoints.md]: "calc(12.5rem + env(safe-area-inset-left, 0px))",
     },
   },
   instant: {
@@ -100,12 +105,15 @@ const styles = stylex.create({
 })
 
 export function AppNavbarBrand() {
-  const { isMobile, open, resizing, toggleSidebar } = useSidebar()
+  const { isMobile, open, instant, toggleSidebar } = useSidebar()
   const toggleHidden = open && !isMobile
 
   return (
-    <div sx={[styles.brand, !open && styles.brandCollapsed, resizing && styles.instant]}>
-      <div inert={toggleHidden} sx={[styles.toggleSlot, toggleHidden && styles.toggleSlotHidden]}>
+    <div sx={[styles.brand, !open && styles.brandCollapsed, instant && styles.instant]}>
+      <div
+        inert={toggleHidden}
+        sx={[styles.toggleSlot, toggleHidden && styles.toggleSlotHidden, instant && styles.instant]}
+      >
         <Button
           aria-label={m.shell_toggle_sidebar()}
           onClick={toggleSidebar}

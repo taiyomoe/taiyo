@@ -2,7 +2,7 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { myListsQueryOptions, topListsQueryOptions } from "@/features/lists/api/lists"
-import { ListsPage } from "@/features/lists/components/lists-page/lists-page"
+import { ListsPage, ListsPagePending } from "@/features/lists/components/lists-page/lists-page"
 import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -26,4 +26,5 @@ export const Route = createFileRoute("/_authed/lists/")({
     }
   },
   component: ListsPage,
+  pendingComponent: ListsPagePending,
 })

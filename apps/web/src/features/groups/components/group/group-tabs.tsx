@@ -86,10 +86,10 @@ export function GroupTabs({ group, overview }: { group: Group; overview: ReactNo
         <GroupChapters groupId={group.id} />
       </TabsPanel>
       <TabsPanel value="media">
-        <GroupTitles groupId={group.id} />
+        <GroupTitles groupId={group.id} mediaCount={group.mediaCount} />
       </TabsPanel>
       <TabsPanel value="members">
-        <GroupMembers groupId={group.id} />
+        <GroupMembers groupId={group.id} memberCount={group.memberCount} />
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection

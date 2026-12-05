@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { consts, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useRef } from "react"
 import { useVelocityMarquee } from "@/features/landing/hooks/use-velocity-marquee"
 
@@ -11,7 +11,9 @@ const styles = stylex.create({
   },
   track: {
     display: "flex",
-    willChange: "transform",
+    // The row is moved on every frame, except with reduced motion, where it stands still and a
+    // layer of its own would only hold memory.
+    willChange: { default: "transform", [consts.reducedMotion]: "auto" },
     width: "max-content",
   },
   copy: {

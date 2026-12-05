@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldDescription, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Switch } from "@taiyomoe/ui/components/ui/switch"
 import { Tabs, TabsList, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
 import { breakpoints, colors } from "@taiyomoe/ui/styles/tokens.stylex"
@@ -148,7 +148,8 @@ export function ReleaseField({
           ? m.upload_release_now_description()
           : m.upload_release_scheduled_description()}
       </FieldDescription>
-      {error === null ? null : <FieldError match>{error}</FieldError>}
+      {/* Under the description rather than in its place: it says how to fix the error. */}
+      <FieldMessage error={error} />
     </Field>
   )
 }

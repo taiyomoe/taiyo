@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Refresh } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { ErrorStatus } from "@/components/feedback/error-alert"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -12,7 +13,9 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: 1,
     gap: "1rem",
-    alignItems: "center",
+    // Stuck to the bottom of the screen, the bar grows upward: aligned on their last baselines, a
+    // message that wraps adds lines above the buttons' line and leaves the buttons in place.
+    alignItems: stylex.firstThatWorks("last baseline", "baseline"),
     backgroundColor: colors.card,
     boxShadow: shadows.raised,
     display: "flex",
@@ -23,9 +26,15 @@ const styles = stylex.create({
     zIndex: 1,
     bottom: "1rem",
   },
+  // The request's error takes this line, beside the button that was pressed: above the bar, it
+  // pushed the bar down.
   summary: {
     color: colors.mutedForeground,
+    flexBasis: "12rem",
+    flexGrow: 1,
     fontSize: "0.875rem",
+    // The counts change with every checkbox; even digits keep the line from shifting as they do.
+    fontVariantNumeric: "tabular-nums",
   },
   actions: {
     gap: "0.5rem",
@@ -38,6 +47,7 @@ export function SyncBar({
   picked,
   covers,
   chapters,
+  failure,
   pending,
   refreshing,
   onRefresh,
@@ -46,6 +56,8 @@ export function SyncBar({
   picked: number
   covers: number
   chapters: number
+  /** Why the last start failed. */
+  failure: string | null
   pending: boolean
   refreshing: boolean
   onRefresh: () => void
@@ -53,11 +65,11 @@ export function SyncBar({
 }) {
   return (
     <div sx={styles.bar}>
-      <span sx={styles.summary}>
+      <ErrorStatus error={failure} sx={styles.summary}>
         {picked === 0
           ? m.mangadex_bar_nothing()
           : m.mangadex_bar_summary({ count: picked, covers, chapters })}
-      </span>
+      </ErrorStatus>
       <div sx={styles.actions}>
         <Button disabled={refreshing || pending} onClick={onRefresh} variant="outline">
           <Refresh />

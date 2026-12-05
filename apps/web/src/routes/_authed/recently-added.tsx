@@ -2,7 +2,10 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { recentlyAddedQueryOptions } from "@/features/recently-added/api/recently-added"
-import { RecentlyAddedPage } from "@/features/recently-added/components/recently-added-page"
+import {
+  RecentlyAddedPage,
+  RecentlyAddedPagePending,
+} from "@/features/recently-added/components/recently-added-page"
 import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -25,4 +28,5 @@ export const Route = createFileRoute("/_authed/recently-added")({
     }
   },
   component: RecentlyAddedPage,
+  pendingComponent: RecentlyAddedPagePending,
 })

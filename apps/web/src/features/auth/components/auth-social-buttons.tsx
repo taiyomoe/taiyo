@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene } from "@taiyomoe/ui/styles/scene.stylex"
-import { text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { SocialProvider } from "@/lib/auth"
 import { DiscordButton } from "@/features/auth/components/discord-button"
 import { GoogleButton } from "@/features/auth/components/google-button"
@@ -18,9 +18,11 @@ const styles = stylex.create({
     display: "grid",
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
   },
+  // Two buttons share a 264px row on a 320px phone, and a label never wraps in a button: below a
+  // 384px screen the label and its gap tighten so "Discord" still fits beside its logo.
   provider: {
-    gap: "0.75rem",
-    fontSize: text.lg,
+    gap: { default: "0.5rem", [breakpoints.xs]: "0.75rem" },
+    fontSize: { default: text.base, [breakpoints.xs]: text.lg },
     fontWeight: 500,
     height: "3rem",
   },

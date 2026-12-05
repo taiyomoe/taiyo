@@ -46,6 +46,9 @@ const styles = stylex.create({
     fontSize: "0.8125rem",
     fontVariantNumeric: "tabular-nums",
   },
+  hidden: {
+    visibility: "hidden",
+  },
   failed: {
     gap: "0.25rem",
     alignItems: "center",
@@ -95,11 +98,19 @@ export function UploadTrayHeader({
       >
         {open ? <ChevronDown /> : <ChevronUp />}
       </Button>
-      {summary.busy ? null : (
-        <Button aria-label={m.uploads_dismiss()} onClick={onDismiss} size="icon-sm" variant="ghost">
-          <Close />
-        </Button>
-      )}
+      {/* Its place is kept while the uploads run: appearing at the end of the row, it pushed the
+          expand button left, under a finger about to press it. */}
+      <Button
+        aria-hidden={summary.busy || undefined}
+        aria-label={m.uploads_dismiss()}
+        inert={summary.busy}
+        onClick={onDismiss}
+        size="icon-sm"
+        sx={summary.busy ? styles.hidden : undefined}
+        variant="ghost"
+      >
+        <Close />
+      </Button>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { LatestChapter } from "@/features/chapters/api/chapters"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { UserLink } from "@/components/user-name/user-link"
+import { initialOf } from "@/lib/initials"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -50,7 +51,7 @@ export function Uploader({
         <Avatar sx={styles.avatar}>
           {uploader.image === null ? null : <AvatarImage alt="" src={uploader.image} />}
           <AvatarFallback sx={styles.avatarFallback}>
-            {uploader.displayUsername.charAt(0).toUpperCase()}
+            {initialOf(uploader.displayUsername)}
           </AvatarFallback>
         </Avatar>
       </AvatarBorder>

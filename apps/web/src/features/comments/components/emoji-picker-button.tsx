@@ -13,7 +13,7 @@ const styles = stylex.create({
     display: "flex",
     justifyContent: "center",
     height: "25.5rem",
-    width: "min(21rem, calc(100vw - 4rem))",
+    width: "min(21rem, calc(var(--available-width) - 2 * var(--viewport-inline-padding) - 2px))",
   },
 })
 const EmojiPickerPanel = createLazyComponent(

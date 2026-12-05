@@ -285,10 +285,15 @@ non-suspending `useQuery` with its own inline skeleton.
 - **StyleX in dev.** TanStack Start renders no `index.html`, so the StyleX
   plugin's own dev injection never runs; `__root.tsx` links
   `/virtual:stylex.css` and its HMR runtime itself in dev.
-- **A route's `pendingComponent` ships in the initial bundle.** The router splits
-  `component` into its own chunk but not `pendingComponent`, so import the
-  skeleton from a module that does not also export the page, or the whole page
-  lands in every visitor's first load.
+- **A route's `pendingComponent` rides in its page's chunk.** `vite.config.ts`
+  groups `pendingComponent` with `component` (the router's default leaves it in
+  the first load), so a page module exports its own `XPageSkeleton` next to the
+  page and shares the page's frame. The router downloads that chunk before it
+  shows the skeleton and keeps the previous page up meanwhile; a route without
+  one falls back to `DefaultPendingComponent`, which stays in the first load.
+  Every signed-in page renders its own `AppShell`, so its skeleton renders the
+  same shell (same `overlayNavbar`) around the page's own placeholders: a bare
+  skeleton takes the sidebar and the navbar off screen while the page loads.
 - **Everything the shell imports statically is in the first load.** Load
   popups, dialogs and rare banners with `lazy()` behind the state that shows
   them, as the notification inbox, the user menu, the palette and the upload

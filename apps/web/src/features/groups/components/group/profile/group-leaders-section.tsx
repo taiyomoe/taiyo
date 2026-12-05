@@ -1,11 +1,16 @@
 import * as stylex from "@stylexjs/stylex"
 import { useQuery } from "@tanstack/react-query"
+import type { Group } from "@/features/groups/api/groups"
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { groupMembersQueryOptions } from "@/features/groups/api/groups"
-import { GroupPeopleRow } from "@/features/groups/components/group/profile/group-people-row"
+import {
+  GroupPeopleRow,
+  GroupPeopleRowSkeleton,
+} from "@/features/groups/components/group/profile/group-people-row"
 import { groupProfileStyles } from "@/features/groups/components/group/profile/group-profile-styles"
 import { RoleBadge } from "@/features/groups/components/role-badge"
 import { formatMonthYear } from "@/features/groups/lib/group-format"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -18,8 +23,21 @@ const styles = stylex.create({
   },
 })
 
-export function GroupLeadersSection({ groupId }: { groupId: string }) {
-  const members = useQuery(groupMembersQueryOptions(groupId))
+export function GroupLeadersSection({ group }: { group: Pick<Group, "id" | "owned"> }) {
+  const members = useQuery(groupMembersQueryOptions(group.id))
+
+  // A claimed group has an owner before its members load, so its section holds a row's place
+  // meanwhile. It used to appear only then, and on a phone it pushed About, links and details
+  // down under the reader.
+  if (members.isPending) {
+    return group.owned ? (
+      <section aria-hidden sx={groupProfileStyles.section}>
+        <h2 sx={groupProfileStyles.sectionTitle}>{m.group_leader()}</h2>
+        <GroupPeopleRowSkeleton />
+      </section>
+    ) : null
+  }
+
   const leaders = (members.data ?? []).filter((member) => member.role === "OWNER")
 
   if (leaders.length === 0) {
@@ -29,7 +47,7 @@ export function GroupLeadersSection({ groupId }: { groupId: string }) {
   return (
     <section sx={groupProfileStyles.section}>
       <h2 sx={groupProfileStyles.sectionTitle}>
-        {leaders.length === 1 ? m.group_leader() : m.group_leaders()}
+        {isSingular(leaders.length) ? m.group_leader() : m.group_leaders()}
       </h2>
       <ul sx={styles.list}>
         {leaders.map((leader) => (

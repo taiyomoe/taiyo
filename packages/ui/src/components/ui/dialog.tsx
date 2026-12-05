@@ -10,6 +10,7 @@ import { backdrop, surface } from "../../styles/recipes"
 import {
   breakpoints,
   colors,
+  consts,
   font,
   motion,
   radius,
@@ -25,24 +26,42 @@ const styles = stylex.create({
   viewport: {
     inset: 0,
     padding: "1rem",
-    display: "grid",
-    gridTemplateRows: "1fr auto 3fr",
-    justifyItems: "center",
+    // The popup hangs from a fixed bottom edge, a third of the screen up, and grows upward. A dialog
+    // grows after a click on its footer, when a request error or a field error appears above it:
+    // centred, or split 1fr/3fr as it was, the footer moved down under the pointer, and a second
+    // click could land beside the button. Anchored at the bottom, the footer stays where it was
+    // clicked, as it does in the phone sheet. The popup is pushed down by its auto top margin and
+    // the bottom gap is a spacer that shrinks first: a tall dialog uses up the top gap, then the
+    // bottom one, and only scrolls inside once neither is left. (A grid with a `minmax(0, 33dvh)`
+    // row shared the free space with the popup instead, and squeezed a short dialog into a scroll
+    // on a short screen.)
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "column",
     position: "fixed",
     zIndex: 50,
+    "::after": {
+      content: '""',
+      flexBasis: "33dvh",
+      flexGrow: 0,
+      flexShrink: 1,
+      minHeight: 0,
+    },
   },
   viewportBottomStick: {
     padding: {
       default: "1rem",
       [breakpoints.maxSm]: 0,
     },
-    gridTemplateRows: {
-      default: "1fr auto 3fr",
-      [breakpoints.maxSm]: "1fr auto",
-    },
     paddingTop: {
       default: null,
       [breakpoints.maxSm]: "3rem",
+    },
+    "::after": {
+      flexBasis: {
+        default: "33dvh",
+        [breakpoints.maxSm]: 0,
+      },
     },
   },
   popup: {
@@ -56,7 +75,7 @@ const styles = stylex.create({
     color: colors.popoverForeground,
     display: "flex",
     flexDirection: "column",
-    gridRowStart: "2",
+    flexShrink: 0,
     // CSS calc() requires whitespace around the operators; without it the
     // whole declaration is dropped and the nested-dialog dim never runs.
     opacity: {
@@ -66,11 +85,13 @@ const styles = stylex.create({
     },
     outlineStyle: "none",
     position: "relative",
+    // A modal opens in place: it stays centred and only settles from 98%. Reduced motion keeps the
+    // fade alone.
     scale: {
       default: null,
       [breakpoints.sm]: {
-        "[data-ending-style]": "98%",
-        "[data-starting-style]": "98%",
+        "[data-ending-style]": { default: "98%", [consts.reducedMotion]: "1" },
+        "[data-starting-style]": { default: "98%", [consts.reducedMotion]: "1" },
         default: "calc(1 - 0.1 * var(--nested-dialogs))",
       },
     },
@@ -82,6 +103,7 @@ const styles = stylex.create({
     transitionProperty: "scale, opacity, translate",
     transitionTimingFunction: motion.easeOut,
     willChange: "transform",
+    marginTop: "auto",
     maxHeight: "100%",
     maxWidth: "32rem",
     minHeight: 0,
@@ -100,8 +122,8 @@ const styles = stylex.create({
     translate: {
       default: null,
       [breakpoints.maxSm]: {
-        "[data-ending-style]": "0 1rem",
-        "[data-starting-style]": "0 1rem",
+        "[data-ending-style]": { default: "0 1rem", [consts.reducedMotion]: "0 0" },
+        "[data-starting-style]": { default: "0 1rem", [consts.reducedMotion]: "0 0" },
         default: null,
       },
     },
@@ -120,6 +142,11 @@ const styles = stylex.create({
     maxWidth: {
       default: "32rem",
       [breakpoints.maxSm]: "none",
+    },
+    // Pinned to the bottom edge on a phone, so the actions clear the home indicator.
+    paddingBottom: {
+      default: null,
+      [breakpoints.maxSm]: "env(safe-area-inset-bottom, 0px)",
     },
     "::before": {
       display: {

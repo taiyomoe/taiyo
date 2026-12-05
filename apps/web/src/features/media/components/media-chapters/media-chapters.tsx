@@ -75,6 +75,16 @@ export function MediaChapters({ mediaId }: { mediaId: string }) {
   const languages = facets.data?.languages ?? []
   const upcoming = <UpcomingChapters mediaId={mediaId} />
   const hasVolumes = facets.data?.volumes.some(({ volume }) => volume !== null) === true
+  // As many placeholder rows as the page will hold: the facets know how many chapters there
+  // are, unless a filter the facets do not count (volume, search, unread) narrows them.
+  const facetTotal =
+    search.volume === undefined && search.q === undefined && !unread
+      ? facets.data?.total
+      : undefined
+  const skeletonCount =
+    facetTotal === undefined
+      ? CHAPTERS_PER_PAGE
+      : Math.min(Math.max(facetTotal - (page - 1) * CHAPTERS_PER_PAGE, 1), CHAPTERS_PER_PAGE)
 
   if (facets.data?.total === 0 && search.lang === undefined) {
     return (
@@ -121,8 +131,10 @@ export function MediaChapters({ mediaId }: { mediaId: string }) {
             selected={search.volume}
           />
         ) : null}
+        {/* The volume rail comes from the facets and narrows the list beside it when it
+            appears, so the rows wait for the facets too instead of rewrapping under the reader. */}
         <MediaChapterList
-          chapters={chapters.data?.data}
+          chapters={facets.isPending ? undefined : chapters.data?.data}
           filtered={filtered}
           onClear={() => {
             update({ lang: undefined, q: undefined, unread: undefined, volume: undefined })
@@ -131,6 +143,7 @@ export function MediaChapters({ mediaId }: { mediaId: string }) {
             setRead.mutate({ chapter, read })
           }}
           page={page}
+          skeletonCount={skeletonCount}
           stale={chapters.isPlaceholderData}
           title={
             search.volume === undefined

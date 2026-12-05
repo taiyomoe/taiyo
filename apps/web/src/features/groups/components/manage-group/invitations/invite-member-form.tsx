@@ -7,7 +7,7 @@ import { Input } from "@taiyomoe/ui/components/ui/input"
 import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { ErrorAlert } from "@/components/feedback/error-alert"
+import { ErrorStatus } from "@/components/feedback/error-alert"
 import { PermissionChecklist } from "@/features/groups/components/permission-checklist"
 import { api } from "@/lib/api"
 import { ensureSuccess } from "@/lib/envelope"
@@ -37,13 +37,20 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     marginTop: "0.25rem",
   },
-  success: {
-    margin: 0,
-    color: colors.mutedForeground,
-    fontSize: "0.875rem",
+  // The confirmation, or the request's error in its place, shares the row of the button, to its
+  // left, so it pushes nothing down: on its own line above the button, it moved the button away
+  // right after it was clicked. Baselines line them up, and a message that wraps grows the row
+  // downward without moving the button.
+  footer: {
+    gap: "0.75rem",
+    alignItems: "baseline",
+    display: "flex",
+    justifyContent: "flex-end",
   },
-  submit: {
-    alignSelf: "flex-end",
+  status: {
+    color: colors.mutedForeground,
+    flexGrow: 1,
+    fontSize: "0.875rem",
   },
 })
 const ERRORS = {
@@ -93,7 +100,6 @@ export function InviteMemberForm({ groupId, can }: { groupId: string; can: Permi
         <h2 sx={styles.formTitle}>{m.invite_title()}</h2>
         <p sx={styles.formDescription}>{m.invite_description()}</p>
       </div>
-      <ErrorAlert message={invite.isError ? getErrorMessage(invite.error, ERRORS) : null} />
       <Field>
         <FieldLabel>{m.invite_username()}</FieldLabel>
         <Input
@@ -127,14 +133,19 @@ export function InviteMemberForm({ groupId, can }: { groupId: string; can: Permi
           <FieldDescription>{m.group_permission_not_grantable()}</FieldDescription>
         )}
       </Field>
-      {sentTo === null ? null : <p sx={styles.success}>{m.invite_sent({ username: sentTo })}</p>}
-      <Button
-        disabled={invite.isPending || username.trim() === ""}
-        sx={styles.submit}
-        type="submit"
-      >
-        {m.invite_submit()}
-      </Button>
+      <div sx={styles.footer}>
+        <ErrorStatus
+          error={invite.isError ? getErrorMessage(invite.error, ERRORS) : null}
+          sx={styles.status}
+        >
+          {sentTo === null ? null : (
+            <span role="status">{m.invite_sent({ username: sentTo })}</span>
+          )}
+        </ErrorStatus>
+        <Button disabled={username.trim() === ""} loading={invite.isPending} type="submit">
+          {m.invite_submit()}
+        </Button>
+      </div>
     </form>
   )
 }

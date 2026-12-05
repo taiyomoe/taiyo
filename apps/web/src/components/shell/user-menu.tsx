@@ -23,7 +23,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "@taiyomoe/ui/components/ui/menu"
-import { breakpoints, colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { use } from "react"
@@ -34,6 +34,7 @@ import { Flag } from "@/components/flags/flags"
 import { canOpenDashboard } from "@/features/dashboard/lib/dashboard"
 import { ContentFilterItems } from "@/features/settings/components/content-filter"
 import { useAuthActions } from "@/hooks/use-auth-actions"
+import { firstGrapheme } from "@/lib/initials"
 import { ThemeContext } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
 import { type Locale, getLocale, setLocale } from "@/paraglide/runtime"
@@ -63,6 +64,10 @@ const styles = stylex.create({
       ":focus-visible": "solid",
     },
     outlineWidth: 2,
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: motion.press,
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
   },
   avatar: {
     fontSize: "0.8125rem",
@@ -113,7 +118,7 @@ export function UserMenu({ user }: { user: Session["user"] }) {
                 user.name.split(/\s+/),
                 filter(isTruthy),
                 take(2),
-                map((part) => part.charAt(0).toUpperCase()),
+                map((part) => firstGrapheme(part).toUpperCase()),
                 join(""),
               )}
             </AvatarFallback>

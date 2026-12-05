@@ -17,3 +17,12 @@ export function ProfilePage() {
     </AppShell>
   )
 }
+
+/** The route's pending state: the page's own skeleton, in the same shell, so the profile fills in. */
+export function ProfilePagePending() {
+  return (
+    <AppShell overlayNavbar>
+      <ProfileSkeleton />
+    </AppShell>
+  )
+}

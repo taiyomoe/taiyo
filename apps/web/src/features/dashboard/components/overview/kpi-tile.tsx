@@ -3,7 +3,7 @@ import type { ReactElement } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Card } from "@taiyomoe/ui/components/ui/card"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
 import { Delta } from "@/features/dashboard/components/overview/delta"
 import { Sparkline } from "@/features/dashboard/components/overview/sparkline"
@@ -32,6 +32,8 @@ const styles = stylex.create({
   },
   value: {
     fontSize: "2rem",
+    // The total changes with the range: fixed-width digits keep the tile from twitching.
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 700,
     letterSpacing: "-0.02em",
     lineHeight: 1,
@@ -50,8 +52,6 @@ const styles = stylex.create({
     marginTop: "auto",
   },
   valueSkeleton: {
-    borderRadius: radius.md,
-    height: "2rem",
     width: "60%",
   },
 })
@@ -76,7 +76,7 @@ export function KpiTile({
         <span>{label}</span>
       </div>
       {metric === undefined ? (
-        <Skeleton sx={styles.valueSkeleton} />
+        <Skeleton sx={[styles.value, styles.valueSkeleton]} text />
       ) : (
         <div sx={styles.value}>{metric === null ? "—" : formatCompact(metric.total)}</div>
       )}

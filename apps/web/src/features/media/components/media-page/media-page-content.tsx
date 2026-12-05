@@ -19,8 +19,10 @@ const styles = stylex.create({
     isolation: "isolate",
     position: "relative",
   },
+  // The small viewport height stays put while the mobile address bar slides away, so the locked
+  // page does not grow and shrink under the placard as the visitor scrolls.
   locked: {
-    minHeight: "calc(100dvh - var(--navbar-height))",
+    minHeight: "calc(100svh - var(--navbar-height))",
   },
   actionsSlot: {
     gridColumnEnd: "actions",

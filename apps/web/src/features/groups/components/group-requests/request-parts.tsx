@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { AlertTriangle, Link as LinkIcon } from "@taiyomoe/ui/components/icons"
 import { Alert, AlertTitle } from "@taiyomoe/ui/components/ui/alert"
-import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { GroupRequestItem } from "@/features/groups/lib/group-requests"
 import { Pill } from "@/components/badges/pill"
 import { RichText } from "@/components/rich-text/rich-text"
@@ -21,6 +21,7 @@ import {
   requestStatusVariant,
   requestTypeLabel,
 } from "@/features/groups/lib/group-request-options"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -34,7 +35,7 @@ const styles = stylex.create({
   proofLink: {
     gap: "0.375rem",
     overflow: "hidden",
-    textDecoration: { default: "none", ":hover": "underline" },
+    textDecoration: { default: "none", ":hover": { default: null, [consts.hover]: "underline" } },
     alignItems: "center",
     color: colors.foreground,
     display: "flex",
@@ -54,7 +55,10 @@ const styles = stylex.create({
     padding: 0,
     borderWidth: 0,
     backgroundColor: "transparent",
-    color: { default: colors.mutedForeground, ":hover": colors.foreground },
+    color: {
+      default: colors.mutedForeground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
+    },
     cursor: "pointer",
     flexShrink: 0,
     fontVariantNumeric: "tabular-nums",
@@ -142,7 +146,7 @@ export function ProofSummary({ links, onMore }: { links: readonly string[]; onMo
 
 /** The request in full: who sent it, the message, the description and every proof link. */
 export function RequestDetailsDialog({
-  request,
+  request: current,
   footer,
   onClose,
 }: {
@@ -150,6 +154,9 @@ export function RequestDetailsDialog({
   footer?: ReactNode
   onClose: () => void
 }) {
+  // Still rendered from the request it showed while it fades out after closing.
+  const [request, releaseRequest] = useHeldValue(current)
+
   return (
     <DetailDialog
       footer={footer}
@@ -170,7 +177,12 @@ export function RequestDetailsDialog({
         )
       }
       onClose={onClose}
-      open={request !== null}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseRequest()
+        }
+      }}
+      open={current !== null}
       title={request?.name}
     >
       {request === null ? null : (

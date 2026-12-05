@@ -139,7 +139,7 @@ export function NotificationInbox({
 }: {
   viewerId: string
   onClose: () => void
-  onShowFollowers: () => void
+  onShowFollowers: (count: number) => void
 }) {
   const [tab, setTab] = useState<NotificationCategory | null>(null)
   const counts = useQuery(notificationCountsQueryOptions()).data
@@ -247,10 +247,14 @@ function PreviewList({
   notifications: Notification[] | undefined
   viewerId: string
   onNavigate: () => void
-  onShowFollowers: () => void
+  onShowFollowers: (count: number) => void
 }) {
+  // A full page of placeholders: three left the popup a third of its height, and its footer
+  // dropped by the rest as soon as the rows arrived (on open and on every tab).
   if (notifications === undefined) {
-    return range(0, 3).map((index) => <NotificationRowSkeleton key={index} variant="popover" />)
+    return range(0, PREVIEW_SIZE).map((index) => (
+      <NotificationRowSkeleton key={index} variant="popover" />
+    ))
   }
 
   if (notifications.length === 0) {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { ArrowLeft } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
@@ -44,6 +45,25 @@ export function LatestPage() {
   const { page } = routeApi.useLoaderDeps()
 
   return (
+    <LatestPageFrame>
+      <Suspense fallback={<LatestPageContentSkeleton />}>
+        <LatestPageContent page={page} />
+      </Suspense>
+    </LatestPageFrame>
+  )
+}
+
+/** The route's pending state: the page's frame around its own skeleton, so the list fills in. */
+export function LatestPagePending() {
+  return (
+    <LatestPageFrame>
+      <LatestPageContentSkeleton />
+    </LatestPageFrame>
+  )
+}
+
+function LatestPageFrame({ children }: { children: ReactNode }) {
+  return (
     <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
@@ -58,9 +78,7 @@ export function LatestPage() {
           </Button>
           <h1 sx={styles.heading}>{m.home_latest_title()}</h1>
         </div>
-        <Suspense fallback={<LatestPageContentSkeleton />}>
-          <LatestPageContent page={page} />
-        </Suspense>
+        {children}
       </div>
     </AppShell>
   )

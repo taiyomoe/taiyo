@@ -121,7 +121,7 @@ export function BannersPage() {
             label: m.catalog_column_added(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -180,6 +180,7 @@ export function BannersPage() {
         fetching={isPlaceholderData}
         loading={data === undefined}
         selection={selection}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

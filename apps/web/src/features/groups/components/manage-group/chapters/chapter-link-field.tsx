@@ -1,4 +1,4 @@
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
 import { m } from "@/paraglide/messages"
 
@@ -11,6 +11,8 @@ export function ChapterLinkField({
   invalid: boolean
   onChange: (value: string) => void
 }) {
+  const message = value.trim() === "" ? m.upload_warning_link_required() : m.upload_link_invalid()
+
   return (
     <Field invalid={invalid}>
       <FieldLabel>{m.upload_link()}</FieldLabel>
@@ -22,11 +24,7 @@ export function ChapterLinkField({
         type="url"
         value={value}
       />
-      {invalid ? (
-        <FieldError match>
-          {value.trim() === "" ? m.upload_warning_link_required() : m.upload_link_invalid()}
-        </FieldError>
-      ) : null}
+      <FieldMessage error={invalid ? message : null} />
     </Field>
   )
 }

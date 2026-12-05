@@ -13,6 +13,7 @@ import {
 } from "@/features/users/api/profile"
 import { profileStyles } from "@/features/users/components/profile/profile-styles"
 import { useNow } from "@/hooks/use-now"
+import { isSingular } from "@/lib/plural"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
@@ -76,7 +77,7 @@ const styles = stylex.create({
     outlineOffset: -2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
     minWidth: 0,
   },
@@ -138,6 +139,16 @@ const styles = stylex.create({
     fontVariantNumeric: "tabular-nums",
     paddingTop: "0.125rem",
   },
+  // The skeleton repeats a day's heading and its rows box for box, with text lines in their own
+  // type and the cover at its real 2:3 ratio, so the card keeps its height when the history
+  // arrives. The heading's line is the day's label, which is taller than the meta beside it.
+  skeletonDayHead: {
+    paddingBottom: "0.375rem",
+    paddingTop: "1rem",
+  },
+  skeletonDay: {
+    width: "6rem",
+  },
   skeletonRow: {
     gap: "0.875rem",
     paddingBlock: "0.5rem",
@@ -146,23 +157,35 @@ const styles = stylex.create({
   },
   skeletonCover: {
     borderRadius: radius.sm,
-    height: "3.5rem",
+    aspectRatio: "2 / 3",
+    flexShrink: 0,
     width: "2.5rem",
   },
+  skeletonMain: {
+    gap: "0.3125rem",
+    display: "flex",
+    flexDirection: "column",
+    flexGrow: 1,
+    minWidth: 0,
+  },
   skeletonText: {
-    height: "0.875rem",
-    width: "min(16rem, 60%)",
+    width: "min(16rem, 70%)",
+  },
+  skeletonChip: {
+    borderRadius: radius.full,
+    height: "calc(0.75rem * 1.5 + 0.125rem + 2px)",
+    width: "5.5rem",
   },
 })
 const formatNumber = (value: number) =>
   new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }).format(value)
 const countChapters = (count: number) =>
-  count === 1
-    ? m.profile_history_chapters_one()
+  isSingular(count)
+    ? m.profile_history_chapters_one({ count: formatNumber(count) })
     : m.profile_history_chapters({ count: formatNumber(count) })
 const countTitles = (count: number) =>
-  count === 1
-    ? m.profile_history_titles_one()
+  isSingular(count)
+    ? m.profile_history_titles_one({ count: formatNumber(count) })
     : m.profile_history_titles({ count: formatNumber(count) })
 const groupByDay = (entries: ReadingHistoryEntry[]) => {
   const days = new Map<string, ReadingHistoryEntry[]>()
@@ -238,10 +261,16 @@ function HistoryRow({ entry, timeZone }: { entry: ReadingHistoryEntry; timeZone:
 function HistorySkeleton() {
   return (
     <div aria-hidden>
+      <div sx={styles.skeletonDayHead}>
+        <Skeleton sx={[profileStyles.sectionTitle, styles.dayLabel, styles.skeletonDay]} text />
+      </div>
       {range(0, 3).map((index) => (
         <div key={index} sx={styles.skeletonRow}>
           <Skeleton sx={styles.skeletonCover} />
-          <Skeleton sx={styles.skeletonText} />
+          <div sx={styles.skeletonMain}>
+            <Skeleton sx={[styles.title, styles.skeletonText]} text />
+            <Skeleton sx={styles.skeletonChip} />
+          </div>
         </div>
       ))}
     </div>

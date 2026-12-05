@@ -44,7 +44,10 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
   const [done, setDone] = useState(false)
   const form = useForm({
     resolver: zodResolver(schema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { newPassword: "", confirmPassword: "" },
   })
   const isSubmitting = form.formState.isSubmitting
@@ -100,7 +103,6 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
         subtitle={m.auth_reset_password_subtitle()}
       />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <Form
           data-auth-fields
           sx={sx.fields}
@@ -132,6 +134,9 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
             {m.auth_reset_password_submit()}
           </SunButton>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_remembered()}

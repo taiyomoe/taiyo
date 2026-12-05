@@ -27,9 +27,11 @@ const styles = stylex.create({
     paddingInlineStart: "0.875rem",
     position: "fixed",
     zIndex: 45,
-    bottom: "1rem",
-    left: "1rem",
-    maxWidth: "calc(100vw - 2rem)",
+    // Clear of the home indicator and of a notch on a phone held sideways.
+    bottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+    left: "max(1rem, env(safe-area-inset-left, 0px))",
+    // A percentage of the viewport without its scrollbar, which `100vw` would include.
+    maxWidth: "calc(100% - 2 * max(1rem, env(safe-area-inset-left, 0px)))",
   },
   icon: {
     color: colors.warning,

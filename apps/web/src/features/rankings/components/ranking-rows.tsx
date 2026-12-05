@@ -2,6 +2,7 @@ import type { CSSVariables, Sx } from "@taiyomoe/ui/styles/sx"
 import type { MouseEvent, ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Button } from "@taiyomoe/ui/components/ui/button"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import {
   colors,
   consts,
@@ -25,6 +26,13 @@ import {
 } from "@/features/rankings/lib/ranking-entries"
 import { m } from "@/paraglide/messages"
 
+/** The rows under the podium: the API ranks ten entries (`RANKING_SIZE`), the podium shows three. */
+const SKELETON_ROWS = 7
+/**
+ * When each row starts rising as the page opens: shrinking gaps read as one wave, and the last rows
+ * arrive together instead of each one waiting longer than the previous.
+ */
+const ROW_DELAYS = [200, 250, 290, 320, 345, 365, 380]
 const COMET_LENGTH = 8
 // The tail first, so the head paints on top.
 const COMET = Array.from({ length: COMET_LENGTH }, (_, index) => COMET_LENGTH - 1 - index)
@@ -33,7 +41,7 @@ const travel = stylex.keyframes({
   to: { offsetDistance: "100%" },
 })
 const enter = stylex.keyframes({
-  from: { opacity: 0, transform: "translateY(28px)" },
+  from: { opacity: 0, transform: "translateY(16px)" },
   to: { opacity: 1, transform: "none" },
 })
 const styles = stylex.create({
@@ -70,35 +78,45 @@ const styles = stylex.create({
     overflow: "hidden",
     paddingBlock: { default: "0.75rem", [containers.lg]: "1rem" },
     alignItems: "center",
-    animationDelay: "var(--delay)",
-    animationDuration: "700ms",
-    animationFillMode: "backwards",
-    animationName: enter,
-    animationTimingFunction: motion.easeOut,
     backgroundColor: colors.card,
+    // The cursor sweeps across these rows, so hovering one only tints its border: no lift.
     boxShadow: {
       default: `${shadows.raised}, inset 0 0 0 1px ${colors.border}`,
-      ":hover": `${shadows.raised}, inset 0 0 0 1px color-mix(in srgb, ${colors.primary} 35%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `${shadows.raised}, inset 0 0 0 1px color-mix(in srgb, ${colors.primary} 35%, transparent)`,
+      },
     },
     display: "flex",
     isolation: "isolate",
     position: "relative",
-    transform: { default: "none", ":hover": "translateY(-2px)" },
-    transitionDuration: "240ms",
-    transitionProperty: "transform, box-shadow",
-    transitionTimingFunction: motion.easeOut,
+    transitionDuration: motion.hover,
+    transitionProperty: "box-shadow",
+    transitionTimingFunction: "ease",
     paddingLeft: { default: "0.75rem", [containers.lg]: "1rem" },
     paddingRight: { default: "1rem", [containers.lg]: "1.5rem" },
   },
+  // The rows rise in once, when the page opens, after the podium.
+  rowEnter: {
+    animationDelay: "var(--delay)",
+    animationDuration: "400ms",
+    animationFillMode: "backwards",
+    animationName: enter,
+    animationTimingFunction: motion.easeOut,
+  },
+  // The pointer position is set on the spot itself, so only this element restyles as it moves.
   spot: {
     inset: 0,
     backgroundImage: `radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, ${colors.primary} 18%, transparent), transparent 60%)`,
-    opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1 },
+    opacity: {
+      default: 0,
+      [consts.hover]: { default: 0, [stylex.when.ancestor(":hover")]: 1 },
+    },
     pointerEvents: "none",
     position: "absolute",
-    transitionDuration: "240ms",
+    transitionDuration: motion.hover,
     transitionProperty: "opacity",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
     zIndex: -1,
   },
   rank: {
@@ -106,10 +124,11 @@ const styles = stylex.create({
     flexShrink: 0,
     fontFamily: font.mono,
     fontSize: { default: "1rem", [containers.lg]: "1.25rem" },
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 700,
     lineHeight: "1.5rem",
     textAlign: "center",
-    width: { default: "1.75rem", [containers.lg]: "2.5rem" },
+    minWidth: { default: "1.75rem", [containers.lg]: "2.5rem" },
   },
   thumbLink: {
     borderRadius: radius.lg,
@@ -143,7 +162,10 @@ const styles = stylex.create({
     fontSize: "1rem",
     fontWeight: 600,
     lineHeight: "1.375rem",
-    textDecorationLine: { default: "none", ":hover": "underline" },
+    textDecorationLine: {
+      default: "none",
+      ":hover": { default: null, [consts.hover]: "underline" },
+    },
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     maxWidth: "100%",
@@ -253,8 +275,6 @@ const styles = stylex.create({
   meRank: {
     color: flame.peach,
     fontSize: { default: "0.875rem", [containers.lg]: "1rem" },
-    minWidth: { default: "1.75rem", [containers.lg]: "2.5rem" },
-    width: "auto",
   },
   meThumb: {
     boxShadow: `0 0 0 2px ${flame.orange}, 0 0 18px color-mix(in srgb, ${colors.primary} 60%, transparent)`,
@@ -300,21 +320,27 @@ const styles = stylex.create({
   },
 })
 const trackPointer = (event: MouseEvent<HTMLElement>) => {
+  const spot = event.currentTarget.firstElementChild
+
+  if (!(spot instanceof HTMLElement)) {
+    return
+  }
+
   const bounds = event.currentTarget.getBoundingClientRect()
 
-  event.currentTarget.style.setProperty("--mx", `${event.clientX - bounds.left}px`)
-  event.currentTarget.style.setProperty("--my", `${event.clientY - bounds.top}px`)
+  spot.style.setProperty("--mx", `${event.clientX - bounds.left}px`)
+  spot.style.setProperty("--my", `${event.clientY - bounds.top}px`)
 }
 
 export function RankingRows({
   entries,
   category,
-  progress,
+  entrance,
   children,
 }: {
   entries: readonly RankedEntry[]
   category: RankingCategory
-  progress: number
+  entrance: boolean
   children?: ReactNode
 }) {
   const top = entries[0]?.value ?? 0
@@ -331,10 +357,11 @@ export function RankingRows({
       )}
       <ol sx={styles.list}>
         {rest.map((entry, index) => {
-          const row = stylex.props(styles.row, stylex.defaultMarker())
-          const rowStyle: CSSVariables = { ...row.style, "--delay": `${420 + index * 70}ms` }
-          const share = top === 0 ? 0 : (entry.value / top) * 100 * progress
-          const metric = formatMetric(category, Math.round(entry.value * progress))
+          const row = stylex.props(styles.row, entrance && styles.rowEnter, stylex.defaultMarker())
+          const delay = ROW_DELAYS[Math.min(index, ROW_DELAYS.length - 1)]
+          const rowStyle: CSSVariables = { ...row.style, "--delay": `${delay}ms` }
+          const share = top === 0 ? 0 : (entry.value / top) * 100
+          const metric = formatMetric(category, entry.value)
 
           return (
             <li
@@ -388,13 +415,11 @@ function Frame({ children, sx }: { children: ReactNode; sx?: Sx }) {
 export function StandingRow({
   standing,
   category,
-  progress,
 }: {
   standing: RankedStanding
   category: RankingCategory
-  progress: number
 }) {
-  const metric = formatMetric(category, Math.round(standing.value * progress))
+  const metric = formatMetric(category, standing.value)
 
   return (
     <Frame>
@@ -412,6 +437,84 @@ export function StandingRow({
       </div>
       <span sx={[styles.metric, styles.metricEnd]}>{metric}</span>
     </Frame>
+  )
+}
+
+// The skeleton reuses the rows' own boxes, so loaded rows land at the same height.
+const skeletons = stylex.create({
+  row: {
+    boxShadow: `${shadows.raised}, inset 0 0 0 1px ${colors.border}`,
+  },
+  // The rank column keeps its minimum width and centres a line shorter than it.
+  rank: {
+    display: "flex",
+    justifyContent: "center",
+  },
+  chip: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "1.5rem",
+    width: "4rem",
+  },
+  person: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "var(--thumb)",
+    width: "var(--thumb)",
+  },
+  group: {
+    borderRadius: "calc(var(--thumb) * 0.28)",
+    flexShrink: 0,
+    height: "var(--thumb)",
+    width: "var(--thumb)",
+  },
+  cover: {
+    borderRadius: "calc(var(--cover-h) * 0.1)",
+    flexShrink: 0,
+    height: "var(--cover-h)",
+    width: "var(--cover-w)",
+  },
+})
+
+export function RankingRowsSkeleton({ category }: { category: RankingCategory }) {
+  const thumb = { readers: skeletons.person, groups: skeletons.group, titles: skeletons.cover }[
+    category
+  ]
+
+  return (
+    <div aria-hidden sx={[styles.list, styles.sizes]}>
+      <div sx={styles.heading}>
+        <Skeleton style={{ width: "6rem" }} text />
+        <span sx={styles.rule} />
+      </div>
+      <div sx={styles.list}>
+        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+          <div key={index} sx={[styles.row, skeletons.row]}>
+            <span sx={[styles.rank, skeletons.rank]}>
+              <Skeleton style={{ width: "1rem" }} text />
+            </span>
+            <Skeleton sx={thumb} />
+            <div sx={styles.body}>
+              <div sx={styles.head}>
+                <Skeleton style={{ width: "min(10rem, 70%)" }} sx={styles.name} text />
+                <Skeleton sx={skeletons.chip} />
+              </div>
+              <div sx={styles.meter}>
+                <span sx={styles.track} />
+                <Skeleton style={{ width: "5rem" }} sx={styles.sub} text />
+                {/* The metric keeps its wrappers: their `display` picks where it shows at each width. */}
+                <span sx={[styles.metric, styles.metricInline]}>
+                  <Skeleton style={{ width: "3rem" }} text />
+                </span>
+              </div>
+            </div>
+            <span sx={[styles.metric, styles.metricEnd]}>
+              <Skeleton style={{ width: "4rem" }} text />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
 

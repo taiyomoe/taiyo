@@ -6,11 +6,6 @@ import { OG_HEIGHT, OG_WIDTH, ogColors, ogFonts } from "@/features/og/lib/og-the
 // sun.webp is 1600px wide around a disc of radius 160px: the beams reach five
 // radii out, so the picture is ten radii across.
 const SUN_SPAN = 10
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
-
-/** The first letter of a name, to stand in for a missing picture. */
-export const getInitial = (name: string) =>
-  [...graphemes.segment(name.trim())].at(0)?.segment.toUpperCase() ?? "?"
 
 export type OgSunPlace = { x: number; y: number; radius: number }
 

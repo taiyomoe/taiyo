@@ -6,6 +6,7 @@ import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import { libraryCountsQueryOptions } from "@/features/library/api/library"
 import { LibraryShelf } from "@/features/library/components/library-shelf"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -38,8 +39,8 @@ const styles = stylex.create({
   },
 })
 const formatTotal = (total: number) =>
-  total === 1
-    ? m.profile_stats_library_total_one()
+  isSingular(total)
+    ? m.profile_stats_library_total_one({ count: total })
     : m.profile_stats_library_total({ count: total })
 
 export function LibraryPage() {

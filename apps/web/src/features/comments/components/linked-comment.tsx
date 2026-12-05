@@ -40,7 +40,10 @@ export function LinkedComment({ commentId }: { commentId: string }) {
 
   useEffect(() => {
     if (loaded) {
-      root.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      root.current?.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      })
     }
   }, [loaded])
 

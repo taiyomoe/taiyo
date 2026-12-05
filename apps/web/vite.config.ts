@@ -82,7 +82,21 @@ const config = defineConfig(({ mode }) => {
       devtools().map(withHookFilters),
       // StyleX compiles ahead of the React transform.
       withHookFilters(stylexPlugin),
-      tanstackStart(),
+      tanstackStart({
+        router: {
+          codeSplittingOptions: {
+            // A route's pending skeleton rides in its page's chunk rather than in the first load,
+            // so it can sit next to the page and share its frame (the shell, the header) instead
+            // of copying it into a lighter module. The router downloads that chunk before it
+            // shows the skeleton, and keeps the previous page on screen meanwhile.
+            defaultBehavior: [
+              ["component", "pendingComponent"],
+              ["errorComponent"],
+              ["notFoundComponent"],
+            ],
+          },
+        },
+      }),
       viteReact({ compiler: true }),
       twemojiAssets(),
       paraglideVitePlugin({

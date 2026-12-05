@@ -1,12 +1,29 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene } from "@taiyomoe/ui/styles/scene.stylex"
-import { font, radius, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { font, motion, radius, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Stars } from "@/components/scene/stars"
+import { initialOf } from "@/lib/initials"
 
 const styles = stylex.create({
+  // Every citation sits in the same grid cell, so the block is as tall as the longest one and
+  // the dots below never move when the next one comes in. The outgoing one fades out faster than
+  // the incoming one fades in, and is hidden once gone so it cannot be read or selected.
   slide: {
+    gridColumn: "1",
+    gridRow: "1",
+    opacity: 0,
     textShadow: `0 2px 18px color-mix(in srgb, ${scene.nightDeep} 70%, transparent)`,
-    minHeight: "11.75rem",
+    transitionDelay: `0s, ${motion.exitLarge}`,
+    transitionDuration: `${motion.exitLarge}, 0s`,
+    transitionProperty: "opacity, visibility",
+    transitionTimingFunction: motion.easeOut,
+    visibility: "hidden",
+  },
+  active: {
+    opacity: 1,
+    transitionDelay: "0s",
+    transitionDuration: motion.enterLarge,
+    visibility: "visible",
   },
   quote: {
     color: scene.paper,
@@ -51,21 +68,23 @@ const styles = stylex.create({
 })
 
 export const AuthCitation = ({
+  active,
   rating,
   quote,
   who,
   role,
 }: {
+  active: boolean
   rating: number
   quote: string
   who: string
   role: string
 }) => (
-  <div sx={styles.slide}>
+  <div aria-hidden={!active} sx={[styles.slide, active && styles.active]}>
     <Stars filled={rating} />
     <p sx={styles.quote}>{`“${quote}”`}</p>
     <div sx={styles.author}>
-      <span sx={styles.avatar}>{who.charAt(0).toUpperCase()}</span>
+      <span sx={styles.avatar}>{initialOf(who)}</span>
       <div sx={styles.identity}>
         <div sx={styles.who}>{who}</div>
         <div sx={styles.role}>{role}</div>

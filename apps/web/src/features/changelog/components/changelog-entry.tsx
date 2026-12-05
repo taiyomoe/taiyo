@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { ChangelogEntry as Entry } from "@/features/changelog/lib/changelog"
 import { ChangelogBody } from "@/features/changelog/components/changelog-body"
 import { ChangelogDate } from "@/features/changelog/components/changelog-date"
@@ -58,11 +58,15 @@ const styles = stylex.create({
   titleLink: {
     color: {
       default: "inherit",
-      ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
   body: {
     gap: "1.25rem",

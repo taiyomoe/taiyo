@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@taiyomoe/ui/components/ui/tooltip"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { Comment } from "@/features/comments/api/comments"
 import { Pill } from "@/components/badges/pill"
 import { TimeAgo } from "@/components/time/time-ago"
@@ -22,9 +22,13 @@ const styles = stylex.create({
     borderRadius: radius.sm,
     overflow: "hidden",
     textDecoration: "none",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer dims it.
     color: {
       default: colors.foreground,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     fontSize: "0.9375rem",
     fontWeight: 650,
@@ -33,7 +37,7 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     textOverflow: "ellipsis",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
     whiteSpace: "nowrap",
     maxWidth: "100%",

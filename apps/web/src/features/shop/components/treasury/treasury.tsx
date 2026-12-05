@@ -42,8 +42,11 @@ const styles = stylex.create({
   overlay: {
     padding: { default: "1.5rem", [breakpoints.lg]: "2.5rem" },
     gap: "1.5rem",
+    // On a phone the picker sits right under the chest, in a row of fixed height. Below the info
+    // and odds it moved every time a tier was picked, since each tier's tagline, short-of-points
+    // hint and odds list differ in height, so the next tap landed on a different chip.
     gridTemplateAreas: {
-      default: '"space" "info" "odds" "picker"',
+      default: '"space" "picker" "info" "odds"',
       [breakpoints.md]: '"info space odds" "picker picker picker"',
     },
     display: "grid",

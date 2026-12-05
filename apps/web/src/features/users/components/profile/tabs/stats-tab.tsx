@@ -19,6 +19,7 @@ import { GenreDonut } from "@/features/users/components/profile/tabs/genre-donut
 import { useHoverTip } from "@/features/users/components/profile/tabs/hover-tip"
 import { StatsCard } from "@/features/users/components/profile/tabs/stats-card"
 import { statsStyles } from "@/features/users/components/profile/tabs/stats-styles"
+import { isSingular } from "@/lib/plural"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
@@ -166,7 +167,7 @@ const styles = stylex.create({
   },
 })
 const days = (count: number) =>
-  count === 1 ? m.profile_stats_day() : m.profile_stats_days({ count })
+  isSingular(count) ? m.profile_stats_day({ count }) : m.profile_stats_days({ count })
 
 function Reading({
   reading,
@@ -210,7 +211,7 @@ function Reading({
               <dd sx={styles.totalValue}>
                 {format(reading.currentStreak)}
                 <span sx={styles.totalUnit}>
-                  {reading.currentStreak === 1
+                  {isSingular(reading.currentStreak)
                     ? m.profile_highlight_day()
                     : m.profile_highlight_days()}
                 </span>
@@ -223,8 +224,8 @@ function Reading({
         {library === null ? null : (
           <StatsCard
             note={
-              library.total === 1
-                ? m.profile_stats_library_total_one()
+              isSingular(library.total)
+                ? m.profile_stats_library_total_one({ count: format(library.total) })
                 : m.profile_stats_library_total({ count: format(library.total) })
             }
             title={m.profile_stats_library()}
@@ -286,8 +287,8 @@ function Reading({
                   <Cover alt={media.title ?? ""} src={media.coverUrl} sx={styles.cover} />
                   <span sx={styles.coverTitle}>{media.title ?? m.media_untitled()}</span>
                   <span sx={styles.coverMeta}>
-                    {media.chapters === 1
-                      ? m.profile_stats_top_chapters_one()
+                    {isSingular(media.chapters)
+                      ? m.profile_stats_top_chapters_one({ count: format(media.chapters) })
                       : m.profile_stats_top_chapters({ count: format(media.chapters) })}
                   </span>
                 </Link>

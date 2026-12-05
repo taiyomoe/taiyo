@@ -24,7 +24,7 @@ type RowProps = {
   selected?: boolean
   onSelectedChange?: (selected: boolean) => void
   onNavigate?: () => void
-  onShowFollowers?: () => void
+  onShowFollowers?: (count: number) => void
 }
 
 export function NotificationRow({
@@ -135,12 +135,18 @@ export function NotificationRowSkeleton({ variant }: { variant: NotificationRowV
 
   return (
     <div sx={[styles.row, page && styles.rowPage]}>
-      {page ? <Skeleton sx={styles.checkbox} /> : null}
+      {page ? <Skeleton sx={[styles.checkbox, styles.skeletonCheckbox]} /> : null}
       <Skeleton sx={[styles.cover, page && styles.coverPage]} />
       <span sx={styles.body}>
-        <Skeleton sx={styles.skeletonLine} />
-        <Skeleton sx={styles.skeletonShort} />
+        {page ? <Skeleton sx={[styles.label, styles.skeletonKind]} text /> : null}
+        <Skeleton
+          sx={[styles.title, page && styles.skeletonTitlePage, styles.skeletonTitle]}
+          text
+        />
+        <Skeleton sx={[styles.chapterLine, styles.skeletonChapter]} text />
+        <Skeleton sx={[styles.meta, styles.skeletonMeta]} text />
       </span>
+      {page ? <Skeleton sx={styles.skeletonAside} /> : null}
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
 import { collapsibleTriggerMarker } from "../../styles/markers.stylex"
-import { motion } from "../../styles/tokens.stylex"
+import { consts, motion } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
@@ -12,9 +12,11 @@ const styles = stylex.create({
   },
   panel: {
     overflow: "hidden",
+    // Reduced motion opens and closes the panel at once instead of sliding the content below it.
     transitionDuration: {
-      "[data-ending-style]": motion.exitLarge,
+      "[data-ending-style]": { default: motion.exitLarge, [consts.reducedMotion]: "0s" },
       default: motion.enterLarge,
+      [consts.reducedMotion]: "0s",
     },
     transitionProperty: "height",
     transitionTimingFunction: motion.easeOut,

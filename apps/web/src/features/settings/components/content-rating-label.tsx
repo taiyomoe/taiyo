@@ -22,7 +22,10 @@ const styles = stylex.create({
     WebkitBackgroundClip: "text",
     backgroundPosition: "150% 0",
     animationDuration: { default: "3.2s", [consts.reducedMotion]: "0s" },
-    animationIterationCount: "infinite",
+    // One sweep when the label appears. The label stays on screen on a series' page and in the
+    // content filter, and a shine that repeats forever there is decoration that never stops
+    // pulling the eye.
+    animationIterationCount: 1,
     animationName: sweep,
     animationTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     backgroundClip: "text",

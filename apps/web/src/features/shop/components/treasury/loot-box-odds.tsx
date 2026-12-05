@@ -78,8 +78,10 @@ const styles = stylex.create({
     paddingTop: "0.75rem",
   },
 })
+// The app's locale, not the runtime default: the server and the browser can disagree on the
+// latter, and the percentages would change shape on hydration.
 const formatChance = (chance: number) =>
-  new Intl.NumberFormat(undefined, {
+  new Intl.NumberFormat(getLocale(), {
     style: "percent",
     maximumFractionDigits: chance < 0.1 ? 1 : 0,
   }).format(chance)

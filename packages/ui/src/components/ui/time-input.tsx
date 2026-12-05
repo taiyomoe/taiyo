@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { matchesKeyboardEvent } from "@tanstack/react-hotkeys"
 import { useEffect, useRef, useState } from "react"
 import type { Sx } from "../../styles/sx"
-import { breakpoints, colors, radius } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts, radius } from "../../styles/tokens.stylex"
 import { parseTime } from "../../utils/parse-time"
 import { Clock } from "../icons"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group"
@@ -27,7 +27,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       default: "transparent",
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
     color: colors.mutedForeground,
     cursor: "pointer",
@@ -73,7 +73,7 @@ const styles = stylex.create({
     borderRadius: `calc(${radius.xl} - 0.375rem)`,
     backgroundColor: {
       default: "transparent",
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
     color: colors.foreground,
     cursor: "default",
@@ -96,7 +96,7 @@ const styles = stylex.create({
   optionSelected: {
     backgroundColor: {
       default: colors.primary,
-      ":hover": colors.primary,
+      ":hover": { default: null, [consts.hover]: colors.primary },
     },
     color: colors.primaryForeground,
   },

@@ -11,10 +11,10 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
+import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation } from "@tanstack/react-query"
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
-import { ErrorAlert } from "@/components/feedback/error-alert"
 import {
   EDITOR_KINDS,
   type ImageCrop,
@@ -37,6 +37,7 @@ import {
   createImageEditor,
   useEditorValue,
 } from "@/features/users/components/image-editor/use-image-editor"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -61,10 +62,7 @@ const styles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
   },
-  errors: {
-    gridColumnEnd: "-1",
-    gridColumnStart: "1",
-  },
+
   footer: {
     alignItems: "center",
     flexDirection: "row",
@@ -144,12 +142,7 @@ export function ImageEditorDialog({
   previewName?: PreviewName | undefined
 }) {
   // Keeps the last file on screen while the dialog animates out.
-  const [shown, setShown] = useState(file)
-
-  if (file !== null && file !== shown) {
-    setShown(file)
-  }
-
+  const [shown, releaseShown] = useHeldValue(file)
   const lockRotation = shown !== null && isAnimatedFormat(shown)
   // Every file gets a fresh editor, so nothing carries over from the last one.
   const editor = useMemo(
@@ -162,16 +155,18 @@ export function ImageEditorDialog({
   )
   const decoded = useDecodedImage(shown)
   const ready = useEditorValue(editor, "ready")
+  // A failed save or a refused replacement is a toast, not an alert above the stage: the alert
+  // arrived a moment after the click and pushed the stage and the Save button down.
   const save = useMutation({
     mutationFn: ({ image, crop }: { image: File; crop: ImageCrop }) => onConfirm(image, crop),
+    onError: (error) => {
+      toastManager.add({ title: getErrorMessage(error), type: "error" })
+    },
   })
-  const [replaceError, setReplaceError] = useState<string | null>(null)
   const [dropActive, setDropActive] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const fileError = shown === null ? null : validateImageFile(shown)
   const decodeError = decoded?.url === null ? m.image_editor_unreadable() : null
-  const error =
-    (save.isError ? getErrorMessage(save.error) : null) ?? replaceError ?? fileError ?? decodeError
   const replace = (candidate: File | null) => {
     if (candidate === null || onReplaceFile === undefined) {
       return
@@ -179,11 +174,11 @@ export function ImageEditorDialog({
 
     const invalid = validateImageFile(candidate)
 
-    setReplaceError(invalid)
-
     if (invalid === null) {
       save.reset()
       onReplaceFile(candidate)
+    } else {
+      toastManager.add({ title: invalid, type: "error" })
     }
   }
   const onPaste = useEffectEvent((event: ClipboardEvent) => {
@@ -231,8 +226,7 @@ export function ImageEditorDialog({
       }}
       onOpenChangeComplete={(open) => {
         if (!open) {
-          setShown(null)
-          setReplaceError(null)
+          releaseShown()
           setDropActive(false)
           save.reset()
         }
@@ -278,16 +272,11 @@ export function ImageEditorDialog({
             }}
             sx={styles.layout}
           >
-            {error === null ? null : (
-              <div sx={styles.errors}>
-                <ErrorAlert message={error} />
-              </div>
-            )}
             <div sx={styles.editor}>
               <ImageEditorStage
                 dropActive={dropActive}
                 editor={editor}
-                failed={fileError !== null || decodeError !== null}
+                error={fileError ?? decodeError}
                 kind={kind}
                 src={decoded?.url ?? null}
               />

@@ -1,8 +1,18 @@
 import * as stylex from "@stylexjs/stylex"
-import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import type { Notification } from "@/features/notifications/api/notifications"
 
 const CHAPTER_NUMBER_COLOR = `color-mix(in srgb, ${colors.primary} 78%, ${colors.foreground})`
+const ROW_HOVER = `color-mix(in srgb, ${colors.foreground} 3%, transparent)`
+const UNREAD = `color-mix(in srgb, ${colors.primary} 7%, transparent)`
+const UNREAD_HOVER = `color-mix(in srgb, ${colors.primary} 11%, transparent)`
 const MODERATION_COLORS = { text: colors.destructiveForeground, tint: colors.destructive }
 
 /** Text on the theme's background, then the tint behind icons. */
@@ -29,9 +39,10 @@ export const notificationRowStyles = stylex.create({
     paddingBlock: "0.875rem",
     paddingInline: "1rem",
     alignItems: "flex-start",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer tints the row.
     backgroundColor: {
       default: "transparent",
-      ":has([data-primary]:hover)": `color-mix(in srgb, ${colors.foreground} 3%, transparent)`,
+      [consts.hover]: { default: "transparent", ":has([data-primary]:hover)": ROW_HOVER },
     },
     display: "flex",
     outlineColor: colors.ring,
@@ -39,7 +50,7 @@ export const notificationRowStyles = stylex.create({
     outlineStyle: { default: "none", ":has([data-primary]:focus-visible)": "solid" },
     outlineWidth: 2,
     position: "relative",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
     borderBottomColor: colors.border,
     borderBottomStyle: "solid",
@@ -57,8 +68,8 @@ export const notificationRowStyles = stylex.create({
   },
   unread: {
     backgroundColor: {
-      default: `color-mix(in srgb, ${colors.primary} 7%, transparent)`,
-      ":has([data-primary]:hover)": `color-mix(in srgb, ${colors.primary} 11%, transparent)`,
+      default: UNREAD,
+      [consts.hover]: { default: UNREAD, ":has([data-primary]:hover)": UNREAD_HOVER },
     },
   },
   selected: {
@@ -222,6 +233,12 @@ export const notificationRowStyles = stylex.create({
     fontFamily: font.mono,
     fontSize: "0.75rem",
   },
+  // Beside the sentence, the elapsed time going from "9m" to "10m" would narrow the text column
+  // and rewrap it: three monospaced characters cover every value up to "99m", right-aligned.
+  timeSlot: {
+    textAlign: "end",
+    minWidth: "3ch",
+  },
   sentence: {
     overflow: "hidden",
     textDecoration: "none",
@@ -326,13 +343,39 @@ export const notificationRowStyles = stylex.create({
   cornerDot: {
     marginTop: "0.4375rem",
   },
-  skeletonLine: {
-    height: "0.75rem",
+  // The checkbox's own size: unsized, the placeholder took no width and the text column started
+  // a checkbox early.
+  skeletonCheckbox: {
+    height: { default: "1.125rem", [breakpoints.sm]: "1rem" },
+    width: { default: "1.125rem", [breakpoints.sm]: "1rem" },
+  },
+  // Each placeholder line is a `Skeleton text` in the type of the line it stands for, one per line
+  // of a chapter notification, the usual one: with two bare 12px bars, every row grew when its
+  // content replaced it. These only give each line its width.
+  skeletonKind: {
+    width: "5rem",
+  },
+  skeletonTitle: {
     width: "70%",
   },
-  skeletonShort: {
-    height: "0.75rem",
+  // The page title's size, without its two-line clamp: a placeholder line stays a flex box.
+  skeletonTitlePage: {
+    fontSize: "1rem",
+  },
+  skeletonChapter: {
     width: "40%",
+  },
+  skeletonMeta: {
+    width: "55%",
+  },
+  // Where the page row's Read button goes: below the text on a phone, beside it from `sm`.
+  skeletonAside: {
+    borderRadius: radius.md,
+    gridColumn: { default: "3", [breakpoints.sm]: "4" },
+    gridRow: { default: "2", [breakpoints.sm]: "1" },
+    alignSelf: { default: null, [breakpoints.sm]: "end" },
+    height: { default: "2rem", [breakpoints.sm]: "1.75rem" },
+    width: "6.5rem",
   },
   kind: (color: string) => ({
     color,

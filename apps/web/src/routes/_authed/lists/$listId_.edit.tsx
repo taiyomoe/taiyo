@@ -1,7 +1,10 @@
 import { noop } from "@tanstack/react-query"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { listQueryOptions } from "@/features/lists/api/lists"
-import { EditListPage } from "@/features/lists/components/list-editor/edit-list-page"
+import {
+  EditListPage,
+  EditListPagePending,
+} from "@/features/lists/components/list-editor/edit-list-page"
 import { isListNotFoundError } from "@/features/lists/components/list-page/list-error"
 import { ListNotFoundPage } from "@/features/lists/components/list-page/list-not-found-page"
 import { ALL_CONTENT_RATINGS } from "@/features/lists/lib/list-labels"
@@ -36,5 +39,6 @@ export const Route = createFileRoute("/_authed/lists/$listId_/edit")({
     ],
   }),
   component: EditListPage,
+  pendingComponent: EditListPagePending,
   notFoundComponent: ListNotFoundPage,
 })

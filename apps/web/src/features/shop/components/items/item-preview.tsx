@@ -7,6 +7,7 @@ import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { UserName } from "@/components/user-name/user-name"
 import { shopStage } from "@/features/shop/lib/shop.stylex"
 import { TitleBadge } from "@/features/users/components/profile/title-badge"
+import { initialOf } from "@/lib/initials"
 
 export type ShopViewer = { id: string; displayUsername: string; image: string | null }
 
@@ -55,7 +56,7 @@ export function ItemPreview({
             <AvatarImage alt="" src={viewer.image} />
           )}
           <AvatarFallback sx={styles.fallback(size)}>
-            {viewer.displayUsername.charAt(0).toUpperCase()}
+            {initialOf(viewer.displayUsername)}
           </AvatarFallback>
         </Avatar>
       </AvatarBorder>

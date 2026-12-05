@@ -38,6 +38,9 @@ const styles = stylex.create({
     scrollbarWidth: "none",
     maxWidth: "100%",
     overflowX: "auto",
+    // Reaching the end of the tabs must not hand the swipe to the page, where a horizontal
+    // overscroll reads as "back" on some phones.
+    overscrollBehaviorX: "contain",
   },
   tab: {
     flexShrink: 0,

@@ -7,11 +7,14 @@ import { m } from "@/paraglide/messages"
 const styles = stylex.create({
   end: {
     gap: "1rem",
+    paddingInline: "1rem",
     alignItems: "center",
     display: "flex",
     flexDirection: "column",
+    overflowWrap: "anywhere",
     textAlign: "center",
-    paddingBottom: "6rem",
+    // Clear of the progress bar and the home indicator.
+    paddingBottom: "calc(6rem + env(safe-area-inset-bottom))",
     paddingTop: "4rem",
   },
   title: {

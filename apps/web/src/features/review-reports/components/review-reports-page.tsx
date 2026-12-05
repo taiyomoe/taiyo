@@ -44,6 +44,7 @@ import {
 import { ReviewReportDialog } from "@/features/review-reports/components/review-report-dialog"
 import { ReviewReportRow } from "@/features/review-reports/components/review-report-row"
 import { useDeleteReview } from "@/features/reviews/api/reviews"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
 import { useSession } from "@/lib/session"
@@ -84,6 +85,10 @@ export function ReviewReportsPage() {
   const close = useCloseReviewReports()
   const remove = useDeleteReview()
   const [dialog, setDialog] = useState<ReportsDialog | null>(null)
+  const reportsEntry = dialog?.kind === "reports" ? dialog.entry : null
+  // The reports dialog stays mounted, showing the last entry, until it has faded out: it used to be
+  // unmounted the moment it closed, so it vanished with no exit while every other dialog eases out.
+  const [shownEntry, releaseShownEntry] = useHeldValue(reportsEntry)
   const search = (next: ReviewReportsFilter) => ({
     status: next.status === "OPEN" ? undefined : next.status,
     reason: next.reason,
@@ -220,6 +225,7 @@ export function ReviewReportsPage() {
         }
         loading={data === undefined}
         selection={data === undefined || selectable.length > 0 ? selection : undefined}
+        skeletonRows={REVIEW_REPORTS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice
@@ -254,17 +260,21 @@ export function ReviewReportsPage() {
           />
         ))}
       </CatalogTable>
-      {dialog?.kind === "reports" ? (
+      {shownEntry === null ? null : (
         <ReviewReportDialog
           canDelete={canDelete}
-          entry={dialog.entry}
-          onAction={act(dialog.entry)}
+          entry={shownEntry}
+          onAction={act(shownEntry)}
           onClose={() => {
             setDialog(null)
           }}
+          onClosed={() => {
+            releaseShownEntry()
+          }}
+          open={reportsEntry !== null}
           status={filter.status}
         />
-      ) : null}
+      )}
       <ConfirmDialog
         confirmation={
           dialog?.kind === "delete"

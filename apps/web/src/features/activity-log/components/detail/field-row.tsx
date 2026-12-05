@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { FilterIn, FilterOut } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, containers, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, containers, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { CopyButton } from "@/features/activity-log/components/detail/copy-button"
 import { detailStyles } from "@/features/activity-log/components/detail/detail-styles"
 import { m } from "@/paraglide/messages"
@@ -44,12 +44,17 @@ const styles = stylex.create({
     gridColumnStart: "actions",
     gridRowEnd: "actions",
     gridRowStart: "actions",
+    // Revealed on hover only where the pointer can hover. A touch screen has no hover to reveal
+    // them with, and an invisible button still takes the tap, so there they always show.
     opacity: {
-      default: 0,
-      [stylex.when.ancestor(":focus-within")]: 1,
-      [stylex.when.ancestor(":hover")]: 1,
+      default: 1,
+      [consts.hover]: {
+        default: 0,
+        [stylex.when.ancestor(":focus-within")]: 1,
+        [stylex.when.ancestor(":hover")]: 1,
+      },
     },
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "opacity",
   },
 })

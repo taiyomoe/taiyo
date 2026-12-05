@@ -55,11 +55,47 @@ const glowMaterial = (color: string, opacity: number) =>
     depthWrite: false,
     toneMapped: false,
   })
-const createBodyMaterial = (palette: ChestPalette, textures: Texture[]) => {
-  if (palette.finish === "wood") {
-    const map = createWoodTexture(palette.body, palette.bodyAccent)
 
-    textures.push(map)
+/**
+ * The canvas textures the chests paint, kept for the scene's lifetime. Painting them (a 1024×512
+ * wood canvas, 512×512 facet and brushed ones) is a long task on the main thread, and a tier tap
+ * rebuilt them every time; each is now painted once, the first time a tier needs it, and the
+ * scene disposes of them all when it goes.
+ */
+export const createChestTextures = () => {
+  const cache = new Map<string, Texture>()
+
+  return {
+    get: (key: string, paint: () => Texture) => {
+      const cached = cache.get(key)
+
+      if (cached !== undefined) {
+        return cached
+      }
+
+      const texture = paint()
+
+      cache.set(key, texture)
+
+      return texture
+    },
+    dispose: () => {
+      for (const texture of cache.values()) {
+        texture.dispose()
+      }
+
+      cache.clear()
+    },
+  }
+}
+
+export type ChestTextures = ReturnType<typeof createChestTextures>
+
+const createBodyMaterial = (palette: ChestPalette, textures: ChestTextures) => {
+  if (palette.finish === "wood") {
+    const map = textures.get(`wood:${palette.body}:${palette.bodyAccent}`, () =>
+      createWoodTexture(palette.body, palette.bodyAccent),
+    )
 
     return new MeshPhysicalMaterial({
       map,
@@ -87,9 +123,7 @@ const createBodyMaterial = (palette: ChestPalette, textures: Texture[]) => {
   }
 
   if (palette.finish === "obsidian") {
-    const roughnessMap = createFacetTexture()
-
-    textures.push(roughnessMap)
+    const roughnessMap = textures.get("facet", () => createFacetTexture())
 
     return new MeshPhysicalMaterial({
       color: palette.body,
@@ -103,9 +137,7 @@ const createBodyMaterial = (palette: ChestPalette, textures: Texture[]) => {
     })
   }
 
-  const brushed = createBrushedTexture(3)
-
-  textures.push(brushed)
+  const brushed = textures.get("brushed:3", () => createBrushedTexture(3))
 
   return new MeshPhysicalMaterial({
     color: palette.body,
@@ -119,18 +151,15 @@ const createBodyMaterial = (palette: ChestPalette, textures: Texture[]) => {
 
 export type ChestModel = ReturnType<typeof createChestModel>
 
-export const createChestModel = (tier: LootBoxKey) => {
+/** A chest of a tier. Its textures come from, and stay in, `textures`: `dispose` leaves them. */
+export const createChestModel = (tier: LootBoxKey, textures: ChestTextures) => {
   const palette = CHEST_PALETTES[tier]
-  const textures: Texture[] = []
   const geometries: BufferGeometry[] = []
   const materials = new Set<Material>()
   const root = new Group()
   const body = new Group()
   const lid = new Group()
-  const brushed = createBrushedTexture(19)
-
-  textures.push(brushed)
-
+  const brushed = textures.get("brushed:19", () => createBrushedTexture(19))
   const bodyMaterial = createBodyMaterial(palette, textures)
   const trimMaterial = new MeshPhysicalMaterial({
     color: palette.trim,
@@ -441,10 +470,6 @@ export const createChestModel = (tier: LootBoxKey) => {
 
       for (const material of materials) {
         material.dispose()
-      }
-
-      for (const texture of textures) {
-        texture.dispose()
       }
     },
   }

@@ -39,7 +39,7 @@ export function PasswordConfirmDialog({
 }: {
   title: string
   description: string
-  confirmLabel: string
+  confirmLabel: ReactNode
   destructive?: boolean
   hasPassword: boolean
   pending: boolean

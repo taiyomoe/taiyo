@@ -3,7 +3,7 @@ import { Close, EyeOff, ImageMissing, Star, Trash } from "@taiyomoe/ui/component
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@taiyomoe/ui/components/ui/tooltip"
-import { colors, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { use, useState } from "react"
 import type { CommentImage as CommentImageData } from "@/features/comments/api/comments"
 import { type Confirmation, ConfirmDialog } from "@/components/dialogs/confirm-dialog"
@@ -28,6 +28,13 @@ const styles = stylex.create({
     position: "relative",
     maxWidth: "100%",
   },
+  // The stored size gives the picture its box before a byte of it has loaded: as wide as it
+  // is, but no wider than the comment, 26rem, or what keeps it 20rem tall. Without this a lazy
+  // image is 0×0 until it arrives, and every one that loads above the reader pushes the thread
+  // down.
+  figureSize: (width: string) => ({
+    width,
+  }),
   open: {
     margin: 0,
     padding: 0,
@@ -40,6 +47,7 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     maxWidth: "100%",
+    width: "100%",
   },
   image: {
     display: "block",
@@ -47,12 +55,14 @@ const styles = stylex.create({
     transitionDuration: motion.enter,
     transitionProperty: "filter",
     height: "auto",
-    maxHeight: "20rem",
-    maxWidth: "min(100%, 26rem)",
-    width: "auto",
+    width: "100%",
   },
+  imageRatio: (ratio: string) => ({
+    aspectRatio: ratio,
+  }),
+  // Enough blur to hide a spoiler; a larger radius costs more to paint for no extra secrecy.
   hidden: {
-    filter: "blur(28px) saturate(0.6) brightness(0.55)",
+    filter: "blur(20px) saturate(0.6) brightness(0.55)",
   },
   spoilerCover: {
     inset: 0,
@@ -92,7 +102,9 @@ const styles = stylex.create({
     backgroundColor: `color-mix(in srgb, ${colors.background} 78%, transparent)`,
     boxShadow: shadows.raised,
     display: "flex",
-    opacity: { default: 0, ":focus-within": 1 },
+    // A pointer reveals the actions on hover. A touch screen has no hover and a tap opens the
+    // lightbox, so there they stay shown, or they could never be reached.
+    opacity: { default: 1, [consts.hover]: { default: 0, ":focus-within": 1 } },
     position: "absolute",
     transitionDuration: motion.enter,
     transitionProperty: "opacity",
@@ -273,7 +285,11 @@ export function CommentImage({
       height={image.height}
       loading="lazy"
       src={image.url}
-      sx={[styles.image, !revealed && styles.hidden]}
+      sx={[
+        styles.image,
+        styles.imageRatio(`${image.width} / ${image.height}`),
+        !revealed && styles.hidden,
+      ]}
       width={image.width}
     />
   )
@@ -286,7 +302,12 @@ export function CommentImage({
       onPointerLeave={() => {
         setHovered(false)
       }}
-      sx={styles.figure}
+      sx={[
+        styles.figure,
+        styles.figureSize(
+          `min(${image.width}px, 100%, 26rem, ${(20 * image.width) / image.height}rem)`,
+        ),
+      ]}
     >
       {revealed && interactive ? (
         <button

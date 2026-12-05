@@ -110,8 +110,11 @@ const styles = stylex.create({
     gridRowStart: "time",
     textAlign: "right",
   },
+  // A text line in the groups' 0.8125rem type, held as tall as the language chip beside them,
+  // which sets the height of the meta line.
   skeletonMeta: {
-    height: "0.75rem",
+    fontSize: "0.8125rem",
+    minHeight: "1.5rem",
     width: "min(10rem, 40%)",
   },
 })
@@ -160,12 +163,12 @@ export function LatestListSkeleton({ count }: { count: number }) {
         <li key={index} sx={styles.row}>
           <CoverSkeleton sx={[styles.rowCover, styles.rowCoverImage]} />
           <div sx={[latestStyles.inline, styles.rowMain]}>
-            <Skeleton sx={latestStyles.skeletonTitle} />
+            <Skeleton sx={latestStyles.skeletonTitle} text />
           </div>
           <div sx={styles.rowMeta}>
-            <Skeleton sx={styles.skeletonMeta} />
+            <Skeleton sx={styles.skeletonMeta} text />
           </div>
-          <Skeleton sx={[styles.rowTime, latestStyles.skeletonTime]} />
+          <Skeleton sx={[styles.rowTime, latestStyles.skeletonTime]} text />
         </li>
       ))}
     </ul>

@@ -1,6 +1,9 @@
 import * as stylex from "@stylexjs/stylex"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 
+const SMALL_SIZE = "0.8125rem"
+const SMALL_LINE_HEIGHT = 1.45
+
 export const previewStyles = stylex.create({
   root: {
     padding: "1rem",
@@ -31,8 +34,8 @@ export const previewStyles = stylex.create({
   },
   subtle: {
     color: colors.mutedForeground,
-    fontSize: "0.8125rem",
-    lineHeight: 1.45,
+    fontSize: SMALL_SIZE,
+    lineHeight: SMALL_LINE_HEIGHT,
     overflowWrap: "anywhere",
   },
   section: {
@@ -62,9 +65,9 @@ export const previewStyles = stylex.create({
     margin: 0,
     columnGap: "0.75rem",
     display: "grid",
-    fontSize: "0.8125rem",
+    fontSize: SMALL_SIZE,
     gridTemplateColumns: "auto minmax(0, 1fr)",
-    lineHeight: 1.45,
+    lineHeight: SMALL_LINE_HEIGHT,
     rowGap: "0.375rem",
   },
   factLabel: {
@@ -81,5 +84,10 @@ export const previewStyles = stylex.create({
   },
   lineShort: {
     width: "60%",
+  },
+  factsSkeleton: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "0.375rem",
   },
 })

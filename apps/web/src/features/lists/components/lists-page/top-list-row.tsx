@@ -1,6 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { breakpoints, colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { ListSummary } from "@/features/lists/api/lists"
 import { ListCoverStack } from "@/features/lists/components/list-cover-stack"
@@ -20,7 +27,10 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       default: colors.card,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 4%, ${colors.card})`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.foreground} 4%, ${colors.card})`,
+      },
     },
     display: "flex",
     outlineColor: colors.ring,
@@ -29,8 +39,9 @@ const styles = stylex.create({
     outlineWidth: 2,
     paddingInlineStart: { default: PADDING, [breakpoints.sm]: "1rem" },
     position: "relative",
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
+    transitionTimingFunction: "ease",
   },
   rank: {
     color: colors.mutedForeground,
@@ -40,7 +51,7 @@ const styles = stylex.create({
     fontVariantNumeric: "tabular-nums",
     fontWeight: 600,
     textAlign: "end",
-    width: "1.75rem",
+    minWidth: "1.75rem",
   },
   podium: {
     color: `color-mix(in srgb, ${colors.primary} 80%, ${colors.foreground})`,
@@ -91,21 +102,30 @@ const styles = stylex.create({
   covers: {
     display: { default: "none", [breakpoints.sm]: "flex" },
   },
+  // Placeholder text lines are one line-height tall in the row's own type, and the vote button
+  // keeps its size, so a loaded row keeps its height.
   skeletonCovers: {
     borderRadius: radius.sm,
     flexShrink: 0,
     height: "4.125rem",
     width: "5.25rem",
   },
-  skeletonName: {
-    borderRadius: radius.sm,
-    height: "1rem",
-    width: "40%",
+  // The description's own breakpoint, with the flex display the text skeleton centres its bar
+  // with: on a phone the row leaves the description out, and so does the placeholder.
+  skeletonDescription: {
+    display: { default: "none", [breakpoints.sm]: "flex" },
   },
-  skeletonMeta: {
-    borderRadius: radius.sm,
-    height: "0.875rem",
-    width: "25%",
+  skeletonAvatar: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "1.375rem",
+    width: "1.375rem",
+  },
+  skeletonVote: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: { default: "2rem", [breakpoints.sm]: "1.75rem" },
+    width: "3.5rem",
   },
 })
 
@@ -115,7 +135,12 @@ export function TopListRow({ list, rank }: { list: ListSummary; rank: number }) 
       <span sx={[styles.rank, rank <= 3 && styles.podium]}>{rank}</span>
       <ListCoverStack coverUrls={list.coverUrls} size="sm" sx={styles.covers} />
       <div sx={styles.body}>
-        <Link params={{ listId: list.id }} to="/lists/$listId" {...stylex.props(styles.name)}>
+        <Link
+          params={{ listId: list.id }}
+          title={list.name}
+          to="/lists/$listId"
+          {...stylex.props(styles.name)}
+        >
           {list.name}
         </Link>
         {list.description === null || list.description === "" ? null : (
@@ -138,9 +163,18 @@ export function TopListRowSkeleton() {
       <span sx={styles.rank} />
       <Skeleton sx={[styles.skeletonCovers, styles.covers]} />
       <div sx={styles.body}>
-        <Skeleton sx={styles.skeletonName} />
-        <Skeleton sx={styles.skeletonMeta} />
+        <Skeleton style={{ width: "min(14rem, 60%)" }} sx={styles.name} text />
+        <Skeleton
+          style={{ width: "min(20rem, 80%)" }}
+          sx={[styles.description, styles.skeletonDescription]}
+          text
+        />
+        <div sx={styles.meta}>
+          <Skeleton sx={styles.skeletonAvatar} />
+          <Skeleton style={{ width: "6rem" }} text />
+        </div>
       </div>
+      <Skeleton sx={styles.skeletonVote} />
     </li>
   )
 }

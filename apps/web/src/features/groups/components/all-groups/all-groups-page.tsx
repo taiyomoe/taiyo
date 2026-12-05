@@ -156,6 +156,7 @@ export function AllGroupsPage() {
         }
         loading={data === undefined}
         selection={canDelete ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

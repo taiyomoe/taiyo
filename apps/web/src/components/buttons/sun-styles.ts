@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, font, radius, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts, font, motion, radius, text } from "@taiyomoe/ui/styles/tokens.stylex"
 
 export const sunStyles = stylex.create({
   base: {
@@ -8,10 +8,13 @@ export const sunStyles = stylex.create({
     borderStyle: "none",
     overflow: "hidden",
     backgroundImage: `linear-gradient(95deg, ${scene.brand} 0%, ${scene.flare} 50%, ${scene.gold} 100%)`,
+    // The glow grows under a mouse only: a tap would leave it lit until the next tap elsewhere.
     boxShadow: {
       default: `0 6px 18px color-mix(in srgb, ${scene.brand} 32%, transparent)`,
-      ":disabled": `0 6px 18px color-mix(in srgb, ${scene.brand} 32%, transparent)`,
-      ":hover": `0 10px 30px color-mix(in srgb, ${scene.brand} 50%, transparent)`,
+      [consts.hover]: {
+        default: `0 6px 18px color-mix(in srgb, ${scene.brand} 32%, transparent)`,
+        ":hover:not(:disabled)": `0 10px 30px color-mix(in srgb, ${scene.brand} 50%, transparent)`,
+      },
     },
     color: scene.ink,
     cursor: { default: "pointer", ":disabled": "not-allowed" },
@@ -24,9 +27,12 @@ export const sunStyles = stylex.create({
     // A label wider than a narrow screen wraps onto a second line instead of pushing the
     // button, and everything centred around it, past the edges.
     textWrap: "balance",
-    transform: { default: null, ":active": "scale(0.98)" },
-    transitionDuration: "200ms",
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: `${motion.press}, ${motion.hover}`,
     transitionProperty: "transform, box-shadow",
+    transitionTimingFunction: `${motion.easeOut}, ease`,
+    // A long press on the label selects it on iOS instead of pressing the button.
+    userSelect: "none",
     maxWidth: "100%",
   },
   md: {

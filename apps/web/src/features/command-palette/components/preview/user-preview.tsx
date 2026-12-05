@@ -34,12 +34,14 @@ const styles = stylex.create({
     alignSelf: "flex-start",
   },
   counts: {
-    gap: "1rem",
+    columnGap: "1rem",
     display: "flex",
+    flexWrap: "wrap",
     fontSize: "0.8125rem",
   },
   count: {
     color: colors.foreground,
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 600,
   },
   groups: {
@@ -75,17 +77,24 @@ export function UserPreview({ user }: { user: UserEntity }) {
     staleTime: 60_000,
   })
   const about = profile === undefined ? undefined : pickLocalized(profile.about)
+  const locale = getLocale()
+  const formatCount = new Intl.NumberFormat(locale)
+  // French reads "0 abonné", in the singular, so the count picks its form by the locale rules.
+  const plural = new Intl.PluralRules(locale)
+  // The search result already says whether there is a banner, so its slot (a fixed 3:1 box on the
+  // well colour) is there from the first frame instead of pushing the preview down on load.
+  const bannerUrl = profile === undefined ? user.bannerUrl : profile.bannerUrl
   const joined =
     profile === undefined
       ? null
-      : new Intl.DateTimeFormat(getLocale(), { month: "long", year: "numeric" }).format(
+      : new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
           new Date(profile.createdAt),
         )
 
   return (
     <div sx={previewStyles.root}>
-      {profile?.bannerUrl === null || profile?.bannerUrl === undefined ? null : (
-        <img alt="" src={profile.bannerUrl} sx={styles.banner} />
+      {bannerUrl === null || bannerUrl === undefined ? null : (
+        <img alt="" src={bannerUrl} sx={styles.banner} />
       )}
       <div sx={previewStyles.header}>
         <PersonAvatar fallbackSx={styles.avatarFallback} person={user} sx={styles.avatar} />
@@ -103,18 +112,21 @@ export function UserPreview({ user }: { user: UserEntity }) {
       </div>
       {profile === undefined ? (
         <div sx={previewStyles.section}>
-          <Skeleton sx={previewStyles.line} />
-          <Skeleton sx={[previewStyles.line, previewStyles.lineShort]} />
+          <Skeleton sx={previewStyles.subtle} text />
+          <Skeleton sx={[previewStyles.body, previewStyles.lineShort]} text />
         </div>
       ) : (
         <>
           <div sx={[previewStyles.subtle, styles.counts]}>
             <span>
-              <span sx={styles.count}>{profile.followerCount}</span>{" "}
-              {profile.followerCount === 1 ? m.profile_follower() : m.profile_followers()}
+              <span sx={styles.count}>{formatCount.format(profile.followerCount)}</span>{" "}
+              {plural.select(profile.followerCount) === "one"
+                ? m.profile_follower()
+                : m.profile_followers()}
             </span>
             <span>
-              <span sx={styles.count}>{profile.followingCount}</span> {m.profile_following()}
+              <span sx={styles.count}>{formatCount.format(profile.followingCount)}</span>{" "}
+              {m.profile_following()}
             </span>
           </div>
           {about === undefined || about === "" ? null : <p sx={previewStyles.body}>{about}</p>}

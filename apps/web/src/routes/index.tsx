@@ -1,7 +1,7 @@
 import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { latestChaptersQueryOptions } from "@/features/chapters/api/chapters"
-import { IndexPage } from "@/features/home/components/index-page"
+import { IndexPage, IndexPagePending } from "@/features/home/components/index-page"
 import { LATEST_UPDATES_PER_PAGE } from "@/features/home/lib/latest-updates"
 import { RECENTLY_ADDED_COUNT } from "@/features/home/lib/recently-added"
 import { featuredMediasQueryOptions, showcaseMediasQueryOptions } from "@/features/media/api/medias"
@@ -50,4 +50,5 @@ export const Route = createFileRoute("/")({
     }
   },
   component: IndexPage,
+  pendingComponent: IndexPagePending,
 })

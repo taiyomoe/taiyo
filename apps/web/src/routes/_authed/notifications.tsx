@@ -1,6 +1,9 @@
 import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
-import { notificationsQueryOptions } from "@/features/notifications/api/notifications"
+import {
+  notificationCountsQueryOptions,
+  notificationsQueryOptions,
+} from "@/features/notifications/api/notifications"
 import { NotificationsPage } from "@/features/notifications/components/notifications-page"
 import {
   NOTIFICATIONS_PER_PAGE,
@@ -20,13 +23,22 @@ export const Route = createFileRoute("/_authed/notifications")({
     q,
   }),
   loader: async ({ context, deps }) => {
-    const prefetch = context.queryClient
-      .query(notificationsQueryOptions({ ...deps, perPage: NOTIFICATIONS_PER_PAGE }))
-      .catch(noop)
+    const prefetch = Promise.all([
+      context.queryClient
+        .query(notificationsQueryOptions({ ...deps, perPage: NOTIFICATIONS_PER_PAGE }))
+        .catch(noop),
+      // The counts head the page and badge the categories: fetched only on the client, the
+      // summary line filled in late and, on a phone, the category chips widened one by one and
+      // pushed the rest of the row along.
+      context.queryClient.query(notificationCountsQueryOptions()).catch(noop),
+    ])
 
     if (import.meta.env.SSR) {
       await prefetch
     }
   },
   component: NotificationsPage,
+  // The page shows its own placeholders while its data loads (every query it reads sits in its own
+  // `Suspense`, or does not suspend), so the page is its own pending state: it fills in, in place.
+  pendingComponent: NotificationsPage,
 })

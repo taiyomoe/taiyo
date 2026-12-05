@@ -1,8 +1,9 @@
 import * as stylex from "@stylexjs/stylex"
+import { stale } from "@taiyomoe/ui/styles/recipes"
 import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Navigate } from "@tanstack/react-router"
 import { range } from "remeda"
-import type { LibraryCounts } from "@/features/library/api/library"
+import type { LibraryCounts, LibraryStatus } from "@/features/library/api/library"
 import { LibraryCard } from "@/features/library/components/library-card"
 import { LibraryCardSkeleton } from "@/features/library/components/library-card-skeleton"
 import { LibraryEmpty } from "@/features/library/components/library-empty"
@@ -43,13 +44,25 @@ const styles = stylex.create({
       [breakpoints.sm]: "repeat(auto-fill, minmax(10rem, 1fr))",
     },
     rowGap: { default: "1.5rem", [breakpoints.sm]: "2rem" },
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-  },
-  stale: {
-    opacity: 0.6,
   },
 })
+/**
+ * How many cards the page about to load will hold, from the shelf's counts, so the skeleton grid
+ * is as tall as the cards that replace it. A search narrows the shelf by an unknown amount, so it
+ * falls back to half a page.
+ */
+const skeletonCount = (
+  counts: LibraryCounts | undefined,
+  { status, q, page }: { status: LibraryStatus | undefined; q: string | undefined; page: number },
+) => {
+  const total = status === undefined ? counts?.total : counts?.byStatus[status]
+
+  if (total === undefined || (q !== undefined && q !== "")) {
+    return LIBRARY_PER_PAGE / 2
+  }
+
+  return Math.min(Math.max(total - (page - 1) * LIBRARY_PER_PAGE, 0), LIBRARY_PER_PAGE)
+}
 
 export function LibraryShelf({ counts }: { counts: LibraryCounts | undefined }) {
   const { search, page, query, pageCount } = useLibraryQuery()
@@ -79,9 +92,11 @@ export function LibraryShelf({ counts }: { counts: LibraryCounts | undefined }) 
       {failed ? <LibraryError onRetry={() => void query.refetch()} /> : null}
       {empty ? <LibraryEmpty query={search.q ?? ""} status={search.status} /> : null}
       {failed || empty ? null : (
-        <ul sx={[styles.grid, query.isPlaceholderData && styles.stale]}>
+        <ul sx={[styles.grid, stale.base, query.isPlaceholderData && stale.dimmed]}>
           {entries === undefined
-            ? range(0, LIBRARY_PER_PAGE / 2).map((index) => <LibraryCardSkeleton key={index} />)
+            ? range(0, skeletonCount(counts, { status: search.status, q: search.q, page })).map(
+                (index) => <LibraryCardSkeleton key={index} />,
+              )
             : entries.map((entry, index) => (
                 <LibraryCard
                   eager={index < 6}

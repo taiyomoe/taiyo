@@ -22,6 +22,7 @@ import {
 } from "@/features/users/components/profile/tabs/uploads-tab"
 import { createLazyComponent } from "@/lib/lazy-component"
 import { m } from "@/paraglide/messages"
+import { getLocale } from "@/paraglide/runtime"
 
 // Stats is the heaviest tab to render and the least visited: split it out.
 const StatsTab = createLazyComponent(
@@ -53,11 +54,29 @@ const styles = stylex.create({
     color: colors.mutedForeground,
     fontFamily: font.mono,
     fontSize: "0.6875rem",
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 600,
     lineHeight: "1.125rem",
     marginInlineStart: "0.375rem",
   },
 })
+
+function TabCount({ count }: { count: number | undefined }) {
+  if (count === undefined || count === 0) {
+    return null
+  }
+
+  // Compact, so a prolific uploader's "12,480" doesn't widen the tab and push the next ones off
+  // the strip.
+  return (
+    <span sx={styles.count}>
+      {new Intl.NumberFormat(getLocale(), {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(count)}
+    </span>
+  )
+}
 
 export function ProfileTabs({
   profile,
@@ -91,32 +110,26 @@ export function ProfileTabs({
         </TabsTab>
         <TabsTab sx={styles.tab} value="achievements">
           {m.profile_tab_achievements()}
-          {profile.achievementCount === 0 ? null : (
-            <span sx={styles.count}>{profile.achievementCount}</span>
-          )}
+          <TabCount count={profile.achievementCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="uploads">
           {m.profile_tab_uploads()}
-          {profile.uploadCount === 0 ? null : <span sx={styles.count}>{profile.uploadCount}</span>}
+          <TabCount count={profile.uploadCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="lists">
           {m.profile_tab_lists()}
-          {profile.listCount === 0 ? null : <span sx={styles.count}>{profile.listCount}</span>}
+          <TabCount count={profile.listCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="comments">
           {m.profile_tab_comments()}
-          {commentCount === undefined || commentCount === 0 ? null : (
-            <span sx={styles.count}>{commentCount}</span>
-          )}
+          <TabCount count={commentCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="reviews">
           {m.profile_tab_reviews()}
         </TabsTab>
       </TabsList>
       <TabsPanel value="profile">
-        <Suspense fallback={<StatsTabSkeleton />}>
-          <OverviewTab isOwner={viewer.id === profile.id} profile={profile} />
-        </Suspense>
+        <OverviewTab isOwner={viewer.id === profile.id} profile={profile} />
       </TabsPanel>
       <TabsPanel value="stats">
         <Suspense fallback={<StatsTabSkeleton />}>
@@ -129,12 +142,12 @@ export function ProfileTabs({
         </Suspense>
       </TabsPanel>
       <TabsPanel value="uploads">
-        <Suspense fallback={<UploadsTabSkeleton />}>
+        <Suspense fallback={<UploadsTabSkeleton page={page} total={profile.uploadCount} />}>
           <UploadsTab page={page} profile={profile} />
         </Suspense>
       </TabsPanel>
       <TabsPanel value="lists">
-        <Suspense fallback={<ListsTabSkeleton />}>
+        <Suspense fallback={<ListsTabSkeleton page={page} total={profile.listCount} />}>
           <ListsTab isOwner={viewer.id === profile.id} page={page} profile={profile} />
         </Suspense>
       </TabsPanel>

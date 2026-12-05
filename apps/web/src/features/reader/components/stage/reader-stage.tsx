@@ -9,6 +9,10 @@ import { getSideStep, getZoneAction, type ReaderStep } from "@/features/reader/l
 
 const SWIPE_DISTANCE = 50
 const SWIPE_TIME = 600
+// A short flick turns the page too: px/ms over the last move before the finger lifts, and the
+// least distance that still reads as a swipe rather than a wobbly tap.
+const FLICK_VELOCITY = 0.3
+const FLICK_DISTANCE = 20
 const DOUBLE_TAP_TIME = 300
 const DOUBLE_TAP_DISTANCE = 40
 const styles = stylex.create({
@@ -85,7 +89,14 @@ export function ReaderStage({
   onMenu: () => void
 }) {
   const [hover, setHover] = useState<ReaderStep | "menu" | null>(null)
-  const swipe = useRef<{ x: number; y: number; time: number } | null>(null)
+  const swipe = useRef<{
+    x: number
+    y: number
+    time: number
+    lastX: number
+    lastTime: number
+    velocity: number
+  } | null>(null)
   const pointerType = useRef("mouse")
   const pendingTap = useRef<{
     x: number
@@ -170,11 +181,23 @@ export function ReaderStage({
           zoom.toggleAt(event.clientX, event.clientY)
         }
       }}
+      // The browser takes the touch over when it scrolls or zooms the page; that is not a swipe.
+      onPointerCancel={() => {
+        swipe.current = null
+      }}
       onPointerDown={(event) => {
         pointerType.current = event.pointerType
+        // A second finger makes it a pinch, which must not turn the page when it lifts.
         swipe.current =
           event.pointerType === "touch" && event.isPrimary
-            ? { x: event.clientX, y: event.clientY, time: event.timeStamp }
+            ? {
+                x: event.clientX,
+                y: event.clientY,
+                time: event.timeStamp,
+                lastX: event.clientX,
+                lastTime: event.timeStamp,
+                velocity: 0,
+              }
             : null
       }}
       onPointerLeave={() => {
@@ -183,6 +206,19 @@ export function ReaderStage({
       onPointerMove={(event) => {
         if (settings.cursorHints && event.pointerType === "mouse") {
           setHover(zoneAt(event.clientX))
+        }
+
+        const start = swipe.current
+
+        if (start !== null && event.isPrimary) {
+          const elapsed = event.timeStamp - start.lastTime
+
+          if (elapsed > 0) {
+            start.velocity = (event.clientX - start.lastX) / elapsed
+          }
+
+          start.lastX = event.clientX
+          start.lastTime = event.timeStamp
         }
       }}
       onPointerUp={(event) => {
@@ -202,11 +238,16 @@ export function ReaderStage({
 
         const dx = event.clientX - start.x
         const dy = event.clientY - start.y
+        // A finger that stopped before lifting has no flick left in it.
+        const velocity = event.timeStamp - start.lastTime > 80 ? 0 : start.velocity
+        const flick =
+          Math.abs(velocity) > FLICK_VELOCITY &&
+          Math.sign(velocity) === Math.sign(dx) &&
+          Math.abs(dx) > FLICK_DISTANCE
 
         if (
-          Math.abs(dx) > SWIPE_DISTANCE &&
           Math.abs(dx) > Math.abs(dy) * 1.5 &&
-          event.timeStamp - start.time < SWIPE_TIME
+          ((Math.abs(dx) > SWIPE_DISTANCE && event.timeStamp - start.time < SWIPE_TIME) || flick)
         ) {
           onStep(getSideStep(dx < 0 ? "right" : "left", settings.direction))
         }

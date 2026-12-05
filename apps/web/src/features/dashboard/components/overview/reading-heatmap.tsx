@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, containers } from "@taiyomoe/ui/styles/tokens.stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
+import { colors, containers, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { cell, defineChart } from "@tanstack/charts"
 import { Chart } from "@tanstack/charts/react"
 import { scaleBand } from "@tanstack/charts/scales/band"
@@ -50,6 +51,14 @@ const styles = stylex.create({
     borderRadius: "0.1875rem",
     height: "0.75rem",
     width: "0.75rem",
+  },
+  // The chart keeps the aspect ratio it is drawn at below, so its placeholder does too.
+  gridSkeleton: {
+    borderRadius: radius.lg,
+    aspectRatio: {
+      default: "1.6",
+      [containers["2xl"]]: "3.2",
+    },
   },
 })
 const getWeekdays = () => {
@@ -139,13 +148,29 @@ export function ReadingHeatmap({ overview: { readingHours } }: { overview: Dashb
           <Chart ariaLabel={m.dashboard_heatmap_title()} aspectRatio={1.6} definition={compact} />
         </ChartFrame>
       </div>
-      <div aria-hidden sx={styles.scale}>
-        {m.dashboard_heatmap_less()}
-        {LEVELS.map((level) => (
-          <span key={level} style={{ backgroundColor: level }} sx={styles.step} />
-        ))}
-        {m.dashboard_heatmap_more()}
-      </div>
+      <HeatmapScale />
+    </div>
+  )
+}
+
+function HeatmapScale() {
+  return (
+    <div aria-hidden sx={styles.scale}>
+      {m.dashboard_heatmap_less()}
+      {LEVELS.map((level) => (
+        <span key={level} style={{ backgroundColor: level }} sx={styles.step} />
+      ))}
+      {m.dashboard_heatmap_more()}
+    </div>
+  )
+}
+
+/** The heatmap while it loads, at the size it is drawn at, with its scale. */
+export function ReadingHeatmapSkeleton() {
+  return (
+    <div aria-busy sx={styles.body}>
+      <Skeleton sx={styles.gridSkeleton} />
+      <HeatmapScale />
     </div>
   )
 }

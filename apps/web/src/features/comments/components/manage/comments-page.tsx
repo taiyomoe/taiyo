@@ -32,7 +32,10 @@ import { useSelection } from "@/features/catalog/hooks/use-selection"
 import { catalogStyles } from "@/features/catalog/lib/catalog-styles"
 import { managedCommentsQueryOptions } from "@/features/comments/api/managed-comments"
 import { DeleteCommentsDialog } from "@/features/comments/components/manage/delete-comments-dialog"
-import { ManagedCommentRow } from "@/features/comments/components/manage/managed-comment-row"
+import {
+  commentExcerptStyles,
+  ManagedCommentRow,
+} from "@/features/comments/components/manage/managed-comment-row"
 import { COMMENT_TARGET_OPTIONS } from "@/features/comments/lib/comment-target-options"
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
@@ -92,7 +95,11 @@ export function CommentsPage() {
             key: "comment",
             label: m.comments_column_comment(),
             skeleton: (
-              <SkeletonMediaCell narrow={{ from: "4xl", content: "pills" }} thumb="avatar" />
+              <SkeletonMediaCell
+                detail={commentExcerptStyles.text}
+                narrow={{ from: "4xl", content: "pills" }}
+                thumb="avatar"
+              />
             ),
           },
           {
@@ -114,7 +121,7 @@ export function CommentsPage() {
             label: live ? m.comments_column_posted() : m.catalog_column_deleted(),
             width: catalogStyles.colMedium,
             from: "3xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -152,6 +159,7 @@ export function CommentsPage() {
         }
         loading={data === undefined}
         selection={live ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

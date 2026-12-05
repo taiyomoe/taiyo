@@ -10,6 +10,7 @@ import { backdrop } from "../../styles/recipes"
 import {
   breakpoints,
   colors,
+  consts,
   font,
   motion,
   radius,
@@ -38,18 +39,21 @@ const styles = stylex.create({
     color: colors.popoverForeground,
     display: "flex",
     flexDirection: "column",
+    // The sheet slides in whole from its edge, so it is opaque the whole way. Reduced motion swaps
+    // the slide for a fade in place.
     opacity: {
-      "[data-ending-style]": 0,
-      "[data-starting-style]": 0,
+      "[data-ending-style]": { default: null, [consts.reducedMotion]: 0 },
+      "[data-starting-style]": { default: null, [consts.reducedMotion]: 0 },
       default: 1,
     },
     position: "relative",
+    // A panel this large travels on the drawer's curve: quick to start and a long, soft settle.
     transitionDuration: {
-      "[data-ending-style]": motion.exitLarge,
-      default: motion.enterLarge,
+      "[data-ending-style]": motion.slide,
+      default: motion.drawerEnter,
     },
     transitionProperty: "opacity, translate",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: motion.drawerEase,
     willChange: "transform",
     maxHeight: "100%",
     minHeight: 0,
@@ -112,11 +116,14 @@ const styles = stylex.create({
     fontSize: text.xl,
     fontWeight: 600,
     lineHeight: 1,
+    // A long unbroken name or URL in a title wraps instead of widening the sheet.
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
   },
   panel: {
     padding: "1.5rem",
@@ -154,47 +161,53 @@ const popupSideStyles = stylex.create({
   bottom: {
     gridRowStart: "2",
     translate: {
-      "[data-ending-style]": "0 2rem",
-      "[data-starting-style]": "0 2rem",
+      // Starts fully past its edge (the extra 1rem clears the inset gap and the shadow), and its
+      // padding keeps the content clear of the notch or the home indicator on that side.
+      "[data-ending-style]": { default: "0 calc(100% + 1rem)", [consts.reducedMotion]: "0 0" },
+      "[data-starting-style]": { default: "0 calc(100% + 1rem)", [consts.reducedMotion]: "0 0" },
       default: null,
     },
     borderTopColor: colors.border,
     borderTopStyle: "solid",
     borderTopWidth: 1,
+    paddingBottom: "env(safe-area-inset-bottom, 0px)",
   },
   top: {
     translate: {
-      "[data-ending-style]": "0 -2rem",
-      "[data-starting-style]": "0 -2rem",
+      "[data-ending-style]": { default: "0 calc(-100% - 1rem)", [consts.reducedMotion]: "0 0" },
+      "[data-starting-style]": { default: "0 calc(-100% - 1rem)", [consts.reducedMotion]: "0 0" },
       default: null,
     },
     borderBottomColor: colors.border,
     borderBottomStyle: "solid",
     borderBottomWidth: 1,
+    paddingTop: "env(safe-area-inset-top, 0px)",
   },
   left: {
     translate: {
-      "[data-ending-style]": "-2rem 0",
-      "[data-starting-style]": "-2rem 0",
+      "[data-ending-style]": { default: "calc(-100% - 1rem) 0", [consts.reducedMotion]: "0 0" },
+      "[data-starting-style]": { default: "calc(-100% - 1rem) 0", [consts.reducedMotion]: "0 0" },
       default: null,
     },
     borderRightColor: colors.border,
     borderRightStyle: "solid",
     borderRightWidth: 1,
     maxWidth: "28rem",
+    paddingLeft: "env(safe-area-inset-left, 0px)",
     width: "calc(100% - 3rem)",
   },
   right: {
     gridColumnStart: "2",
     translate: {
-      "[data-ending-style]": "2rem 0",
-      "[data-starting-style]": "2rem 0",
+      "[data-ending-style]": { default: "calc(100% + 1rem) 0", [consts.reducedMotion]: "0 0" },
+      "[data-starting-style]": { default: "calc(100% + 1rem) 0", [consts.reducedMotion]: "0 0" },
       default: null,
     },
     borderLeftColor: colors.border,
     borderLeftStyle: "solid",
     borderLeftWidth: 1,
     maxWidth: "28rem",
+    paddingRight: "env(safe-area-inset-right, 0px)",
     width: "calc(100% - 3rem)",
   },
 })

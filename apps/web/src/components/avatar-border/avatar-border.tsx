@@ -13,7 +13,11 @@ const styles = stylex.create({
     isolation: "isolate",
     position: "relative",
   },
+  // Every looping animation in the art reads this (see `border-motion.ts`). A border scrolled out
+  // of view, or inside a hidden popup, holds its frame instead of repainting a dash or a glow
+  // nobody sees, many times over in a long list of avatars.
   art: {
+    "--avatar-border-play": { default: "running", ":is([data-offscreen])": "paused" },
     overflow: "visible",
     pointerEvents: "none",
     position: "absolute",
@@ -24,6 +28,32 @@ const styles = stylex.create({
     width: "136%",
   },
 })
+/**
+ * One observer for every border on the page, rather than one per avatar: it flags the art that
+ * is out of view with `data-offscreen`, straight on the element, so scrolling a list re-renders
+ * nothing. The margin resumes a border just before it scrolls in.
+ */
+let observer: IntersectionObserver | undefined
+
+function watchVisibility(node: SVGSVGElement) {
+  if (typeof IntersectionObserver === "undefined") {
+    return undefined
+  }
+
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-offscreen", !entry.isIntersecting)
+      }
+    },
+    { rootMargin: "64px" },
+  )
+  observer.observe(node)
+
+  return () => {
+    observer?.unobserve(node)
+  }
+}
 
 function AvatarBorderArt({ border, sx }: { border: string | null | undefined; sx?: Sx }) {
   if (!isAvatarBorder(border)) {
@@ -33,7 +63,13 @@ function AvatarBorderArt({ border, sx }: { border: string | null | undefined; sx
   const Art = BORDER_ART[border]
 
   return (
-    <svg aria-hidden data-avatar-border={border} sx={[styles.art, sx]} viewBox={VIEW_BOX}>
+    <svg
+      ref={watchVisibility}
+      aria-hidden
+      data-avatar-border={border}
+      sx={[styles.art, sx]}
+      viewBox={VIEW_BOX}
+    >
       <Art />
     </svg>
   )

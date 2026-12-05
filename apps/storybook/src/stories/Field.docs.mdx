@@ -40,6 +40,12 @@ When the field is invalid (either from controlled `invalid`, from native validit
 
 <Canvas of={FieldStories.Invalid} />
 
+### Message
+
+`FieldMessage` is the line under a control: its hint, replaced by its error when there is one, and an empty line of the same height when there is neither. The line is always there, so an error appearing as the user types or leaves the field never pushes the fields below, or the submit button, away from the pointer. Use it for every field error.
+
+<Canvas of={FieldStories.Message} />
+
 ### With Description
 
 A description provides supplemental guidance and is automatically associated with the control via `aria-describedby`.

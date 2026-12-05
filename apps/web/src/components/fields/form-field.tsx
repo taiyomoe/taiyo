@@ -7,7 +7,7 @@ import type {
   UseFormStateReturn,
 } from "react-hook-form"
 import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
@@ -55,10 +55,9 @@ const BoundField = <TFieldValues extends FieldValues, TName extends FieldPath<TF
       <Field invalid={fieldState.invalid}>
         {label !== undefined && label !== "" ? <FieldLabel>{label}</FieldLabel> : null}
         {children(toControlProps(field, fieldState, formState))}
-        {description !== undefined && description !== "" ? (
-          <FieldDescription>{description}</FieldDescription>
-        ) : null}
-        {fieldState.error ? <FieldError match>{fieldState.error.message}</FieldError> : null}
+        {/* The hint and the error share one line that is always held, so validating as the user
+            types never moves the fields below or the submit button (see `FieldMessage`). */}
+        <FieldMessage description={description} error={fieldState.error?.message} />
       </Field>
     )}
   />
@@ -152,12 +151,21 @@ export const CheckboxField = <
   name,
   control,
   label,
+  reserveError = false,
   ...props
 }: Omit<
   ComponentProps<typeof Checkbox>,
   "name" | "checked" | "defaultChecked" | "onCheckedChange"
 > &
-  Omit<Bound<TFieldValues, TName>, "description" | "label"> & { label: ReactNode }) => (
+  Omit<Bound<TFieldValues, TName>, "description" | "label"> & {
+    label: ReactNode
+    /**
+     * Holds the error line before there is an error, for a box the schema requires. Most boxes
+     * (remember me, trust this device) can't fail and sit in a row, where an empty line would
+     * only push their label off centre.
+     */
+    reserveError?: boolean
+  }) => (
   <Controller
     name={name}
     control={control}
@@ -176,7 +184,9 @@ export const CheckboxField = <
           />
           <span>{label}</span>
         </FieldLabel>
-        {fieldState.error ? <FieldError match>{fieldState.error.message}</FieldError> : null}
+        {reserveError || fieldState.error !== undefined ? (
+          <FieldMessage error={fieldState.error?.message} />
+        ) : null}
       </Field>
     )}
   />

@@ -56,15 +56,18 @@ const styles = stylex.create({
 
 export function SuggestionReviewPage() {
   return (
-    <Suspense
-      fallback={
-        <DashboardPage eyebrow={<PageEyebrowSkeleton />} title={<PageTitleSkeleton />}>
-          <PageBodySkeleton blocks={["4rem", "16rem", "16rem"]} />
-        </DashboardPage>
-      }
-    >
+    <Suspense fallback={<SuggestionReviewSkeleton />}>
       <SuggestionReview />
     </Suspense>
+  )
+}
+
+/** The page while the suggestion loads, and the route's pending state, in the dashboard's outlet. */
+export function SuggestionReviewSkeleton() {
+  return (
+    <DashboardPage eyebrow={<PageEyebrowSkeleton />} title={<PageTitleSkeleton />}>
+      <PageBodySkeleton blocks={["4rem", "16rem", "16rem"]} />
+    </DashboardPage>
   )
 }
 

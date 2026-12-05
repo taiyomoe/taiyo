@@ -3,12 +3,19 @@ import { ChevronDown, Sun } from "@taiyomoe/ui/components/icons"
 import { Embers } from "@taiyomoe/ui/components/scene/embers"
 import { LandingSun } from "@taiyomoe/ui/components/scene/landing-sun"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { consts, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useRef } from "react"
 import { SunLink } from "@/components/buttons/sun-link"
 import { sunStyles } from "@/components/buttons/sun-styles"
 import { m } from "@/paraglide/messages"
 
+// One bob, the same 2.4s down and up as before, then a long rest: an endless bounce on the one
+// thing that stays still in the hero pulls the eye away from the title, where a nudge now and
+// then is enough to say there is more below.
+const cueBob = stylex.keyframes({
+  "0%, 40%, 100%": { transform: "translateY(0)" },
+  "20%": { transform: "translateY(7px)" },
+})
 const styles = stylex.create({
   hero: {
     overflow: "hidden",
@@ -21,7 +28,9 @@ const styles = stylex.create({
     position: "relative",
     textAlign: "center",
     touchAction: "pan-y pinch-zoom",
-    minHeight: "100vh",
+    // The small viewport: on a phone `vh` is the height with the toolbar hidden, which pushed the
+    // scroll cue under the toolbar on load; `svh` never changes while scrolling, so nothing moves.
+    minHeight: "100svh",
     paddingBottom: "clamp(10rem, 28vh, 20rem)",
     paddingTop: "7.5rem",
   },
@@ -84,6 +93,15 @@ const styles = stylex.create({
     bottom: "0.625rem",
     left: "50%",
   },
+  // The first nudge waits until the visitor has had time to read the title.
+  cueIcon: {
+    animationDelay: "2.5s",
+    animationDuration: "6s",
+    animationFillMode: "backwards",
+    animationIterationCount: "infinite",
+    animationName: { default: cueBob, [consts.reducedMotion]: "none" },
+    animationTimingFunction: "ease-in-out",
+  },
 })
 
 export const LandingHero = () => {
@@ -107,7 +125,7 @@ export const LandingHero = () => {
       </div>
 
       <a href="#reasons" aria-label={m.landing_hero_scroll_hint()} sx={styles.scrollCue}>
-        <ChevronDown size={22} style={{ animation: "scene-bob 2.4s ease-in-out infinite" }} />
+        <ChevronDown size={22} sx={styles.cueIcon} />
       </a>
     </section>
   )

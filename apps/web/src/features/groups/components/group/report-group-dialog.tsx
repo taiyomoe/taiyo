@@ -31,6 +31,10 @@ type Reason = GroupReportInput["reason"]
 
 const REASONS = ["IMPERSONATION", "STOLEN_WORK", "SPAM", "OTHER"] as const satisfies Reason[]
 const styles = stylex.create({
+  // The title names the group, and a name with no spaces would run past the dialog.
+  title: {
+    overflowWrap: "anywhere",
+  },
   form: {
     display: "flex",
     flexDirection: "column",
@@ -68,7 +72,7 @@ const styles = stylex.create({
     display: "flex",
     fontSize: "0.9375rem",
     fontWeight: 500,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "border-color, background-color",
   },
   done: {
@@ -131,7 +135,7 @@ export function ReportGroupDialog({
       />
       <DialogPopup>
         <DialogHeader>
-          <DialogTitle>{m.group_report_title({ name: group.name })}</DialogTitle>
+          <DialogTitle sx={styles.title}>{m.group_report_title({ name: group.name })}</DialogTitle>
           <DialogDescription>
             {m.group_report_description()}{" "}
             {m.report_reward_hint({ points: config.reports.rewardPoints })}

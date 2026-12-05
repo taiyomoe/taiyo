@@ -65,6 +65,7 @@ const styles = stylex.create({
 export function MediaChapterList({
   title,
   chapters,
+  skeletonCount,
   total,
   page,
   stale,
@@ -74,6 +75,7 @@ export function MediaChapterList({
 }: {
   title: string
   chapters: MediaChapter[] | undefined
+  skeletonCount: number
   total: number
   page: number
   stale: boolean
@@ -89,7 +91,10 @@ export function MediaChapterList({
   useEffect(() => {
     if (previousPage.current !== page && ref.current !== null) {
       if (ref.current.getBoundingClientRect().top < 0) {
-        ref.current.scrollIntoView({ behavior: "smooth", block: "start" })
+        ref.current.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        })
       }
     }
 
@@ -112,6 +117,7 @@ export function MediaChapterList({
         <MediaChapterListBody
           chapters={chapters}
           filtered={filtered}
+          skeletonCount={skeletonCount}
           onClear={onClear}
           onToggleRead={onToggleRead}
           stale={stale}

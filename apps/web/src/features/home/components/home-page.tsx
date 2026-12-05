@@ -17,12 +17,21 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  // The banner sits under the overlaid navbar and pads the page below it. Without it the first
+  // section would start under the navbar, so a banner that failed still keeps the navbar's height.
+  navbarSpacer: {
+    height: "var(--navbar-height)",
+  },
 })
+
+function FeaturedError() {
+  return <div aria-hidden sx={styles.navbarSpacer} />
+}
 
 export function HomePage() {
   return (
     <AppShell overlayNavbar>
-      <CatchBoundary errorComponent={() => null} getResetKey={() => "featured"}>
+      <CatchBoundary errorComponent={FeaturedError} getResetKey={() => "featured"}>
         <Suspense fallback={<FeaturedCarouselSkeleton />}>
           <FeaturedCarousel />
         </Suspense>

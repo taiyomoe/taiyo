@@ -3,7 +3,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { type SupportedLanguage, SUPPORTED_LANGUAGES } from "@taiyomoe/db/constants"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldDescription, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
 import type { ReleaseSettings } from "@/features/uploads/lib/chapter-batch/release"
 import { LanguagePicker } from "@/components/fields/language-picker"
@@ -90,7 +90,8 @@ export function UploadSettings({
           value={template}
         />
         <FieldDescription>{m.upload_link_description({ token: NUMBER_TOKEN })}</FieldDescription>
-        {templateInvalid ? <FieldError match>{m.upload_link_invalid()}</FieldError> : null}
+        {/* Under the description rather than in its place: it says how to fix the error. */}
+        <FieldMessage error={templateInvalid ? m.upload_link_invalid() : null} />
       </Field>
       <PublishAlert
         mode={release.mode}

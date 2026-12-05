@@ -148,6 +148,7 @@ export function SuggestionQueuePage() {
         }
         loading={data === undefined}
         selection={selection}
+        skeletonRows={SUGGESTIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

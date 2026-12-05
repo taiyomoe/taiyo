@@ -12,7 +12,14 @@ import {
 } from "@taiyomoe/ui/components/ui/menu"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@taiyomoe/ui/components/ui/tooltip"
-import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { range } from "remeda"
@@ -70,13 +77,19 @@ const styles = stylex.create({
   name: {
     overflow: "hidden",
     textDecoration: "none",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer dims it.
     color: {
       default: colors.foreground,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     fontSize: "0.9375rem",
     fontWeight: 650,
     textOverflow: "ellipsis",
+    transitionDuration: motion.hover,
+    transitionProperty: "color",
     whiteSpace: "nowrap",
     maxWidth: "100%",
   },
@@ -144,28 +157,20 @@ const styles = stylex.create({
   skeletonAvatar: {
     borderRadius: radius.full,
   },
-  skeletonName: {
-    height: "0.875rem",
-    width: "8rem",
-  },
   skeletonPill: {
     borderRadius: radius.full,
     height: "1.375rem",
     width: "3.25rem",
   },
-  skeletonLine: {
-    marginBlock: "0.3125rem",
-    height: "0.875rem",
-    width: "min(36rem, 92%)",
+  // The review text's type (`ReviewBody`), so each placeholder line is as tall as a line of it.
+  skeletonBody: {
+    fontSize: "0.9375rem",
+    lineHeight: 1.6,
   },
-  skeletonShort: {
-    marginBlock: "0.3125rem",
-    height: "0.875rem",
-    width: "min(20rem, 60%)",
-  },
+  // The helpful button is `sm`, which is shorter from `sm` up.
   skeletonAction: {
     borderRadius: radius.full,
-    height: "2rem",
+    height: { default: "2rem", [breakpoints.sm]: "1.75rem" },
     width: "6.5rem",
   },
 })
@@ -373,13 +378,13 @@ export function ReviewCardSkeleton({
           />
           <div sx={styles.body}>
             <div sx={styles.header}>
-              <Skeleton sx={styles.skeletonName} />
+              <Skeleton style={{ width: "8rem" }} sx={styles.name} text />
               <Skeleton sx={styles.skeletonPill} />
             </div>
-            <div>
-              <Skeleton sx={styles.skeletonLine} />
-              <Skeleton sx={styles.skeletonLine} />
-              <Skeleton sx={styles.skeletonShort} />
+            <div sx={styles.skeletonBody}>
+              <Skeleton style={{ width: "min(36rem, 92%)" }} text />
+              <Skeleton style={{ width: "min(36rem, 92%)" }} text />
+              <Skeleton style={{ width: "min(20rem, 60%)" }} text />
             </div>
             <Skeleton sx={styles.skeletonAction} />
           </div>

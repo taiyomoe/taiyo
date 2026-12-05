@@ -1,8 +1,8 @@
 import type React from "react"
 import { Toast } from "@base-ui/react/toast"
 import * as stylex from "@stylexjs/stylex"
-import { surface } from "../../styles/recipes"
-import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
+import { surface, transitions } from "../../styles/recipes"
+import { breakpoints, colors, consts, radius, shadows } from "../../styles/tokens.stylex"
 import { AlertCircle, AlertTriangle, CheckCircle, Info, Spinner } from "../icons"
 import { buttonVariants } from "./button"
 
@@ -57,17 +57,19 @@ const styles = stylex.create({
     maxWidth: "22.5rem",
     width: "calc(100% - var(--toast-inset) * 2)",
   },
+  // The insets add the safe areas, so a toast never sits under the notch, the home indicator or a
+  // rounded corner in landscape.
   viewportTop: {
-    top: "var(--toast-inset)",
+    top: "calc(var(--toast-inset) + env(safe-area-inset-top, 0px))",
   },
   viewportBottom: {
-    bottom: "var(--toast-inset)",
+    bottom: "calc(var(--toast-inset) + env(safe-area-inset-bottom, 0px))",
   },
   viewportLeft: {
-    left: "var(--toast-inset)",
+    left: "calc(var(--toast-inset) + env(safe-area-inset-left, 0px))",
   },
   viewportRight: {
-    right: "var(--toast-inset)",
+    right: "calc(var(--toast-inset) + env(safe-area-inset-right, 0px))",
   },
   viewportCenter: {
     translate: "-50%",
@@ -93,6 +95,8 @@ const styles = stylex.create({
     opacity: {
       "[data-ending-style]": 0,
       "[data-limited]": 0,
+      // Reduced motion: the toast fades in where it lands instead of sliding in from the edge.
+      "[data-starting-style]": { default: null, [consts.reducedMotion]: 0 },
       default: null,
     },
     position: "absolute",
@@ -129,7 +133,10 @@ const styles = stylex.create({
         "translateY(calc(var(--toast-swipe-movement-y) - 100% - var(--toast-inset)))",
       "[data-expanded]":
         "translateX(var(--toast-swipe-movement-x)) translateY(var(--toast-calc-offset-y))",
-      "[data-starting-style]": "translateY(calc(-100% - var(--toast-inset)))",
+      "[data-starting-style]": {
+        default: "translateY(calc(-100% - var(--toast-inset)))",
+        [consts.reducedMotion]: "none",
+      },
       default:
         "translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) + (var(--toast-index) * var(--toast-peek)) + (var(--toast-shrink) * var(--toast-calc-height)))) scale(var(--toast-scale))",
     },
@@ -154,7 +161,10 @@ const styles = stylex.create({
         "translateY(calc(var(--toast-swipe-movement-y) - 100% - var(--toast-inset)))",
       "[data-expanded]":
         "translateX(var(--toast-swipe-movement-x)) translateY(var(--toast-calc-offset-y))",
-      "[data-starting-style]": "translateY(calc(100% + var(--toast-inset)))",
+      "[data-starting-style]": {
+        default: "translateY(calc(100% + var(--toast-inset)))",
+        [consts.reducedMotion]: "none",
+      },
       default:
         "translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--toast-peek)) - (var(--toast-shrink) * var(--toast-calc-height)))) scale(var(--toast-scale))",
     },
@@ -176,14 +186,16 @@ const styles = stylex.create({
   rootCenter: {
     insetInline: 0,
   },
+  // An updated toast pulses (or shakes, for an error) once to say it changed. Reduced motion drops
+  // both: the new text is the signal.
   replaySuccess: {
     animationDuration: "0.32s",
-    animationName: successPulse,
+    animationName: { default: successPulse, [consts.reducedMotion]: "none" },
     animationTimingFunction: "cubic-bezier(0.5, 1, 0.89, 1)",
   },
   replayError: {
     animationDuration: "0.28s",
-    animationName: errorShake,
+    animationName: { default: errorShake, [consts.reducedMotion]: "none" },
     animationTimingFunction: "cubic-bezier(0.5, 1, 0.89, 1)",
   },
   content: {
@@ -241,6 +253,7 @@ const styles = stylex.create({
   anchoredViewport: {
     outlineStyle: "none",
   },
+  // Grows out of the element it is anchored to, like every other anchored popup (`transitions.popup`).
   anchoredRoot: {
     borderColor: colors.border,
     borderRadius: radius.lg,
@@ -252,19 +265,8 @@ const styles = stylex.create({
     color: colors.popoverForeground,
     fontSize: "0.75rem",
     lineHeight: "1rem",
-    opacity: {
-      "[data-ending-style]": 0,
-      "[data-starting-style]": 0,
-      default: null,
-    },
     position: "relative",
-    scale: {
-      "[data-ending-style]": "0.98",
-      "[data-starting-style]": "0.98",
-      default: null,
-    },
     textWrap: "balance",
-    transitionProperty: "scale, opacity",
     "::before": {
       inset: 0,
       borderRadius: "inherit",
@@ -501,6 +503,7 @@ function AnchoredToasts({
           }
 
           const rootProps = stylex.props(
+            transitions.popup,
             styles.anchoredRoot,
             tooltipStyle && styles.anchoredRootTooltip,
             replayStyle(toast),

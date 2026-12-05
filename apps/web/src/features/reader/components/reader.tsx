@@ -270,8 +270,9 @@ export function Reader({
       setAutoScrolling(false)
     },
   })
+  // Keyboard turns land at once; see `step`.
   const turnSide = (side: "left" | "right") => {
-    navigation.step(getSideStep(side, settings.direction))
+    navigation.step(getSideStep(side, settings.direction), false)
   }
   const turnPage = (step: ReaderStep, event: KeyboardEvent) => {
     const element = stage.current
@@ -283,7 +284,7 @@ export function Reader({
 
     if (strip || !canScroll) {
       event.preventDefault()
-      navigation.step(step)
+      navigation.step(step, false)
     }
   }
   const characterKeys = { enabled: settings.keyboardShortcuts }

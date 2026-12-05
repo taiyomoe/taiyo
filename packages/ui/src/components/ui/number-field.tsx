@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
 import { field, tap } from "../../styles/recipes"
-import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Minus, Plus } from "../icons"
 import { Label } from "./label"
@@ -71,13 +71,16 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       default: null,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
+      // A touch screen has no hover, so the tint shows while the finger is down instead.
+      ":active": colors.accent,
     },
     cursor: "pointer",
     display: "flex",
     flexShrink: 0,
     justifyContent: "center",
     position: "relative",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
   },
   stepperSm: {

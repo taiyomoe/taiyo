@@ -11,6 +11,7 @@ import {
   EmptyTitle,
 } from "@taiyomoe/ui/components/ui/empty"
 import { Frame, FrameFooter } from "@taiyomoe/ui/components/ui/frame"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -19,7 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@taiyomoe/ui/components/ui/table"
-import { colors, containers, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, containers, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { createContext, use } from "react"
 import { range } from "remeda"
 import type { Selection } from "@/features/catalog/hooks/use-selection"
@@ -41,6 +42,7 @@ export type CatalogColumn = {
 }
 
 const SELECT_COLUMN = "select"
+/** The placeholder rows of a table that does not say how many rows a page holds. */
 const SKELETON_ROWS = 10
 const ColumnsContext = createContext<ReadonlyMap<string, CatalogColumn>>(new Map())
 const styles = stylex.create({
@@ -69,10 +71,14 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
   },
+  // The previous rows stay on screen while the next page or filter loads, dimmed only after a beat
+  // so a cached page never flickers.
   body: {
-    opacity: { default: 1, ":is([data-stale])": 0.55 },
-    transitionDuration: "150ms",
+    opacity: { default: 1, ":is([data-stale])": 0.6 },
+    transitionDelay: { default: "0ms", ":is([data-stale])": "150ms" },
+    transitionDuration: motion.hover,
     transitionProperty: "opacity",
+    transitionTimingFunction: motion.easeOut,
   },
   empty: {
     borderColor: colors.border,
@@ -90,8 +96,12 @@ const styles = stylex.create({
     flexDirection: { default: "column", [containers["3xl"]]: "row" },
     justifyContent: "space-between",
   },
+  // The pagination's row (its buttons are 2rem tall), held whether it is there or not: the
+  // skeleton footer, a single page with no pagination, and a paginated footer are all one height,
+  // where the footer grew when the buttons arrived after the count.
   pages: {
     flexShrink: 0,
+    minHeight: "2rem",
   },
   count: {
     color: colors.mutedForeground,
@@ -117,6 +127,7 @@ export function CatalogTable({
   columns: ownColumns,
   loading,
   fetching = false,
+  skeletonRows = SKELETON_ROWS,
   empty,
   footer,
   bulkBar,
@@ -129,6 +140,8 @@ export function CatalogTable({
   loading: boolean
   /** Placeholder rows are on screen while the next page or filter loads. */
   fetching?: boolean
+  /** How many rows a page holds, so the placeholder table is as tall as the loaded one. */
+  skeletonRows?: number
   empty: {
     illustration: Illustration
     title: string
@@ -198,7 +211,7 @@ export function CatalogTable({
                 sx={styles.body}
               >
                 {loading
-                  ? range(0, SKELETON_ROWS).map((row) => (
+                  ? range(0, skeletonRows).map((row) => (
                       <TableRow key={row}>
                         {columns.map((column) => (
                           <CatalogCell column={column.key} key={column.key}>
@@ -212,15 +225,7 @@ export function CatalogTable({
             </Table>
           </ColumnsContext>
         )}
-        {loading ? (
-          <FrameFooter sx={styles.footer}>
-            <span sx={styles.count}>
-              <SkeletonText width="6rem" />
-            </span>
-          </FrameFooter>
-        ) : (
-          footer
-        )}
+        {loading ? <CatalogFooterSkeleton /> : footer}
       </Frame>
       {bulkBar}
     </section>
@@ -278,6 +283,19 @@ export function CatalogFooter({ total, children }: { total: string; children: Re
     <FrameFooter sx={styles.footer}>
       <span sx={styles.count}>{total}</span>
       <div sx={styles.pages}>{children}</div>
+    </FrameFooter>
+  )
+}
+
+/**
+ * The footer while the first page loads: its result count, as one line of the count's type, and
+ * the pagination's row.
+ */
+export function CatalogFooterSkeleton() {
+  return (
+    <FrameFooter sx={styles.footer}>
+      <Skeleton style={{ width: "6rem" }} sx={styles.count} text />
+      <div aria-hidden sx={styles.pages} />
     </FrameFooter>
   )
 }

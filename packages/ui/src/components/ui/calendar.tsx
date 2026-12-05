@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { DayPicker, type DayPickerProps } from "react-day-picker"
 import { enUS, fr, ptBR } from "react-day-picker/locale"
 import { calendarDayMarker } from "../../styles/markers.stylex"
-import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { ChevronLeft, ChevronRight, ChevronsUpDown } from "../icons"
 
@@ -23,7 +23,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: {
       default: null,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
     color: colors.foreground,
     display: "flex",
@@ -68,7 +68,7 @@ const styles = stylex.create({
     backgroundColor: {
       default: null,
       [stylex.when.ancestor("[data-selected]", calendarDayMarker)]: colors.primary,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
     color: {
       default: colors.foreground,

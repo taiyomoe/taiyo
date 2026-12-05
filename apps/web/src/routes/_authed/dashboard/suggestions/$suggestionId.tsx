@@ -3,7 +3,10 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import { isNotFoundError } from "@/components/boundaries/not-found-page"
 import { suggestionQueryOptions } from "@/features/media-suggestions/api/media-suggestions"
 import { SuggestionNotFound } from "@/features/media-suggestions/components/suggestion-review/suggestion-not-found"
-import { SuggestionReviewPage } from "@/features/media-suggestions/components/suggestion-review/suggestion-review-page"
+import {
+  SuggestionReviewPage,
+  SuggestionReviewSkeleton,
+} from "@/features/media-suggestions/components/suggestion-review/suggestion-review-page"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed/dashboard/suggestions/$suggestionId")({
@@ -22,5 +25,6 @@ export const Route = createFileRoute("/_authed/dashboard/suggestions/$suggestion
     })
   },
   component: SuggestionReviewPage,
+  pendingComponent: SuggestionReviewSkeleton,
   notFoundComponent: SuggestionNotFound,
 })

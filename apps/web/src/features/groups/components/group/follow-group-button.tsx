@@ -1,8 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Bookmark, Check } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { groupFollowQueryOptions, groupQueryOptions } from "@/features/groups/api/groups"
 import { api } from "@/lib/api"
@@ -15,14 +14,6 @@ const styles = stylex.create({
   },
   compact: {
     width: "auto",
-  },
-  skeleton: {
-    borderRadius: radius.full,
-    height: "2.75rem",
-  },
-  compactSkeleton: {
-    height: "2.25rem",
-    width: "7rem",
   },
 })
 
@@ -52,25 +43,27 @@ export function FollowGroupButton({
       )
     },
   })
+  const loading = follow.data === undefined
+  const following = toggle.isPending ? toggle.variables : follow.data?.following === true
 
-  if (follow.data === undefined) {
-    return <Skeleton sx={[styles.skeleton, compact && styles.compactSkeleton]} />
-  }
-
-  const following = toggle.isPending ? toggle.variables : follow.data.following
-
+  // While the follow state loads, the button itself waits, with both labels in it: a skeleton of
+  // a guessed width made the buttons beside it move once the real one replaced it.
   return (
     <Button
-      aria-pressed={following}
+      aria-pressed={loading ? undefined : following}
+      loading={loading}
       onClick={() => {
         toggle.mutate(!following)
       }}
       size={compact ? "default" : "lg"}
       sx={[styles.button, compact && styles.compact]}
-      variant={following ? "secondary" : "default"}
+      variant={following || loading ? "secondary" : "default"}
     >
       {following ? <Check /> : <Bookmark />}
-      {following ? m.group_following() : m.group_follow()}
+      <LabelStack
+        current={following ? "following" : "follow"}
+        labels={{ follow: m.group_follow(), following: m.group_following() }}
+      />
     </Button>
   )
 }

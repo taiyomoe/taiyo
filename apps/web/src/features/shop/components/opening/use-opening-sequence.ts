@@ -8,7 +8,14 @@ export type OpeningStage = "idle" | "charging" | "burst" | "reveal" | "done" | "
 
 const CHARGE_MS = 2200
 const BURST_TO_REVEAL_MS = 850
-const REVEAL_TO_DONE_MS = 1100
+// The actions arrive as the reveal card lands (its `emerge` keyframe reaches full size and opacity
+// at 55% of 900ms), not after it has finished settling, so the buttons aren't held back from
+// someone who already knows what they got.
+const REVEAL_TO_DONE_MS = 500
+// With reduced motion there is no burst to watch and the card only fades, so the beats between the
+// stages shrink to what the fades need.
+const REDUCED_BURST_TO_REVEAL_MS = 250
+const REDUCED_REVEAL_TO_DONE_MS = 240
 
 export function useOpeningSequence({ scene, sound }: { scene: ChestScene | null; sound: boolean }) {
   const open = useOpenLootBox()
@@ -86,10 +93,10 @@ export function useOpeningSequence({ scene, sound }: { scene: ChestScene | null;
           setStage("burst")
           scene?.burst(opening.item.rarity)
           audio()?.burst(opening.item.rarity)
-          later(BURST_TO_REVEAL_MS, () => {
+          later(reduced ? REDUCED_BURST_TO_REVEAL_MS : BURST_TO_REVEAL_MS, () => {
             setStage("reveal")
             audio()?.reveal(opening.item.rarity)
-            later(REVEAL_TO_DONE_MS, () => {
+            later(reduced ? REDUCED_REVEAL_TO_DONE_MS : REVEAL_TO_DONE_MS, () => {
               setStage("done")
             })
           })

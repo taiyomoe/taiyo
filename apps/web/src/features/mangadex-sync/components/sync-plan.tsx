@@ -20,6 +20,17 @@ const styles = stylex.create({
 })
 const LINK_ERRORS = new Set(["MANGADEX_NOT_LINKED", "MANGADEX_NOT_FOUND", "MEDIA_LINK_CONFLICT"])
 
+/** The plan while MangaDex is compared, also drawn while the panel finds out whether a sync runs. */
+export function SyncPlanSkeleton() {
+  return (
+    <div aria-busy="true" sx={syncStyles.column}>
+      <p sx={syncStyles.muted}>{m.mangadex_comparing()}</p>
+      <Skeleton sx={styles.skeleton} />
+      <Skeleton sx={styles.skeleton} />
+    </div>
+  )
+}
+
 export function SyncPlan({
   mediaId,
   mangaDexId,
@@ -33,13 +44,7 @@ export function SyncPlan({
   const code = plan.isError ? getApiErrorCode(plan.error) : undefined
 
   if (plan.isPending) {
-    return (
-      <div aria-busy="true" sx={syncStyles.column}>
-        <p sx={syncStyles.muted}>{m.mangadex_comparing()}</p>
-        <Skeleton sx={styles.skeleton} />
-        <Skeleton sx={styles.skeleton} />
-      </div>
-    )
+    return <SyncPlanSkeleton />
   }
 
   if (plan.isError) {

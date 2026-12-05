@@ -17,10 +17,13 @@ const styles = stylex.create({
     display: "flex",
     marginInlineStart: "-0.5rem",
   },
+  // Two digits wide from the first vote, so going from 9 to 10 does not nudge Reply and the
+  // menu sideways under the next tap.
   count: {
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",
+    minWidth: "2ch",
   },
   voted: {
     color: colors.primary,

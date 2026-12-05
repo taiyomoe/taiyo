@@ -53,7 +53,7 @@ const styles = stylex.create({
     outlineColor: colors.ring,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
   },
   icon: {
@@ -143,7 +143,9 @@ export function GroupLinks({ group }: { group: Group }) {
               </span>
               <span sx={styles.text}>
                 <span sx={styles.label}>{label()}</span>
-                <span sx={styles.host}>{display}</span>
+                <span sx={styles.host} title={display}>
+                  {display}
+                </span>
               </span>
               <ExternalLink size={14} {...stylex.props(styles.external)} />
             </a>

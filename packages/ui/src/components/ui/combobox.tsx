@@ -76,7 +76,7 @@ const styles = stylex.create({
     justifyContent: "center",
     opacity: {
       default: 0.8,
-      ":hover": 1,
+      ":hover": { default: null, [consts.hover]: 1 },
     },
     outlineStyle: "none",
     position: "absolute",
@@ -311,8 +311,17 @@ const styles = stylex.create({
       default: "2rem",
       [breakpoints.sm]: "1.75rem",
     },
+    // A chip never grows wider than the field: a long value is cut with an ellipsis instead.
+    maxWidth: "100%",
+    minWidth: 0,
     paddingLeft: "0.625rem",
     paddingRight: "0.375rem",
+  },
+  chipLabel: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    minWidth: 0,
   },
   chipFixed: {
     paddingRight: "0.625rem",
@@ -325,7 +334,7 @@ const styles = stylex.create({
     justifyContent: "center",
     opacity: {
       default: 0.8,
-      ":hover": 1,
+      ":hover": { default: null, [consts.hover]: 1 },
     },
     height: "100%",
   },
@@ -797,7 +806,7 @@ export function ComboboxChip({
       style={styleProps.style}
       {...props}
     >
-      {children}
+      <span sx={styles.chipLabel}>{children}</span>
       {removable ? <ComboboxChipRemove {...removeProps} /> : null}
     </ComboboxPrimitive.Chip>
   )

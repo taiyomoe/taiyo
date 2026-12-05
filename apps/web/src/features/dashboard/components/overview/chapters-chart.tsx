@@ -18,6 +18,9 @@ import {
 } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
 
+/** The minimum height of the chart, in pixels, which its placeholder takes too. */
+export const CHAPTERS_CHART_HEIGHT = 260
+
 export function ChaptersChart({
   overview: { buckets, unit, metrics },
   compare,
@@ -96,7 +99,7 @@ export function ChaptersChart({
   }, [buckets, unit, metrics, compare, tone, previousTone])
 
   return (
-    <ChartFrame fill={260}>
+    <ChartFrame fill={CHAPTERS_CHART_HEIGHT}>
       <Chart
         ariaLabel={m.dashboard_chapters_title()}
         definition={definition}

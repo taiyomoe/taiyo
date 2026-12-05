@@ -135,6 +135,7 @@ export function StaffsPage() {
         }
         loading={data === undefined}
         selection={canDelete ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

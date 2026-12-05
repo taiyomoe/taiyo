@@ -77,7 +77,8 @@ const styles = stylex.create({
     lineHeight: 1.55,
     overflowWrap: "anywhere",
     whiteSpace: "pre-line",
-    maxHeight: "40vh",
+    // svh, not vh: the cap stays the same while the mobile toolbar shows and hides.
+    maxHeight: "40svh",
     overflowY: "auto",
   },
   heading: {
@@ -129,16 +130,21 @@ const styles = stylex.create({
 /** The whole reported review and its latest reports. */
 export function ReviewReportDialog({
   entry,
+  open: dialogOpen,
   status,
   canDelete,
   onAction,
   onClose,
+  onClosed,
 }: {
   entry: ReportedReview
+  open: boolean
   status: CommentReportStatus
   canDelete: boolean
   onAction: (action: Exclude<ReviewReportAction, "reports">) => void
   onClose: () => void
+  /** Called once the popup has faded out, so the caller can let go of the entry. */
+  onClosed: () => void
 }) {
   const { review } = entry
   const open = status === "OPEN"
@@ -151,7 +157,12 @@ export function ReviewReportDialog({
           onClose()
         }
       }}
-      open
+      onOpenChangeComplete={(next) => {
+        if (!next) {
+          onClosed()
+        }
+      }}
+      open={dialogOpen}
     >
       <DialogPopup sx={styles.popup}>
         <DialogHeader>

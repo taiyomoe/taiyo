@@ -1,7 +1,7 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { colors, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 
 const styles = stylex.create({
   button: {
@@ -13,10 +13,11 @@ const styles = stylex.create({
     paddingInline: "0.875rem",
     alignItems: "center",
     backdropFilter: "blur(12px)",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer lights it.
     backgroundColor: {
       default: media.glass,
       ":disabled": `color-mix(in srgb, ${media.glass} 65%, transparent)`,
-      ":hover": media.glassHover,
+      [consts.hover]: { default: null, ":hover:not(:disabled)": media.glassHover },
     },
     boxShadow: `inset 0 1px color-mix(in srgb, ${colors.highlight} 8%, transparent), 0 8px 24px -8px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
     color: { default: media.foreground, ":disabled": media.subtleForeground },
@@ -30,7 +31,8 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transform: { default: null, ":active:not(:disabled)": "scale(0.97)" },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.press}`,
     transitionProperty: "background-color, color, transform",
     transitionTimingFunction: motion.easeOut,
     height: "2.5rem",

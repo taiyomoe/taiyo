@@ -84,8 +84,11 @@ const styles = stylex.create({
     outlineOffset: -2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
+    // Rating is often a quick second tap to correct the first; without this two taps close
+    // together on a phone zoom the page instead of setting the score.
+    touchAction: "manipulation",
     transform: { default: null, ":active": "scale(0.94)" },
-    transitionDuration: { default: motion.exit, [consts.reducedMotion]: "0s" },
+    transitionDuration: { default: motion.press, [consts.reducedMotion]: "0s" },
     transitionProperty: "color, transform",
     transitionTimingFunction: motion.easeOut,
   },

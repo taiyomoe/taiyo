@@ -31,7 +31,8 @@
     opacity: 1;
     transition-duration: 0.15s;
     transition-property: opacity;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    /* `motion.easeOut`, written out because plain CSS can't read a StyleX constant. */
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
     width: calc(var(--popup-width) - 2 * var(--viewport-inline-padding) - 2px);
   }
 
@@ -539,7 +540,11 @@
     color: var(--taiyo-sidebar-accent-foreground);
   }
 
-  @media (width >= 48rem) {
+  /*
+   * The action hides until its item is hovered only where hovering is possible (`consts.hover`);
+   * a tablet as wide as a laptop has no hover, so it keeps the action visible.
+   */
+  @media (hover: hover) and (pointer: fine) {
     [data-slot="sidebar-menu-item"]:hover [data-slot="sidebar-menu-action"],
     [data-slot="sidebar-menu-item"]:focus-within [data-slot="sidebar-menu-action"] {
       opacity: 1;

@@ -4,7 +4,9 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useState } from "react"
 import type { UserProfile } from "@/features/users/api/profile"
 import { FollowListDialog } from "@/features/users/components/profile/dialogs/follow-list-dialog"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
+import { getLocale } from "@/paraglide/runtime"
 
 const styles = stylex.create({
   root: {
@@ -34,8 +36,13 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
-    transitionProperty: "color",
+    touchAction: "manipulation",
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: motion.press,
+    transitionProperty: "color, transform",
+    transitionTimingFunction: motion.easeOut,
+    // A long press on a count opens its list; it shouldn't select the label instead.
+    userSelect: "none",
   },
   value: {
     color: colors.foreground,
@@ -45,15 +52,22 @@ const styles = stylex.create({
   },
 })
 const routeApi = getRouteApi("/_authed/users/$username")
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 })
 
 export function ProfileStats({ profile }: { profile: UserProfile }) {
   const [followList, setFollowList] = useState<"followers" | "following" | null>(null)
   const navigate = routeApi.useNavigate()
+  // The page's locale rather than the runtime's default, so the server and the browser print the
+  // same digits and the counts keep their width through hydration.
+  const compact = new Intl.NumberFormat(getLocale(), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  })
   const stats = [
     {
       value: profile.followerCount,
-      label: profile.followerCount === 1 ? m.profile_follower_title() : m.profile_followers_title(),
+      label: isSingular(profile.followerCount)
+        ? m.profile_follower_title()
+        : m.profile_followers_title(),
       onClick: () => {
         setFollowList("followers")
       },
@@ -67,10 +81,9 @@ export function ProfileStats({ profile }: { profile: UserProfile }) {
     },
     {
       value: profile.achievementCount,
-      label:
-        profile.achievementCount === 1
-          ? m.profile_achievement_title()
-          : m.profile_achievements_title(),
+      label: isSingular(profile.achievementCount)
+        ? m.profile_achievement_title()
+        : m.profile_achievements_title(),
       onClick: () => {
         void navigate({ resetScroll: false, search: { tab: "achievements" } })
       },
@@ -90,6 +103,7 @@ export function ProfileStats({ profile }: { profile: UserProfile }) {
         ))}
       </ul>
       <FollowListDialog
+        counts={{ followers: profile.followerCount, following: profile.followingCount }}
         direction={followList}
         hiddenFor={profile.followingHidden ? profile.displayUsername : null}
         onClose={() => {

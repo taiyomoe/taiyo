@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, consts, font, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { LootBoxOpening } from "@/features/shop/api/shop"
 import { ItemPreview, type ShopViewer } from "@/features/shop/components/items/item-preview"
 import { RARITY_COLORS } from "@/features/shop/lib/rarity-colors"
@@ -26,11 +26,18 @@ const fade = stylex.keyframes({
   "100%": { opacity: 1 },
 })
 const styles = stylex.create({
+  // The one celebratory beat of the shop, seen once per chest, so it keeps its overshoot and its
+  // longer run. With reduced motion it still fades in instead of popping, so the reveal stays a
+  // moment rather than a cut.
   wrap: {
-    animationDuration: { default: "900ms", [consts.reducedMotion]: "1ms" },
+    animationDuration: { default: "900ms", [consts.reducedMotion]: motion.enterLarge },
     animationFillMode: "both",
-    animationName: emerge,
-    animationTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+    animationName: { default: emerge, [consts.reducedMotion]: fade },
+    animationTimingFunction: {
+      default: "cubic-bezier(0.16, 1, 0.3, 1)",
+      [consts.reducedMotion]: motion.easeOut,
+    },
+    maxWidth: "100%",
   },
   card: (glow: string) => ({
     borderColor: `color-mix(in srgb, ${glow} 45%, ${media.border})`,
@@ -53,8 +60,8 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     textAlign: "center",
-    maxWidth: "calc(100vw - 2.5rem)",
-    minWidth: "17rem",
+    maxWidth: "100%",
+    minWidth: "min(17rem, 100%)",
   }),
   rarity: (glow: string) => ({
     color: glow,
@@ -76,6 +83,8 @@ const styles = stylex.create({
     fontSize: "1.5rem",
     fontWeight: font.weightBold,
     letterSpacing: "-0.01em",
+    overflowWrap: "anywhere",
+    textWrap: "balance",
   },
   meta: {
     color: media.subtleForeground,

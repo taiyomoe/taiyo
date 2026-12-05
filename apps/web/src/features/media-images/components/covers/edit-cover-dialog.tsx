@@ -16,7 +16,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
 import { useState } from "react"
 import type { MediaCover } from "@/features/media/lib/media-images"
@@ -25,6 +25,7 @@ import { LanguagePicker } from "@/components/fields/language-picker"
 import { useUpdateCover } from "@/features/media-images/api/media-images"
 import { ContentRatingSelect } from "@/features/media-images/components/shared/content-rating-select"
 import { parseVolumeInput } from "@/features/media-images/lib/staged-cover"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -52,6 +53,11 @@ export function EditCoverDialog({
   cover: EditableCover | null
   onClose: () => void
 }) {
+  // The form stays on screen until the popup has faded out: dropping it as soon as `cover`
+  // turns null would collapse the dialog mid-exit. It unmounts once the exit ends, so the next
+  // opening starts from a fresh form.
+  const [shown, releaseShown] = useHeldValue(cover)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -59,11 +65,16 @@ export function EditCoverDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+        }
+      }}
       open={cover !== null}
     >
       <DialogPopup>
-        {cover === null ? null : (
-          <EditCoverForm key={cover.id} cover={cover} mediaId={mediaId} onDone={onClose} />
+        {shown === null ? null : (
+          <EditCoverForm key={shown.id} cover={shown} mediaId={mediaId} onDone={onClose} />
         )}
       </DialogPopup>
     </Dialog>
@@ -128,11 +139,10 @@ function EditCoverForm({
               placeholder={m.media_images_volume_placeholder()}
               value={volume}
             />
-            {parsedVolume === undefined ? (
-              <FieldError match>{m.media_images_volume_invalid()}</FieldError>
-            ) : (
-              <FieldDescription>{m.media_images_volume_hint()}</FieldDescription>
-            )}
+            <FieldMessage
+              description={m.media_images_volume_hint()}
+              error={parsedVolume === undefined ? m.media_images_volume_invalid() : null}
+            />
           </Field>
           <Field>
             <FieldLabel>{m.upload_language()}</FieldLabel>

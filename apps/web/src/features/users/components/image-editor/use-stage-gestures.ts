@@ -4,6 +4,28 @@ import type { ImageEditor } from "@/features/users/components/image-editor/use-i
 
 /** Pixels per wheel `deltaMode` unit: pixels, lines, pages. */
 const WHEEL_UNITS = [1, 16, 400]
+// The release velocity is measured over the last stretch of the drag, and a finger that stood
+// still for a moment before lifting has none.
+const VELOCITY_WINDOW_MS = 100
+const VELOCITY_REST_MS = 50
+
+type Sample = { x: number; y: number; time: number }
+
+/** The pointer's velocity at release, in px/s, from its recent positions. */
+const releaseVelocity = (samples: Sample[], releasedAt: number) => {
+  const last = samples.at(-1)
+
+  if (last === undefined || releasedAt - last.time > VELOCITY_REST_MS) {
+    return { x: 0, y: 0 }
+  }
+
+  const first = samples.find((sample) => last.time - sample.time <= VELOCITY_WINDOW_MS) ?? last
+  const elapsed = last.time - first.time
+
+  return elapsed <= 0
+    ? { x: 0, y: 0 }
+    : { x: ((last.x - first.x) / elapsed) * 1000, y: ((last.y - first.y) / elapsed) * 1000 }
+}
 const measurePair = (pointers: Map<number, Point>) => {
   const [first, second] = [...pointers.values()]
 
@@ -32,6 +54,15 @@ export const useStageGestures = (editor: ImageEditor, stage: RefObject<HTMLDivEl
 
     const pointers = new Map<number, Point>()
     let pinch: ReturnType<typeof measurePair> = null
+    // Only a one-finger drag can be flung; a pinch clears the history.
+    let samples: Sample[] = []
+    const record = (event: PointerEvent) => {
+      samples.push({ x: event.clientX, y: event.clientY, time: event.timeStamp })
+
+      if (samples.length > 12) {
+        samples = samples.slice(-12)
+      }
+    }
     // Relative to the stage centre, which is where the frame is centred too.
     const toStage = ({ x, y }: Point) => {
       const rect = element.getBoundingClientRect()
@@ -47,8 +78,11 @@ export const useStageGestures = (editor: ImageEditor, stage: RefObject<HTMLDivEl
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 
       if (pointers.size === 1) {
+        samples = []
+        record(event)
         editor.beginDrag()
       } else {
+        samples = []
         pinch = measurePair(pointers)
       }
     }
@@ -62,6 +96,7 @@ export const useStageGestures = (editor: ImageEditor, stage: RefObject<HTMLDivEl
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 
       if (pinch === null) {
+        record(event)
         editor.dragBy(event.clientX - previous.x, event.clientY - previous.y)
 
         return
@@ -82,8 +117,16 @@ export const useStageGestures = (editor: ImageEditor, stage: RefObject<HTMLDivEl
 
       pinch = pointers.size >= 2 ? measurePair(pointers) : null
 
-      if (pointers.size === 0) {
-        editor.endDrag()
+      if (pointers.size > 0) {
+        // The finger left after a pinch starts its own history, so it can't inherit a fling.
+        samples = []
+      } else {
+        editor.endDrag(
+          event.type === "pointercancel"
+            ? { x: 0, y: 0 }
+            : releaseVelocity(samples, event.timeStamp),
+        )
+        samples = []
       }
     }
     const onWheel = (event: WheelEvent) => {

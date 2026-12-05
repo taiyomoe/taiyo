@@ -5,7 +5,7 @@ import {
   PreviewCardPopup,
   PreviewCardTrigger,
 } from "@taiyomoe/ui/components/ui/preview-card"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { Suspense } from "react"
 import { type NameEffectProp, UserName } from "@/components/user-name/user-name"
@@ -27,7 +27,11 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     textDecorationColor: `color-mix(in srgb, ${colors.foreground} 45%, transparent)`,
-    textDecorationLine: { default: "none", ":hover": "underline" },
+    // Under a mouse only: a tap opens the profile, and would leave the underline behind.
+    textDecorationLine: {
+      default: "none",
+      [consts.hover]: { default: null, ":hover": "underline" },
+    },
     textDecorationThickness: "1px",
     textUnderlineOffset: "0.2em",
   },

@@ -38,6 +38,9 @@ const styles = stylex.create({
     position: "absolute",
     zIndex: -1,
   },
+  slides: {
+    display: "grid",
+  },
   dots: {
     marginLeft: { default: "-0.1875rem", [breakpoints.md]: "-0.25rem" },
     marginTop: "1.125rem",
@@ -49,11 +52,6 @@ export const AuthCitations = () => {
   const [hovered, setHovered] = useState(false)
   const reducedMotion = usePrefersReducedMotion()
   const hidden = useDocumentHidden()
-  const citation = CITATIONS[index]
-
-  if (!citation) {
-    return null
-  }
 
   return (
     <div
@@ -66,13 +64,18 @@ export const AuthCitations = () => {
       sx={styles.root}
     >
       <div sx={styles.scrim} />
-      <AuthCitation
-        key={index}
-        quote={citation.quote()}
-        rating={citation.rating}
-        role={citation.role()}
-        who={citation.who}
-      />
+      <div sx={styles.slides}>
+        {CITATIONS.map((citation, slide) => (
+          <AuthCitation
+            key={citation.who}
+            active={slide === index}
+            quote={citation.quote()}
+            rating={citation.rating}
+            role={citation.role()}
+            who={citation.who}
+          />
+        ))}
+      </div>
       <CarouselDots
         autoplay={!reducedMotion}
         items={CITATIONS.map((item, dot) => ({

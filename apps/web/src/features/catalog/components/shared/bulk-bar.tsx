@@ -2,9 +2,17 @@ import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Close, Edit, Trash } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { breakpoints, colors, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, consts, motion, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { m } from "@/paraglide/messages"
 
+// The bar rises into place when the first row is selected, so it does not pop over the table
+// out of nowhere. With reduced motion it only fades in.
+const rise = stylex.keyframes({
+  from: { opacity: 0, transform: "translateY(0.5rem)" },
+})
+const fade = stylex.keyframes({
+  from: { opacity: 0 },
+})
 const styles = stylex.create({
   bar: {
     padding: "0.5rem",
@@ -17,6 +25,9 @@ const styles = stylex.create({
     borderWidth: 1,
     gap: "0.5rem",
     alignItems: "center",
+    animationDuration: motion.enter,
+    animationName: { default: rise, [consts.reducedMotion]: fade },
+    animationTimingFunction: motion.easeOut,
     backdropFilter: "blur(12px)",
     backgroundColor: `color-mix(in srgb, ${colors.card} 92%, transparent)`,
     boxShadow: shadows.overlay,

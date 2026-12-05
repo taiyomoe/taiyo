@@ -144,11 +144,14 @@ const styles = stylex.create({
     fontFamily: font.heading,
     fontSize: text.xl,
     fontWeight: 600,
+    // A long unbroken name, email or URL wraps instead of widening its container.
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
   },
   content: {
     gap: "1rem",

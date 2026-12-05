@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { PointsAmount } from "@/features/shop/components/points-amount"
@@ -58,13 +59,29 @@ const styles = stylex.create({
   points: {
     fontSize: "1.5rem",
   },
+  pending: {
+    position: "relative",
+  },
+  placeholder: {
+    visibility: "hidden",
+  },
+  pendingBar: {
+    inset: 0,
+    borderRadius: radius.sm,
+    position: "absolute",
+  },
   hint: {
     color: colors.mutedForeground,
     fontSize: "0.75rem",
   },
 })
 
-export function ShopHeader({ balance }: { balance: number }) {
+/**
+ * The page header. While the shop loads the balance is `null`: a hidden amount of a typical width
+ * holds the real line box under the skeleton bar, so the header is as tall before the data arrives
+ * as after it, and the stage below doesn't move.
+ */
+export function ShopHeader({ balance }: { balance: number | null }) {
   return (
     <header sx={styles.header}>
       <div sx={styles.text}>
@@ -73,7 +90,14 @@ export function ShopHeader({ balance }: { balance: number }) {
       </div>
       <div aria-live="polite" sx={styles.balance}>
         <span sx={styles.label}>{m.shop_balance_label()}</span>
-        <PointsAmount points={balance} size={22} sx={styles.points} />
+        {balance === null ? (
+          <span sx={styles.pending}>
+            <PointsAmount points={10_000} size={22} sx={[styles.points, styles.placeholder]} />
+            <Skeleton sx={styles.pendingBar} />
+          </span>
+        ) : (
+          <PointsAmount points={balance} size={22} sx={styles.points} />
+        )}
         <span sx={styles.hint}>{m.shop_earn_hint({ pages: 20 })}</span>
       </div>
     </header>

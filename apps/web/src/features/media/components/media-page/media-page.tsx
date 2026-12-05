@@ -20,3 +20,12 @@ export function MediaPage() {
     </AppShell>
   )
 }
+
+/** The route's pending state: the page's own skeleton, in the same shell, so the title fills in. */
+export function MediaPagePending() {
+  return (
+    <AppShell overlayNavbar>
+      <MediaPageSkeleton />
+    </AppShell>
+  )
+}

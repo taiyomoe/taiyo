@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Calendar, Globe } from "@taiyomoe/ui/components/icons"
-import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { UserProfile } from "@/features/users/api/profile"
 import type { Session } from "@/lib/session"
 import { Pill } from "@/components/badges/pill"
@@ -10,6 +9,7 @@ import { UserName } from "@/components/user-name/user-name"
 import { ProfileActions } from "@/features/users/components/profile/profile-actions"
 import { ProfileAvatar } from "@/features/users/components/profile/profile-avatar"
 import { ProfileStats } from "@/features/users/components/profile/profile-stats"
+import { profileStyles } from "@/features/users/components/profile/profile-styles"
 import { TitleBadge } from "@/features/users/components/profile/title-badge"
 import { UserRoleBadge } from "@/features/users/components/users/user-role-badge"
 import { m } from "@/paraglide/messages"
@@ -50,15 +50,6 @@ const styles = stylex.create({
     flexWrap: "wrap",
     rowGap: "0.5rem",
   },
-  name: {
-    margin: 0,
-    fontFamily: sceneFont.display,
-    fontSize: { default: "1.75rem", [breakpoints.md]: "2.25rem" },
-    fontWeight: font.weightBold,
-    letterSpacing: "-0.02em",
-    lineHeight: 1.15,
-    overflowWrap: "anywhere",
-  },
   badges: {
     gap: "0.375rem",
     alignItems: "center",
@@ -76,12 +67,6 @@ const styles = stylex.create({
     flexWrap: "wrap",
     fontSize: "0.9375rem",
     rowGap: "0.375rem",
-  },
-  handle: {
-    color: colors.mutedForeground,
-    fontSize: "0.9375rem",
-    overflowWrap: "anywhere",
-    marginTop: "-0.25rem",
   },
   metaItem: {
     gap: "0.375rem",
@@ -124,7 +109,7 @@ export function ProfileHeader({
       </div>
       <div sx={styles.identity}>
         <div sx={styles.nameRow}>
-          <h1 sx={styles.name}>
+          <h1 sx={profileStyles.headerName}>
             <UserName effect={profile.nameEffect} name={profile.displayUsername} />
           </h1>
           <div sx={styles.badges}>
@@ -135,7 +120,7 @@ export function ProfileHeader({
             ) : null}
           </div>
         </div>
-        <span sx={styles.handle}>@{profile.username}</span>
+        <span sx={profileStyles.headerHandle}>@{profile.username}</span>
         <ul sx={styles.meta}>
           {location === "" ? null : (
             <li sx={styles.metaItem}>

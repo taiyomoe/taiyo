@@ -15,6 +15,7 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   breakpoints,
   colors,
+  consts,
   font,
   motion,
   radius,
@@ -38,12 +39,18 @@ const styles = stylex.create({
     transitionProperty: "opacity, translate",
     transitionTimingFunction: motion.easeOut,
     zIndex: 10,
+    // Clear of a notch on either side in landscape, as well as the one on top.
+    paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
+    paddingRight: "max(0.75rem, env(safe-area-inset-right))",
     paddingTop: "max(0.75rem, env(safe-area-inset-top))",
     top: 0,
   },
+  // The bar slips up as it fades on its own after a while; it leaves faster than it comes
+  // back, and under reduced motion it only fades.
   hidden: {
     opacity: 0,
-    translate: "0 -0.5rem",
+    transitionDuration: motion.exitLarge,
+    translate: { default: "0 -0.5rem", [consts.reducedMotion]: null },
   },
   group: {
     padding: "0.25rem",
@@ -148,8 +155,12 @@ export function ReaderToolbar({
           <Sliders />
         </Button>
         <div sx={styles.heading}>
-          <span sx={styles.media}>{mediaTitle}</span>
-          <span sx={styles.chapter}>{chapterLabel}</span>
+          <span sx={styles.media} title={mediaTitle}>
+            {mediaTitle}
+          </span>
+          <span sx={styles.chapter} title={chapterLabel}>
+            {chapterLabel}
+          </span>
         </div>
       </div>
       <div sx={[styles.group, !visible && styles.groupHidden]}>

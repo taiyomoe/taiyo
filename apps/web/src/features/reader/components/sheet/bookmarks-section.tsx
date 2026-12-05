@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Close } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { PageBookmark } from "@/features/reader/api/page-actions"
 import { SettingSection } from "@/features/reader/components/sheet/setting-controls"
 import { m } from "@/paraglide/messages"
@@ -28,9 +28,13 @@ const styles = stylex.create({
     gap: "0.125rem",
     paddingBlock: "0.5rem",
     paddingInline: "0.625rem",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer tints it.
     backgroundColor: {
       default: "transparent",
-      ":hover": `color-mix(in srgb, ${colors.foreground} 6%, transparent)`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 6%, transparent)`,
+      },
     },
     color: colors.foreground,
     cursor: "pointer",
@@ -41,7 +45,7 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     textAlign: "start",
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
     minWidth: 0,
   },

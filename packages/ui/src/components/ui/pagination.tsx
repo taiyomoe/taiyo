@@ -40,7 +40,7 @@ const styles = stylex.create({
   },
   edgeIcon: {
     transitionDuration: {
-      default: "200ms",
+      default: motion.hover,
       [consts.reducedMotion]: "0s",
     },
     transitionProperty: "translate",
@@ -51,7 +51,8 @@ const styles = stylex.create({
   previousIcon: {
     translate: {
       default: "0",
-      ":is(:hover > *)": "-0.1875rem",
+      // The nudge is a hover affordance; on touch it would stick after the tap.
+      [consts.hover]: { default: null, ":is(:hover > *)": "-0.1875rem" },
     },
     marginLeft: {
       default: null,
@@ -61,7 +62,7 @@ const styles = stylex.create({
   nextIcon: {
     translate: {
       default: "0",
-      ":is(:hover > *)": "0.1875rem",
+      [consts.hover]: { default: null, ":is(:hover > *)": "0.1875rem" },
     },
     marginRight: {
       default: null,

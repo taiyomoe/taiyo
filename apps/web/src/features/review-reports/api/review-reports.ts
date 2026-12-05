@@ -1,6 +1,7 @@
 import type { CommentReportReason, CommentReportStatus } from "@taiyomoe/db/constants"
 import type { InferResponseType } from "hono/client"
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query"
+import { removeFromOpenQueue } from "@/features/dashboard/lib/optimistic-removal"
 import { api } from "@/lib/api"
 import { unwrap, unwrapEnvelope } from "@/lib/envelope"
 
@@ -43,6 +44,20 @@ export const useCloseReviewReports = () => {
   return useMutation({
     mutationFn: async (json: { reportIds: string[]; status: "RESOLVED" | "DISMISSED" }) =>
       unwrap(await api["review-reports"].$patch({ json })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["review-reports"] }),
+    onMutate: async ({ reportIds }) => {
+      const ids = new Set(reportIds)
+
+      return {
+        restore: await removeFromOpenQueue<ReportedReview>({
+          queryClient,
+          queue: "review-reports",
+          isRemoved: (entry) => ids.has(entry.reportId),
+        }),
+      }
+    },
+    onError: (_error, _variables, result) => {
+      result?.restore()
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["review-reports"] }),
   })
 }

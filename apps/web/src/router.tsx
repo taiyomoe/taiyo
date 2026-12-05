@@ -14,6 +14,9 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // `html` scrolls smoothly for in-page anchors, and the router's `scrollTo` would follow it:
+    // every navigation, and every back to a restored position, would glide instead of landing.
+    scrollRestorationBehavior: "instant",
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     defaultPendingComponent: DefaultPendingComponent,
