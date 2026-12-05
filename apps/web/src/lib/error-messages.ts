@@ -1,4 +1,5 @@
 import type { ErrorCode } from "@taiyomoe/api/errors"
+import type { AuthHookErrorCode } from "@taiyomoe/auth/client"
 import { m } from "@/paraglide/messages"
 
 // Every code the api answers with: a new code fails the type check until it gets a message.
@@ -232,10 +233,12 @@ export const AUTH_ERROR_MESSAGES: Record<string, () => string> = {
   UNKNOWN_ERROR: m.error_auth_captcha_unavailable,
   MISSING_SECRET_KEY: m.error_auth_captcha_unavailable,
   SERVICE_UNAVAILABLE: m.error_auth_captcha_unavailable,
-  VERIFICATION_EMAIL_ALREADY_SENT: m.auth_error_verification_email_already_sent,
-  FORBIDDEN_TARGET: m.user_admin_forbidden,
-  CANNOT_UNLINK_PASSWORD: m.error_auth_cannot_unlink_password,
-  INVALID_USER_ID: m.error_api_validation_error,
+  ...({
+    VERIFICATION_EMAIL_ALREADY_SENT: m.auth_error_verification_email_already_sent,
+    FORBIDDEN_TARGET: m.user_admin_forbidden,
+    CANNOT_UNLINK_PASSWORD: m.error_auth_cannot_unlink_password,
+    INVALID_USER_ID: m.error_api_validation_error,
+  } satisfies Record<AuthHookErrorCode, () => string>),
 }
 
 // The codes Better Auth adds to the URL when a sign-in or a link with a provider fails.
