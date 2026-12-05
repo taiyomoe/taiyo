@@ -2,7 +2,7 @@ import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
-import { focus, tap } from "../../styles/recipes"
+import { field, tap } from "../../styles/recipes"
 import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Minus, Plus } from "../icons"
@@ -26,10 +26,6 @@ const styles = stylex.create({
     width: "100%",
   },
   group: {
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -69,14 +65,8 @@ const styles = stylex.create({
       position: "absolute",
     },
   },
-  groupInvalid: {
-    borderColor: {
-      default: `color-mix(in srgb, ${colors.destructive} 36%, transparent)`,
-      ":focus-within": `color-mix(in srgb, ${colors.destructive} 64%, transparent)`,
-    },
-    outlineColor: `color-mix(in srgb, ${colors.destructive} 16%, transparent)`,
-  },
   stepper: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     paddingInline: "calc(0.75rem - 1px)",
     alignItems: "center",
     backgroundColor: {
@@ -196,9 +186,9 @@ export function NumberFieldGroup({
   ...props
 }: NumberFieldPrimitive.Group.Props & { sx?: Sx }): React.ReactElement {
   const styleProps = stylex.props(
-    focus.field,
+    field.focus,
     styles.group,
-    props["aria-invalid"] !== undefined && styles.groupInvalid,
+    props["aria-invalid"] !== undefined && field.invalid,
     sx,
   )
 

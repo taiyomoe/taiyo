@@ -1,6 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
 import { Sheet, SheetPanel, SheetPopup, SheetTitle } from "@taiyomoe/ui/components/ui/sheet"
-import type { Session } from "@/lib/session"
 import { CommentSection } from "@/features/comments/components/comment-section"
 import { useWideScreen } from "@/features/reader/hooks/use-wide-screen"
 import { m } from "@/paraglide/messages"
@@ -34,14 +33,12 @@ export function ReaderCommentsSheet({
   onOpenChange,
   chapterId,
   chapterLabel,
-  viewer,
   linkedCommentId,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   chapterId: string
   chapterLabel: string
-  viewer: Session["user"] | null
   linkedCommentId: string | null
 }) {
   const wide = useWideScreen()
@@ -55,11 +52,9 @@ export function ReaderCommentsSheet({
         <SheetPanel sx={styles.panel}>
           {open ? (
             <CommentSection
-              getPermalink={(id) => `/chapters/${chapterId}?comment=${id}`}
               linkedCommentId={linkedCommentId}
               target={{ type: "CHAPTER", id: chapterId }}
               title={m.reader_comments_heading()}
-              viewer={viewer}
             />
           ) : null}
         </SheetPanel>

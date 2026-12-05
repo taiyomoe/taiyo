@@ -81,8 +81,8 @@ const subscribe = (listener: () => void) => {
   }
 }
 
-export function useReaderSettingsSync(signedIn: boolean) {
-  const remote = useQuery({ ...readerSettingsQueryOptions, enabled: signedIn })
+export function useReaderSettingsSync() {
+  const remote = useQuery(readerSettingsQueryOptions)
 
   useEffect(() => {
     if (remote.data === undefined || remoteSettled) {
@@ -101,7 +101,7 @@ export function useReaderSettingsSync(signedIn: boolean) {
   }, [remote.data])
 }
 
-export function useReaderSettings(longStrip: boolean, signedIn: boolean) {
+export function useReaderSettings(longStrip: boolean) {
   const stored = useSyncExternalStore(subscribe, readSettings, () => DEFAULT_READER_SETTINGS)
   const settings = useMemo(
     () => (longStrip ? { ...stored, mode: stored.longStripMode } : stored),
@@ -110,10 +110,7 @@ export function useReaderSettings(longStrip: boolean, signedIn: boolean) {
   const save = (next: ReaderSettings) => {
     edited = true
     writeSettings(next)
-
-    if (signedIn) {
-      schedulePush()
-    }
+    schedulePush()
   }
 
   return {

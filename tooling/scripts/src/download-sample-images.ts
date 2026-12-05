@@ -1,10 +1,9 @@
 import { defineCommand } from "citty"
-import { config as loadEnv } from "dotenv"
 import { existsSync } from "node:fs"
 import { mkdir, rename, writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { forEachConcurrently } from "./concurrency.ts"
-import { repoRoot } from "./env-file.ts"
+import { loadEnvFileAlone, repoRoot } from "./env-file.ts"
 
 const DOWNLOAD_ATTEMPTS = 6
 
@@ -32,13 +31,13 @@ export default defineCommand({
     },
   },
   run: async ({ args }) => {
-    const envPath = resolve(process.cwd(), args.envFile)
-    const result = loadEnv({ path: envPath, override: true })
-
-    if (result.error) {
-      console.error(`Failed to load env file at ${envPath}: ${result.error.message}`)
-      process.exit(1)
-    }
+    loadEnvFileAlone(resolve(process.cwd(), args.envFile), [
+      "S3_ENDPOINT",
+      "S3_ACCESS_KEY_ID",
+      "S3_SECRET_ACCESS_KEY",
+      "S3_BUCKET_NAME",
+      "S3_PUBLIC_URL",
+    ])
 
     const { createStorage, getBannerKey, getChapterPageKey, getCoverKey } =
       await import("@taiyomoe/s3")

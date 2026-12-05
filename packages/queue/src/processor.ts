@@ -1,10 +1,19 @@
+import { chapterUploadAudit, systemActor } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { type ChapterStatus, type DB, IMAGE_MIME_TYPES } from "@taiyomoe/db"
+import {
+  awardMetricAchievements,
+  type ChapterStatus,
+  type DB,
+  IMAGE_MIME_TYPES,
+} from "@taiyomoe/db"
+import { createPermissions, publishesChapter } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
 import { getChapterPageKey, type Storage } from "@taiyomoe/s3"
-import { sql, type Kysely } from "kysely"
+import { sql, type Kysely, type Transaction } from "kysely"
 import { filetypeinfo } from "magic-bytes.js"
 import sharp from "sharp"
-import { awardMetricAchievements } from "./achievements"
+import { env } from "./env"
+import { defineJob, defineQueue, type JobContext, type Producer } from "./job"
 import {
   type ChapterUploadJobData,
   type ChapterUploadManifest,
@@ -15,21 +24,21 @@ export type ProcessorDeps = { db: Kysely<DB>; storage: Storage }
 
 // create-chapter only decided `UPLOADING` at creation: the right to publish without review is
 // checked again here, since the uploader may have been removed, demoted or banned since.
-const uploaderMayPublish = sql<boolean>`exists (
-  select 1 from "users" as "u"
-  where "u"."id" = "chapters"."uploaderId"
-    and not (coalesce("u"."banned", false) and ("u"."banExpires" is null or "u"."banExpires" > (CURRENT_TIMESTAMP at time zone 'UTC')))
-    and (
-      "u"."role" in ('UPLOADER_INTERN', 'UPLOADER', 'ADMIN')
-      or exists (
-        select 1 from "chapterGroups" as "cg"
-        inner join "groups" as "g" on "g"."id" = "cg"."groupId" and "g"."deletedAt" is null
-        inner join "groupMemberships" as "gm" on "gm"."groupId" = "cg"."groupId" and "gm"."userId" = "u"."id"
-        where "cg"."chapterId" = "chapters"."id"
-          and ("gm"."role" = 'OWNER' or 'UPLOAD_CHAPTERS' = any("gm"."permissions"))
-      )
+const uploaderPublishes = async (trx: Transaction<DB>, chapterId: string) => {
+  const [chapter, groups] = await Promise.all([
+    trx.selectFrom("chapters").select("uploaderId").where("id", "=", chapterId).executeTakeFirst(),
+    trx.selectFrom("chapterGroups").select("groupId").where("chapterId", "=", chapterId).execute(),
+  ])
+  const uploader = chapter === undefined ? null : await loadActor(trx, chapter.uploaderId)
+
+  return (
+    uploader !== null &&
+    publishesChapter(
+      createPermissions(uploader),
+      groups.map(({ groupId }) => groupId),
     )
-)`
+  )
+}
 const chapterReferencesManifest = async (
   db: Kysely<DB>,
   { chapterId, pages }: ChapterUploadManifest,
@@ -70,7 +79,7 @@ export const transcodeChapterPage = async (pageId: string, buffer: Buffer) => {
 export const processChapterUpload = async (
   deps: ProcessorDeps,
   { taskId }: ChapterUploadJobData,
-  { isFinalAttempt = true }: { isFinalAttempt?: boolean } = {},
+  { isFinalAttempt }: JobContext,
 ) => {
   const { db, storage } = deps
   const task = await db
@@ -119,19 +128,20 @@ export const processChapterUpload = async (
     // Publishing moves the uploader's chapters uploaded: their achievements follow in the same
     // transaction.
     const attached = await db.transaction().execute(async (trx) => {
+      const publishes = sql.lit(await uploaderPublishes(trx, chapterId))
       const row = await trx
         .updateTable("chapters")
         .set({
           pages: pages.map(({ pageId }) => ({ id: pageId })),
           status: sql<ChapterStatus>`case
           when "status" <> 'UPLOADING' then "status"
-          when not ${uploaderMayPublish} then 'PENDING'::"ChapterStatus"
+          when not ${publishes} then 'PENDING'::"ChapterStatus"
           when "publishAt" > (CURRENT_TIMESTAMP at time zone 'UTC') then 'SCHEDULED'::"ChapterStatus"
           else 'PUBLISHED'::"ChapterStatus"
         end`,
           createdAt: sql<Date>`case
           when "status" <> 'UPLOADING' then "createdAt"
-          when not ${uploaderMayPublish} then "createdAt"
+          when not ${publishes} then "createdAt"
           when "publishAt" > (CURRENT_TIMESTAMP at time zone 'UTC') then "createdAt"
           else CURRENT_TIMESTAMP
         end`,
@@ -203,3 +213,21 @@ export const processChapterUpload = async (
     throw err
   }
 }
+
+export const chapterUploadJob = defineJob({
+  queue: defineQueue("chapter-upload", {
+    concurrency: env.CHAPTER_PROCESSING_CONCURRENCY,
+    options: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 5_000 },
+      removeOnComplete: { age: 3_600, count: 1_000 },
+      removeOnFail: { age: 24 * 3_600 },
+    },
+  }),
+  name: "process",
+  id: ({ taskId }: ChapterUploadJobData) => taskId,
+  run: processChapterUpload,
+  audit: { actor: systemActor("chapter-upload-worker"), action: chapterUploadAudit.PROCESS },
+})
+
+export type ChapterUploadProducer = Producer<ChapterUploadJobData>

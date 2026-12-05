@@ -42,6 +42,30 @@ describe("POST /staffs", () => {
     expect(row?.image).toBeNull()
   })
 
+  test("keeps a numeric name and bio verbatim", async ({ app, services }) => {
+    const { headers } = await signInAs(services, { role: "ADMIN" })
+    const form = getForm({ skipName: true })
+
+    form.append("name", "2001")
+    form.set("bio.en", "007")
+
+    const res = await api<{ id: string }>(app, `/staffs`, { method: "POST", headers, form })
+
+    expect(res.status).toBe(201)
+
+    if (!res.body.success) {
+      throw new Error(`Expected success: ${JSON.stringify(res.body)}`)
+    }
+
+    const row = await services.db
+      .selectFrom("staffs")
+      .select(["name", "bio"])
+      .where("id", "=", res.body.data.id)
+      .executeTakeFirstOrThrow()
+
+    expect(row).toEqual({ name: "2001", bio: { en: "007" } })
+  })
+
   test("creates a staff with an image (DB + S3)", async ({ app, services }) => {
     const { headers } = await signInAs(services, { role: "ADMIN" })
     const form = getForm()

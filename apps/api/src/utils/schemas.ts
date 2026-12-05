@@ -2,12 +2,14 @@ import { config, tagKeys } from "@taiyomoe/config"
 import {
   CHAPTER_STATUSES,
   CONTENT_RATINGS,
+  DEFAULT_USER_SETTINGS,
   GROUP_PERMISSIONS,
   LANGUAGES,
   MEDIA_COUNTRIES_OF_ORIGIN,
   MEDIA_LANGUAGES,
   SUPPORTED_LANGUAGES,
 } from "@taiyomoe/db"
+import { httpUrlSchema, mediaLinksSchema } from "@taiyomoe/schemas/media-edit"
 import z from "zod"
 import { IMAGE_MIME_TYPE_LIST } from "./is-image-mime-type"
 
@@ -78,7 +80,7 @@ export const contentRatingsQuerySchema = z
   .string()
   .transform((value) => value.split(","))
   .pipe(z.enum(CONTENT_RATINGS).array().min(1))
-  .default([...config.settings.contentRating])
+  .default([...DEFAULT_USER_SETTINGS.contentRating])
   .meta({
     description:
       "Comma-separated content ratings to include. A chapter counts as the stricter of its own rating and its media's. Defaults to the default user setting.",
@@ -105,67 +107,40 @@ export const mediaTagsSchema = z
     ],
   })
 
-const httpUrlSchema = z.url({ protocol: /^https?$/ }).max(config.input.maxUrlLength)
+/** `mediaTagsSchema` for multipart bodies, whose fields all arrive as strings. */
+export const mediaTagsFormSchema = mediaTagsSchema.element
+  .extend({
+    isSpoiler: z
+      .stringbool()
+      .default(false)
+      .meta({ description: "Whether the tag is a spoiler.", example: false }),
+  })
+  .array()
+  .meta({ description: "The tags describing the elements and themes of the media." })
 
-export const mediaLinksSchema = z
-  .object({
-    mangaDex: z.uuid().exactOptional().meta({ description: "The ID of the media on MangaDex." }),
-    anilist: z
+/** `mediaLinksSchema` for multipart bodies, whose fields all arrive as strings. */
+export const mediaLinksFormSchema = mediaLinksSchema
+  .extend({
+    anilist: z.coerce
+      .number()
       .int()
       .positive()
       .exactOptional()
       .meta({ description: "The ID of the media on AniList." }),
-    myAnimeList: z
+    myAnimeList: z.coerce
+      .number()
       .int()
       .positive()
       .exactOptional()
       .meta({ description: "The ID of the media on MyAnimeList." }),
-    kuroMangas: z
+    kuroMangas: z.coerce
+      .number()
       .int()
       .positive()
       .exactOptional()
       .meta({ description: "The ID of the media on Kuro Mangás." }),
-    animePlanet: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on Anime-Planet." }),
-    bookWalker: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on BookWalker." }),
-    mangaUpdates: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on MangaUpdates." }),
-    novelUpdates: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on NovelUpdates." }),
-    kitsu: httpUrlSchema.exactOptional().meta({ description: "The URL of the media on Kitsu." }),
-    amazon: httpUrlSchema.exactOptional().meta({ description: "The URL of the media on Amazon." }),
-    eBookJapan: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on eBookJapan." }),
-    raw: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the original raw publication." }),
-    officialENTranslation: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the official English translation." }),
-    officialFRTranslation: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the official French translation." }),
-    officialPTBRTranslation: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the official Brazilian Portuguese translation." }),
-    cdJapan: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on CDJapan." }),
   })
-  .meta({
-    description: "The links of the media on external sites.",
-    example: {
-      mangaDex: "0ca1627e-95dd-4118-892a-f144adf02256",
-      anilist: 31224,
-      myAnimeList: 1224,
-    },
-  })
+  .meta({ description: "The links of the media on external sites." })
 
 export const mediaSynopsisSchema = z
   .partialRecord(z.enum(SUPPORTED_LANGUAGES), z.string().max(config.input.maxSynopsisLength))
@@ -401,7 +376,7 @@ export const userSummarySchema = z.object({
 export const groupSummarySchema = z.object({
   id: z.uuid().meta({ description: "The ID of the group." }),
   name: z.string().meta({ description: "The name of the group.", example: "Akira Scans" }),
-  logo: z.string().nullable().meta({ description: "The key of the group's logo image, if any." }),
+  logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
 })
 
 const emptyToNull = z.literal("").transform(() => null)

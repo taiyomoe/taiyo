@@ -152,6 +152,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     const processed = await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     expect(processed).toMatchObject({ status: "FINISHED", done: 4 })
@@ -266,6 +267,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     const items = await services.db
@@ -331,6 +333,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     const items = await services.db
@@ -368,6 +371,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     const item = await services.db
@@ -406,6 +410,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     const sync = await services.db
@@ -429,7 +434,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     const refused = await start()
 
     expect(locked.status).toBe(451)
-    expect(locked.body).toMatchObject({ code: "MEDIA_LOCKED" })
+    expect(locked.body).toMatchObject({ code: "MEDIA_LOCKED", details: { mediaId } })
     expect(refused.status).toBe(451)
   }, 60_000)
 
@@ -457,6 +462,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     const chapters = await services.db
@@ -645,6 +651,7 @@ describe("failStaleMangaDexSyncs", () => {
     await runMangaDexSync(
       { db: services.db, storage: services.storage, mangaDex: mangaDex.client },
       { syncId },
+      { isFinalAttempt: true },
     )
 
     expect((await listPrefix(services, prefix)).Contents).toBeUndefined()

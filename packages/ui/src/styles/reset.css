@@ -14,7 +14,7 @@
   :host {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
-    font-family: var(--font-sans);
+    font-family: var(--taiyo-font-sans);
     line-height: 1.5;
     tab-size: 4;
   }
@@ -53,7 +53,7 @@
   kbd,
   samp,
   pre {
-    font-family: var(--font-mono);
+    font-family: var(--taiyo-font-mono);
     font-size: 1em;
   }
 

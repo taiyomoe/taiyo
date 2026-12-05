@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { CatchBoundary } from "@tanstack/react-router"
 import { Suspense } from "react"
-import type { Session } from "@/lib/session"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import {
@@ -20,9 +19,9 @@ const styles = stylex.create({
   },
 })
 
-export function HomePage({ user }: { user: Session["user"] }) {
+export function HomePage() {
   return (
-    <AppShell overlayNavbar user={user}>
+    <AppShell overlayNavbar>
       <CatchBoundary errorComponent={() => null} getResetKey={() => "featured"}>
         <Suspense fallback={<FeaturedCarouselSkeleton />}>
           <FeaturedCarousel />

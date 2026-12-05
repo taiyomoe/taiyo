@@ -4,20 +4,14 @@
 @import "./structural.css";
 @import "./scene.css";
 
-:root {
-  --font-heading: "Inter Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", monospace;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-}
-
 @layer base {
   * {
-    border-color: var(--border);
-    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+    border-color: var(--taiyo-border);
+    outline-color: color-mix(in srgb, var(--taiyo-ring) 50%, transparent);
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--taiyo-background);
+    color: var(--taiyo-foreground);
   }
 }

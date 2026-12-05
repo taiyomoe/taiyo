@@ -4,6 +4,7 @@ import {
   type MangaDexClient,
   type MangaDexCover,
   type MangaDexGroup,
+  mangaDexCoverUrl,
   MangaDexNotFoundError,
 } from "./client"
 import {
@@ -27,6 +28,7 @@ import {
 export {
   CHAPTER_LANGUAGES,
   createMangaDexClient,
+  mangaDexCoverUrl,
   MangaDexNotFoundError,
   toChapterNumber,
   toChapterTitle,

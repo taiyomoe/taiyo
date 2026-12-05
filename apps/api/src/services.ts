@@ -1,4 +1,5 @@
 import type { Auth } from "@taiyomoe/auth/server"
+import type { Cache } from "@taiyomoe/cache"
 import type { NotificationEvents } from "@taiyomoe/cache/notification-events"
 import type { DB } from "@taiyomoe/db"
 import type { MangaDexClient } from "@taiyomoe/mangadex"
@@ -8,16 +9,18 @@ import type { Meilisearch } from "@taiyomoe/search"
 import type { Kysely } from "kysely"
 import type { GroupInvitationMail } from "./emails/send-group-invitation-email"
 
-export type Mailer = {
+type Mailer = {
   sendGroupInvitation: (mail: GroupInvitationMail) => Promise<void>
 }
 
+/** What the API runs on. The context middleware hands each one to the handlers as `c.var[name]`. */
 export type Services = {
   db: Kysely<DB>
   storage: Storage
   meili: Meilisearch
   mediasIndex: string
   auth: Auth
+  cache: Cache
   chapterUploadQueue: ChapterUploadProducer
   mangaDex: MangaDexClient
   mangaDexSyncQueue: MangaDexSyncProducer
@@ -25,5 +28,4 @@ export type Services = {
   notificationEvents: NotificationEvents
   pushSender: PushSender | null
   vapidPublicKey: string | null
-  cacheNamespace: string
 }

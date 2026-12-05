@@ -7,7 +7,7 @@ import { checkUser } from "../middlewares/check-user-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { awardAchievements } from "../utils/achievements"
-import { recordActivity } from "../utils/notifications/activity"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
@@ -47,7 +47,7 @@ export const followUserHandler = new Hono().post(
   checkUser(),
   withTransaction,
   async (c) => {
-    const { db, user, targetUser, afterCommit, notificationEvents } = c.var
+    const { db, user, targetUser } = c.var
 
     if (user.id === targetUser.id) {
       return c.fail("FOLLOW_SELF")
@@ -64,12 +64,7 @@ export const followUserHandler = new Hono().post(
       return c.fail("ALREADY_FOLLOWING")
     }
 
-    if (
-      await recordActivity(db, { type: "FOLLOW", recipientId: targetUser.id, actorId: user.id })
-    ) {
-      afterCommit(() => notificationEvents.publish([targetUser.id]))
-    }
-
+    await notify(c.var, [{ type: "FOLLOW", userId: targetUser.id }])
     await awardAchievements(c.var, targetUser.id)
 
     return c.ok({ followerId: user.id, followingId: targetUser.id })

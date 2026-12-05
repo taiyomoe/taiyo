@@ -7,6 +7,7 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3"
 import { createAuth } from "@taiyomoe/auth/server"
+import { createCache } from "@taiyomoe/cache"
 import { getDb } from "@taiyomoe/db"
 import { env as dbEnv } from "@taiyomoe/db/env"
 import { createStorage } from "@taiyomoe/s3"
@@ -126,6 +127,7 @@ export const test = baseTest.extend<Fixtures>({
 
     const mails: GroupInvitationMail[] = []
     const mangaDex = createFakeMangaDex()
+    const cache = createCache({ namespace: `${crypto.randomUUID()}:` })
     const services: Services = {
       db,
       storage,
@@ -133,9 +135,11 @@ export const test = baseTest.extend<Fixtures>({
       mediasIndex,
       auth: createAuth({
         db,
+        cache,
         trustedOrigins: ["http://localhost"],
         sendEmail: () => Promise.resolve(),
       }),
+      cache,
       chapterUploadQueue: { enqueue: async () => {} },
       mangaDex: mangaDex.client,
       mangaDexSyncQueue: mangaDex.queue,
@@ -149,7 +153,6 @@ export const test = baseTest.extend<Fixtures>({
       notificationEvents: createMemoryNotificationEvents(),
       pushSender: createMemoryPushSender(),
       vapidPublicKey: "test-vapid-public-key",
-      cacheNamespace: `${crypto.randomUUID()}:`,
     }
 
     sentMails.set(services, mails)
@@ -159,6 +162,7 @@ export const test = baseTest.extend<Fixtures>({
 
     await db.destroy()
     storage.client.destroy()
+    cache.redis.disconnect()
 
     if (getCreated() !== undefined) {
       await getCreated()
@@ -171,7 +175,7 @@ export const test = baseTest.extend<Fixtures>({
     }
   },
   app: async ({ services }, use) => {
-    await use(createApp(services))
+    await use(createApp(services, { exposeErrors: true }))
   },
   mails: async ({ services }, use) => {
     await use(sentMails.get(services) ?? [])

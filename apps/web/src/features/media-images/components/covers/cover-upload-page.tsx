@@ -15,7 +15,7 @@ import { MediaImagesSettings } from "@/features/media-images/components/shared/m
 import { PickTitleEmpty } from "@/features/media-images/components/shared/pick-title-empty"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/covers/upload")
+const routeApi = getRouteApi("/_authed/dashboard/covers/upload")
 
 export function CoverUploadPage() {
   const prefill = routeApi.useLoaderData()

@@ -6,6 +6,7 @@ import * as stylex from "@stylexjs/stylex"
 import { HotkeysProvider } from "@tanstack/react-hotkeys"
 import { useId } from "react"
 import type { Sx } from "../../styles/sx"
+import { backdrop } from "../../styles/recipes"
 import {
   breakpoints,
   colors,
@@ -24,24 +25,6 @@ type SheetSide = "right" | "left" | "top" | "bottom"
 type SheetVariant = "default" | "inset"
 
 const styles = stylex.create({
-  backdrop: {
-    inset: 0,
-    backdropFilter: "blur(8px)",
-    backgroundColor: colors.backdrop,
-    opacity: {
-      "[data-ending-style]": 0,
-      "[data-starting-style]": 0,
-      default: 1,
-    },
-    position: "fixed",
-    transitionDuration: {
-      "[data-ending-style]": motion.exitLarge,
-      default: motion.enterLarge,
-    },
-    transitionProperty: "all",
-    transitionTimingFunction: motion.easeOut,
-    zIndex: 50,
-  },
   viewport: {
     inset: 0,
     display: "grid",
@@ -263,7 +246,7 @@ export function SheetBackdrop({
 }: SheetPrimitive.Backdrop.Props & {
   sx?: Sx
 }): React.ReactElement {
-  const styleProps = stylex.props(styles.backdrop, sx)
+  const styleProps = stylex.props(backdrop.base, backdrop.fade, sx)
 
   return (
     <SheetPrimitive.Backdrop

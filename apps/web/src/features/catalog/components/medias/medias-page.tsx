@@ -52,12 +52,13 @@ import { formatNumber } from "@/features/dashboard/lib/format"
 import { MEDIA_STATUS_OPTIONS, MEDIA_TYPE_OPTIONS } from "@/features/media/lib/media-options"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/medias/")
+const routeApi = getRouteApi("/_authed/dashboard/medias/")
 
 export function MediasPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)

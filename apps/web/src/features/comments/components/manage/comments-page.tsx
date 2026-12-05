@@ -37,7 +37,7 @@ import { COMMENT_TARGET_OPTIONS } from "@/features/comments/lib/comment-target-o
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/comments")
+const routeApi = getRouteApi("/_authed/dashboard/comments")
 
 export function CommentsPage() {
   const params = routeApi.useSearch()

@@ -4,9 +4,9 @@ import {
   type Kysely,
   MEDIA_STATUSES,
   MEDIA_TYPES,
+  RANKING_SIZE,
   sql,
 } from "@taiyomoe/db"
-import { RANKING_SIZE } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -163,11 +163,12 @@ export const getMediasRankingHandler = new Hono().get(
   withAuth(),
   validateQuery(querySchema),
   async (c) => {
-    const { db, cacheNamespace } = c.var
+    const { db, cache } = c.var
     const { period, contentRating } = c.var.query
     const contentRatings = [...new Set(contentRating)].sort()
     const board = await getCachedBoard(
-      `${cacheNamespace}medias:${period}:${getRankingWindow(period).startsAt ?? "all"}:${contentRatings.join(",")}`,
+      cache,
+      `medias:${period}:${getRankingWindow(period).startsAt ?? "all"}:${contentRatings.join(",")}`,
       () => loadBoard(db, period, contentRatings),
     )
 

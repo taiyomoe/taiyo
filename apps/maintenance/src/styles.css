@@ -13,6 +13,6 @@
 /* Safari on iOS 26 tints its status bar and toolbar with the body's background. */
 html,
 body {
-  background-color: var(--scene-night-deep);
+  background-color: var(--taiyo-scene-night-deep);
   color-scheme: dark;
 }

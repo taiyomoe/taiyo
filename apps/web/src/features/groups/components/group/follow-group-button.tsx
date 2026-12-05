@@ -4,13 +4,7 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
-import {
-  type Group,
-  groupFollowQueryOptions,
-  groupQueryOptions,
-} from "@/features/groups/api/groups"
-import { useCurrentHref } from "@/hooks/use-current-href"
+import { groupFollowQueryOptions, groupQueryOptions } from "@/features/groups/api/groups"
 import { api } from "@/lib/api"
 import { unwrap } from "@/lib/envelope"
 import { m } from "@/paraglide/messages"
@@ -33,33 +27,12 @@ const styles = stylex.create({
 })
 
 export function FollowGroupButton({
-  group,
-  signedIn,
+  groupId,
   compact = false,
 }: {
-  group: Group
-  signedIn: boolean
+  groupId: string
   compact?: boolean
 }) {
-  const href = useCurrentHref()
-
-  if (!signedIn) {
-    return (
-      <Button
-        render={<Link search={{ redirect: href }} to="/auth/sign-in" />}
-        size={compact ? "default" : "lg"}
-        sx={[styles.button, compact && styles.compact]}
-      >
-        <Bookmark />
-        {m.group_follow()}
-      </Button>
-    )
-  }
-
-  return <SignedInFollowButton compact={compact} groupId={group.id} />
-}
-
-function SignedInFollowButton({ groupId, compact }: { groupId: string; compact: boolean }) {
   const queryClient = useQueryClient()
   const follow = useQuery(groupFollowQueryOptions(groupId))
   const toggle = useMutation({

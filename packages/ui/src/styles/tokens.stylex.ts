@@ -35,9 +35,6 @@ export const colors = stylex.defineVars({
   successForeground: palette.emerald700,
   warning: palette.amber500,
   warningForeground: palette.amber700,
-  code: palette.white,
-  codeForeground: palette.neutral900,
-  codeHighlight: `rgb(0 0 0 / 6%)`,
   chart1: palette.brand,
   chart2: palette.emerald500,
   chart3: palette.violet500,
@@ -49,8 +46,6 @@ export const colors = stylex.defineVars({
   contentNsfwShine: palette.violet500,
   sidebar: surface.lightSidebar,
   sidebarForeground: `color-mix(in srgb, ${palette.neutral900} 64%, ${surface.lightSidebar})`,
-  sidebarPrimary: palette.brand,
-  sidebarPrimaryForeground: palette.white,
   sidebarAccent: `rgb(0 0 0 / 8%)`,
   sidebarAccentForeground: palette.neutral900,
   sidebarBorder: `rgb(0 0 0 / 6%)`,
@@ -157,6 +152,11 @@ export const motion = stylex.defineConsts({
   enterLarge: "240ms",
   exitLarge: "160ms",
   slide: "300ms",
+  // The drawer follows the finger, so it settles on the iOS sheet curve instead of `easeOut`, and
+  // its exit is scaled by how hard it was flung.
+  drawerEnter: "450ms",
+  drawerExit: "400ms",
+  drawerEase: "cubic-bezier(0.32, 0.72, 0, 1)",
   spring:
     "linear(0, 0.045 4.2%, 0.153 8.3%, 0.291 12.5%, 0.434 16.7%, 0.569 20.8%, 0.688 25%, 0.787 29.2%, 0.866 33.3%, 0.925 37.5%, 0.968 41.7%, 0.996 45.8%, 1.014 50%, 1.024 54.2%, 1.028 58.3%, 1.028 62.5%, 1.026 66.7%, 1.022 70.8%, 1.018 75%, 1.014 79.2%, 1.01 83.3%, 1.007 87.5%, 1.005 91.7%, 1.003 95.8%, 1)",
   springDuration: "550ms",

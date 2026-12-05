@@ -160,7 +160,7 @@ const stageAndProcess = async (
       .execute()
   }
 
-  await processChapterUpload({ db, storage }, { taskId })
+  await processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true })
 
   return db
     .selectFrom("chapters")
@@ -221,7 +221,7 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await processChapterUpload({ db, storage }, { taskId })
+    await processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true })
 
     const task = await db
       .selectFrom("tasks")
@@ -322,6 +322,57 @@ describe("processChapterUpload", () => {
     expect(await stage(96_302)).toMatchObject({ status: "PENDING" })
   })
 
+  test("sends a banned uploader's chapter to review until the ban expires", async ({
+    services,
+  }) => {
+    const { userId: uploaderId } = await signInAs(services, { role: "UPLOADER" })
+    const ban = (banExpires: Date | null) =>
+      services.db
+        .updateTable("users")
+        .set({ banned: true, banExpires })
+        .where("id", "=", uploaderId)
+        .execute()
+    const stage = (number: number) =>
+      stageAndProcess(services, { status: "UPLOADING", number, uploaderId })
+
+    await ban(null)
+
+    expect(await stage(96_401)).toMatchObject({ status: "PENDING" })
+
+    await ban(new Date(Date.now() + 24 * 60 * 60 * 1000))
+
+    expect(await stage(96_402)).toMatchObject({ status: "PENDING" })
+
+    await ban(new Date("2000-01-01T00:00:00Z"))
+
+    expect(await stage(96_403)).toMatchObject({ status: "PUBLISHED" })
+  })
+
+  test("sends an owner's chapter to review once their group is deleted", async ({ services }) => {
+    const owner = await signInAs(services)
+    const groupId = await seedGroup(services, owner.userId, `Scans ${crypto.randomUUID()}`)
+
+    await seedMembership(services, { groupId, userId: owner.userId, role: "OWNER" })
+
+    const stage = (number: number) =>
+      stageAndProcess(services, {
+        status: "UPLOADING",
+        number,
+        uploaderId: owner.userId,
+        groupIds: [groupId],
+      })
+
+    expect(await stage(96_501)).toMatchObject({ status: "PUBLISHED" })
+
+    await services.db
+      .updateTable("groups")
+      .set({ deletedAt: new Date() })
+      .where("id", "=", groupId)
+      .execute()
+
+    expect(await stage(96_502)).toMatchObject({ status: "PENDING" })
+  })
+
   test("leaves rejected and withdrawn chapters without pages and removes the processed files", async ({
     services,
   }) => {
@@ -370,7 +421,7 @@ describe("processChapterUpload", () => {
         })
         .execute()
 
-      await processChapterUpload({ db, storage }, { taskId })
+      await processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true })
 
       const chapter = await db
         .selectFrom("chapters")
@@ -428,7 +479,9 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await expect(processChapterUpload({ db, storage }, { taskId })).rejects.toThrow(Error)
+    await expect(
+      processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow(Error)
 
     const task = await db
       .selectFrom("tasks")
@@ -449,7 +502,9 @@ describe("processChapterUpload", () => {
       .toBuffer()
     const { taskId } = await seedStagedUpload(services, 96_301, page)
 
-    await expect(processChapterUpload({ db, storage }, { taskId })).rejects.toThrow("pixel limit")
+    await expect(
+      processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow("pixel limit")
 
     const task = await db
       .selectFrom("tasks")
@@ -556,7 +611,9 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await expect(processChapterUpload({ db, storage }, { taskId })).rejects.toThrow(Error)
+    await expect(
+      processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow(Error)
 
     const listed = await storage.client.send(
       new ListObjectsV2Command({
@@ -626,9 +683,9 @@ describe("processChapterUpload", () => {
       const send = vi.spyOn(storage.client, "send")
 
       try {
-        await expect(processChapterUpload({ db, storage }, { taskId })).rejects.toThrow(
-          "exceeds max size",
-        )
+        await expect(
+          processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true }),
+        ).rejects.toThrow("exceeds max size")
 
         const sentFor = (command: typeof GetObjectCommand | typeof HeadObjectCommand) =>
           send.mock.calls.filter(
@@ -692,9 +749,9 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await expect(processChapterUpload({ db, storage }, { taskId })).rejects.toThrow(
-      "already has pages",
-    )
+    await expect(
+      processChapterUpload({ db, storage }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow("already has pages")
 
     const after = await db
       .selectFrom("chapters")
@@ -718,8 +775,8 @@ describe("processChapterUpload", () => {
     const { db, storage } = services
     const upload = await seedStagedUpload(services, 96_006)
 
-    await processChapterUpload({ db, storage }, { taskId: upload.taskId })
-    await processChapterUpload({ db, storage }, { taskId: upload.taskId })
+    await processChapterUpload({ db, storage }, { taskId: upload.taskId }, { isFinalAttempt: true })
+    await processChapterUpload({ db, storage }, { taskId: upload.taskId }, { isFinalAttempt: true })
 
     const state = await readUploadState(services, upload)
 
@@ -734,7 +791,7 @@ describe("processChapterUpload", () => {
     const { db, storage } = services
     const upload = await seedStagedUpload(services, 96_007)
 
-    await processChapterUpload({ db, storage }, { taskId: upload.taskId })
+    await processChapterUpload({ db, storage }, { taskId: upload.taskId }, { isFinalAttempt: true })
     await db
       .updateTable("tasks")
       .set({ status: "DOWNLOADING" })
@@ -749,7 +806,7 @@ describe("processChapterUpload", () => {
       }),
     )
 
-    await processChapterUpload({ db, storage }, { taskId: upload.taskId })
+    await processChapterUpload({ db, storage }, { taskId: upload.taskId }, { isFinalAttempt: true })
 
     const state = await readUploadState(services, upload)
 
@@ -762,16 +819,16 @@ describe("processChapterUpload", () => {
     const { db, storage } = services
     const upload = await seedStagedUpload(services, 96_008)
 
-    await processChapterUpload({ db, storage }, { taskId: upload.taskId })
+    await processChapterUpload({ db, storage }, { taskId: upload.taskId }, { isFinalAttempt: true })
     await db
       .updateTable("tasks")
       .set({ status: "DOWNLOADING" })
       .where("id", "=", upload.taskId)
       .execute()
 
-    await expect(processChapterUpload({ db, storage }, { taskId: upload.taskId })).rejects.toThrow(
-      Error,
-    )
+    await expect(
+      processChapterUpload({ db, storage }, { taskId: upload.taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow(Error)
 
     const state = await readUploadState(services, upload)
 
@@ -784,7 +841,11 @@ describe("processChapterUpload", () => {
     const { db, storage } = services
 
     await expect(
-      processChapterUpload({ db, storage }, { taskId: crypto.randomUUID() }),
+      processChapterUpload(
+        { db, storage },
+        { taskId: crypto.randomUUID() },
+        { isFinalAttempt: true },
+      ),
     ).resolves.toBeUndefined()
   })
 })

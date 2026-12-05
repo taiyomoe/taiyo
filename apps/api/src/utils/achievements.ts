@@ -1,6 +1,5 @@
 import type { NotificationEvents } from "@taiyomoe/cache/notification-events"
-import type { DB, Kysely } from "@taiyomoe/db"
-import { awardMetricAchievements } from "@taiyomoe/queue"
+import { awardMetricAchievements, type DB, type Kysely } from "@taiyomoe/db"
 
 /** The keys of the achievements the user holds. */
 export const getHeldAchievements = async (db: Kysely<DB>, userId: string) => {

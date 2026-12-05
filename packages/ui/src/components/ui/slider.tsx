@@ -2,7 +2,7 @@ import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
-import { focus } from "../../styles/recipes"
+import { field } from "../../styles/recipes"
 import { colors, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
@@ -153,7 +153,7 @@ export function Slider({
   const controlProps = stylex.props(styles.control)
   const trackProps = stylex.props(styles.track)
   const indicatorProps = stylex.props(styles.indicator)
-  const thumbProps = stylex.props(focus.field, styles.thumb)
+  const thumbProps = stylex.props(field.focus, styles.thumb)
 
   return (
     <SliderPrimitive.Root

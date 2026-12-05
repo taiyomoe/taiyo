@@ -39,7 +39,7 @@ const styles = stylex.create({
 
 /** The reviews a user wrote, newest first, each titled by its media. */
 export function UserReviews({ userId, isOwner }: { userId: string; isOwner: boolean }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const query = useInfiniteQuery(userReviewsQueryOptions(userId, contentRatings))
   const sentinel = useRef<HTMLDivElement | null>(null)
   const reviews = uniqueBy(

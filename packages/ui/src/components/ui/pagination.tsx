@@ -45,6 +45,8 @@ const styles = stylex.create({
     },
     transitionProperty: "translate",
     transitionTimingFunction: motion.easeOut,
+    height: "1.125rem",
+    width: "1.125rem",
   },
   previousIcon: {
     translate: {

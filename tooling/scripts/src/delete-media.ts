@@ -1,7 +1,7 @@
 import { defineCommand } from "citty"
-import { config as loadEnv } from "dotenv"
 import { resolve } from "node:path"
 import { z } from "zod"
+import { loadEnvFileAlone } from "./env-file.ts"
 
 export default defineCommand({
   meta: {
@@ -39,21 +39,18 @@ export default defineCommand({
       process.exit(1)
     }
 
-    const envPath = resolve(process.cwd(), args.envFile)
-    const result = loadEnv({ path: envPath, override: true })
-
-    if (result.error) {
-      console.error(`Failed to load env file at ${envPath}: ${result.error.message}`)
-      process.exit(1)
-    }
-
-    const webhookUrl = process.env.DISCORD_WEBHOOK_DMCA
-
-    if (webhookUrl === undefined || webhookUrl === "") {
-      console.error("DISCORD_WEBHOOK_DMCA is not set in the env file.")
-      process.exit(1)
-    }
-
+    const env = loadEnvFileAlone(resolve(process.cwd(), args.envFile), [
+      "DATABASE_URL",
+      "S3_ENDPOINT",
+      "S3_ACCESS_KEY_ID",
+      "S3_SECRET_ACCESS_KEY",
+      "S3_BUCKET_NAME",
+      "S3_PUBLIC_URL",
+      "MEILISEARCH_HOST",
+      "MEILISEARCH_API_KEY",
+      "DISCORD_WEBHOOK_DMCA",
+    ])
+    const webhookUrl = env.DISCORD_WEBHOOK_DMCA ?? ""
     // These packages validate their env vars on import, so they load after the env file.
     const { getDb } = await import("@taiyomoe/db")
     const { createStorage, getMediaPrefix } = await import("@taiyomoe/s3")

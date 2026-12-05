@@ -20,9 +20,10 @@ writing a new component.
    `<div sx={styles.x} />` into `<div {...stylex.props(styles.x)} />` — but
    only for LOWERCASE JSX names. On a component, `sx` is an ordinary prop that
    works if and only if that component plumbs it into its own
-   `stylex.props()`. Every component in this package does. A third-party one
-   (`HugeiconsIcon`, a lucide icon) does NOT: pass it `{...stylex.props(…)}`
-   instead.
+   `stylex.props()`. Every component in this package does, the icons in
+   `src/components/icons.tsx` included. A third-party one (`HugeiconsIcon`, a
+   lucide icon) does NOT: wrap the glyph in `icons.tsx` (`apps/web` may not
+   import `@hugeicons/*` at all), or pass it `{...stylex.props(…)}`.
 
    **A file using `sx` on a host element MUST import `@stylexjs/stylex`**, even
    if nothing in it calls `stylex.*`. The bundler plugin only processes files
@@ -51,8 +52,10 @@ writing a new component.
    files (`colors`, `media`, `radius`, `shadows`, `spacing`, `text`, `font`,
    `breakpoints`, `containers`, `consts`). A component must never know which
    theme is live: if light and dark need different values, add a semantic token
-   pair (light value in `colors`/`shadows`, dark value in
-   `darkTheme`/`darkShadows`) instead of branching.
+   pair (light value in `colors`/`shadows`, dark value in `darkColors`/
+   `darkShadows` in `themes.ts`) instead of branching. `darkColors` is typed to
+   list every colour token, so a new one fails the type check until it has a
+   dark value; `darkShadows` lists only the elevation shadows that change.
    Existing semantic tokens: `chip` (raised chip surface), `chipHover`, `field`
    (input surface), `well` (sunken panel), `thumb` (switch/slider knob),
    `backdrop` (modal dimmer), `onDestructive` (text on a destructive fill),
@@ -69,10 +72,9 @@ writing a new component.
    and so also serves canvas, meta tags and other runtime uses. Pure artwork
    that cannot read CSS variables (logos, WebGL, OG images, avatar borders) is
    listed in the rule's exemption block in `oxlint.config.ts`.
-   Plain CSS (`structural.css`, the apps' `styles.css`) reads the
-   `--background`/`--primary`/… custom properties that `css-vars.stylex.ts`
-   points at the tokens; add a key there (and to `darkCssVars`) rather than
-   writing a colour in CSS.
+   Plain CSS (`structural.css`, the apps' `styles.css`) reads the `--taiyo-*`
+   custom properties that `themeRoot` points at the tokens (see **Themes**);
+   add a key to `cssVars` in `themes.ts` rather than writing a colour in CSS.
 4. **Concentric radii.** An element inside a rounded, padded container takes
    `calc(<container radius> - <container padding>)`, never a fixed step from
    the scale. A `radius.sm` row inside a `radius.xl` popup reads as a square
@@ -104,11 +106,12 @@ Every component that opens and closes animates, with timings from `motion` in
 is waiting for something to appear, but wants it gone the moment they dismiss
 it. All of them use the same strong ease-out (`motion.easeOut`).
 
-| Surface                                                       | Enter               | Exit               |
-| ------------------------------------------------------------- | ------------------- | ------------------ |
-| Anchored popups (menu, select, combobox, popover, tooltip, …) | `motion.enter`      | `motion.exit`      |
-| Dialogs, sheets, the command palette, accordion/collapsible   | `motion.enterLarge` | `motion.exitLarge` |
-| The sidebar's slide and the navbar parts that follow it       | `motion.slide`      | `motion.slide`     |
+| Surface                                                       | Enter                | Exit                |
+| ------------------------------------------------------------- | -------------------- | ------------------- |
+| Anchored popups (menu, select, combobox, popover, tooltip, …) | `motion.enter`       | `motion.exit`       |
+| Dialogs, sheets, the command palette, accordion/collapsible   | `motion.enterLarge`  | `motion.exitLarge`  |
+| The sidebar's slide and the navbar parts that follow it       | `motion.slide`       | `motion.slide`      |
+| The drawer, which follows the finger (`motion.drawerEase`)    | `motion.drawerEnter` | `motion.drawerExit` |
 
 Anchored popups take `transitions.popup` from `recipes.ts` as the first
 argument to `stylex.props()`: a fade plus a scale from 96% around
@@ -236,11 +239,11 @@ same as looking the same:
   The types accept `createTheme(colors, { ring: gold })`, but the class it
   produces re-declares the WHOLE group: applying it resets every other colour
   on that subtree to the group's defaults (i.e. the light theme), silently
-  undoing `darkTheme` from `<html>`. Use it only for a complete theme. To force
-  a subtree into the dark theme, give it `darkThemeClassName` from
-  `apps/web/src/lib/theme.tsx`, which applies all three dark groups. To
-  re-point one value for a subtree, set the plain CSS custom property that
-  consumes it (`"--ring": scene.gold` in a `stylex.create`) instead.
+  undoing the dark theme from `<html>`. Use it only for a complete theme. To
+  force a subtree into the dark theme, spread `stylex.props(themeRoot(true), …)`
+  on it (see **Themes** below). To re-point one value for a subtree, set the
+  plain CSS custom property that consumes it (`"--taiyo-ring": scene.gold` in a
+  `stylex.create`) instead.
 - **`stylex.defineMarker()` only compiles inside a `*.stylex.ts` file, bound
   to a named export.** In a component file it fails the build with "must be
   bound to a named export" or "Unable to generate hash for defineMarker()" —
@@ -258,13 +261,17 @@ same as looking the same:
 - The `sx` prop is typed `Sx` (from `../../styles/sx`), NOT
   `stylex.StyleXStyles` — the latter rejects any style whose pseudo-element
   layer carries conditions. See that file for the reasoning.
-- **Icon sizing is an explicit allowlist in `structural.css`.** An icon
-  component with no size rule falls back to its intrinsic 24px, which overflows
-  every control we build. When you add a component that accepts consumer icon
-  children, add its `data-slot` to the two `svg` blocks at the top of that file
-  (`flex-shrink`/`pointer-events`, then the `height`/`width` pair). Audit for
-  misses by walking every story and flagging any `svg` that renders at exactly
-  24px — that number never appears on purpose.
+- **A component sizes the icons a consumer puts in it with
+  `--taiyo-icon-size`**, declared in its own StyleX styles next to its other
+  sizes: `"--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" }`.
+  One rule in `structural.css` gives every `svg` that size. The variable
+  inherits, so the nearest component that sets it wins (a badge inside a button
+  keeps the badge's size), and where nothing sets it the rule does nothing and
+  the icon keeps the 24px of its `width`/`height` attributes, which overflows
+  every control we build. An svg the component renders itself gets its size in
+  StyleX directly, which beats the rule. Audit for misses by walking every story
+  and flagging any `svg` that renders at exactly 24px — that number never
+  appears on purpose.
 - **`default: null` in a MODIFIER style silently erases the base style's
   value.** `stylex.props(styles.base, styles.modifier)` merges per property, so
   a modifier that declares `height: { default: null, "[x]": "2px" }` overrides
@@ -311,9 +318,16 @@ same as looking the same:
 - **Focus rings: use `outline`, not a box-shadow ring** — a ring would compose
   with the elevation shadows and muddy them.
   - buttons/toggles: `outline: { default: "none", ":focus-visible": "2px solid <ring>" }`, `outlineOffset: 1`.
-  - fields: `outline: { default: "none", ":focus-within": "3px solid color-mix(in srgb, <ring> 24%, transparent)" }`
-    plus `borderColor: { ..., ":focus-within": colors.ring }`. Invalid fields
-    swap the ring color for destructive at 16–24%.
+  - fields: `field.focus` from `recipes.ts` (a ring-coloured border and a 3px
+    ring at 24% while anything inside has focus), first in `stylex.props()`,
+    and `field.invalid` after the field's own styles. The select trigger and
+    the OTP slots are buttons that only ring for the keyboard, so they write the
+    same colours against `:focus-visible` instead.
+- **Backdrops**: `backdrop.base` (the dimmed, blurred layer) plus
+  `backdrop.fade` for the dialogs and sheets it fades with.
+- **Switches**: `switches.thumb` is every switch's thumb; it follows the
+  element that spreads `switchMarker`. Menu and drawer items draw theirs in
+  `switches.compactTrack`.
 - **Coarse-pointer tap targets**: an `"::after"` namespace with
   `content: { default: "none", [consts.pointerCoarse]: '""' }` plus the
   geometry (`position: "absolute"`, `minHeight: "2.75rem"`, …).
@@ -328,8 +342,8 @@ same as looking the same:
   `content: '""'`, `pointerEvents: "none"`, `position: "absolute"`.
 - **Descendant styling of ARBITRARY children** (a consumer's icon, a slot we do
   not render): move the rule to `src/styles/structural.css`, scoped under
-  `[data-slot="…"]`, using plain CSS and the `--taiyo-*` hooks documented
-  there. Add a `data-size`/`data-variant` attribute to the component root when
+  `[data-slot="…"]`, using plain CSS and the `--taiyo-*` custom properties
+  (see **Themes**). Add a `data-size`/`data-variant` attribute to the component root when
   the rule varies. Keep structural.css MINIMAL — anything expressible on the
   element itself belongs in StyleX, and styling of children the component
   itself renders is done in StyleX directly on that child.
@@ -345,6 +359,26 @@ same as looking the same:
 - **CSS custom properties from Base UI** (`var(--anchor-width)`,
   `var(--available-height)`, `--thumb-size`) are plain strings in values:
   `minWidth: "var(--anchor-width)"`.
+
+## Themes
+
+`themeRoot(dark)` in `src/styles/themes.ts` is everything an element needs to
+carry a theme: the dark `colors` and `shadows` overrides when `dark` is true,
+and the `--taiyo-*` custom properties. Pass it to `stylex.props()`. The web
+app, the maintenance app and Storybook put it on `<html>` in both themes, so
+portals inherit it; the rankings podium, dark in both themes, puts
+`themeRoot(true)` on its own root.
+
+The stylesheets (`globals.css`, `reset.css`, `structural.css`, each app's
+`styles.css`) cannot read StyleX tokens, whose variable names are hashed. They
+read `--taiyo-*` custom properties instead, which `themeRoot` points at the
+tokens (`--taiyo-primary`, `--taiyo-font-sans`, `--taiyo-radius-xl`, …). A
+custom property holding `var()` is resolved where it is declared, which is why
+they are declared again on every theme root rather than once on `:root`. When
+a stylesheet needs another token, add it to `cssVars` in `themes.ts`; never
+copy its value. Keep the `--taiyo-` prefix for these and plain names
+(`--thumb-size`, `--ring` on the podium) for a component's own variables, so
+the two never collide.
 
 ## Verification for every file you touch
 

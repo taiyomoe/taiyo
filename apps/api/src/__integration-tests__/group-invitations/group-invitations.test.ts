@@ -338,6 +338,33 @@ describe("group invitations", () => {
       expect(res.body).toMatchObject({ code: "GROUP_INVITATION_INVALID" })
     })
 
+    test("an invitation from a banned inviter is void until the ban expires", async ({
+      app,
+      services,
+    }) => {
+      const { owner, invitee, inviteeUsername, groupId } = await setup(services)
+      const id = idOf(await invite(app, groupId, owner.headers, inviteeUsername))
+      const banOwner = (banExpires: Date | null) =>
+        services.db
+          .updateTable("users")
+          .set({ banned: true, banExpires })
+          .where("id", "=", owner.userId)
+          .execute()
+      const accept = () =>
+        api(app, `/group-invitations/${id}/accept`, { method: "POST", headers: invitee.headers })
+
+      await banOwner(null)
+
+      expect((await accept()).body).toMatchObject({ code: "GROUP_INVITATION_INVALID" })
+
+      await banOwner(new Date("2000-01-01T00:00:00Z"))
+
+      expect((await accept()).status).toBe(201)
+      expect(await getMembership(services, groupId, invitee.userId)).toMatchObject({
+        addedBy: owner.userId,
+      })
+    })
+
     test("declining closes the invitation", async ({ app, services }) => {
       const { owner, invitee, inviteeUsername, groupId } = await setup(services)
       const id = idOf(await invite(app, groupId, owner.headers, inviteeUsername))

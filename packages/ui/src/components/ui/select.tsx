@@ -15,6 +15,7 @@ export type SelectSize = "sm" | "default" | "lg"
 
 const styles = stylex.create({
   trigger: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderColor: {
       "[aria-invalid]": `color-mix(in srgb, ${colors.destructive} 36%, transparent)`,
       default: colors.input,

@@ -13,9 +13,9 @@ import { transcodeSlot } from "../middlewares/transcode-slot-middleware"
 import { validateFormData } from "../middlewares/validate-form-data-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { updateUser } from "../user-account"
 import { imageCropSchema, PROFILE_IMAGE_SIZES } from "../utils/image-crop"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope, fileSchema } from "../utils/schemas"
 
 const bodySchema = z.object({
@@ -62,7 +62,7 @@ export const updateMyAvatarHandler = new Hono().put(
   transcodeSlot,
   withTransaction,
   async (c) => {
-    const { auth, db, user } = c.var
+    const { user } = c.var
     const { file, crop } = c.var.formData
 
     if (file.type === "image/gif" && crop.rotation !== 0) {
@@ -75,9 +75,7 @@ export const updateMyAvatarHandler = new Hono().put(
     })
     const image = getPublicImageUrl(key)
 
-    await db.updateTable("users").set({ image }).where("id", "=", user.id).execute()
-
-    c.var.afterCommit(() => refreshUserSessions(auth, user.id))
+    await updateUser(c.var, user.id).set({ image }).execute()
 
     return c.ok({ image })
   },

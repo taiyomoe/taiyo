@@ -94,6 +94,7 @@ const styles = stylex.create({
     },
   },
   tab: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderColor: "transparent",
     borderRadius: {
       '[data-orientation="vertical"]': `calc(${radius.xl} - 0.25rem)`,

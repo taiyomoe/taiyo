@@ -1,12 +1,13 @@
+import type { NotifyContext } from "./notifications/notify"
 import type { ReportOutcome } from "./schemas"
-import { type ModerationContext, notifyModeration } from "./notifications/moderation"
+import { settleReports } from "./report-outcomes"
 
 /**
  * Closes a pending report in your name as resolved or dismissed, with an optional internal note,
  * and notifies the reporter of the outcome.
  */
 export const reviewGroupReport = async (
-  context: ModerationContext,
+  context: NotifyContext,
   {
     reportId,
     status,
@@ -40,10 +41,9 @@ export const reviewGroupReport = async (
     return { ok: false, error: "GROUP_REPORT_NOT_PENDING", groupId: report.groupId } as const
   }
 
-  await notifyModeration(context, [
+  await settleReports(context, [
     {
-      type: "REPORT_REVIEWED",
-      userId: reviewed.reporterId,
+      reporterId: reviewed.reporterId,
       payload: { kind: "GROUP", reportId, outcome: status, groupId: report.groupId },
     },
   ])

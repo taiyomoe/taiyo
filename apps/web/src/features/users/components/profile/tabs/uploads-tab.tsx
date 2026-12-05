@@ -15,7 +15,7 @@ import { PROFILE_UPLOADS_PER_PAGE } from "@/features/users/lib/profile-page"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/users/$username")
+const routeApi = getRouteApi("/_authed/users/$username")
 const styles = stylex.create({
   root: {
     gap: "1.5rem",
@@ -30,7 +30,7 @@ const styles = stylex.create({
 })
 
 export function UploadsTab({ profile, page }: { profile: UserProfile; page: number }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(
     latestMediaUpdatesQueryOptions(contentRatings, page, PROFILE_UPLOADS_PER_PAGE, profile.id),
   )

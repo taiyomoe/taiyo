@@ -1,4 +1,5 @@
 import { mediaAudit } from "@taiyomoe/audit"
+import { normalizeMediaEdit } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -13,7 +14,6 @@ import {
   checkMediaEdit,
   diffMediaEdit,
   mergeMediaEdits,
-  normalizeMediaEdit,
   pickFields,
   readMediaEdits,
 } from "../utils/media-edit"

@@ -50,7 +50,6 @@ export function ReaderSheet({
   open,
   onOpenChange,
   controls,
-  signedIn,
   chapter,
   bookmarks,
   offline,
@@ -58,9 +57,8 @@ export function ReaderSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   controls: ReaderSettingsControls
-  signedIn: boolean
   chapter: ComponentProps<typeof ChapterSection>
-  bookmarks: ComponentProps<typeof BookmarksSection> | null
+  bookmarks: ComponentProps<typeof BookmarksSection>
   offline: ComponentProps<typeof OfflineSection>["source"]
 }) {
   const popup = useRef<HTMLDivElement | null>(null)
@@ -82,19 +80,13 @@ export function ReaderSheet({
         />
         <SheetHeader sx={styles.header}>
           <SheetTitle>{m.reader_sheet_title()}</SheetTitle>
-          <SheetDescription>
-            {signedIn ? m.reader_sheet_description_account() : m.reader_sheet_description()}
-          </SheetDescription>
+          <SheetDescription>{m.reader_sheet_description_account()}</SheetDescription>
         </SheetHeader>
         <SheetPanel sx={styles.panel}>
           <ChapterSection {...chapter} />
           <Separator />
-          {bookmarks === null ? null : (
-            <>
-              <BookmarksSection {...bookmarks} />
-              <Separator />
-            </>
-          )}
+          <BookmarksSection {...bookmarks} />
+          <Separator />
           <OfflineSection source={offline} />
           <Separator />
           <LayoutSection
@@ -107,11 +99,7 @@ export function ReaderSheet({
           <Separator />
           <ProgressSection settings={controls.settings} update={controls.update} />
           <Separator />
-          <ControlsSection
-            settings={controls.settings}
-            signedIn={signedIn}
-            update={controls.update}
-          />
+          <ControlsSection settings={controls.settings} update={controls.update} />
           <Separator />
           <ShortcutsSection />
         </SheetPanel>

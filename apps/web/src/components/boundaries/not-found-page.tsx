@@ -10,7 +10,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@taiyomoe/ui/components/ui/empty"
-import { Link, useRouteContext } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import { getApiErrorCode } from "@/lib/envelope"
@@ -58,10 +58,8 @@ export function NotFoundContent({ illustration, title, description, back }: NotF
 }
 
 export function NotFoundPage(props: NotFoundProps) {
-  const { session } = useRouteContext({ from: "__root__" })
-
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell>
       <NotFoundContent {...props} />
     </AppShell>
   )

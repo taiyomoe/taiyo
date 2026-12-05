@@ -1,7 +1,7 @@
 import type * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { focus } from "../../styles/recipes"
+import { field } from "../../styles/recipes"
 import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Input, type InputProps } from "./input"
@@ -11,10 +11,6 @@ export type InputGroupAddonAlign = "block-end" | "block-start" | "inline-end" | 
 
 const styles = stylex.create({
   group: {
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -48,6 +44,7 @@ const styles = stylex.create({
     },
   },
   addon: {
+    "--taiyo-icon-size": "1.125rem",
     gap: "0.5rem",
     alignItems: "center",
     color: colors.mutedForeground,
@@ -101,7 +98,7 @@ export function InputGroup({
   sx,
   ...props
 }: React.ComponentProps<"div"> & { sx?: Sx }): React.ReactElement {
-  const styleProps = stylex.props(focus.field, styles.group, sx)
+  const styleProps = stylex.props(field.focus, styles.group, sx)
 
   return (
     <div

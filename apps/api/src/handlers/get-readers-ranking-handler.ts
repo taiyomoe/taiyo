@@ -1,6 +1,14 @@
-import { ALL_TIME_START, type DB, isBannedSql, type Kysely, sql } from "@taiyomoe/db"
-import { getLevelProgress } from "@taiyomoe/db/levels"
-import { RANKING_SIZE, READER_ORDER, selectReaderTotals } from "@taiyomoe/queue"
+import {
+  ALL_TIME_START,
+  type DB,
+  getLevelProgress,
+  isBannedSql,
+  type Kysely,
+  RANKING_SIZE,
+  READER_ORDER,
+  selectReaderTotals,
+  sql,
+} from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -160,7 +168,7 @@ const getStanding = async (db: Kysely<DB>, window: Window, viewerId: string) => 
     .where("me.kind", "=", window.totals.kind)
     .where("me.startsAt", "=", window.totals.startsAt)
     .where("me.userId", "=", viewerId)
-    .where(sql<boolean>`not (${isBannedSql})`)
+    .where(sql<boolean>`not (${isBannedSql("users")})`)
     .select(
       ahead()
         .select((eb) => eb.fn.countAll<string>().as("count"))
@@ -239,12 +247,11 @@ export const getReadersRankingHandler = new Hono().get(
   withAuth(),
   validateQuery(rankingQuerySchema),
   async (c) => {
-    const { db, user, cacheNamespace } = c.var
+    const { db, user, cache } = c.var
     const { period } = c.var.query
     const window = getRankingWindow(period)
-    const board = await getCachedBoard(
-      `${cacheNamespace}readers:${period}:${window.startsAt ?? "all"}`,
-      () => loadBoard(db, period, window),
+    const board = await getCachedBoard(cache, `readers:${period}:${window.startsAt ?? "all"}`, () =>
+      loadBoard(db, period, window),
     )
 
     return c.ok({

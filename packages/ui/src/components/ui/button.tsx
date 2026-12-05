@@ -31,6 +31,7 @@ export type ButtonSize =
 
 const styles = stylex.create({
   base: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: radius.full,
     borderStyle: "solid",
     borderWidth: 1,
@@ -220,6 +221,7 @@ const sizeStyles = stylex.create({
     },
   },
   iconXl: {
+    "--taiyo-icon-size": { default: "1.25rem", [breakpoints.sm]: "1.125rem" },
     height: {
       default: "2.75rem",
       [breakpoints.sm]: "2.5rem",
@@ -230,6 +232,7 @@ const sizeStyles = stylex.create({
     },
   },
   iconXs: {
+    "--taiyo-icon-size": { default: "1rem", [breakpoints.sm]: "0.875rem" },
     height: {
       default: "1.75rem",
       [breakpoints.sm]: "1.5rem",
@@ -255,6 +258,7 @@ const sizeStyles = stylex.create({
     },
   },
   xl: {
+    "--taiyo-icon-size": { default: "1.25rem", [breakpoints.sm]: "1.125rem" },
     paddingInline: "calc(1.25rem - 1px)",
     fontSize: {
       default: "1.125rem",
@@ -266,6 +270,7 @@ const sizeStyles = stylex.create({
     },
   },
   xs: {
+    "--taiyo-icon-size": { default: "1rem", [breakpoints.sm]: "0.875rem" },
     gap: "0.25rem",
     paddingInline: "calc(0.625rem - 1px)",
     fontSize: {

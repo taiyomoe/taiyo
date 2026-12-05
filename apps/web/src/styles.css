@@ -11,7 +11,7 @@ html {
 /* Safari on iOS 26 tints its status bar and toolbar with the body's background, and
    these pages paint the night scene whatever the theme. */
 html:has([data-landing], [data-auth-screen], [data-legal-page]) body {
-  background-color: var(--scene-night);
+  background-color: var(--taiyo-scene-night);
 }
 
 html:has([data-app-shell]),
@@ -34,7 +34,7 @@ html:has([data-app-shell]) body {
 }
 
 [data-auth-fields] [data-slot="input-group-addon"] svg {
-  color: color-mix(in srgb, var(--muted-foreground) 72%, transparent);
+  color: color-mix(in srgb, var(--taiyo-muted-foreground) 72%, transparent);
   height: 1.25rem !important;
   width: 1.25rem !important;
 }

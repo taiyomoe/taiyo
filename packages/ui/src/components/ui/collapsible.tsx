@@ -7,6 +7,9 @@ import { motion } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
+  trigger: {
+    "--taiyo-icon-size": "1.125rem",
+  },
   panel: {
     overflow: "hidden",
     transitionDuration: {
@@ -49,7 +52,7 @@ export function CollapsibleTrigger({
 }: CollapsiblePrimitive.Trigger.Props & {
   sx?: Sx
 }): React.ReactElement {
-  const styleProps = stylex.props(collapsibleTriggerMarker, sx)
+  const styleProps = stylex.props(styles.trigger, collapsibleTriggerMarker, sx)
 
   return (
     <CollapsiblePrimitive.Trigger

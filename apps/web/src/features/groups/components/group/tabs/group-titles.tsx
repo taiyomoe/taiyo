@@ -25,7 +25,7 @@ const SORT_LABELS: Record<GroupMediaSort, () => string> = {
   chapters: m.group_titles_sort_chapters,
   title: m.group_titles_sort_title,
 }
-const routeApi = getRouteApi("/groups/$groupId")
+const routeApi = getRouteApi("/_authed/groups/$groupId")
 const styles = stylex.create({
   grid: {
     margin: 0,
@@ -158,7 +158,7 @@ export function GroupTitles({ groupId }: { groupId: string }) {
 
 function useGroupMedias(groupId: string) {
   const { sort = "recent", page = 1 } = routeApi.useSearch()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
 
   return useSuspenseQuery(
     groupMediasQueryOptions(groupId, contentRatings, {
