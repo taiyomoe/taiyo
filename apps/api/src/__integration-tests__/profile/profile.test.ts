@@ -190,8 +190,11 @@ describe("PUT /users/me/avatar", () => {
 
     await api(app, "/users/me/avatar", { method: "PUT", headers, form: cropForm(await tinyPng()) })
 
-    const listing = await services.s3.send(
-      new ListObjectsV2Command({ Bucket: services.s3Bucket, Prefix: `users/${userId}/avatars/` }),
+    const listing = await services.storage.client.send(
+      new ListObjectsV2Command({
+        Bucket: services.storage.bucket,
+        Prefix: `users/${userId}/avatars/`,
+      }),
     )
     const user = await services.db
       .selectFrom("users")

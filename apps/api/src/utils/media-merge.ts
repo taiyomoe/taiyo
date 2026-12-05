@@ -7,12 +7,7 @@ import {
   type UserHistory,
   type UserLibraryEntry,
 } from "@taiyomoe/db"
-import {
-  CopyObjectCommand,
-  DeleteObjectsCommand,
-  getChapterPageKey,
-  type S3Client,
-} from "@taiyomoe/s3"
+import { getChapterPageKey, type Storage } from "@taiyomoe/s3"
 import { mergeRatings } from "./ratings"
 import { mergeReviews } from "./reviews"
 
@@ -139,7 +134,7 @@ const COPY_CONCURRENCY = 32
  * already missing has nothing to copy.
  */
 export const copyChapterPages = async (
-  { s3, s3Bucket }: { s3: S3Client; s3Bucket: string },
+  storage: Storage,
   {
     mediaId,
     chapters,
@@ -157,13 +152,7 @@ export const copyChapterPages = async (
   const work = async () => {
     for (let copy = pending.shift(); copy !== undefined; copy = pending.shift()) {
       try {
-        await s3.send(
-          new CopyObjectCommand({
-            Bucket: s3Bucket,
-            CopySource: `${s3Bucket}/${copy.from}`,
-            Key: copy.into,
-          }),
-        )
+        await storage.copy(copy.from, copy.into)
         copies.push(copy)
       } catch (error) {
         if (!(error instanceof Error && error.name === "NoSuchKey")) {
@@ -174,20 +163,6 @@ export const copyChapterPages = async (
   }
 
   await Promise.all(Array.from({ length: COPY_CONCURRENCY }, work))
-}
-
-export const deleteKeys = async (
-  { s3, s3Bucket }: { s3: S3Client; s3Bucket: string },
-  keys: readonly string[],
-) => {
-  for (let start = 0; start < keys.length; start += 1000) {
-    await s3.send(
-      new DeleteObjectsCommand({
-        Bucket: s3Bucket,
-        Delete: { Objects: keys.slice(start, start + 1000).map((Key) => ({ Key })) },
-      }),
-    )
-  }
 }
 
 /**

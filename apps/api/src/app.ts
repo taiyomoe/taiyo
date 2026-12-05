@@ -174,8 +174,7 @@ export const createApp = (services: Services) => {
             : crypto.randomUUID()
 
         c.set("db", services.db)
-        c.set("s3", services.s3)
-        c.set("s3Bucket", services.s3Bucket)
+        c.set("storage", services.storage)
         c.set("meili", services.meili)
         c.set("mediasIndex", services.mediasIndex)
         c.set("auth", services.auth)

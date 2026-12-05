@@ -1,10 +1,13 @@
 import { config } from "@taiyomoe/config"
 import {
-  DeleteObjectsCommand,
+  getAvatarKey,
   getBannerKey,
   getCoverKey,
-  PutObjectCommand,
-  type S3Client,
+  getGroupBannerKey,
+  getGroupLogoKey,
+  getProfileBannerKey,
+  getStaffImageKey,
+  type Storage,
 } from "@taiyomoe/s3"
 import sharp, { type Sharp } from "sharp"
 import type { ImageCrop } from "./utils/image-crop"
@@ -29,19 +32,40 @@ export class ImageTooComplexError extends Error {
 const decodeLimits = { limitInputPixels: config.images.maxDecodedPixels } as const
 
 export type ImageStoreDeps = {
-  s3: S3Client
-  s3Bucket: string
+  storage: Storage
   afterCommit: (cb: () => Promise<void>) => void
   onRollback: (cb: () => Promise<void>) => void
 }
 
-const deleteKeys = async ({ s3, s3Bucket }: ImageStoreDeps, keys: string[]) => {
-  await s3.send(
-    new DeleteObjectsCommand({
-      Bucket: s3Bucket,
-      Delete: { Objects: keys.map((Key) => ({ Key })) },
-    }),
-  )
+const getImageKey = (target: ImageTarget, extension: ImageExtension) => {
+  if (target.kind === "cover") {
+    return getCoverKey(target.mediaId, target.id, extension)
+  }
+
+  if (target.kind === "banner") {
+    return getBannerKey(target.mediaId, target.id, extension)
+  }
+
+  // The other images are replaced in place, so each one gets a fresh id.
+  const imageId = crypto.randomUUID()
+
+  if (target.kind === "staff") {
+    return getStaffImageKey(target.staffId, imageId, extension)
+  }
+
+  if (target.kind === "avatar") {
+    return getAvatarKey(target.userId, imageId, extension)
+  }
+
+  if (target.kind === "profileBanner") {
+    return getProfileBannerKey(target.userId, imageId, extension)
+  }
+
+  if (target.kind === "groupLogo") {
+    return getGroupLogoKey(target.groupId, imageId, extension)
+  }
+
+  return getGroupBannerKey(target.groupId, imageId, extension)
 }
 
 type CropRequest = { area: ImageCrop; width: number; height: number }
@@ -155,32 +179,18 @@ export const putImage = async (
           contentType: "image/jpeg",
           extension: "jpg" as const,
         }
-  let key: string
+  const key = getImageKey(target, extension)
 
-  if (target.kind === "staff") {
-    key = `staffs/${target.staffId}/${crypto.randomUUID()}.${extension}`
-  } else if (target.kind === "avatar") {
-    key = `users/${target.userId}/avatars/${crypto.randomUUID()}.${extension}`
-  } else if (target.kind === "profileBanner") {
-    key = `users/${target.userId}/banners/${crypto.randomUUID()}.${extension}`
-  } else if (target.kind === "groupLogo") {
-    key = `groups/${target.groupId}/logos/${crypto.randomUUID()}.${extension}`
-  } else if (target.kind === "groupBanner") {
-    key = `groups/${target.groupId}/banners/${crypto.randomUUID()}.${extension}`
-  } else if (target.kind === "cover") {
-    key = getCoverKey(target.mediaId, `${target.id}.${extension}`)
-  } else {
-    key = getBannerKey(target.mediaId, `${target.id}.${extension}`)
-  }
+  await deps.storage.put(key, body, { contentType })
 
-  await deps.s3.send(
-    new PutObjectCommand({ Bucket: deps.s3Bucket, Key: key, Body: body, ContentType: contentType }),
-  )
-
-  deps.onRollback(() => deleteKeys(deps, [key]))
+  deps.onRollback(async () => {
+    await deps.storage.deleteKeys([key])
+  })
 
   if (replaces !== undefined && replaces !== null && replaces !== key) {
-    deps.afterCommit(() => deleteKeys(deps, [replaces]))
+    deps.afterCommit(async () => {
+      await deps.storage.deleteKeys([replaces])
+    })
   }
 
   return { key, extension }
@@ -188,5 +198,7 @@ export const putImage = async (
 
 /** Deletes a stored image once the surrounding transaction commits. */
 export const removeImage = (deps: ImageStoreDeps, key: string) => {
-  deps.afterCommit(() => deleteKeys(deps, [key]))
+  deps.afterCommit(async () => {
+    await deps.storage.deleteKeys([key])
+  })
 }

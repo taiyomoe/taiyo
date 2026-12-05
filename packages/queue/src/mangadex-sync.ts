@@ -19,14 +19,7 @@ import {
   toSupportedLanguage,
   toVolume,
 } from "@taiyomoe/mangadex"
-import {
-  DeleteObjectsCommand,
-  getChapterPageKey,
-  getCoverKey,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  type S3Client,
-} from "@taiyomoe/s3"
+import { getChapterPageKey, getChapterPagesPrefix, getCoverKey, type Storage } from "@taiyomoe/s3"
 import { Queue } from "bullmq"
 import { type Kysely, sql, type Transaction } from "kysely"
 import sharp from "sharp"
@@ -69,8 +62,7 @@ export const getMangaDexSyncProducer = () =>
 
 export type MangaDexSyncDeps = {
   db: Kysely<DB>
-  s3: S3Client
-  s3Bucket: string
+  storage: Storage
   mangaDex: MangaDexClient
 }
 
@@ -86,16 +78,6 @@ type ItemOutcome = { status: "DONE"; entityId: string } | { status: "SKIPPED"; e
 
 class SkipItem extends Error {}
 
-const deleteKeys = async ({ s3, s3Bucket }: MangaDexSyncDeps, keys: string[]) => {
-  for (let start = 0; start < keys.length; start += 1000) {
-    await s3.send(
-      new DeleteObjectsCommand({
-        Bucket: s3Bucket,
-        Delete: { Objects: keys.slice(start, start + 1000).map((Key) => ({ Key })) },
-      }),
-    )
-  }
-}
 const resolveGroupId = async (trx: Transaction<DB>, group: MangaDexGroup, creatorId: string) => {
   const values = toGroupValues(group)
 
@@ -150,23 +132,6 @@ const reserveEntityId = async (db: Kysely<DB>, item: SyncItem, id: string) => {
     .where("status", "=", "PENDING")
     .execute()
 }
-const listKeys = async ({ s3, s3Bucket }: MangaDexSyncDeps, prefix: string) => {
-  const keys: string[] = []
-  let token: string | undefined
-
-  do {
-    const page = await s3.send(
-      new ListObjectsV2Command({ Bucket: s3Bucket, Prefix: prefix, ContinuationToken: token }),
-    )
-
-    keys.push(
-      ...(page.Contents ?? []).flatMap((object) => (object.Key === undefined ? [] : [object.Key])),
-    )
-    token = page.IsTruncated === true ? page.NextContinuationToken : undefined
-  } while (token !== undefined && token !== "")
-
-  return keys
-}
 const discardReservedEntity = async (
   deps: MangaDexSyncDeps,
   mediaId: string,
@@ -184,11 +149,10 @@ const discardReservedEntity = async (
     .executeTakeFirst()
 
   if (written === undefined) {
-    await deleteKeys(
-      deps,
+    await deps.storage.deleteKeys(
       item.kind === "COVER"
-        ? [getCoverKey(mediaId, `${item.entityId}.jpg`)]
-        : await listKeys(deps, `medias/${mediaId}/chapters/${item.entityId}/`),
+        ? [getCoverKey(mediaId, item.entityId, "jpg")]
+        : await deps.storage.listPrefix(getChapterPagesPrefix(mediaId, item.entityId)),
     )
   }
 
@@ -215,11 +179,9 @@ const importCover = async (ctx: SyncContext, cover: MangaDexCover, item: SyncIte
     .rotate()
     .jpeg({ quality: config.images.quality })
     .toBuffer()
-  const key = getCoverKey(ctx.mediaId, `${id}.jpg`)
+  const key = getCoverKey(ctx.mediaId, id, "jpg")
 
-  await ctx.s3.send(
-    new PutObjectCommand({ Bucket: ctx.s3Bucket, Key: key, Body: body, ContentType: "image/jpeg" }),
-  )
+  await ctx.storage.put(key, body, { contentType: "image/jpeg" })
 
   try {
     await ctx.db.transaction().execute(async (trx) => {
@@ -247,7 +209,7 @@ const importCover = async (ctx: SyncContext, cover: MangaDexCover, item: SyncIte
       await finishItem(trx, item, { status: "DONE", entityId: id })
     })
   } catch (error) {
-    await deleteKeys(ctx, [key]).catch(() => {})
+    await ctx.storage.deleteKeys([key])
 
     throw error
   }
@@ -329,14 +291,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
 
         const key = getChapterPageKey(ctx.mediaId, id, pageId)
 
-        await ctx.s3.send(
-          new PutObjectCommand({
-            Bucket: ctx.s3Bucket,
-            Key: key,
-            Body: body,
-            ContentType: "image/jpeg",
-          }),
-        )
+        await ctx.storage.put(key, body, { contentType: "image/jpeg" })
         pageIds.push(pageId)
         keys.push(key)
       }
@@ -389,7 +344,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
       await finishItem(trx, item, { status: "DONE", entityId: id })
     })
   } catch (error) {
-    await deleteKeys(ctx, keys).catch(() => {})
+    await ctx.storage.deleteKeys(keys)
 
     throw error
   }

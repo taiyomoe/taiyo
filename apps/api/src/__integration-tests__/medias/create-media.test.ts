@@ -71,9 +71,9 @@ describe("POST /medias", () => {
 
     expect(covers).toHaveLength(1)
 
-    const s3Listing = await services.s3.send(
+    const s3Listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `medias/${mediaId}/covers/`,
       }),
     )
@@ -229,9 +229,9 @@ describe("POST /medias", () => {
     }
 
     const mediaId = res.body.data.id
-    const s3Listing = await services.s3.send(
+    const s3Listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `medias/${mediaId}/covers/`,
       }),
     )
@@ -241,8 +241,8 @@ describe("POST /medias", () => {
       throw new Error("Expected one cover object in S3")
     }
 
-    const object = await services.s3.send(
-      new GetObjectCommand({ Bucket: services.s3Bucket, Key: key }),
+    const object = await services.storage.client.send(
+      new GetObjectCommand({ Bucket: services.storage.bucket, Key: key }),
     )
     const bytes = Buffer.from(await defined(object.Body).transformToByteArray())
     const metadata = await sharp(bytes).metadata()
@@ -273,8 +273,8 @@ describe("POST /medias", () => {
 
     expect(countAfter).toHaveLength(countBefore.length)
 
-    const s3Listing = await services.s3.send(
-      new ListObjectsV2Command({ Bucket: services.s3Bucket, Prefix: "medias/" }),
+    const s3Listing = await services.storage.client.send(
+      new ListObjectsV2Command({ Bucket: services.storage.bucket, Prefix: "medias/" }),
     )
 
     expect(s3Listing.Contents ?? []).toHaveLength(0)

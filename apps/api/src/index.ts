@@ -9,7 +9,7 @@ import {
   getMangaDexSyncProducer,
   getVapidPublicKey,
 } from "@taiyomoe/queue"
-import { getS3Bucket, getS3Client } from "@taiyomoe/s3"
+import { createStorage } from "@taiyomoe/s3"
 import { getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
 import { initLogger } from "evlog"
 import { type AppType, createApp } from "./app"
@@ -28,8 +28,7 @@ if ((process.env.TEST ?? "") === "") {
   const db = getDb()
   const app = createApp({
     db,
-    s3: getS3Client(),
-    s3Bucket: getS3Bucket(),
+    storage: createStorage(),
     meili: getMeiliClient(),
     mediasIndex: SEARCH_INDEXES.MEDIAS,
     auth: createAuth({ db, trustedOrigins: corsAllowedOrigins, sendEmail: sendAuthEmail }),

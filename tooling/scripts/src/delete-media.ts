@@ -56,47 +56,17 @@ export default defineCommand({
 
     // These packages validate their env vars on import, so they load after the env file.
     const { getDb } = await import("@taiyomoe/db")
-    const { DeleteObjectsCommand, getS3Bucket, getS3Client, ListObjectsV2Command } =
-      await import("@taiyomoe/s3")
+    const { createStorage, getMediaPrefix } = await import("@taiyomoe/s3")
     const { getMeiliClient, SEARCH_INDEXES } = await import("@taiyomoe/search")
     const { createAuditLogDrain, mediaAudit, systemActor } = await import("@taiyomoe/audit")
     const { audit } = await import("evlog")
     const db = getDb()
-    const s3Client = getS3Client()
+    const storage = createStorage()
     const meiliClient = getMeiliClient()
-    const prefix = `medias/${mediaId}/`
+    const prefix = getMediaPrefix(mediaId)
     const exit = async (code: number): Promise<never> => {
       await db.destroy()
       process.exit(code)
-    }
-    const sweepStorage = async (remove: boolean) => {
-      let continuationToken: string | undefined
-      let count = 0
-
-      do {
-        const list = await s3Client.send(
-          new ListObjectsV2Command({
-            Bucket: getS3Bucket(),
-            Prefix: prefix,
-            ContinuationToken: continuationToken,
-          }),
-        )
-        const objects = list.Contents ?? []
-
-        if (remove && objects.length > 0) {
-          await s3Client.send(
-            new DeleteObjectsCommand({
-              Bucket: getS3Bucket(),
-              Delete: { Objects: objects.map((o) => ({ Key: o.Key })) },
-            }),
-          )
-        }
-
-        count += objects.length
-        continuationToken = list.IsTruncated === true ? list.NextContinuationToken : undefined
-      } while (continuationToken !== undefined && continuationToken !== "")
-
-      return count
     }
 
     if (!storageOnly) {
@@ -192,7 +162,9 @@ export default defineCommand({
 
     if (dryRun) {
       console.log(`Listing S3 objects under ${prefix}...`)
-      console.log(`Dry run: ${await sweepStorage(false)} S3 object(s) would be deleted.`)
+      console.log(
+        `Dry run: ${(await storage.listPrefix(prefix)).length} S3 object(s) would be deleted.`,
+      )
       await exit(0)
     }
 
@@ -213,7 +185,17 @@ export default defineCommand({
 
     console.log(`Deleting S3 objects under ${prefix}...`)
 
-    const deletedObjects = await sweepStorage(true)
+    const keys = await storage.listPrefix(prefix)
+    const failed = await storage.deleteKeys(keys)
+
+    if (failed.length > 0) {
+      console.error(
+        `${failed.length} S3 object(s) could not be deleted: rerun with --storage-only.`,
+      )
+      await exit(1)
+    }
+
+    const deletedObjects = keys.length
 
     console.log(`Deleted ${deletedObjects} S3 object(s).`)
 

@@ -65,9 +65,9 @@ describe("POST /staffs", () => {
 
     expect(row?.image).toMatch(new RegExp(`^staffs/${staffId}/[0-9a-f-]{36}\\.jpg$`))
 
-    const s3Listing = await services.s3.send(
+    const s3Listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `staffs/${staffId}/`,
       }),
     )

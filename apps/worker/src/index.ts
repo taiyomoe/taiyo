@@ -29,7 +29,7 @@ import {
   runMangaDexSync,
   sendPendingPushes,
 } from "@taiyomoe/queue"
-import { getS3Bucket, getS3Client, PutBucketLifecycleConfigurationCommand } from "@taiyomoe/s3"
+import { createStorage, expireStagedUploads } from "@taiyomoe/s3"
 import { drainSearchOutbox, getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
 import { Queue, Worker } from "bullmq"
 import { audit, auditRedactPreset, type DrainContext, initLogger, log } from "evlog"
@@ -68,7 +68,7 @@ const logConnectionErrors = (
     log.error("bullmq", `${name}: ${err.message}`)
   })
 }
-const deps = { db: getDb(), s3: getS3Client(), s3Bucket: getS3Bucket() }
+const deps = { db: getDb(), storage: createStorage() }
 const mangaDexDeps = { ...deps, mangaDex: createMangaDexClient() }
 const mangaDexSyncQueue = new Queue(MANGADEX_SYNC_QUEUE, { connection: createBullConnection() })
 const notificationEvents = createNotificationEvents()
@@ -94,26 +94,10 @@ initLogger({
   redact: { ...auditRedactPreset, builtins: false },
 })
 
-await deps.s3
-  .send(
-    new PutBucketLifecycleConfigurationCommand({
-      Bucket: deps.s3Bucket,
-      LifecycleConfiguration: {
-        Rules: [
-          {
-            ID: "expire-staging",
-            Status: "Enabled",
-            Filter: { Prefix: "staging/" },
-            Expiration: { Days: config.images.stagingExpiryDays },
-          },
-        ],
-      },
-    }),
-  )
-  .catch((err: unknown) => {
-    // oxlint-disable-next-line no-console
-    console.warn("staging lifecycle rule not applied (store may not support it):", err)
-  })
+await expireStagedUploads(deps.storage, config.images.stagingExpiryDays).catch((err: unknown) => {
+  // oxlint-disable-next-line no-console
+  console.warn("staging lifecycle rule not applied (store may not support it):", err)
+})
 
 const chapterWorker = new Worker<ChapterUploadJobData>(
   CHAPTER_UPLOAD_QUEUE,

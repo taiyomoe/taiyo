@@ -65,9 +65,9 @@ describe("DELETE /users/:id/banner", () => {
       .select("banner")
       .where("userId", "=", target.userId)
       .executeTakeFirstOrThrow()
-    const listing = await services.s3.send(
+    const listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `users/${target.userId}/banners/`,
       }),
     )

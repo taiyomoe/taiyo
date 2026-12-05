@@ -46,9 +46,9 @@ describe("POST /medias/:id/banners", () => {
 
     expect(bannersAfter).toHaveLength(bannersBefore.length + 1)
 
-    const s3Listing = await services.s3.send(
+    const s3Listing = await services.storage.client.send(
       new ListObjectsV2Command({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Prefix: `medias/${SEEDED_MEDIA_ID}/banners/${bannerId}`,
       }),
     )

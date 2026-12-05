@@ -1,12 +1,12 @@
 import type { DB } from "@taiyomoe/db"
+import type { Storage } from "@taiyomoe/s3"
 import { config } from "@taiyomoe/config"
-import { DeleteObjectsCommand, type S3Client } from "@taiyomoe/s3"
 import { sql, type Kysely } from "kysely"
 
-export type CommentImageReaperDeps = { db: Kysely<DB>; s3: S3Client; s3Bucket: string }
+export type CommentImageReaperDeps = { db: Kysely<DB>; storage: Storage }
 
 export const reapOrphanCommentImages = async (
-  { db, s3, s3Bucket }: CommentImageReaperDeps,
+  { db, storage }: CommentImageReaperDeps,
   now = new Date(),
 ) => {
   const cutoff = new Date(now.getTime() - config.comments.orphanImageHours * 60 * 60 * 1000)
@@ -41,20 +41,10 @@ export const reapOrphanCommentImages = async (
     )
     .returning(["ci.id", "ci.key", "ci.uploaderId", "ci.removedAt"])
     .execute()
-  const keys = orphans
-    .filter((image) => image.removedAt === null)
-    .map((image) => ({ Key: image.key }))
 
-  for (let i = 0; i < keys.length; i += 1000) {
-    await s3
-      .send(
-        new DeleteObjectsCommand({
-          Bucket: s3Bucket,
-          Delete: { Objects: keys.slice(i, i + 1000) },
-        }),
-      )
-      .catch(() => {})
-  }
+  await storage.deleteKeys(
+    orphans.filter((image) => image.removedAt === null).map((image) => image.key),
+  )
 
   return orphans.map(({ id, uploaderId }) => ({ id, uploaderId }))
 }

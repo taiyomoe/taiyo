@@ -9,7 +9,7 @@ import {
 import { createAuth } from "@taiyomoe/auth/server"
 import { getDb } from "@taiyomoe/db"
 import { env as dbEnv } from "@taiyomoe/db/env"
-import { getS3Client } from "@taiyomoe/s3"
+import { createStorage } from "@taiyomoe/s3"
 import { getMeiliClient, initMediasIndex } from "@taiyomoe/search"
 import { setTimeout as sleep } from "node:timers/promises"
 import pg from "pg"
@@ -32,7 +32,7 @@ const getDbUrl = (name: string) => {
 }
 const sanitize = (raw: string) => raw.replace(/[^a-z0-9]/gi, "_").toLowerCase()
 const adminPool = new pg.Pool({ connectionString: getDbUrl("postgres"), max: 8 })
-const sharedS3 = getS3Client()
+const sharedS3 = createStorage().client
 const sharedMeili = getMeiliClient()
 const fileDatabases: string[] = []
 // pg-pool resolves `end()` once its clients leave the pool, before their sockets close: a
@@ -63,11 +63,11 @@ afterAll(async () => {
 })
 
 // Most tests never reach S3: the bucket is created right before the first command that needs it.
-const getTestS3 = (bucket: string) => {
-  const s3 = getS3Client()
+const getTestStorage = (bucket: string) => {
+  const storage = createStorage(undefined, bucket)
   let created: Promise<unknown> | undefined
 
-  s3.middlewareStack.add(
+  storage.client.middlewareStack.add(
     (next) => async (args) => {
       created ??= sharedS3.send(new CreateBucketCommand({ Bucket: bucket }))
       await created
@@ -77,7 +77,7 @@ const getTestS3 = (bucket: string) => {
     { step: "initialize" },
   )
 
-  return { s3, getCreated: () => created }
+  return { storage, getCreated: () => created }
 }
 const emptyBucket = async (bucket: string) => {
   const listed = await sharedS3.send(new ListObjectsV2Command({ Bucket: bucket }))
@@ -118,7 +118,7 @@ export const test = baseTest.extend<Fixtures>({
     fileDatabases.push(dbName)
 
     const db = getDb(getDbUrl(dbName))
-    const { s3, getCreated } = getTestS3(bucketName)
+    const { storage, getCreated } = getTestStorage(bucketName)
 
     if (search) {
       await initMediasIndex({ db, meili: sharedMeili, mediasIndex })
@@ -128,8 +128,7 @@ export const test = baseTest.extend<Fixtures>({
     const mangaDex = createFakeMangaDex()
     const services: Services = {
       db,
-      s3,
-      s3Bucket: bucketName,
+      storage,
       meili: sharedMeili,
       mediasIndex,
       auth: createAuth({
@@ -159,7 +158,7 @@ export const test = baseTest.extend<Fixtures>({
     await use(services)
 
     await db.destroy()
-    s3.destroy()
+    storage.client.destroy()
 
     if (getCreated() !== undefined) {
       await getCreated()

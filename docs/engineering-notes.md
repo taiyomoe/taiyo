@@ -92,11 +92,21 @@ re-deriving either value, so a row's key and extension cannot drift apart.
 uploads fail with `IMAGE_TOO_LARGE` / `INVALID_IMAGE` before the handler runs.
 Transcoding happens inside the request's transaction.
 
+Object keys are built only by `@taiyomoe/s3` (`packages/s3/src/keys.ts`):
+code that sweeps a prefix (the worker's `staging/` expiry rule, deleting a
+media, discarding a half-imported MangaDex chapter) depends on that layout.
 Covers and banners live at `medias/{mediaId}/{covers|banners}/{id}.{ext}` and
 persist `extension` (check-constrained to `{'jpg', 'gif'}`) so `getCoverUrl` /
 `getBannerUrl` can rebuild the URL. Staff images get a fresh key per upload,
 `staffs/{staffId}/{uuid}.{ext}`, stored whole in `staffs.image`. Responses
-expose URLs (`url`, `imageUrl`), never keys.
+expose URLs (`url`, `imageUrl`), never keys. Avatars are the exception:
+`users.image` holds a full URL, since Discord and Google sign-ins store theirs
+there; `getOwnedAvatarKey` recognizes the ones uploaded to the bucket.
+
+Code reaches the bucket through the `storage` dependency (`createStorage`).
+`storage.deleteKeys` never throws: it batches by 1000, logs what it could not
+delete and returns those keys, because every caller deletes objects whose rows
+are already gone or rolled back.
 
 `putImage` must run inside `withTransaction`; its deps require the
 `afterCommit` / `onRollback` hooks the middleware provides:

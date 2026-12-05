@@ -8,6 +8,7 @@
     "cli": "tsx --env-file-if-exists=../../apps/api/.env src/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1169.0",
     "@faker-js/faker": "^10.6.0",
     "@taiyomoe/audit": "workspace:^",
     "@taiyomoe/db": "workspace:^",

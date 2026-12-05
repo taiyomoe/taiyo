@@ -262,9 +262,9 @@ describe("rejecting", () => {
     const { reviewer, submitter, mediaId, pageIds, pending } = await setup(services)
 
     for (const pageId of pageIds) {
-      await services.s3.send(
+      await services.storage.client.send(
         new PutObjectCommand({
-          Bucket: services.s3Bucket,
+          Bucket: services.storage.bucket,
           Key: getChapterPageKey(mediaId, pending, pageId),
           Body: "page",
         }),
@@ -284,9 +284,9 @@ describe("rejecting", () => {
     const exists = await Promise.all(
       pageIds.map(async (pageId) => {
         try {
-          await services.s3.send(
+          await services.storage.client.send(
             new HeadObjectCommand({
-              Bucket: services.s3Bucket,
+              Bucket: services.storage.bucket,
               Key: getChapterPageKey(mediaId, pending, pageId),
             }),
           )

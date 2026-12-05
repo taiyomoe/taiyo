@@ -1,7 +1,6 @@
 import { chapterUploadAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { IMAGE_MIME_TYPES } from "@taiyomoe/db"
-import { getPresignedUploadUrl } from "@taiyomoe/s3"
+import { getPresignedUploadUrl, getStagingPageKey } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -12,17 +11,16 @@ import { rateLimit } from "../middlewares/rate-limit-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
-import { isImageMimeType } from "../utils/is-image-mime-type"
+import { IMAGE_MIME_TYPE_LIST } from "../utils/is-image-mime-type"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
-const imageMimeKeys = Object.keys(IMAGE_MIME_TYPES).filter(isImageMimeType)
 const createChapterUploadSessionSchema = z.object({
   pages: z
     .array(
       z.object({
         contentType: z
-          .enum(imageMimeKeys)
+          .enum(IMAGE_MIME_TYPE_LIST)
           .meta({ description: "The MIME type of the page image.", example: "image/jpeg" }),
         size: z
           .int()
@@ -97,7 +95,7 @@ export const createChapterUploadSessionHandler = new Hono().post(
   authorizeChapter("update"),
   withTransaction,
   async (c) => {
-    const { db, s3, s3Bucket, chapter } = c.var
+    const { db, storage, chapter } = c.var
     const body = c.var.json
 
     if (chapter.isExternal) {
@@ -115,10 +113,9 @@ export const createChapterUploadSessionHandler = new Hono().post(
 
     for (const [i, page] of body.pages.entries()) {
       const pageId = crypto.randomUUID()
-      const stagingKey = `staging/chapters/${chapter.id}/${uploadId}/${i}`
+      const stagingKey = getStagingPageKey(chapter.id, uploadId, i)
       const uploadUrl = await getPresignedUploadUrl(
-        s3,
-        s3Bucket,
+        storage,
         stagingKey,
         page.contentType,
         page.size,
