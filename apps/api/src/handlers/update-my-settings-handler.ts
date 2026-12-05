@@ -7,9 +7,10 @@ import z from "zod"
 import { audited } from "../middlewares/audited-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
+import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { updateUser } from "../user-account"
 import { auditChanges } from "../utils/audit"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
 type WithoutDefaults<Shape> = {
@@ -51,21 +52,18 @@ export const updateMySettingsHandler = new Hono().patch(
   audited(userAudit.SETTINGS_UPDATE, (c) => ({ id: c.var.user?.id })),
   withAuth(),
   validateJson(bodySchema),
+  withTransaction,
   async (c) => {
-    const { auth, db, user } = c.var
+    const { user } = c.var
 
     c.var.audit.set({ changes: auditChanges(user.settings, c.var.json) })
 
-    const { settings } = await db
-      .updateTable("users")
+    const { settings } = await updateUser(c.var, user.id)
       .set({
         settings: sql`${sql.ref("settings")} || ${JSON.stringify(c.var.json)}::jsonb`,
       })
-      .where("id", "=", user.id)
       .returning("settings")
       .executeTakeFirstOrThrow()
-
-    await refreshUserSessions(auth, user.id)
 
     return c.ok(settings)
   },
