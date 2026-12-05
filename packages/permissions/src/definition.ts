@@ -116,6 +116,7 @@ export type PermissionsDefinition = ValidateDefinition<{
   user: [
     "list",
     "grant",
+    "setRoles",
     { name: "ban"; type: UserTarget; required: true },
     { name: "moderateProfile"; type: UserTarget; required: true },
     { name: "setRole"; type: { id: string }; required: true },

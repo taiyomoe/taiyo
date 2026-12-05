@@ -86,6 +86,7 @@ const STATIC_MATRIX: Record<StaticPermissionPath, readonly Role[]> = {
   "list.moderate": ["MODERATOR", "ADMIN"],
   "user.list": ["MODERATOR", "ADMIN"],
   "user.grant": ["ADMIN"],
+  "user.setRoles": ["ADMIN"],
   "auditLog.read": ["ADMIN"],
 }
 const leaves = (node: object, prefix = ""): Array<[string, unknown]> =>
