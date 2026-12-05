@@ -1,6 +1,6 @@
 import z from "zod"
 
-const fraction = z.number().min(0).max(1)
+const fraction = z.coerce.number().min(0).max(1)
 
 export const imageCropSchema = z
   .object({
@@ -20,16 +20,16 @@ export const imageCropSchema = z
       description: "The height of the crop, as a fraction of the transformed image's height.",
       example: 0.8,
     }),
-    rotation: z.number().min(-180).max(180).default(0).meta({
+    rotation: z.coerce.number().min(-180).max(180).default(0).meta({
       description:
         "The clockwise rotation in degrees, applied after flipping. The crop is measured on the bounding box of the rotated image. GIFs only accept 0.",
     }),
     flipX: z
-      .boolean()
+      .stringbool()
       .default(false)
       .meta({ description: "Whether to mirror the image horizontally before rotating it." }),
     flipY: z
-      .boolean()
+      .stringbool()
       .default(false)
       .meta({ description: "Whether to mirror the image vertically before rotating it." }),
   })
