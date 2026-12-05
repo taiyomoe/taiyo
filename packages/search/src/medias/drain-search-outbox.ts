@@ -31,7 +31,8 @@ export const drainSearchOutbox = async (
   {
     limit = INDEXES_BATCH_SIZE,
     taskTimeoutMs = 30_000,
-  }: { limit?: number; taskTimeoutMs?: number } = {},
+    mediaIds: onlyMediaIds,
+  }: { limit?: number; taskTimeoutMs?: number; mediaIds?: string[] } = {},
 ): Promise<DrainResult> => {
   const result = { synced: 0, removed: 0 }
   let remaining = limit
@@ -42,6 +43,7 @@ export const drainSearchOutbox = async (
       const claimed = await trx
         .selectFrom("searchOutbox")
         .select(["id", "mediaId"])
+        .$if(onlyMediaIds !== undefined, (qb) => qb.where("mediaId", "in", onlyMediaIds ?? []))
         .orderBy("id")
         .limit(size)
         .forUpdate()
