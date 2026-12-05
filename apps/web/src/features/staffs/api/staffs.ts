@@ -30,6 +30,19 @@ export const managedStaffsQueryOptions = (filter: StaffsFilter) =>
     placeholderData: keepPreviousData,
   })
 
+export const staffSearchQueryOptions = ({ search, perPage }: { search: string; perPage: number }) =>
+  queryOptions({
+    queryKey: ["staffs", "search", { search, perPage }],
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.staffs.$get(
+          { query: { search, page: "1", perPage: String(perPage) } },
+          { init: { signal } },
+        ),
+      ),
+    staleTime: 5 * 60_000,
+  })
+
 export const useDeleteStaffs = () => {
   const queryClient = useQueryClient()
 
