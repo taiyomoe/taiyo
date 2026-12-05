@@ -5,13 +5,13 @@ import {
   COSMETIC_RARITIES,
   type CosmeticDefinition,
   type CosmeticKind,
+  getAchievementProgress,
   isCosmeticUnlocked,
   NAME_EFFECT_KEYS,
   NAME_EFFECTS,
   USER_TITLE_KEYS,
   USER_TITLES,
 } from "@taiyomoe/db"
-import { getAchievementProgress } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

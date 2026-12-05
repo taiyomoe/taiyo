@@ -1,103 +1,188 @@
-const CHAPTER_MAINTENANCE_QUEUE = "chapter-maintenance"
-const REAP_JOB = "reap-stale-uploads"
-const PUBLISH_JOB = "publish-scheduled-chapters"
-const FAIL_STALE_SYNCS_JOB = "fail-stale-mangadex-syncs"
-const SEARCH_MAINTENANCE_QUEUE = "search-maintenance"
-const DRAIN_JOB = "drain-search-outbox"
-const COMMENT_MAINTENANCE_QUEUE = "comment-maintenance"
-const REAP_COMMENT_IMAGES_JOB = "reap-orphan-comment-images"
-const NOTIFICATION_MAINTENANCE_QUEUE = "notification-maintenance"
-const DRAIN_NOTIFICATIONS_JOB = "drain-notification-outbox"
-const PURGE_NOTIFICATIONS_JOB = "purge-notifications"
-const SEND_PUSHES_JOB = "send-pushes"
-const RANKING_MAINTENANCE_QUEUE = "ranking-maintenance"
-const CLOSE_RANKING_PERIODS_JOB = "close-ranking-periods"
+import type { createRuntime } from "@taiyomoe/runtime"
+import {
+  chapterAudit,
+  chapterUploadAudit,
+  commentImageAudit,
+  mangaDexSyncAudit,
+  rankingAudit,
+  systemActor,
+} from "@taiyomoe/audit"
+import {
+  chapterUploadJob,
+  closeRankingPeriods,
+  defineJob,
+  defineQueue,
+  drainNotificationOutbox,
+  failStaleMangaDexSyncs,
+  mangaDexSyncJob,
+  publishScheduledChapters,
+  purgeNotifications,
+  reapOrphanCommentImages,
+  reapStaleChapterUploads,
+  sendPendingPushes,
+} from "@taiyomoe/queue"
+import { drainSearchOutbox } from "@taiyomoe/search"
+import { audit } from "evlog"
 
-export {
-  CHAPTER_MAINTENANCE_QUEUE,
-  REAP_JOB,
-  PUBLISH_JOB,
-  FAIL_STALE_SYNCS_JOB,
-  SEARCH_MAINTENANCE_QUEUE,
-  DRAIN_JOB,
-  COMMENT_MAINTENANCE_QUEUE,
-  REAP_COMMENT_IMAGES_JOB,
-  NOTIFICATION_MAINTENANCE_QUEUE,
-  DRAIN_NOTIFICATIONS_JOB,
-  PURGE_NOTIFICATIONS_JOB,
-  SEND_PUSHES_JOB,
-  RANKING_MAINTENANCE_QUEUE,
-  CLOSE_RANKING_PERIODS_JOB,
-}
+type WorkerDeps = ReturnType<typeof createRuntime>
 
-/** @internal Exported for its tests. */
-export const MAINTENANCE_JOBS = {
-  [CHAPTER_MAINTENANCE_QUEUE]: [REAP_JOB, PUBLISH_JOB, FAIL_STALE_SYNCS_JOB],
-  [SEARCH_MAINTENANCE_QUEUE]: [DRAIN_JOB],
-  [COMMENT_MAINTENANCE_QUEUE]: [REAP_COMMENT_IMAGES_JOB],
-  [NOTIFICATION_MAINTENANCE_QUEUE]: [
-    DRAIN_NOTIFICATIONS_JOB,
-    SEND_PUSHES_JOB,
-    PURGE_NOTIFICATIONS_JOB,
-  ],
-  [RANKING_MAINTENANCE_QUEUE]: [CLOSE_RANKING_PERIODS_JOB],
-} as const
+const maintenanceActor = systemActor("chapter-maintenance-worker")
+const commentMaintenanceActor = systemActor("comment-maintenance-worker")
+const mangaDexSyncActor = systemActor("mangadex-sync-worker")
+const rankingActor = systemActor("ranking-worker")
+const chapterMaintenance = defineQueue("chapter-maintenance")
+const searchMaintenance = defineQueue("search-maintenance")
+const commentMaintenance = defineQueue("comment-maintenance")
+const notificationMaintenance = defineQueue("notification-maintenance")
+const rankingMaintenance = defineQueue("ranking-maintenance")
 
-export type MaintenanceQueue = keyof typeof MAINTENANCE_JOBS
+/** Every job the worker runs. */
+export const JOBS = [
+  chapterUploadJob,
+  mangaDexSyncJob,
+  defineJob({
+    queue: chapterMaintenance,
+    name: "reap-stale-uploads",
+    schedule: { pattern: "0 * * * *" },
+    run: async (deps: WorkerDeps) => {
+      const { abandonedChapters, tasks } = await reapStaleChapterUploads(deps)
 
-export type JobName<Q extends MaintenanceQueue> = (typeof MAINTENANCE_JOBS)[Q][number]
+      for (const { id, mediaId } of abandonedChapters) {
+        audit(
+          chapterUploadAudit.ABANDON({
+            actor: maintenanceActor,
+            target: { id, mediaId },
+            outcome: "success",
+            reason: "PAGES_MISSING",
+          }),
+        )
+      }
 
-type Schedule = {
-  queue: MaintenanceQueue
-  job: JobName<MaintenanceQueue>
-  repeat: { pattern: string } | { every: number }
-}
+      for (const { id, ...task } of tasks) {
+        audit(
+          chapterUploadAudit.REAP({
+            actor: maintenanceActor,
+            target: { id, ...task },
+            outcome: "success",
+          }),
+        )
+      }
+    },
+  }),
+  defineJob({
+    queue: chapterMaintenance,
+    name: "publish-scheduled-chapters",
+    schedule: { every: 60_000 },
+    run: async (deps: WorkerDeps) => {
+      const { chapters, awardedUserIds } = await publishScheduledChapters(deps)
 
-export const SCHEDULES: readonly Schedule[] = [
-  { queue: CHAPTER_MAINTENANCE_QUEUE, job: REAP_JOB, repeat: { pattern: "0 * * * *" } },
-  { queue: CHAPTER_MAINTENANCE_QUEUE, job: PUBLISH_JOB, repeat: { every: 60_000 } },
-  { queue: CHAPTER_MAINTENANCE_QUEUE, job: FAIL_STALE_SYNCS_JOB, repeat: { every: 15 * 60_000 } },
-  { queue: SEARCH_MAINTENANCE_QUEUE, job: DRAIN_JOB, repeat: { every: 60_000 } },
-  {
-    queue: COMMENT_MAINTENANCE_QUEUE,
-    job: REAP_COMMENT_IMAGES_JOB,
-    repeat: { pattern: "30 * * * *" },
-  },
-  {
-    queue: NOTIFICATION_MAINTENANCE_QUEUE,
-    job: DRAIN_NOTIFICATIONS_JOB,
-    repeat: { every: 10_000 },
-  },
-  { queue: NOTIFICATION_MAINTENANCE_QUEUE, job: SEND_PUSHES_JOB, repeat: { every: 5000 } },
-  {
-    queue: NOTIFICATION_MAINTENANCE_QUEUE,
-    job: PURGE_NOTIFICATIONS_JOB,
-    repeat: { pattern: "15 4 * * *" },
-  },
-  // Periods end at UTC midnight: a short repeat closes them soon after, and catches up after downtime.
-  {
-    queue: RANKING_MAINTENANCE_QUEUE,
-    job: CLOSE_RANKING_PERIODS_JOB,
-    repeat: { every: 10 * 60_000 },
-  },
+      await deps.notificationEvents.publish(awardedUserIds)
+
+      for (const { id, mediaId } of chapters) {
+        audit(
+          chapterAudit.PUBLISH({
+            actor: maintenanceActor,
+            target: { id, mediaId },
+            outcome: "success",
+          }),
+        )
+      }
+    },
+  }),
+  defineJob({
+    queue: chapterMaintenance,
+    name: "fail-stale-mangadex-syncs",
+    schedule: { every: 15 * 60_000 },
+    run: async (deps: WorkerDeps) => {
+      const failed = await failStaleMangaDexSyncs({
+        ...deps,
+        getJobState: (syncId) => mangaDexSyncJob.queue.get().getJobState(syncId),
+      })
+
+      for (const { id, mediaId, jobState } of failed) {
+        audit(
+          mangaDexSyncAudit.PROCESS({
+            actor: mangaDexSyncActor,
+            target: { id, mediaId },
+            outcome: "failure",
+            reason: `STALLED (job ${jobState})`,
+          }),
+        )
+      }
+    },
+  }),
+  defineJob({
+    queue: searchMaintenance,
+    name: "drain-search-outbox",
+    schedule: { every: 60_000 },
+    run: async (deps: WorkerDeps) => {
+      await drainSearchOutbox(deps, { limit: Number.POSITIVE_INFINITY })
+    },
+  }),
+  defineJob({
+    queue: commentMaintenance,
+    name: "reap-orphan-comment-images",
+    schedule: { pattern: "30 * * * *" },
+    run: async (deps: WorkerDeps) => {
+      const reaped = await reapOrphanCommentImages(deps)
+
+      for (const { id, uploaderId } of reaped) {
+        audit(
+          commentImageAudit.REAP({
+            actor: commentMaintenanceActor,
+            target: { id, uploaderId },
+            outcome: "success",
+          }),
+        )
+      }
+    },
+  }),
+  defineJob({
+    queue: notificationMaintenance,
+    name: "drain-notification-outbox",
+    schedule: { every: 10_000 },
+    run: async (deps: WorkerDeps) => {
+      const { userIds } = await drainNotificationOutbox(deps)
+
+      await deps.notificationEvents.publish(userIds)
+      await sendPendingPushes({ db: deps.db, send: deps.pushSender })
+    },
+  }),
+  defineJob({
+    queue: notificationMaintenance,
+    name: "send-pushes",
+    schedule: { every: 5000 },
+    run: async (deps: WorkerDeps) => {
+      await sendPendingPushes({ db: deps.db, send: deps.pushSender })
+    },
+  }),
+  defineJob({
+    queue: notificationMaintenance,
+    name: "purge-notifications",
+    schedule: { pattern: "15 4 * * *" },
+    run: async (deps: WorkerDeps) => {
+      await purgeNotifications(deps)
+    },
+  }),
+  defineJob({
+    queue: rankingMaintenance,
+    name: "close-ranking-periods",
+    // Periods end at UTC midnight: a short repeat closes them soon after, and catches up after downtime.
+    schedule: { every: 10 * 60_000 },
+    run: async (deps: WorkerDeps) => {
+      const closed = await closeRankingPeriods(deps)
+
+      for (const { id, kind, startsAt, endsAt, results, points, achievements } of closed) {
+        audit(
+          rankingAudit.PERIOD_CLOSE({
+            actor: rankingActor,
+            target: { id, kind, startsAt, endsAt, results, points, achievements },
+            outcome: "success",
+          }),
+        )
+      }
+
+      await deps.notificationEvents.publish([...new Set(closed.flatMap(({ userIds }) => userIds))])
+    },
+  }),
 ]
-
-/** @internal Exported for its tests. */
-export class UnknownJobError extends Error {}
-
-export const routeJobs = <Q extends MaintenanceQueue>(
-  queue: Q,
-  handlers: Record<JobName<Q>, () => Promise<void>>,
-) => {
-  const byName = new Map<string, () => Promise<void>>(Object.entries(handlers))
-
-  return async (job: { name: string }) => {
-    const handler = byName.get(job.name)
-
-    if (handler === undefined) {
-      throw new UnknownJobError(`${queue} has no handler for job "${job.name}"`)
-    }
-
-    await handler()
-  }
-}

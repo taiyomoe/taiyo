@@ -4,9 +4,11 @@ import {
   getLevelProgress,
   isBannedSql,
   type Kysely,
+  RANKING_SIZE,
+  READER_ORDER,
+  selectReaderTotals,
   sql,
 } from "@taiyomoe/db"
-import { RANKING_SIZE, READER_ORDER, selectReaderTotals } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

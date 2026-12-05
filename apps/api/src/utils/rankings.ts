@@ -1,6 +1,10 @@
 import type { Cache } from "@taiyomoe/cache"
-import { ALL_TIME_START, getRankingPeriodEnd, getRankingPeriodStart } from "@taiyomoe/db"
-import { RANKING_SIZE } from "@taiyomoe/queue"
+import {
+  ALL_TIME_START,
+  getRankingPeriodEnd,
+  getRankingPeriodStart,
+  RANKING_SIZE,
+} from "@taiyomoe/db"
 import z from "zod"
 import { userSummarySchema } from "./schemas"
 

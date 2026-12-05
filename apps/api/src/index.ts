@@ -1,11 +1,7 @@
 import { serve } from "@hono/node-server"
 import { createAuth } from "@taiyomoe/auth/server"
 import { createCache } from "@taiyomoe/cache"
-import {
-  getChapterUploadProducer,
-  getMangaDexSyncProducer,
-  getVapidPublicKey,
-} from "@taiyomoe/queue"
+import { chapterUploadJob, getVapidPublicKey, mangaDexSyncJob } from "@taiyomoe/queue"
 import { createRuntime, initRuntimeLogger } from "@taiyomoe/runtime"
 import { createApp } from "./app"
 import { sendAuthEmail } from "./emails/send-auth-email"
@@ -28,8 +24,8 @@ if ((process.env.TEST ?? "") === "") {
         sendEmail: sendAuthEmail,
       }),
       cache,
-      chapterUploadQueue: getChapterUploadProducer(),
-      mangaDexSyncQueue: getMangaDexSyncProducer(),
+      chapterUploadQueue: chapterUploadJob,
+      mangaDexSyncQueue: mangaDexSyncJob,
       mailer: { sendGroupInvitation: sendGroupInvitationEmail },
       vapidPublicKey: getVapidPublicKey(),
     },

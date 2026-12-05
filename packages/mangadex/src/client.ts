@@ -402,7 +402,7 @@ export const createMangaDexClient = ({
     ) => {
       let failure = "no response"
 
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      for (let attempt = 1; attempt <= mangaDexConfig.maxDownloadAttempts; attempt++) {
         const startedAt = Date.now()
         let bytes: Buffer | null = null
         let cached = false

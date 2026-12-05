@@ -4,9 +4,9 @@ import {
   type Kysely,
   MEDIA_STATUSES,
   MEDIA_TYPES,
+  RANKING_SIZE,
   sql,
 } from "@taiyomoe/db"
-import { RANKING_SIZE } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

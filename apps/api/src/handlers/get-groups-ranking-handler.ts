@@ -1,5 +1,4 @@
-import { type DB, type Kysely, type QueryCreator, sql } from "@taiyomoe/db"
-import { RANKING_SIZE } from "@taiyomoe/queue"
+import { type DB, type Kysely, type QueryCreator, RANKING_SIZE, sql } from "@taiyomoe/db"
 import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"

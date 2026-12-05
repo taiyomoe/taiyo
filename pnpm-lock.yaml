@@ -479,9 +479,6 @@ importers:
 
   apps/worker:
     dependencies:
-      '@t3-oss/env-core':
-        specifier: ^0.13.11
-        version: 0.13.11(typescript@7.0.2)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
       '@taiyomoe/audit':
         specifier: workspace:^
         version: link:../../packages/audit
@@ -500,18 +497,12 @@ importers:
       '@taiyomoe/search':
         specifier: workspace:^
         version: link:../../packages/search
-      bullmq:
-        specifier: ^6.7.6
-        version: 6.7.6(ioredis@6.0.0)(pg@8.23.1)
       evlog:
         specifier: ^2.35.1
         version: 2.35.1(@tanstack/start-client-core@1.170.39)(ai@7.0.142(zod@4.6.7))(hono@4.13.18)(next@16.4.3(@babel/core@8.0.1)(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ofetch@1.5.1)(react@19.3.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
@@ -673,6 +664,9 @@ importers:
       '@t3-oss/env-core':
         specifier: ^0.13.11
         version: 0.13.11(typescript@7.0.2)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      '@taiyomoe/audit':
+        specifier: workspace:^
+        version: link:../audit
       '@taiyomoe/config':
         specifier: workspace:^
         version: link:../config
@@ -694,15 +688,15 @@ importers:
       bullmq:
         specifier: ^6.7.6
         version: 6.7.6(ioredis@6.0.0)(pg@8.23.1)
+      evlog:
+        specifier: ^2.35.1
+        version: 2.35.1(@tanstack/start-client-core@1.170.39)(ai@7.0.142(zod@4.6.7))(hono@4.13.18)(next@16.4.3(@babel/core@8.0.1)(@playwright/test@1.65.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ofetch@1.5.1)(react@19.3.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       kysely:
         specifier: ^0.29.5
         version: 0.29.8
       magic-bytes.js:
         specifier: ^1.13.1
         version: 1.13.1
-      remeda:
-        specifier: ^2.61.0
-        version: 2.61.0
       sharp:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@26.6.6)

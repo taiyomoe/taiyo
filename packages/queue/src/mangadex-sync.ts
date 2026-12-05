@@ -1,12 +1,15 @@
-import type {
-  DB,
-  MangaDexSyncItem,
-  MediaLanguage,
-  Selectable,
-  SupportedLanguage,
-} from "@taiyomoe/db"
+import type { Queue } from "bullmq"
+import { mangaDexSyncAudit, systemActor } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { isBannedSql } from "@taiyomoe/db"
+import {
+  awardMetricAchievements,
+  type DB,
+  isBannedSql,
+  type MangaDexSyncItem,
+  type MediaLanguage,
+  type Selectable,
+  type SupportedLanguage,
+} from "@taiyomoe/db"
 import {
   type MangaDexChapter,
   type MangaDexClient,
@@ -28,45 +31,14 @@ import {
   PutObjectCommand,
   type S3Client,
 } from "@taiyomoe/s3"
-import { Queue } from "bullmq"
 import { type Kysely, sql, type Transaction } from "kysely"
 import sharp from "sharp"
-import { awardMetricAchievements } from "./achievements"
-import { createBullConnection } from "./connection"
+import { defineJob, defineQueue, type JobContext, type Producer } from "./job"
 import { transcodeChapterPage } from "./processor"
-
-export const MANGADEX_SYNC_QUEUE = "mangadex-sync"
 
 export type MangaDexSyncJobData = { syncId: string }
 
-export type MangaDexSyncProducer = {
-  enqueue: (data: MangaDexSyncJobData) => Promise<void>
-}
-
-let queue: Queue<MangaDexSyncJobData> | undefined
-
-export const getMangaDexSyncProducer = () =>
-  ({
-    enqueue: async (data) => {
-      if (queue === undefined) {
-        queue = new Queue<MangaDexSyncJobData>(MANGADEX_SYNC_QUEUE, {
-          connection: createBullConnection(),
-          defaultJobOptions: {
-            attempts: 3,
-            backoff: { type: "exponential", delay: 30_000 },
-            removeOnComplete: { age: 3_600, count: 1_000 },
-            removeOnFail: { age: 24 * 3_600 },
-          },
-        })
-        queue.on("error", (err) => {
-          // oxlint-disable-next-line no-console
-          console.error(`${MANGADEX_SYNC_QUEUE} queue error:`, err.message)
-        })
-      }
-
-      await queue.add("sync", data, { jobId: data.syncId })
-    },
-  }) satisfies MangaDexSyncProducer
+export type MangaDexSyncProducer = Producer<MangaDexSyncJobData>
 
 export type MangaDexSyncDeps = {
   db: Kysely<DB>
@@ -404,7 +376,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
 export const runMangaDexSync = async (
   deps: MangaDexSyncDeps,
   { syncId }: MangaDexSyncJobData,
-  { isFinalAttempt = true }: { isFinalAttempt?: boolean } = {},
+  { isFinalAttempt }: JobContext,
 ) => {
   const { db } = deps
   const sync = await db
@@ -630,3 +602,20 @@ export const failStaleMangaDexSyncs = async (
 
   return failed
 }
+
+export const mangaDexSyncJob = defineJob({
+  queue: defineQueue("mangadex-sync", {
+    // One sync at a time keeps the worker within MangaDex's rate limits.
+    concurrency: 1,
+    options: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 30_000 },
+      removeOnComplete: { age: 3_600, count: 1_000 },
+      removeOnFail: { age: 24 * 3_600 },
+    },
+  }),
+  name: "sync",
+  id: ({ syncId }: MangaDexSyncJobData) => syncId,
+  run: runMangaDexSync,
+  audit: { actor: systemActor("mangadex-sync-worker"), action: mangaDexSyncAudit.PROCESS },
+})

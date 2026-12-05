@@ -350,6 +350,20 @@ so "popular" orderings rank across all ratings even when results are filtered.
 Decide whether to compute them per audience — a globally ranked NSFW title
 surfacing on a filtered browse page is the failure mode.
 
+## Background jobs are declared once
+
+Each job the worker runs is one `defineJob` declaration (`@taiyomoe/queue`): its queue, BullMQ
+job name, optional schedule, and run. The chapter upload and MangaDex sync jobs, which the API
+enqueues, live in `packages/queue` with their run and their producer options; the maintenance
+jobs live in `apps/worker/src/jobs.ts`, whose `JOBS` list is everything the worker starts and
+schedules. Queue and job names are what deployed producers and workers match on: renaming one
+strands the jobs already queued under it.
+
+A run receives `ctx.isFinalAttempt`, computed from the attempts its queue adds jobs with, so it
+only records a failure (a task or sync marked FAILED) once BullMQ will not retry. A job with an
+`audit` is audited once per run, as a success or a failure, by `startJobs`; a maintenance job
+audits what it changed itself.
+
 ## Notifications
 
 Every notification the API writes goes through `notify` in

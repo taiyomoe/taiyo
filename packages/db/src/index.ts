@@ -12,6 +12,8 @@ export const getDb = (connectionString = env.DATABASE_URL) =>
 
 export * from "kysely"
 
+export * from "./achievement-metrics"
+
 export * from "./achievements"
 
 export * from "./constants"
