@@ -7,7 +7,7 @@ import {
   toSearchBody,
 } from "@/features/advanced-search/lib/advanced-search"
 import { searchMediasQueryOptions } from "@/features/media/api/medias"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed/media/")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authed/media/")({
     const prefetch = context.queryClient
       .query(
         searchMediasQueryOptions(
-          toSearchBody(parseAdvancedSearch(deps), getContentRatings(context.session)),
+          toSearchBody(parseAdvancedSearch(deps), getSettings(context.session).contentRating),
         ),
       )
       .catch(noop)

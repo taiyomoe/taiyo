@@ -30,7 +30,7 @@ const styles = stylex.create({
 })
 
 export function UploadsTab({ profile, page }: { profile: UserProfile; page: number }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(
     latestMediaUpdatesQueryOptions(contentRatings, page, PROFILE_UPLOADS_PER_PAGE, profile.id),
   )

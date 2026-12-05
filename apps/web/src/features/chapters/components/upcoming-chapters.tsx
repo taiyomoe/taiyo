@@ -76,7 +76,7 @@ const styles = stylex.create({
 })
 
 export function UpcomingChapters({ mediaId }: { mediaId: string }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data = [] } = useQuery(upcomingChaptersQueryOptions({ contentRatings, mediaId }))
   const can = usePermissions(useSession().user)
   const [expanded, setExpanded] = useState(false)

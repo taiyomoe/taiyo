@@ -1,3 +1,4 @@
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -10,11 +11,7 @@ import { apiSuccessEnvelope } from "../utils/schemas"
 const chapterGroupItemSchema = z.object({
   groupId: z.uuid().meta({ description: "The ID of the group." }),
   name: z.string().meta({ description: "The name of the group.", example: "Sunray Scans" }),
-  logo: z.string().nullable().meta({
-    description: "The image key of the group's logo, if any.",
-    example:
-      "groups/8d2f5a61-0c3b-4e7a-9f14-2b6c7d8e9f01/logos/3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f.jpg",
-  }),
+  logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
 })
 
 export const listChapterGroupsHandler = new Hono().get(
@@ -53,6 +50,11 @@ export const listChapterGroupsHandler = new Hono().get(
       .orderBy("groups.name", "asc")
       .execute()
 
-    return c.ok(rows)
+    return c.ok(
+      rows.map(({ logo, ...row }) => ({
+        ...row,
+        logoUrl: logo === null ? null : getPublicImageUrl(logo),
+      })),
+    )
   },
 )

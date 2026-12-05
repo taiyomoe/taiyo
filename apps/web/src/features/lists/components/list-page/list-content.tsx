@@ -9,7 +9,7 @@ import { useSettings } from "@/lib/settings"
 
 export function ListContent({ listId }: { listId: string }) {
   const { user } = useSession()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: list } = useSuspenseQuery(listQueryOptions(listId, contentRatings))
   const canEdit = getPermissions(user)("list.update", {
     userId: list.owner.id,

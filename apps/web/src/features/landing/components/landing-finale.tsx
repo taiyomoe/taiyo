@@ -1,6 +1,5 @@
-import { Sun03Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { Sun } from "@taiyomoe/ui/components/icons"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { colors, font, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
@@ -94,7 +93,7 @@ export const LandingFinale = () => (
         <p sx={styles.body}>{m.landing_cta_body()}</p>
         <div sx={styles.actions}>
           <SunLink to="/auth/sign-up">
-            <HugeiconsIcon icon={Sun03Icon} size={20} {...stylex.props(sunStyles.icon)} />
+            <Sun size={20} sx={sunStyles.icon} />
             {m.landing_cta_primary()}
           </SunLink>
           <Link to="/auth/sign-in" {...stylex.props(styles.signIn)}>

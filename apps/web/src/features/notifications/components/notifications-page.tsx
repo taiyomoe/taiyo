@@ -51,10 +51,7 @@ import {
   NotificationRow,
   NotificationRowSkeleton,
 } from "@/features/notifications/components/notification-row"
-import {
-  NOTIFY_SETTINGS,
-  useBooleanSettings,
-} from "@/features/notifications/lib/notification-settings"
+import { NOTIFY_SETTINGS } from "@/features/notifications/lib/notification-settings"
 import {
   NOTIFICATIONS_PER_PAGE,
   type NotificationsSearch,
@@ -63,6 +60,7 @@ import { FollowListDialog } from "@/features/users/components/profile/dialogs/fo
 import { useClientValue } from "@/hooks/use-client-value"
 import { getErrorMessage } from "@/lib/errors"
 import { useSession } from "@/lib/session"
+import { useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -499,7 +497,8 @@ function CategoryNav({
 }
 
 function Preferences() {
-  const settings = useBooleanSettings()
+  const settings = useSettings()
+  const updateSettings = useUpdateSettings()
 
   return (
     <section aria-labelledby="notify-me-about" sx={[styles.card, styles.preferences]}>
@@ -513,9 +512,9 @@ function Preferences() {
             <Icon size={17} sx={styles.preferenceIcon} />
             <span sx={styles.preferenceLabel}>{label()}</span>
             <Switch
-              checked={settings.get(key)}
+              checked={settings[key]}
               onCheckedChange={(checked) => {
-                settings.set(key, checked)
+                updateSettings.mutate({ [key]: checked })
               }}
             />
           </label>

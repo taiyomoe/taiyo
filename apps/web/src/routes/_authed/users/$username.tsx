@@ -16,7 +16,7 @@ import {
 import { ProfileNotFoundPage } from "@/features/users/components/profile/profile-not-found-page"
 import { ProfilePage } from "@/features/users/components/profile/profile-page"
 import { PROFILE_TABS, PROFILE_UPLOADS_PER_PAGE } from "@/features/users/lib/profile-page"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const searchSchema = z.object({
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authed/users/$username")({
   loaderDeps: ({ search }) => ({ tab: search.tab ?? "profile", page: search.page ?? 1 }),
   loader: async ({ context, params: { username }, deps }) => {
     const { queryClient } = context
-    const contentRatings = getContentRatings(context.session)
+    const contentRatings = getSettings(context.session).contentRating
     const profile = queryClient.query(userProfileQueryOptions(username))
     // Only the open tab's data is fetched; the others load when opened.
     const tabData = profile

@@ -93,7 +93,6 @@ export function GroupTabs({ group, overview }: { group: Group; overview: ReactNo
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection
-          getPermalink={(id) => `/groups/${group.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "GROUP", id: group.id }}
         />

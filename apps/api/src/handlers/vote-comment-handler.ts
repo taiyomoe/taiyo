@@ -8,7 +8,7 @@ import { checkComment } from "../middlewares/check-comment-middleware"
 import { rateLimit } from "../middlewares/rate-limit-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
-import { recordActivity } from "../utils/notifications/activity"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
@@ -46,7 +46,7 @@ export const voteCommentHandler = new Hono()
     withTransaction,
     checkComment({ live: true }),
     async (c) => {
-      const { db, user, comment, afterCommit, notificationEvents } = c.var
+      const { db, user, comment } = c.var
       const { authorId } = comment
 
       if (authorId === user.id) {
@@ -66,17 +66,8 @@ export const voteCommentHandler = new Hono()
         .returning("upvoteCount")
         .executeTakeFirstOrThrow()
 
-      if (
-        inserted !== undefined &&
-        authorId !== null &&
-        (await recordActivity(db, {
-          type: "COMMENT_LIKE",
-          recipientId: authorId,
-          actorId: user.id,
-          commentId: comment.id,
-        }))
-      ) {
-        afterCommit(() => notificationEvents.publish([authorId]))
+      if (inserted !== undefined && authorId !== null) {
+        await notify(c.var, [{ type: "COMMENT_LIKE", userId: authorId, commentId: comment.id }])
       }
 
       return c.ok({ upvoteCount, viewerVoted: true })

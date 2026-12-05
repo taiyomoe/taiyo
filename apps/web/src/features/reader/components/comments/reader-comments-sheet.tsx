@@ -52,7 +52,6 @@ export function ReaderCommentsSheet({
         <SheetPanel sx={styles.panel}>
           {open ? (
             <CommentSection
-              getPermalink={(id) => `/chapters/${chapterId}?comment=${id}`}
               linkedCommentId={linkedCommentId}
               target={{ type: "CHAPTER", id: chapterId }}
               title={m.reader_comments_heading()}

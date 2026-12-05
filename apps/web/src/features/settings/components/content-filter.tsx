@@ -1,5 +1,6 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
+import { CONTENT_RATINGS } from "@taiyomoe/db/constants"
 import { Eye } from "@taiyomoe/ui/components/icons"
 import { BlindsIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
@@ -15,10 +16,9 @@ import { Menu, MenuCheckboxItem, MenuPopup, MenuTrigger } from "@taiyomoe/ui/com
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { CONTENT_RATING_LABELS } from "@/features/media/lib/media-labels"
 import { ContentRatingLabel } from "@/features/settings/components/content-rating-label"
-import { type ContentRating, useSettings, useUpdateSettings } from "@/lib/settings"
+import { toggleContentRating, useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const CONTENT_RATINGS = ["NORMAL", "SUGGESTIVE", "NSFW", "NSFL"] as const satisfies ContentRating[]
 const styles = stylex.create({
   popup: {
     minWidth: "12.5rem",
@@ -58,7 +58,7 @@ const itemStyles = stylex.create({
 })
 
 export function ContentFilterItems() {
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const updateSettings = useUpdateSettings()
 
   return CONTENT_RATINGS.map((rating) => {
@@ -74,9 +74,7 @@ export function ContentFilterItems() {
         sx={rating === "NORMAL" ? undefined : itemStyles[rating]}
         onCheckedChange={(next) => {
           updateSettings.mutate({
-            contentRating: CONTENT_RATINGS.filter((candidate) =>
-              candidate === rating ? next : contentRatings.includes(candidate),
-            ),
+            contentRating: toggleContentRating(contentRatings, rating, next),
           })
         }}
         title={last ? m.content_filter_last() : undefined}

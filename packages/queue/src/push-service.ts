@@ -1,4 +1,11 @@
-import { config } from "@taiyomoe/config"
+const PUSH_SERVICE_HOSTS = [
+  "fcm.googleapis.com",
+  "android.googleapis.com",
+  "updates.push.services.mozilla.com",
+  "web.push.apple.com",
+]
+// Edge's WNS uses numbered subdomains.
+const PUSH_SERVICE_DOMAINS = [".notify.windows.com", ".push.apple.com"]
 
 export const isPushServiceEndpoint = (endpoint: string) => {
   if (!URL.canParse(endpoint)) {
@@ -10,7 +17,7 @@ export const isPushServiceEndpoint = (endpoint: string) => {
 
   return (
     protocol === "https:" &&
-    (config.notifications.pushServiceHosts.some((allowed) => host === allowed) ||
-      config.notifications.pushServiceDomains.some((domain) => host.endsWith(domain)))
+    (PUSH_SERVICE_HOSTS.includes(host) ||
+      PUSH_SERVICE_DOMAINS.some((domain) => host.endsWith(domain)))
   )
 }

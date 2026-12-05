@@ -1,7 +1,7 @@
 import type { ImageSource } from "@takumi-rs/core"
 import type { InferResponseType } from "hono/client"
 import type { ReactNode } from "react"
-import { config } from "@taiyomoe/config"
+import { DEFAULT_USER_SETTINGS } from "@taiyomoe/db/user-settings"
 import * as countryFlags from "country-flag-icons/react/3x2"
 import type { Group } from "@/features/groups/api/groups"
 import type { ListDetail } from "@/features/lists/api/lists"
@@ -39,7 +39,7 @@ export type OgCard = { element: ReactNode; images: ImageSource[] }
 
 type Chapter = InferResponseType<(typeof api.chapters)[":id"]["$get"], 200>["data"]
 
-const SAFE_RATINGS: readonly string[] = config.settings.contentRating
+const SAFE_RATINGS: readonly string[] = DEFAULT_USER_SETTINGS.contentRating
 const fetchImages = async (...sources: Array<string | null | undefined>) => {
   const images = await Promise.all(sources.map(fetchOgImage))
 
@@ -237,10 +237,7 @@ export const userOgCard = async (user: UserProfile, host: string) => {
 }
 
 export const groupOgCard = async (group: Group, host: string) => {
-  // An empty logo key still comes back as the bucket's root URL.
-  const { images, src } = await fetchImages(
-    group.logo === null || group.logo === "" ? null : group.logoUrl,
-  )
+  const { images, src } = await fetchImages(group.logoUrl)
 
   return {
     images,

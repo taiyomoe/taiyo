@@ -76,7 +76,7 @@ const styles = stylex.create({
 export function GroupChapters({ groupId }: { groupId: string }) {
   const { q, media, order = "latest" } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const titles = useQuery(
     groupMediasQueryOptions(groupId, contentRatings, {
       page: 1,
@@ -170,7 +170,7 @@ function GroupChapterList({ groupId }: { groupId: string }) {
   const search = routeApi.useSearch()
   const { q, media: mediaId, order = "latest", page = 1 } = search
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(
     groupMediaUpdatesQueryOptions(groupId, contentRatings, {
       page,

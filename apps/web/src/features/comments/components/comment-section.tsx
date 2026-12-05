@@ -8,6 +8,7 @@ import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 import { uniqueBy } from "remeda"
+import type { CommentLocationTarget } from "@/features/comments/lib/comment-location"
 import type { CommentTarget } from "@/features/comments/lib/comment-target"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import {
@@ -146,12 +147,10 @@ function CommentList({
 
 export function CommentSection({
   target,
-  getPermalink,
   linkedCommentId = null,
   title = m.comments_title(),
 }: {
-  target: CommentTarget
-  getPermalink: (commentId: string) => string
+  target: CommentLocationTarget
   linkedCommentId?: string | null
   title?: string
 }) {
@@ -172,7 +171,6 @@ export function CommentSection({
         viewer,
         canReview: can("comment.review"),
         canRemoveImages: can("comment.removeImage"),
-        getPermalink,
       }}
     >
       <section aria-label={title} sx={styles.root}>

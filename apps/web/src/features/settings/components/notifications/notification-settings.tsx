@@ -6,10 +6,7 @@ import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Pill } from "@/components/badges/pill"
-import {
-  NOTIFY_SETTINGS,
-  useBooleanSettings,
-} from "@/features/notifications/lib/notification-settings"
+import { NOTIFY_SETTINGS } from "@/features/notifications/lib/notification-settings"
 import {
   disablePush,
   enablePush,
@@ -20,6 +17,7 @@ import { SettingSwitch } from "@/features/reader/components/sheet/setting-contro
 import { SettingsSection } from "@/features/settings/components/settings-section"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
 import { getErrorMessage } from "@/lib/errors"
+import { useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const PUSH_STATE_KEY = ["push", "state"] as const
@@ -202,7 +200,8 @@ const PUSH_SETTINGS = [
 ] as const
 
 export function NotificationSettings() {
-  const settings = useBooleanSettings()
+  const settings = useSettings()
+  const updateSettings = useUpdateSettings()
 
   return (
     <div sx={settingsStyles.stack}>
@@ -213,12 +212,12 @@ export function NotificationSettings() {
         <div sx={settingsStyles.form}>
           {NOTIFY_SETTINGS.map(({ key, label, hint }) => (
             <SettingSwitch
-              checked={settings.get(key)}
+              checked={settings[key]}
               hint={hint()}
               key={key}
               label={label()}
               onChange={(checked) => {
-                settings.set(key, checked)
+                updateSettings.mutate({ [key]: checked })
               }}
             />
           ))}
@@ -231,17 +230,17 @@ export function NotificationSettings() {
       >
         <div sx={settingsStyles.form}>
           {PUSH_SETTINGS.map(({ key, requires, label, hint }) => {
-            const allowed = settings.get(requires)
+            const allowed = settings[requires]
 
             return (
               <SettingSwitch
-                checked={allowed && settings.get(key)}
+                checked={allowed && settings[key]}
                 disabled={!allowed}
                 hint={allowed ? hint() : m.user_settings_push_type_off()}
                 key={key}
                 label={label()}
                 onChange={(checked) => {
-                  settings.set(key, checked)
+                  updateSettings.mutate({ [key]: checked })
                 }}
               />
             )

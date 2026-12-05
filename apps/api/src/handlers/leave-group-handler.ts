@@ -15,7 +15,7 @@ export const leaveGroupHandler = new Hono().post(
   describeRoute({
     summary: "Leave a group",
     description:
-      "Leaves the group, ending your membership. The last owner cannot leave: promote another member to owner first.\n\n**Required access:** a member of the group.",
+      "Leaves the group, ending your membership. The last owner cannot leave unless they are an admin: promote another member to owner first.\n\n**Required access:** a member of the group.",
     tags: ["Group members"],
     responses: {
       201: {
@@ -47,8 +47,8 @@ export const leaveGroupHandler = new Hono().post(
   checkGroup(),
   withTransaction,
   async (c) => {
-    const { db, group, user } = c.var
-    const result = await leaveGroup(db, { groupId: group.id, userId: user.id })
+    const { actor, db, group, user } = c.var
+    const result = await leaveGroup(db, { actor, groupId: group.id })
 
     if (!result.ok) {
       return c.fail(result.error)

@@ -64,7 +64,7 @@ const styles = stylex.create({
 export function MediaTabs({ media }: { media: Media }) {
   const { tab = "chapters", lang, comment } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const facets = useQuery(
     mediaChapterFacetsQueryOptions(media.id, { contentRatings, language: lang }),
   )
@@ -142,7 +142,6 @@ export function MediaTabs({ media }: { media: Media }) {
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection
-          getPermalink={(id) => `/media/${media.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "MEDIA", id: media.id }}
         />

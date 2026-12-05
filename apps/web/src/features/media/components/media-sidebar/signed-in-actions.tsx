@@ -29,7 +29,7 @@ const styles = stylex.create({
 })
 
 export function SignedInActions({ mediaId, canEdit }: { mediaId: string; canEdit: boolean }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const progress = useQuery(readingProgressQueryOptions(mediaId, contentRatings))
   const entry = useQuery(libraryEntryQueryOptions(mediaId))
   const { data: media } = useSuspenseQuery(mediaQueryOptions(mediaId))

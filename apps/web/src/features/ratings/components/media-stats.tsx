@@ -151,7 +151,7 @@ function MediaStatsSkeleton() {
 }
 
 export function MediaStats({ mediaId }: { mediaId: string }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const stats = useQuery(mediaStatsQueryOptions(mediaId, contentRatings))
 
   if (stats.data === undefined) {

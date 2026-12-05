@@ -37,7 +37,7 @@ export function MediaPageContent({ mediaId, canEdit }: { mediaId: string; canEdi
 
   useMediaCommands(media)
 
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const backdrop =
     media.banners.find((banner) => contentRatings.includes(banner.contentRating))?.url ??
     media.covers.find((cover) => cover.isMainCover)?.url ??

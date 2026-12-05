@@ -6,7 +6,8 @@ import type {
   RankingPeriodKind,
 } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
-import { isAchievementKey } from "@taiyomoe/db"
+import { webPaths } from "@taiyomoe/config/web-paths"
+import { isAchievementKey, userSettingSql } from "@taiyomoe/db"
 import { getCoverUrl } from "@taiyomoe/s3"
 import { getCommentText } from "@taiyomoe/schemas/comment-content"
 import { sql, type Kysely } from "kysely"
@@ -129,7 +130,7 @@ type PushRow = {
   reportedName: string | null
 }
 
-const MODERATION_INBOX = "/notifications?category=moderation"
+const MODERATION_INBOX = webPaths.notifications({ category: "moderation" })
 /** The start of a comment's text, or null when it only holds images. */
 const excerptOf = (content: string | null) => {
   const text = Array.from(
@@ -146,40 +147,40 @@ const getCover = (row: PushRow) =>
     ? null
     : getCoverUrl(row.mediaId, row.coverId, row.coverExtension)
 const commentPath = (row: PushRow) => {
-  const query = `comment=${row.commentId ?? ""}`
+  const comment = row.commentId ?? ""
 
   if (row.threadMediaId !== null) {
-    return `/media/${row.threadMediaId}?tab=comments&${query}`
+    return webPaths.media(row.threadMediaId, { tab: "comments", comment })
   }
 
   if (row.threadChapterId !== null) {
-    return `/chapters/${row.threadChapterId}?${query}`
+    return webPaths.chapter(row.threadChapterId, { comment })
   }
 
   if (row.threadGroupId !== null) {
-    return `/groups/${row.threadGroupId}?tab=comments&${query}`
+    return webPaths.group(row.threadGroupId, { tab: "comments", comment })
   }
 
   if (row.profileUsername !== null) {
-    return `/users/${encodeURIComponent(row.profileUsername)}?tab=comments&${query}`
+    return webPaths.user(row.profileUsername, { tab: "comments", comment })
   }
 
-  return "/notifications"
+  return webPaths.notifications()
 }
 /** Where a moderation push leads: what it is about while it can still be opened, else the inbox. */
 const moderationPath = (row: PushRow, payload: NotificationPayload) => {
   if ("listId" in payload) {
-    return row.listDeleted === false ? `/lists/${payload.listId}` : MODERATION_INBOX
+    return row.listDeleted === false ? webPaths.list(payload.listId) : MODERATION_INBOX
   }
 
   if ("fields" in payload) {
-    return `/users/${encodeURIComponent(row.recipientUsername)}`
+    return webPaths.user(row.recipientUsername)
   }
 
   if (payload.kind === "PAGE") {
     return row.chapterId === null || row.chapterDeleted
       ? MODERATION_INBOX
-      : `/chapters/${row.chapterId}`
+      : webPaths.chapter(row.chapterId)
   }
 
   if (payload.kind === "COMMENT") {
@@ -187,12 +188,10 @@ const moderationPath = (row: PushRow, payload: NotificationPayload) => {
   }
 
   if (payload.kind === "GROUP") {
-    return row.groupDeleted === false ? `/groups/${payload.groupId}` : MODERATION_INBOX
+    return row.groupDeleted === false ? webPaths.group(payload.groupId) : MODERATION_INBOX
   }
 
-  return row.reportedUsername === null
-    ? MODERATION_INBOX
-    : `/users/${encodeURIComponent(row.reportedUsername)}`
+  return row.reportedUsername === null ? MODERATION_INBOX : webPaths.user(row.reportedUsername)
 }
 /** The moderation team stays anonymous: no name, no avatar. */
 const moderationMessage = (row: PushRow, payload: NotificationPayload) => {
@@ -260,14 +259,13 @@ const moderationMessage = (row: PushRow, payload: NotificationPayload) => {
 }
 const toMessage = (row: PushRow) => {
   const texts = PUSH_TEXTS[row.locale]
-  const open = (path: string) =>
-    `/notifications/open?id=${row.notificationId}&to=${encodeURIComponent(path)}`
+  const open = (path: string) => webPaths.openNotification(row.notificationId, path)
 
   if (row.type === "CHAPTER_PUBLISHED") {
     return {
       title: row.mediaTitle ?? texts.newChapter,
       body: texts.chapterBody(String(row.chapterNumber ?? ""), row.groups),
-      url: open(`/chapters/${row.chapterId ?? ""}`),
+      url: open(webPaths.chapter(row.chapterId ?? "")),
       icon: getCover(row),
       tag: row.notificationId,
     } satisfies PushMessage
@@ -279,7 +277,7 @@ const toMessage = (row: PushRow) => {
     return {
       title: texts.rankingTitle(kind, row.rankingRank ?? 0),
       body: texts.points(row.rankingPoints ?? 0),
-      url: open(`/rankings?period=${kind === "MONTH" ? "month" : "week"}`),
+      url: open(webPaths.rankings({ period: kind === "MONTH" ? "month" : "week" })),
       icon: null,
       tag: row.notificationId,
     } satisfies PushMessage
@@ -289,7 +287,7 @@ const toMessage = (row: PushRow) => {
     return {
       title: texts.achievementUnlocked,
       body: isAchievementKey(row.achievement) ? texts.achievements[row.achievement] : "",
-      url: open(`/users/${encodeURIComponent(row.username)}?tab=achievements`),
+      url: open(webPaths.user(row.username, { tab: "achievements" })),
       icon: null,
       tag: row.notificationId,
     } satisfies PushMessage
@@ -309,8 +307,8 @@ const toMessage = (row: PushRow) => {
       body: others === 0 ? `@${row.actorUsername ?? ""}` : texts.seeWho,
       url: open(
         others === 0
-          ? `/users/${encodeURIComponent(row.actorUsername ?? "")}`
-          : "/notifications?category=activity",
+          ? webPaths.user(row.actorUsername ?? "")
+          : webPaths.notifications({ category: "activity" }),
       ),
       icon: row.actorImage,
       tag: row.notificationId,
@@ -336,7 +334,6 @@ const toMessage = (row: PushRow) => {
   } satisfies PushMessage
 }
 const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
-  const defaults = config.settings
   const { rows } = await sql<PushRow>`
     SELECT
       "n"."id" AS "notificationId",
@@ -448,7 +445,7 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
           AND "m"."deletedAt" IS NULL
           AND (
             (
-              coalesce(("u"."settings" ->> 'pushLibraryChapters')::boolean, ${defaults.pushLibraryChapters})
+              ${userSettingSql("pushLibraryChapters", "u")}
               AND EXISTS (
                 SELECT 1 FROM "userLibraryEntries" AS "le"
                 WHERE "le"."userId" = "n"."userId"
@@ -458,7 +455,7 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
               )
             )
             OR (
-              coalesce(("u"."settings" ->> 'pushGroupChapters')::boolean, ${defaults.pushGroupChapters})
+              ${userSettingSql("pushGroupChapters", "u")}
               AND EXISTS (
                 SELECT 1 FROM "chapterGroups" AS "cg"
                 INNER JOIN "groupFollows" AS "gf" ON "gf"."groupId" = "cg"."groupId"
@@ -471,18 +468,18 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
           "n"."type" = 'COMMENT_REPLY'
           AND "c"."deletedAt" IS NULL
           AND "au"."id" IS NOT NULL
-          AND coalesce(("u"."settings" ->> 'pushReplies')::boolean, ${defaults.pushReplies})
+          AND ${userSettingSql("pushReplies", "u")}
         )
         OR (
           "n"."type" = 'COMMENT_LIKE'
           AND "c"."deletedAt" IS NULL
           AND "act"."count" > 0
-          AND coalesce(("u"."settings" ->> 'pushLikes')::boolean, ${defaults.pushLikes})
+          AND ${userSettingSql("pushLikes", "u")}
         )
         OR (
           "n"."type" = 'FOLLOW'
           AND "act"."count" > 0
-          AND coalesce(("u"."settings" ->> 'pushFollows')::boolean, ${defaults.pushFollows})
+          AND ${userSettingSql("pushFollows", "u")}
         )
         OR ("n"."type" = 'RANKING_REWARD' AND "rr"."id" IS NOT NULL)
         OR "n"."type" = 'ACHIEVEMENT_EARNED'

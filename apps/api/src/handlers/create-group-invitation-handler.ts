@@ -1,5 +1,6 @@
 import { groupInvitationAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
+import { webPaths } from "@taiyomoe/config/web-paths"
 import { sql } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -153,7 +154,7 @@ export const createGroupInvitationHandler = new Hono().post(
           inviterName: user.name,
           groupName: group.name,
           expiresInDays: INVITATION_LIFETIME_DAYS,
-          url: origin === undefined ? null : `${origin}/dashboard/invitations`,
+          url: origin === undefined ? null : `${origin}${webPaths.invitations()}`,
         }),
       )
     }

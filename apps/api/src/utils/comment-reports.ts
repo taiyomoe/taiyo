@@ -1,6 +1,7 @@
 import { COMMENT_REPORT_REASONS, type DB, type Kysely, sql } from "@taiyomoe/db"
 import z from "zod"
-import { type ModerationContext, notifyModeration } from "./notifications/moderation"
+import type { NotifyContext } from "./notifications/notify"
+import { settleReports } from "./report-outcomes"
 import { userSummarySchema } from "./schemas"
 
 export const commentReportSchema = z.object({
@@ -57,14 +58,14 @@ export const toCommentReport = (row: CommentReportRow) =>
  * and returns how many it closed.
  */
 export const closeCommentReports = async (
-  context: ModerationContext,
+  context: NotifyContext,
   commentIds: readonly string[],
   {
     status,
     notify = true,
   }: {
     status: "RESOLVED" | "DISMISSED"
-    /** Whether the reporters hear about it: not when the page owner removed the comment. */
+    /** Whether the reporters hear about it and earn their reward: not when the page owner removed the comment. */
     notify?: boolean
   },
 ) => {
@@ -80,11 +81,10 @@ export const closeCommentReports = async (
     .returning(["id", "reporterId", "commentId"])
     .execute()
 
-  await notifyModeration(
+  await settleReports(
     context,
     (notify ? closed : []).map((report) => ({
-      type: "REPORT_REVIEWED",
-      userId: report.reporterId,
+      reporterId: report.reporterId,
       payload: {
         kind: "COMMENT",
         reportId: report.id,

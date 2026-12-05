@@ -41,7 +41,7 @@ type ChapterSearch = ReturnType<typeof routeApi.useSearch>
 export function MediaChapters({ mediaId }: { mediaId: string }) {
   const search = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const sort = search.sort ?? "newest"
   const page = search.page ?? 1
   const unread = search.unread === true

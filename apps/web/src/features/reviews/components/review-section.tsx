@@ -145,7 +145,7 @@ const styles = stylex.create({
 })
 
 export function useReviewCount(mediaId: string) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
 
   return useQuery(reviewCountQueryOptions(mediaId, contentRatings)).data
 }
@@ -296,7 +296,7 @@ function ReviewList({
   /** The viewer's own review, shown above the list; undefined until it has loaded. */
   mineId: string | null | undefined
 }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const query = useInfiniteQuery(mediaReviewsQueryOptions(mediaId, sort, contentRatings))
   const sentinel = useRef<HTMLDivElement | null>(null)
   const reviews = uniqueBy(

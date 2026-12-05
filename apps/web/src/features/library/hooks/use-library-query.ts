@@ -8,7 +8,7 @@ const routeApi = getRouteApi("/_authed/library")
 
 export function useLibraryQuery() {
   const search = routeApi.useSearch()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const page = search.page ?? 1
   const query = useQuery(
     libraryQueryOptions({

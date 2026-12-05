@@ -7,7 +7,7 @@ import { ListNotFoundPage } from "@/features/lists/components/list-page/list-not
 import { ListPage } from "@/features/lists/components/list-page/list-page"
 import { pageOgMeta } from "@/features/og/lib/og-meta"
 import { serveLinkPreview } from "@/features/og/lib/og-preview"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed/lists/$listId")({
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authed/lists/$listId")({
   },
   loader: async ({ context, params: { listId } }) => {
     const list = context.queryClient.query(
-      listQueryOptions(listId, getContentRatings(context.session)),
+      listQueryOptions(listId, getSettings(context.session).contentRating),
     )
 
     if (import.meta.env.SSR) {

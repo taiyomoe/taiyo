@@ -1,6 +1,7 @@
 import { type DB, type Kysely, sql } from "@taiyomoe/db"
 import z from "zod"
-import { type ModerationContext, notifyModeration } from "./notifications/moderation"
+import type { NotifyContext } from "./notifications/notify"
+import { settleReports } from "./report-outcomes"
 
 export const closingStatusSchema = z.enum(["RESOLVED", "DISMISSED"]).meta({
   description:
@@ -21,7 +22,7 @@ export const lockPageReports = (db: Kysely<DB>, ids: readonly string[]) =>
  * reporter of the outcome, and returns how many it closed.
  */
 export const closePageReports = async (
-  context: ModerationContext,
+  context: NotifyContext,
   {
     reports,
     status,
@@ -48,11 +49,10 @@ export const closePageReports = async (
     .returning(["id", "reporterId", "chapterId"])
     .execute()
 
-  await notifyModeration(
+  await settleReports(
     context,
     closed.map((report) => ({
-      type: "REPORT_REVIEWED",
-      userId: report.reporterId,
+      reporterId: report.reporterId,
       payload: { kind: "PAGE", reportId: report.id, outcome: status, chapterId: report.chapterId },
     })),
   )

@@ -4,7 +4,7 @@ import { z } from "zod"
 import { latestMediaUpdatesQueryOptions } from "@/features/chapters/api/chapters"
 import { LatestPage } from "@/features/latest/components/latest-page"
 import { LATEST_MEDIAS_PER_PAGE } from "@/features/latest/lib/pagination"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const FIRST_PAGE = 1
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authed/latest")({
     const prefetch = context.queryClient
       .query(
         latestMediaUpdatesQueryOptions(
-          getContentRatings(context.session),
+          getSettings(context.session).contentRating,
           page,
           LATEST_MEDIAS_PER_PAGE,
         ),

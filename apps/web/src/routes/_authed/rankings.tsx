@@ -4,7 +4,7 @@ import { z } from "zod"
 import { prefetchRanking } from "@/features/rankings/api/rankings"
 import { RankingsPage } from "@/features/rankings/components/rankings-page"
 import { RANKING_CATEGORIES, RANKING_PERIODS } from "@/features/rankings/lib/rankings"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const searchSchema = z.object({
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authed/rankings")({
   loader: async ({ context, deps }) => {
     const prefetch = prefetchRanking(context.queryClient, deps, {
       viewerId: context.session.user.id,
-      contentRatings: getContentRatings(context.session),
+      contentRatings: getSettings(context.session).contentRating,
     }).catch(noop)
 
     if (import.meta.env.SSR) {
