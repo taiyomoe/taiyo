@@ -29,12 +29,11 @@ import {
 } from "@taiyomoe/ui/components/ui/sidebar"
 import { a11y } from "@taiyomoe/ui/styles/recipes"
 import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
-import { useQuery } from "@tanstack/react-query"
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router"
 import { SoonBadge } from "@/components/feedback/soon-badge"
 import { useRandomTitle } from "@/features/advanced-search/hooks/use-random-title"
 import { DEFAULT_ADVANCED_SEARCH } from "@/features/advanced-search/lib/advanced-search"
-import { sessionQueryOptions } from "@/lib/session"
+import { useOptionalSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 export type AppSidebarSection = {
@@ -162,7 +161,7 @@ export function AppSidebar({
   const matchRoute = useMatchRoute()
   const { setOpenMobile } = useSidebar()
   const randomTitle = useRandomTitle()
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useOptionalSession()
   const defaultSections: AppSidebarSection[] = [
     {
       label: m.shell_nav_browse,

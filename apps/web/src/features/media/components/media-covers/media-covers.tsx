@@ -25,7 +25,7 @@ import { ContentFilterEmpty } from "@/features/settings/components/content-filte
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/media/$mediaId")
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   root: {
     gap: "1.25rem",

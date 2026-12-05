@@ -43,7 +43,7 @@ import { m } from "@/paraglide/messages"
 
 type Closing = "RESOLVED" | "DISMISSED"
 
-const routeApi = getRouteApi("/dashboard/page-reports")
+const routeApi = getRouteApi("/_authed/dashboard/page-reports")
 
 export function PageReportsPage() {
   const params = routeApi.useSearch()

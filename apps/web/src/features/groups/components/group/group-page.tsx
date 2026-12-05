@@ -4,16 +4,15 @@ import { AppShell } from "@/components/shell/app-shell"
 import { GroupPageContent } from "@/features/groups/components/group/group-page-content"
 import { ProfileSkeleton } from "@/features/users/components/profile/profile-skeleton"
 
-const routeApi = getRouteApi("/groups/$groupId")
+const routeApi = getRouteApi("/_authed/groups/$groupId")
 
 export function GroupPage() {
-  const { session } = routeApi.useRouteContext()
   const { groupId } = routeApi.useParams()
 
   return (
-    <AppShell overlayNavbar user={session?.user ?? null}>
+    <AppShell overlayNavbar>
       <Suspense fallback={<ProfileSkeleton />}>
-        <GroupPageContent groupId={groupId} user={session?.user ?? null} />
+        <GroupPageContent groupId={groupId} />
       </Suspense>
     </AppShell>
   )

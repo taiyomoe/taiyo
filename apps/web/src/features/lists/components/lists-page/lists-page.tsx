@@ -15,9 +15,10 @@ import {
   TopListsSection,
   TopListsSkeleton,
 } from "@/features/lists/components/lists-page/top-lists-section"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/lists/")
+const routeApi = getRouteApi("/_authed/lists/")
 const styles = stylex.create({
   page: {
     gap: "2.5rem",
@@ -51,32 +52,27 @@ const styles = stylex.create({
 })
 
 export function ListsPage() {
-  const { session } = routeApi.useRouteContext()
+  const { user } = useSession()
   const { page } = routeApi.useLoaderDeps()
-  const user = session?.user ?? null
 
   return (
-    <AppShell user={user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
           <div sx={styles.intro}>
             <h1 sx={styles.heading}>{m.lists_title()}</h1>
             <p sx={styles.subtitle}>{m.lists_subtitle()}</p>
           </div>
-          {user === null ? null : (
-            <Button render={<Link to="/lists/new" />}>
-              <Plus />
-              {m.lists_new()}
-            </Button>
-          )}
+          <Button render={<Link to="/lists/new" />}>
+            <Plus />
+            {m.lists_new()}
+          </Button>
         </div>
-        {user === null ? null : (
-          <Suspense fallback={<MyListsSkeleton />}>
-            <MyListsSection username={user.username} />
-          </Suspense>
-        )}
+        <Suspense fallback={<MyListsSkeleton />}>
+          <MyListsSection username={user.username} />
+        </Suspense>
         <Suspense fallback={<TopListsSkeleton />}>
-          <TopListsSection page={page} viewerId={user?.id ?? null} />
+          <TopListsSection page={page} />
         </Suspense>
       </div>
     </AppShell>

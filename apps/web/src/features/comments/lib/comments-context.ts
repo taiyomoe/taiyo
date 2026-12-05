@@ -5,7 +5,7 @@ import type { Session } from "@/lib/session"
 
 export type CommentsContextValue = {
   target: CommentTarget
-  viewer: Session["user"] | null
+  viewer: Session["user"]
   canReview: boolean
   canRemoveImages: boolean
   getPermalink: (commentId: string) => string

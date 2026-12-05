@@ -6,7 +6,6 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
 import type { Media } from "@/features/media/api/medias"
 import type { MEDIA_TABS } from "@/features/media/lib/media-page"
-import type { Session } from "@/lib/session"
 import { SoonBadge } from "@/components/feedback/soon-badge"
 import { mediaChapterFacetsQueryOptions } from "@/features/chapters/api/chapters"
 import { CommentSection } from "@/features/comments/components/comment-section"
@@ -18,13 +17,14 @@ import { MediaInfo } from "@/features/media/components/media-info/media-info"
 import { MediaStats } from "@/features/ratings/components/media-stats"
 import { ReviewSection, useReviewCount } from "@/features/reviews/components/review-section"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 type MediaTab = (typeof MEDIA_TABS)[number]
 
 const DISABLED_TABS = [{ value: "related", label: m.media_tab_related }] as const
-const routeApi = getRouteApi("/media/$mediaId")
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   tabs: {
     gap: "1.5rem",
@@ -61,7 +61,7 @@ const styles = stylex.create({
   },
 })
 
-export function MediaTabs({ media, user }: { media: Media; user: Session["user"] | null }) {
+export function MediaTabs({ media }: { media: Media }) {
   const { tab = "chapters", lang, comment } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const contentRatings = useDeferredValue(useSettings().contentRatings)
@@ -70,7 +70,7 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
   )
   const commentCount = useCommentCount({ type: "MEDIA", id: media.id })
   const reviewCount = useReviewCount(media.id)
-  const canManage = user !== null && getPermissions(user)("media.update")
+  const canManage = getPermissions(useSession().user)("media.update")
   const coverCount = media.covers.filter((cover) =>
     contentRatings.includes(cover.contentRating),
   ).length
@@ -132,7 +132,7 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
         <MediaInfo media={media} />
       </TabsPanel>
       <TabsPanel value="chapters">
-        <MediaChapters mediaId={media.id} user={user} />
+        <MediaChapters mediaId={media.id} />
       </TabsPanel>
       <TabsPanel value="covers">
         <MediaCovers canManage={canManage} media={media} />
@@ -145,11 +145,10 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
           getPermalink={(id) => `/media/${media.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "MEDIA", id: media.id }}
-          viewer={user}
         />
       </TabsPanel>
       <TabsPanel value="reviews">
-        <ReviewSection mediaId={media.id} viewer={user} />
+        <ReviewSection mediaId={media.id} />
       </TabsPanel>
       <TabsPanel value="stats">
         <MediaStats mediaId={media.id} />

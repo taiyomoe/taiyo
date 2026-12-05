@@ -13,7 +13,7 @@ import {
 } from "@/features/latest/components/latest-page-content"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/latest")
+const routeApi = getRouteApi("/_authed/latest")
 const styles = stylex.create({
   page: {
     gap: "1.5rem",
@@ -41,11 +41,10 @@ const styles = stylex.create({
 })
 
 export function LatestPage() {
-  const { session } = routeApi.useRouteContext()
   const { page } = routeApi.useLoaderDeps()
 
   return (
-    <AppShell user={session.user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
           <Button

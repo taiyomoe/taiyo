@@ -2,7 +2,6 @@ import * as stylex from "@stylexjs/stylex"
 import { getLevelProgress } from "@taiyomoe/db/levels"
 import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
-import { useRouteContext } from "@tanstack/react-router"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { Pill } from "@/components/badges/pill"
 import { UserName } from "@/components/user-name/user-name"
@@ -16,6 +15,7 @@ import { UserRoleBadge } from "@/features/users/components/users/user-role-badge
 import { bannerPlaceholder } from "@/features/users/lib/banner-placeholder"
 import { READER_RANK_LABELS } from "@/features/users/lib/level-labels"
 import { pickLocalized } from "@/lib/locale"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -91,7 +91,7 @@ const styles = stylex.create({
 
 /** The preview shown when hovering a user's name anywhere on the site. */
 export function UserHoverCard({ username }: { username: string }) {
-  const { session } = useRouteContext({ from: "__root__" })
+  const session = useSession()
   // Shares the profile page's cache: hovering a name warms the page it links to.
   const { data: profile, isError } = useQuery({
     ...userProfileQueryOptions(username),
@@ -112,7 +112,7 @@ export function UserHoverCard({ username }: { username: string }) {
   const joined = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
     new Date(profile.createdAt),
   )
-  const canFollow = session !== null && session.user.id !== profile.id
+  const canFollow = session.user.id !== profile.id
   const level = getLevelProgress(profile.xp)
   const counts = [
     {

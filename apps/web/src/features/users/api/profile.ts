@@ -6,11 +6,10 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
 import type { ContentRating } from "@/lib/settings"
 import { api } from "@/lib/api"
 import { ensureSuccess, unwrap, unwrapEnvelope } from "@/lib/envelope"
-import { sessionQueryOptions } from "@/lib/session"
+import { updateSession } from "@/lib/session"
 
 const FOLLOWS_PER_PAGE = 30
 // Every list that shows a user's name or avatar carries what changed on their profile.
@@ -174,27 +173,13 @@ export function useUpdateProfile(username: string) {
 
 type CosmeticsPatch = InferRequestType<(typeof api.users.me.cosmetics)["$patch"]>["json"]
 
-// The shell reads the session from the router context, a snapshot taken when
-// the route loaded: re-run it so the patched session reaches the navbar.
-const useRefreshSession = () => {
-  const queryClient = useQueryClient()
-  const router = useRouter()
-
-  return (patch: {
-    image?: string | null
-    nameEffect?: string | null
-    avatarBorder?: string | null
-  }) => {
-    queryClient.setQueryData(sessionQueryOptions.queryKey, (session) =>
-      session ? { ...session, user: { ...session.user, ...patch } } : session,
-    )
-    void router.invalidate()
-  }
-}
+const patchSessionUser = (
+  queryClient: QueryClient,
+  patch: { image?: string | null; nameEffect?: string | null; avatarBorder?: string | null },
+) => updateSession(queryClient, (session) => ({ ...session, user: { ...session.user, ...patch } }))
 
 export function useEquipCosmetics(username: string) {
   const queryClient = useQueryClient()
-  const refreshSession = useRefreshSession()
 
   return useMutation({
     mutationFn: async (patch: CosmeticsPatch) => {
@@ -209,7 +194,10 @@ export function useEquipCosmetics(username: string) {
       queryClient.setQueryData(myCosmeticsQueryOptions.queryKey, (current) =>
         current === undefined ? current : { ...current, ...equipped },
       )
-      refreshSession({ nameEffect: equipped.nameEffect, avatarBorder: equipped.avatarBorder })
+      void patchSessionUser(queryClient, {
+        nameEffect: equipped.nameEffect,
+        avatarBorder: equipped.avatarBorder,
+      })
     },
     onSettled: () => refreshUserEverywhere(queryClient),
   })
@@ -229,7 +217,6 @@ export type ProfileImageCrop = {
 
 export function useProfileImage(username: string, kind: ProfileImageKind) {
   const queryClient = useQueryClient()
-  const refreshSession = useRefreshSession()
   const applyImage = (url: string | null) => {
     queryClient.setQueryData(profileKey(username), (current) => {
       if (current === undefined) {
@@ -240,7 +227,7 @@ export function useProfileImage(username: string, kind: ProfileImageKind) {
     })
 
     if (kind === "avatar") {
-      refreshSession({ image: url })
+      void patchSessionUser(queryClient, { image: url })
     }
   }
   const upload = useMutation({

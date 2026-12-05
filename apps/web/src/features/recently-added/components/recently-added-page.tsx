@@ -11,7 +11,7 @@ import { ResultListSkeleton } from "@/features/advanced-search/components/result
 import { RecentlyAddedPageContent } from "@/features/recently-added/components/recently-added-page-content"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/recently-added")
+const routeApi = getRouteApi("/_authed/recently-added")
 const styles = stylex.create({
   page: {
     gap: "1.5rem",
@@ -40,11 +40,10 @@ const styles = stylex.create({
 })
 
 export function RecentlyAddedPage() {
-  const { session } = routeApi.useRouteContext()
   const { page } = routeApi.useLoaderDeps()
 
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
           <Button

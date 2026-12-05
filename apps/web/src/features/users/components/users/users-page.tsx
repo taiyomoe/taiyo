@@ -40,12 +40,13 @@ import { UserRow } from "@/features/users/components/users/user-row"
 import { ROLE_OPTIONS } from "@/features/users/lib/role-labels"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/users")
+const routeApi = getRouteApi("/_authed/dashboard/users")
 
 export function UsersPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)

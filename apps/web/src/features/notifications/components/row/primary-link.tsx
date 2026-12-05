@@ -1,11 +1,10 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import type { Notification } from "@/features/notifications/api/notifications"
 import { CommentLink } from "@/features/notifications/lib/notification-links"
-import { sessionQueryOptions } from "@/lib/session"
+import { useSession } from "@/lib/session"
 import { notificationRowStyles as styles } from "./notification-row-styles"
 
 /** Links to your profile, which the moderation team edited. */
@@ -18,14 +17,14 @@ function OwnProfileLink({
   children: ReactNode
   sx?: Sx
 }) {
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useSession()
 
   return (
     <Link
       {...stylex.props(styles.primary, sx)}
       data-primary=""
       onClick={onOpen}
-      params={{ username: session?.user.username ?? "" }}
+      params={{ username: session.user.username ?? "" }}
       to="/users/$username"
     >
       {children}
@@ -117,8 +116,8 @@ export function PrimaryLink({
   sx?: Sx
 }) {
   const props = { onClick: onOpen, ...stylex.props(styles.primary, sx) }
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
-  const username = session?.user.username
+  const session = useSession()
+  const { username } = session.user
 
   if (
     notification.type === "LIST_MODERATED" ||

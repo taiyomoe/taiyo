@@ -1,11 +1,9 @@
 import { config } from "@taiyomoe/config"
 import { BookOpenText, Comment, ThumbsUp, UserAdd } from "@taiyomoe/ui/components/icons"
-import { useQuery } from "@tanstack/react-query"
-import { type Session, sessionQueryOptions } from "@/lib/session"
+import { useSession } from "@/lib/session"
 import { useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-type UserSettings = Session["user"]["settings"]
 type BooleanSetting = {
   [Key in keyof typeof config.settings]: (typeof config.settings)[Key] extends boolean ? Key : never
 }[keyof typeof config.settings]
@@ -39,10 +37,9 @@ export const NOTIFY_SETTINGS = [
 ] as const
 
 /** Reads and changes the boolean settings, falling back on their defaults. */
-export const useBooleanSettings = (fallback: UserSettings) => {
+export const useBooleanSettings = () => {
   const updateSettings = useUpdateSettings()
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
-  const settings = session?.user.settings ?? fallback
+  const { settings } = useSession().user
 
   return {
     get: (key: BooleanSetting) => settings[key] ?? config.settings[key],

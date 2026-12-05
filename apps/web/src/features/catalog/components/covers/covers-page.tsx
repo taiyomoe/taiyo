@@ -48,7 +48,7 @@ import { EditCoverDialog } from "@/features/media-images/components/covers/edit-
 import { CONTENT_RATING_OPTIONS } from "@/features/media/lib/media-options"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/covers/")
+const routeApi = getRouteApi("/_authed/dashboard/covers/")
 
 export function CoversPage() {
   const params = routeApi.useSearch()

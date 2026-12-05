@@ -5,7 +5,6 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { Session } from "@/lib/session"
 import { Pill } from "@/components/badges/pill"
 import {
   NOTIFY_SETTINGS,
@@ -202,8 +201,8 @@ const PUSH_SETTINGS = [
   },
 ] as const
 
-export function NotificationSettings({ user }: { user: Session["user"] }) {
-  const settings = useBooleanSettings(user.settings)
+export function NotificationSettings() {
+  const settings = useBooleanSettings()
 
   return (
     <div sx={settingsStyles.stack}>

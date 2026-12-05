@@ -25,7 +25,7 @@ const SORT_LABELS: Record<GroupMediaSort, () => string> = {
   chapters: m.group_titles_sort_chapters,
   title: m.group_titles_sort_title,
 }
-const routeApi = getRouteApi("/groups/$groupId")
+const routeApi = getRouteApi("/_authed/groups/$groupId")
 const styles = stylex.create({
   grid: {
     margin: 0,

@@ -10,7 +10,6 @@ import {
   UserRemove,
   Users,
 } from "@taiyomoe/ui/components/icons"
-import { useQuery } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import type {
   GroupEntity,
@@ -31,7 +30,7 @@ import {
 import { api } from "@/lib/api"
 import { ensureSuccess } from "@/lib/envelope"
 import { usePermissions } from "@/lib/permissions"
-import { sessionQueryOptions } from "@/lib/session"
+import { useOptionalSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 type ActionOptions = {
@@ -41,7 +40,7 @@ type ActionOptions = {
 
 export function useEntityActions() {
   const router = useRouter()
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useOptionalSession()
   const user = session?.user ?? null
   const can = usePermissions(user)
   const setLibraryStatus = useSetLibraryStatus()

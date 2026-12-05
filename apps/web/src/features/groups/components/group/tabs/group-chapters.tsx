@@ -37,7 +37,7 @@ const ORDER_LABELS: Record<GroupChapterOrder, () => string> = {
   latest: m.group_chapters_latest,
   oldest: m.group_chapters_oldest,
 }
-const routeApi = getRouteApi("/groups/$groupId")
+const routeApi = getRouteApi("/_authed/groups/$groupId")
 const styles = stylex.create({
   toolbar: {
     gap: "0.75rem",

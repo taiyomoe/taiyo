@@ -34,9 +34,9 @@ const styles = stylex.create({
 })
 
 export function ReaderSettings() {
-  useReaderSettingsSync(true)
+  useReaderSettingsSync()
 
-  const controls = useReaderSettings(false, true)
+  const controls = useReaderSettings(false)
 
   return (
     <SettingsSection
@@ -64,7 +64,7 @@ export function ReaderSettings() {
         </div>
         <div sx={styles.column}>
           <ImageSection {...controls} />
-          <ControlsSection settings={controls.settings} signedIn update={controls.update} />
+          <ControlsSection settings={controls.settings} update={controls.update} />
         </div>
       </div>
     </SettingsSection>

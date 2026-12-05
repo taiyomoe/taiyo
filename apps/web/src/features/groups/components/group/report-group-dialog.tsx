@@ -18,12 +18,10 @@ import { Radio, RadioGroup } from "@taiyomoe/ui/components/ui/radio-group"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import type { Group, GroupReportInput } from "@/features/groups/api/groups"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { GROUP_REPORT_REASON_LABELS } from "@/features/groups/lib/group-report-labels"
-import { useCurrentHref } from "@/hooks/use-current-href"
 import { api } from "@/lib/api"
 import { ensureSuccess } from "@/lib/envelope"
 import { getErrorMessage } from "@/lib/errors"
@@ -89,16 +87,13 @@ const styles = stylex.create({
 
 export function ReportGroupDialog({
   group,
-  signedIn,
   sx,
   iconOnly = false,
 }: {
   group: Group
-  signedIn: boolean
   sx?: Sx
   iconOnly?: boolean
 }) {
-  const href = useCurrentHref()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<Reason | null>(null)
   const [details, setDetails] = useState("")
@@ -106,22 +101,6 @@ export function ReportGroupDialog({
     mutationFn: async (json: GroupReportInput) =>
       ensureSuccess(await api.groups[":id"].reports.$post({ param: { id: group.id }, json })),
   })
-
-  if (!signedIn) {
-    return (
-      <Button
-        aria-label={m.group_report()}
-        render={<Link search={{ redirect: href }} to="/auth/sign-in" />}
-        size={iconOnly ? "icon" : "lg"}
-        sx={sx}
-        title={m.group_report()}
-        variant="outline"
-      >
-        <Flag />
-        {iconOnly ? null : m.group_report()}
-      </Button>
-    )
-  }
 
   return (
     <Dialog

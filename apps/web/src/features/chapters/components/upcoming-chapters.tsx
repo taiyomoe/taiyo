@@ -4,10 +4,10 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { breakpoints, colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useState } from "react"
-import type { Session } from "@/lib/session"
 import { upcomingChaptersQueryOptions } from "@/features/chapters/api/chapters"
 import { UpcomingChapterRow } from "@/features/chapters/components/upcoming-chapter-row"
 import { usePermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -75,16 +75,10 @@ const styles = stylex.create({
   },
 })
 
-export function UpcomingChapters({
-  mediaId,
-  user,
-}: {
-  mediaId: string
-  user: Session["user"] | null
-}) {
+export function UpcomingChapters({ mediaId }: { mediaId: string }) {
   const contentRatings = useDeferredValue(useSettings().contentRatings)
   const { data = [] } = useQuery(upcomingChaptersQueryOptions({ contentRatings, mediaId }))
-  const can = usePermissions(user)
+  const can = usePermissions(useSession().user)
   const [expanded, setExpanded] = useState(false)
   const hidden = expanded ? 0 : Math.max(data.length - COLLAPSED_ROWS, 0)
 

@@ -100,7 +100,7 @@ export function ProfileHeader({
   viewer,
 }: {
   profile: UserProfile
-  viewer: Session["user"] | null
+  viewer: Session["user"]
 }) {
   const locale = getLocale()
   const joined = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
@@ -116,7 +116,7 @@ export function ProfileHeader({
     <header sx={styles.header}>
       <div sx={styles.top}>
         <div sx={styles.avatar}>
-          <ProfileAvatar isOwner={viewer?.id === profile.id} profile={profile} />
+          <ProfileAvatar isOwner={viewer.id === profile.id} profile={profile} />
         </div>
         <div sx={styles.actions}>
           <ProfileActions profile={profile} viewer={viewer} />
