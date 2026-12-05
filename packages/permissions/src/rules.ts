@@ -249,6 +249,7 @@ export const buildRules = (actor: Actor | null) => {
     user: {
       list: is("MODERATOR", "ADMIN"),
       grant: is("ADMIN"),
+      setRoles: is("ADMIN"),
       ban: moderatesUser,
       moderateProfile: moderatesUser,
       setRole: (target) => is("ADMIN") && !isSelf(target.id),
