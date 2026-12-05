@@ -7,10 +7,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./comment-content": "./src/comment-content.ts",
+    "./media-edit": "./src/media-edit.ts",
     "./reader-settings": "./src/reader-settings.ts",
     "./review-body": "./src/review-body.ts"
   },
   "dependencies": {
+    "@taiyomoe/config": "workspace:^",
+    "@taiyomoe/db": "workspace:^",
     "zod": "^4.6.7"
   }
 }

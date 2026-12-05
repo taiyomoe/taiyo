@@ -81,11 +81,11 @@ describe("POST /medias", () => {
     expect(s3Listing.Contents).toHaveLength(1)
   }, 30_000)
 
-  test("stores the synopsis and the release dates", async ({ app, services }) => {
+  test("stores the trimmed synopsis and the release dates", async ({ app, services }) => {
     const { headers } = await signInAs(services, { role: "ADMIN" })
     const form = await getForm()
 
-    form.append("synopsis.en", "A hero who wins every fight in one punch.")
+    form.append("synopsis.en", " A hero who wins every fight in one punch.\n")
     form.append("synopsis.fr", " ")
     form.append("startDate", "2009-06-03T00:00:00.000Z")
 
@@ -251,11 +251,45 @@ describe("POST /medias", () => {
     expect(metadata.exif).toBeUndefined()
   })
 
+  test("rejects a link another media has with MEDIA_LINK_CONFLICT", async ({ app, services }) => {
+    const { headers } = await signInAs(services, { role: "ADMIN" })
+    const first = await getForm()
+
+    first.append("links.anilist", "105953")
+
+    const created = await api<{ id: string }>(app, "/medias", {
+      method: "POST",
+      headers,
+      form: first,
+    })
+
+    if (!created.body.success) {
+      throw new Error(`Expected success: ${JSON.stringify(created.body)}`)
+    }
+
+    const second = await getForm()
+
+    second.append("links.anilist", "105953")
+    second.append("links.kitsu", "https://kitsu.app/manga/one-punch-man")
+
+    const res = await api(app, "/medias", { method: "POST", headers, form: second })
+
+    expect(res.status).toBe(409)
+    expect(res.body).toMatchObject({
+      code: "MEDIA_LINK_CONFLICT",
+      details: {
+        conflictingMediaId: created.body.data.id,
+        providedLinks: { anilist: 105953, kitsu: "https://kitsu.app/manga/one-punch-man" },
+      },
+    })
+  })
+
   test("rolls back DB + S3 when staff is missing", async ({ app, services }) => {
     const { headers } = await signInAs(services, { role: "ADMIN" })
     const form = await getForm()
+    const staffId = randomUUID()
 
-    form.append("staffs.0.staffId", randomUUID())
+    form.append("staffs.0.staffId", staffId)
     form.append("staffs.0.role", "AUTHOR")
 
     const countBefore = await services.db.selectFrom("medias").select("id").execute()
@@ -267,7 +301,10 @@ describe("POST /medias", () => {
       throw new Error("Expected failure")
     }
 
-    expect(res.body.code).toBe("STAFF_NOT_FOUND")
+    expect(res.body).toMatchObject({
+      code: "STAFF_NOT_FOUND",
+      details: { missingStaffIds: [staffId] },
+    })
 
     const countAfter = await services.db.selectFrom("medias").select("id").execute()
 

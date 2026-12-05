@@ -33,13 +33,8 @@ import {
   toTagKey,
   toVolume,
 } from "@taiyomoe/mangadex"
-import {
-  checkMediaEdit,
-  diffMediaEdit,
-  normalizeMediaEdit,
-  readMediaEdit,
-  applyMediaEdit,
-} from "./media-edit"
+import { normalizeMediaEdit } from "@taiyomoe/schemas/media-edit"
+import { checkMediaEdit, diffMediaEdit, readMediaEdit, applyMediaEdit } from "./media-edit"
 
 type PlanDeps = { db: Kysely<DB>; mangaDex: MangaDexClient }
 

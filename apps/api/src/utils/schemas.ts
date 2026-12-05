@@ -8,6 +8,7 @@ import {
   MEDIA_LANGUAGES,
   SUPPORTED_LANGUAGES,
 } from "@taiyomoe/db"
+import { httpUrlSchema } from "@taiyomoe/schemas/media-edit"
 import z from "zod"
 
 const envelopeTimestampSchema = z.iso
@@ -102,68 +103,6 @@ export const mediaTagsSchema = z
       { key: "COWBOYS", isSpoiler: false },
       { key: "AWARD_WINNING", isSpoiler: false },
     ],
-  })
-
-const httpUrlSchema = z.url({ protocol: /^https?$/ }).max(config.input.maxUrlLength)
-
-export const mediaLinksSchema = z
-  .object({
-    mangaDex: z.uuid().exactOptional().meta({ description: "The ID of the media on MangaDex." }),
-    anilist: z
-      .int()
-      .positive()
-      .exactOptional()
-      .meta({ description: "The ID of the media on AniList." }),
-    myAnimeList: z
-      .int()
-      .positive()
-      .exactOptional()
-      .meta({ description: "The ID of the media on MyAnimeList." }),
-    kuroMangas: z
-      .int()
-      .positive()
-      .exactOptional()
-      .meta({ description: "The ID of the media on Kuro Mangás." }),
-    animePlanet: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on Anime-Planet." }),
-    bookWalker: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on BookWalker." }),
-    mangaUpdates: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on MangaUpdates." }),
-    novelUpdates: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on NovelUpdates." }),
-    kitsu: httpUrlSchema.exactOptional().meta({ description: "The URL of the media on Kitsu." }),
-    amazon: httpUrlSchema.exactOptional().meta({ description: "The URL of the media on Amazon." }),
-    eBookJapan: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on eBookJapan." }),
-    raw: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the original raw publication." }),
-    officialENTranslation: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the official English translation." }),
-    officialFRTranslation: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the official French translation." }),
-    officialPTBRTranslation: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the official Brazilian Portuguese translation." }),
-    cdJapan: httpUrlSchema
-      .exactOptional()
-      .meta({ description: "The URL of the media on CDJapan." }),
-  })
-  .meta({
-    description: "The links of the media on external sites.",
-    example: {
-      mangaDex: "0ca1627e-95dd-4118-892a-f144adf02256",
-      anilist: 31224,
-      myAnimeList: 1224,
-    },
   })
 
 export const mediaSynopsisSchema = z

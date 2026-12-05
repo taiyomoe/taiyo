@@ -1,4 +1,5 @@
 import { mediaSuggestionAudit } from "@taiyomoe/audit"
+import { sameValue } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -7,7 +8,7 @@ import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { bulkResultSchema, partitionFound, skippedSchema } from "../utils/bulk"
-import { editedFields, lockMedia, readMediaEdit, sameValue } from "../utils/media-edit"
+import { editedFields, lockMedia, readMediaEdit } from "../utils/media-edit"
 import {
   acceptSuggestion,
   lockSuggestions,
