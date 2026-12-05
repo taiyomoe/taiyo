@@ -1,5 +1,5 @@
 import { adminAudit } from "@taiyomoe/audit"
-import { PROFILE_MODERATION_FIELDS, sql } from "@taiyomoe/db"
+import { PROFILE_MODERATION_FIELDS } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -9,11 +9,10 @@ import { checkUser } from "../middlewares/check-user-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { renameUser } from "../user-account"
 import { auditChanges } from "../utils/audit"
-import { isUniqueViolation } from "../utils/database-errors"
 import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import {
   apiSuccessEnvelope,
   displayNameSchema,
@@ -85,24 +84,11 @@ export const updateUserProfileHandler = new Hono().patch(
   checkUser({ includeBanned: true }),
   withTransaction,
   async (c) => {
-    const { auth, can, db, targetUser } = c.var
+    const { can, db, targetUser } = c.var
     const { displayUsername, about, city } = c.var.json
 
     if (!can("user.moderateProfile", { id: targetUser.id, role: targetUser.role })) {
       return c.fail("FORBIDDEN")
-    }
-
-    if (displayUsername !== undefined) {
-      const taken = await db
-        .selectFrom("users")
-        .select("id")
-        .where(sql`lower(${sql.ref("displayUsername")})`, "=", displayUsername.toLowerCase())
-        .where("id", "!=", targetUser.id)
-        .executeTakeFirst()
-
-      if (taken !== undefined) {
-        return c.fail("DISPLAY_NAME_TAKEN")
-      }
     }
 
     const before = await db
@@ -127,21 +113,11 @@ export const updateUserProfileHandler = new Hono().patch(
     c.var.audit.set({ changes })
 
     if (displayUsername !== undefined) {
-      try {
-        await db
-          .updateTable("users")
-          .set({ displayUsername, name: displayUsername })
-          .where("id", "=", targetUser.id)
-          .execute()
-      } catch (err) {
-        if (isUniqueViolation(err, "users_displayUsername_lower_key")) {
-          return c.fail("DISPLAY_NAME_TAKEN")
-        }
+      const renamed = await renameUser(c.var, targetUser.id, { displayName: displayUsername })
 
-        throw err
+      if (!renamed.ok) {
+        return c.fail(renamed.error)
       }
-
-      c.var.afterCommit(() => refreshUserSessions(auth, targetUser.id))
     }
 
     const row = { userId: targetUser.id, ...patch }

@@ -6,6 +6,7 @@ import type {
   SupportedLanguage,
 } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
+import { isBannedSql } from "@taiyomoe/db"
 import {
   type MangaDexChapter,
   type MangaDexClient,
@@ -444,9 +445,7 @@ export const runMangaDexSync = async (
       .select("users.id")
       .where("users.id", "=", sync.userId)
       .where("users.role", "in", ["UPLOADER", "ADMIN"])
-      .where(
-        sql<boolean>`not (coalesce("users"."banned", false) and ("users"."banExpires" is null or "users"."banExpires" > (CURRENT_TIMESTAMP at time zone 'UTC')))`,
-      )
+      .where(sql<boolean>`not ${isBannedSql("users")}`)
       .executeTakeFirst()
 
     if (uploader === undefined) {

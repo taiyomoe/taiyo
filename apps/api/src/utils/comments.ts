@@ -4,6 +4,7 @@ import {
   COMMENT_TARGET_TYPES,
   type CommentTargetType,
   type DB,
+  isBannedSql,
   type Kysely,
   ROLES,
   sql,
@@ -208,11 +209,8 @@ export const getThreadTarget = async (db: Kysely<DB>, threadId: string) => {
   }
 }
 
-export const bannedSql = (alias: string) =>
-  sql<boolean>`(coalesce(${sql.ref(`${alias}.banned`)}, false) and (${sql.ref(`${alias}.banExpires`)} is null or ${sql.ref(`${alias}.banExpires`)} > (CURRENT_TIMESTAMP at time zone 'UTC')))`
-
 export const liveCommentSql = (comment: string, author: string) =>
-  sql<boolean>`(${sql.ref(`${comment}.deletedAt`)} is null and ${sql.ref(`${author}.id`)} is not null and not ${bannedSql(author)})`
+  sql<boolean>`(${sql.ref(`${comment}.deletedAt`)} is null and ${sql.ref(`${author}.id`)} is not null and not ${isBannedSql(author)})`
 
 export const visibleThreadTargetSql = (thread: string) => sql<boolean>`(
   exists (select 1 from "medias" as "m" where "m"."id" = ${sql.ref(`${thread}.mediaId`)} and "m"."deletedAt" is null)
@@ -249,7 +247,7 @@ export const selectComments = (db: Kysely<DB>, viewerId: string | null) =>
       timestampSql("c.editedAt").as("editedAt"),
       sql<string>`to_char("c"."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS')`.as("cursorAt"),
       liveCommentSql("c", "u").as("live"),
-      bannedSql("u").as("authorBanned"),
+      isBannedSql("u").as("authorBanned"),
       "u.id as authorId",
       "u.username as authorUsername",
       "u.displayUsername as authorDisplayUsername",

@@ -46,7 +46,7 @@
 
 ## Accounts
 
-**Session**: the signed-in user, as the web app's root route loads it into the query cache (`sessionQueryOptions`, `apps/web/src/lib/session.ts`). That is its only copy, kept with `staleTime: "static"` so it never refetches on its own: components read it with `useSession()` (`useOptionalSession()` where the visitor may be signed out) and loaders with `context.session`, which the root route reads from the cache on every navigation. A change to the signed-in user (settings, profile, account) goes through `updateSession`, which patches or reloads the cached session.
+**Session**: the signed-in user, as the web app's root route loads it into the query cache (`sessionQueryOptions`, `apps/web/src/lib/session.ts`). That is its only copy, kept with `staleTime: "static"` so it never refetches on its own: components read it with `useSession()` (`useOptionalSession()` where the visitor may be signed out) and loaders with `context.session`, which the root route reads from the cache on every navigation. A change to the signed-in user (settings, profile, account) goes through `updateSession`, which patches or reloads the cached session. On the API side, Better Auth keeps a copy of the user in every session, so the API writes the `users` columns through `apps/api/src/user-account.ts`, which rewrites the user's sessions once the transaction commits.
 
 **Sign-in gate**: every page but the landing page (`/`), the auth pages and the legal pages needs a session. The pathless `_authed` route (`apps/web/src/routes/_authed/`) owns that rule: it sends a signed-out visitor to sign in with the page as `redirect`, and its children, including unknown addresses, can rely on a session.
 

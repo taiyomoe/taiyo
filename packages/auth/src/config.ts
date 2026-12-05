@@ -2,7 +2,8 @@ import type { DB, Kysely, Role, SavedUserSettings } from "@taiyomoe/db"
 import { kyselyAdapter } from "@better-auth/kysely-adapter"
 import { cacheClient } from "@taiyomoe/cache"
 import { config } from "@taiyomoe/config"
-import { createPermissions, toRole } from "@taiyomoe/permissions"
+import { createPermissions } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
 import { BASE_ERROR_CODES, betterAuth } from "better-auth"
 import { emailHarmony } from "better-auth-harmony"
 import { APIError, createAuthMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api"
@@ -197,11 +198,7 @@ export const createAuth = ({
               : null
           const targetId = revokesOneSession ? targetSession?.session.userId : userId
           const [actor, target] = await Promise.all([
-            db
-              .selectFrom("users")
-              .select(["id", "role", "banned", "banExpires"])
-              .where("id", "=", session.user.id)
-              .executeTakeFirst(),
+            loadActor(db, session.user.id),
             targetId === undefined
               ? undefined
               : db
@@ -210,19 +207,12 @@ export const createAuth = ({
                   .where("id", "=", targetId)
                   .executeTakeFirst(),
           ])
-          const can =
-            actor === undefined
-              ? undefined
-              : createPermissions({
-                  id: actor.id,
-                  role: toRole(actor.role),
-                  banned:
-                    actor.banned === true &&
-                    (actor.banExpires === null || actor.banExpires > new Date()),
-                  memberships: [],
-                })
 
-          if (can === undefined || target === undefined || !can(permission, target)) {
+          if (
+            actor === null ||
+            target === undefined ||
+            !createPermissions(actor)(permission, target)
+          ) {
             throw APIError.from("FORBIDDEN", AUTH_HOOK_ERROR_CODES.FORBIDDEN_TARGET)
           }
 

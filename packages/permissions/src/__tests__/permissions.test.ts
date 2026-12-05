@@ -17,6 +17,7 @@ import {
   getChapterGroupIds,
   type MediaSuggestionTarget,
   type MemberTarget,
+  publishesChapter,
   type StaticPermissionPath,
   toRole,
 } from ".."
@@ -393,6 +394,23 @@ describe("submissions", () => {
 
     expect(moderator("chapter.update", pending())).toBe(false)
     expect(moderator("chapter.delete", pending())).toBe(false)
+  })
+
+  it("skips review for uploaders, and for a chapter credited to a group allowing its upload", () => {
+    const publishes = (who: Actor, groupIds: string[] = []) =>
+      publishesChapter(createPermissions(who), groupIds)
+
+    for (const role of ["UPLOADER_INTERN", "UPLOADER", "ADMIN"] as const) {
+      expect(publishes(actor(role))).toBe(true)
+      expect(publishes(actor(role, [], true))).toBe(false)
+    }
+
+    expect(publishes(actor("MODERATOR"))).toBe(false)
+    expect(publishes(actor("USER", [owner(GROUP_A)]), [GROUP_B, GROUP_A])).toBe(true)
+    expect(publishes(actor("USER", [member(GROUP_A, ["UPLOAD_CHAPTERS"])]), [GROUP_A])).toBe(true)
+    expect(publishes(actor("USER", [member(GROUP_A, ["EDIT_CHAPTERS"])]), [GROUP_A])).toBe(false)
+    expect(publishes(actor("USER", [owner(GROUP_A)]), [GROUP_B])).toBe(false)
+    expect(publishes(actor("USER", [owner(GROUP_A)], true), [GROUP_A])).toBe(false)
   })
 })
 

@@ -50,7 +50,7 @@ export const acceptGroupInvitation = async (
     const [inviter, inviterMembership] = await Promise.all([
       trx
         .selectFrom("users")
-        .select(["role", isBannedSql.as("banned")])
+        .select(["role", isBannedSql("users").as("banned")])
         .where("id", "=", invitation.inviterId)
         .executeTakeFirst(),
       getMembership(trx, groupId, invitation.inviterId),

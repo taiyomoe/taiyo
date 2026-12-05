@@ -6,8 +6,8 @@ import {
   type Permissions,
   type StaticPermissionPath,
 } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
 import { createMiddleware } from "hono/factory"
-import { loadActor } from "../utils/actor"
 
 export const withAuth = (path?: StaticPermissionPath) =>
   createMiddleware<{

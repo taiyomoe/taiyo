@@ -22,7 +22,7 @@ const metricSql = (userId: string): Record<AchievementMetric, RawBuilder<string>
   followers: sql`(
     select count(*) from "userFollows"
     inner join "users" on "users"."id" = "userFollows"."followerId"
-    where "userFollows"."followingId" = ${userId} and not (${isBannedSql})
+    where "userFollows"."followingId" = ${userId} and not (${isBannedSql("users")})
   )`,
   commentsWritten: sql`(
     select count(*) from "comments" where "authorId" = ${userId} and "deletedAt" is null

@@ -82,7 +82,7 @@ describe("GET /ownership-requests/mine", () => {
         createdAt: anyString,
         updatedAt: anyString,
         groupId,
-        group: { id: groupId, name: `Group ${groupId}`, logo: null },
+        group: { id: groupId, name: `Group ${groupId}`, logoUrl: null },
       },
     ])
   })

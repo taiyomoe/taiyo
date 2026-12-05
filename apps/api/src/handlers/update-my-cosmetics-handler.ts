@@ -16,10 +16,10 @@ import { audited } from "../middlewares/audited-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { equipCosmetics } from "../user-account"
 import { getHeldAchievements } from "../utils/achievements"
 import { auditChanges } from "../utils/audit"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
 const bodySchema = z.object({
@@ -77,7 +77,7 @@ export const updateMyCosmeticsHandler = new Hono().patch(
   validateJson(bodySchema),
   withTransaction,
   async (c) => {
-    const { auth, db, user, actor } = c.var
+    const { db, user, actor } = c.var
     const { nameEffect, title, avatarBorder } = c.var.json
     const requested = [
       ...(nameEffect === undefined || nameEffect === null
@@ -129,24 +129,11 @@ export const updateMyCosmeticsHandler = new Hono().patch(
       .where("users.id", "=", user.id)
       .executeTakeFirstOrThrow()
 
-    if (nameEffect !== undefined || avatarBorder !== undefined) {
-      await db
-        .updateTable("users")
-        .set({
-          ...(nameEffect === undefined ? {} : { nameEffect }),
-          ...(avatarBorder === undefined ? {} : { avatarBorder }),
-        })
-        .where("id", "=", user.id)
-        .execute()
-    }
-
-    if (title !== undefined) {
-      await db
-        .insertInto("userProfiles")
-        .values({ userId: user.id, title })
-        .onConflict((oc) => oc.column("userId").doUpdateSet({ title }))
-        .execute()
-    }
+    await equipCosmetics(c.var, [user.id], {
+      NAME_EFFECT: nameEffect,
+      TITLE: title,
+      AVATAR_BORDER: avatarBorder,
+    })
 
     const after = {
       nameEffect: nameEffect === undefined ? before.nameEffect : nameEffect,
@@ -164,10 +151,6 @@ export const updateMyCosmeticsHandler = new Hono().patch(
         ),
       ),
     })
-
-    if (nameEffect !== undefined || avatarBorder !== undefined) {
-      c.var.afterCommit(() => refreshUserSessions(auth, user.id))
-    }
 
     return c.ok({
       nameEffect: NAME_EFFECT_KEYS.find((key) => key === after.nameEffect) ?? null,
