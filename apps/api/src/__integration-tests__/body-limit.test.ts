@@ -1,10 +1,11 @@
 import { config } from "@taiyomoe/config"
 import { describe, expect } from "vitest"
+import { MAX_JSON_BODY_BYTES, MAX_MULTIPART_BODY_BYTES } from "../utils/body-limits"
 import { signInAs } from "./helpers/auth"
 import { test } from "./setup"
 
 const SEEDED_MEDIA_ID = "4e26b80f-6661-4f5f-93b4-6dfed052bbed"
-const oversized = JSON.stringify({ pad: "x".repeat(config.input.maxJsonBodyBytes) })
+const oversized = JSON.stringify({ pad: "x".repeat(MAX_JSON_BODY_BYTES) })
 
 describe("JSON body limit", () => {
   test("refuses an oversized body before parsing it, on api and auth routes", async ({ app }) => {
@@ -60,7 +61,7 @@ describe("Multipart body limit", () => {
         "content-type": "multipart/form-data; boundary=x",
         "cf-connecting-ip": "192.0.2.12",
       },
-      body: zeros(config.input.maxMultipartBodyBytes + 1024 * 1024),
+      body: zeros(MAX_MULTIPART_BODY_BYTES + 1024 * 1024),
       duplex: "half",
     })
 

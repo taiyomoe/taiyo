@@ -40,7 +40,7 @@ export const selectReaderTotals = (
     .innerJoin("users", "users.id", "totals.userId")
     .where("totals.kind", "=", kind)
     .where("totals.startsAt", "=", startsAt)
-    .where(sql<boolean>`not (${isBannedSql})`)
+    .where(sql<boolean>`not (${isBannedSql("users")})`)
 
 /**
  * The readers ranking order: most credited chapters, then most credited pages, then whoever

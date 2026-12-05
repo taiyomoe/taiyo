@@ -33,7 +33,7 @@ import { QueueSuggestionRow } from "@/features/media-suggestions/components/queu
 import { ReviewSuggestionsDialog } from "@/features/media-suggestions/components/review-suggestions-dialog"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/suggestions/")
+const routeApi = getRouteApi("/_authed/dashboard/suggestions/")
 
 export function SuggestionQueuePage() {
   const params = routeApi.useSearch()

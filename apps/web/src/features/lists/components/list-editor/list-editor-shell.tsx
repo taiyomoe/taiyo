@@ -2,7 +2,6 @@ import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, font } from "@taiyomoe/ui/styles/tokens.stylex"
-import type { Session } from "@/lib/session"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 
@@ -23,17 +22,9 @@ const styles = stylex.create({
   },
 })
 
-export function ListEditorShell({
-  title,
-  user,
-  children,
-}: {
-  title: string
-  user: Session["user"]
-  children: ReactNode
-}) {
+export function ListEditorShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <AppShell user={user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <h1 sx={styles.heading}>{title}</h1>
         {children}

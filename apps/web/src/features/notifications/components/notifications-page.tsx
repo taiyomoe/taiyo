@@ -32,7 +32,6 @@ import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link, Navigate } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { range } from "remeda"
-import type { Session } from "@/lib/session"
 import { layout } from "@/components/layout/layout.stylex"
 import { pageFrame } from "@/components/layout/page-frame"
 import { PagePagination } from "@/components/pagination/page-pagination"
@@ -52,10 +51,7 @@ import {
   NotificationRow,
   NotificationRowSkeleton,
 } from "@/features/notifications/components/notification-row"
-import {
-  NOTIFY_SETTINGS,
-  useBooleanSettings,
-} from "@/features/notifications/lib/notification-settings"
+import { NOTIFY_SETTINGS } from "@/features/notifications/lib/notification-settings"
 import {
   NOTIFICATIONS_PER_PAGE,
   type NotificationsSearch,
@@ -63,10 +59,12 @@ import {
 import { FollowListDialog } from "@/features/users/components/profile/dialogs/follow-list-dialog"
 import { useClientValue } from "@/hooks/use-client-value"
 import { getErrorMessage } from "@/lib/errors"
+import { useSession } from "@/lib/session"
+import { useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
-const routeApi = getRouteApi("/notifications")
+const routeApi = getRouteApi("/_authed/notifications")
 const SEARCH_DELAY_MS = 300
 const NAV_ITEMS = [
   { category: undefined, label: m.notifications_category_all, icon: Inbox },
@@ -412,13 +410,13 @@ const styles = stylex.create({
 type Search = NotificationsSearch
 
 export function NotificationsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const search = routeApi.useSearch()
   const counts = useQuery(notificationCountsQueryOptions()).data
   const markAllRead = useMarkAllNotificationsRead()
 
   return (
-    <AppShell user={session.user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.layout}>
           <header sx={styles.header}>
@@ -454,7 +452,7 @@ export function NotificationsPage() {
           </header>
           <aside sx={styles.sidebar}>
             <CategoryNav counts={counts} search={search} />
-            <Preferences user={session.user} />
+            <Preferences />
           </aside>
           <main sx={styles.main}>
             <NotificationList search={search} viewerId={session.user.id} />
@@ -498,8 +496,9 @@ function CategoryNav({
   )
 }
 
-function Preferences({ user }: { user: Session["user"] }) {
-  const settings = useBooleanSettings(user.settings)
+function Preferences() {
+  const settings = useSettings()
+  const updateSettings = useUpdateSettings()
 
   return (
     <section aria-labelledby="notify-me-about" sx={[styles.card, styles.preferences]}>
@@ -513,9 +512,9 @@ function Preferences({ user }: { user: Session["user"] }) {
             <Icon size={17} sx={styles.preferenceIcon} />
             <span sx={styles.preferenceLabel}>{label()}</span>
             <Switch
-              checked={settings.get(key)}
+              checked={settings[key]}
               onCheckedChange={(checked) => {
-                settings.set(key, checked)
+                updateSettings.mutate({ [key]: checked })
               }}
             />
           </label>

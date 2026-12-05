@@ -139,17 +139,33 @@ import {
   RepeatIcon,
   PauseCircleIcon,
   CancelCircleIcon,
+  UserAccountIcon,
+  FlipHorizontalIcon,
+  FlipVerticalIcon,
+  Grid3x3Icon,
+  KeyboardIcon,
+  RotateLeft01Icon,
+  RotateRight01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../styles/sx"
 import { cn } from "../utils/cn"
 
-export type IconProps = Omit<React.ComponentProps<typeof HugeiconsIcon>, "icon">
+export type IconProps = Omit<React.ComponentProps<typeof HugeiconsIcon>, "icon"> & { sx?: Sx }
 
 function icon(glyph: IconSvgElement): (props: IconProps) => React.ReactElement {
-  return function Icon(props: IconProps): React.ReactElement {
-    return <HugeiconsIcon icon={glyph} {...props} />
+  return function Icon({ className, style, sx, ...props }: IconProps): React.ReactElement {
+    const styleProps = stylex.props(sx)
+
+    return (
+      <HugeiconsIcon
+        className={cn(styleProps.className, className)}
+        icon={glyph}
+        style={{ ...styleProps.style, ...style }}
+        {...props}
+      />
+    )
   }
 }
 
@@ -495,3 +511,17 @@ export const CancelCircle: (props: IconProps) => React.ReactElement = icon(Cance
 export const Trophy: (props: IconProps) => React.ReactElement = icon(ChampionIcon)
 
 export const Medal: (props: IconProps) => React.ReactElement = icon(Medal01Icon)
+
+export const UserAccount: (props: IconProps) => React.ReactElement = icon(UserAccountIcon)
+
+export const FlipHorizontal: (props: IconProps) => React.ReactElement = icon(FlipHorizontalIcon)
+
+export const FlipVertical: (props: IconProps) => React.ReactElement = icon(FlipVerticalIcon)
+
+export const Grid3x3: (props: IconProps) => React.ReactElement = icon(Grid3x3Icon)
+
+export const Keyboard: (props: IconProps) => React.ReactElement = icon(KeyboardIcon)
+
+export const RotateLeft: (props: IconProps) => React.ReactElement = icon(RotateLeft01Icon)
+
+export const RotateRight: (props: IconProps) => React.ReactElement = icon(RotateRight01Icon)

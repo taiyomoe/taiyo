@@ -4,22 +4,18 @@ import { AppShell } from "@/components/shell/app-shell"
 import { MediaPageContent } from "@/features/media/components/media-page/media-page-content"
 import { MediaPageSkeleton } from "@/features/media/components/media-page/media-page-skeleton"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 
-const routeApi = getRouteApi("/media/$mediaId")
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 
 export function MediaPage() {
-  const { session } = routeApi.useRouteContext()
+  const { user } = useSession()
   const { mediaId } = routeApi.useParams()
-  const user = session?.user ?? null
 
   return (
-    <AppShell overlayNavbar user={user}>
+    <AppShell overlayNavbar>
       <Suspense fallback={<MediaPageSkeleton />}>
-        <MediaPageContent
-          canEdit={user !== null && getPermissions(user)("media.update")}
-          mediaId={mediaId}
-          user={user}
-        />
+        <MediaPageContent canEdit={getPermissions(user)("media.update")} mediaId={mediaId} />
       </Suspense>
     </AppShell>
   )

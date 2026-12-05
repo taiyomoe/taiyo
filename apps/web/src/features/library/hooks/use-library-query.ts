@@ -4,11 +4,11 @@ import { libraryQueryOptions } from "@/features/library/api/library"
 import { LIBRARY_PER_PAGE } from "@/features/library/lib/library-search"
 import { useSettings } from "@/lib/settings"
 
-const routeApi = getRouteApi("/library")
+const routeApi = getRouteApi("/_authed/library")
 
 export function useLibraryQuery() {
   const search = routeApi.useSearch()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const page = search.page ?? 1
   const query = useQuery(
     libraryQueryOptions({

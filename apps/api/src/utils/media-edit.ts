@@ -2,7 +2,6 @@ import { config } from "@taiyomoe/config"
 import {
   type DB,
   type Kysely,
-  type LocalizedText,
   MEDIA_COUNTRIES_OF_ORIGIN,
   MEDIA_DEMOGRAPHIES,
   MEDIA_EDIT_FIELDS,
@@ -12,24 +11,30 @@ import {
   type MediaEdit,
   type MediaEditField,
   type MediaEditStaff,
-  type MediaEditTitle,
   type MediaLinks,
-  type MediaTags,
   STAFF_ROLES,
   SUPPORTED_LANGUAGES,
   sql,
 } from "@taiyomoe/db"
+import {
+  compactSynopsis,
+  hasOneMainTitle,
+  hasUniqueTitles,
+  mediaLinksSchema,
+  normalizeTags,
+  rankTitles,
+  sameValue,
+  sortStaffs,
+  titleKey,
+} from "@taiyomoe/schemas/media-edit"
 import z from "zod"
 import {
   contentRatingSchema,
   mediaLanguageSchema,
-  mediaLinksSchema,
   mediaSynopsisSchema,
   mediaTagsSchema,
 } from "./schemas"
 
-const titleKey = (title: Pick<MediaEditTitle, "language" | "title">) =>
-  `${title.language}:${title.title.toLowerCase()}`
 const mediaEditTitleSchema = z.object({
   title: z.string().trim().min(1).max(config.input.maxNameLength).meta({
     description: "The title in the given language.",
@@ -54,12 +59,8 @@ export const mediaEditSchema = z.object({
     .array()
     .min(1)
     .max(config.input.maxMediaTitles)
-    .refine((titles) => titles.filter((title) => title.isMainTitle).length === 1, {
-      message: "Exactly one title must be the main title.",
-    })
-    .refine((titles) => new Set(titles.map(titleKey)).size === titles.length, {
-      message: "A title can only be listed once per language.",
-    })
+    .refine(hasOneMainTitle, { message: "Exactly one title must be the main title." })
+    .refine(hasUniqueTitles, { message: "A title can only be listed once per language." })
     .exactOptional()
     .meta({
       description:
@@ -127,86 +128,6 @@ export const mediaEditFieldSchema = z.enum(MEDIA_EDIT_FIELDS)
 type MediaEditView = Omit<MediaEdit, "staffs"> & {
   staffs?: Array<MediaEditStaff & { name: string }>
 }
-
-const compactSynopsis = (synopsis: LocalizedText) =>
-  Object.fromEntries(
-    SUPPORTED_LANGUAGES.flatMap((language) => {
-      const text = synopsis[language]?.trim()
-
-      return text === undefined || text === "" ? [] : [[language, text]]
-    }),
-  )
-const normalizeTags = (tags: MediaTags[]) =>
-  tags.map((tag) => ({ key: tag.key, isSpoiler: tag.isSpoiler }))
-const rankTitles = (titles: MediaEditTitle[]) =>
-  titles
-    .map((title, index) => ({ title, index }))
-    .sort(
-      (a, b) =>
-        Number(b.title.isMainTitle) - Number(a.title.isMainTitle) ||
-        (a.title.language < b.title.language ? -1 : Number(a.title.language > b.title.language)) ||
-        a.index - b.index,
-    )
-    .map(({ title }) => ({
-      title: title.title.trim(),
-      language: title.language,
-      isAcronym: title.isAcronym,
-      isMainTitle: title.isMainTitle,
-    }))
-const sortStaffs = (staffs: MediaEditStaff[]) =>
-  [...new Map(staffs.map((staff) => [`${staff.role}:${staff.staffId}`, staff])).entries()]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([, staff]) => ({ staffId: staff.staffId, role: staff.role }))
-const toIsoDate = (value: string | null) => (value === null ? null : new Date(value).toISOString())
-
-export const normalizeMediaEdit = (edit: MediaEdit) => {
-  const normalized: MediaEdit = { ...edit }
-
-  if (edit.titles !== undefined) {
-    normalized.titles = rankTitles(edit.titles)
-  }
-
-  if (edit.synopsis !== undefined) {
-    normalized.synopsis = compactSynopsis(edit.synopsis)
-  }
-
-  if (edit.tags !== undefined) {
-    normalized.tags = normalizeTags(edit.tags)
-  }
-
-  if (edit.staffs !== undefined) {
-    normalized.staffs = sortStaffs(edit.staffs)
-  }
-
-  if (edit.startDate !== undefined) {
-    normalized.startDate = toIsoDate(edit.startDate)
-  }
-
-  if (edit.endDate !== undefined) {
-    normalized.endDate = toIsoDate(edit.endDate)
-  }
-
-  return normalized
-}
-
-const stable = (value: unknown): unknown => {
-  if (Array.isArray(value)) {
-    return value.map(stable)
-  }
-
-  if (typeof value === "object" && value !== null) {
-    return Object.fromEntries(
-      Object.entries(value)
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([key, inner]) => [key, stable(inner)]),
-    )
-  }
-
-  return value
-}
-
-export const sameValue = (a: unknown, b: unknown) =>
-  JSON.stringify(stable(a) ?? null) === JSON.stringify(stable(b) ?? null)
 
 export const editedFields = (edit: MediaEdit) =>
   MEDIA_EDIT_FIELDS.filter((field) => edit[field] !== undefined)
@@ -283,6 +204,7 @@ export const mergeMediaEdits = (
   return merged
 }
 
+// The format of `toIsoDate`, so that a stored date compares equal to the same date in an edit.
 const isoTimestamp = (column: "startDate" | "endDate") =>
   sql<string | null>`to_char(${sql.ref(`medias.${column}`)}, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`.as(
     column,
@@ -395,7 +317,7 @@ export const lockMedia = (db: Kysely<DB>, mediaId: string) =>
     .executeTakeFirst()
 
 type MediaEditError =
-  | { code: "STAFF_NOT_FOUND" }
+  | { code: "STAFF_NOT_FOUND"; details: { missingStaffIds: string[] } }
   | {
       code: "MEDIA_LINK_CONFLICT"
       details: { conflictingMediaId: string; providedLinks: MediaLinks }
@@ -410,9 +332,11 @@ export const checkMediaEdit = async (db: Kysely<DB>, mediaId: string, edit: Medi
       .where("id", "in", staffIds)
       .where("deletedAt", "is", null)
       .execute()
+    const foundIds = new Set(found.map((row) => row.id))
+    const missingStaffIds = staffIds.filter((id) => !foundIds.has(id))
 
-    if (found.length !== staffIds.length) {
-      return { code: "STAFF_NOT_FOUND" } satisfies MediaEditError
+    if (missingStaffIds.length > 0) {
+      return { code: "STAFF_NOT_FOUND", details: { missingStaffIds } } satisfies MediaEditError
     }
   }
 

@@ -27,7 +27,7 @@ new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } }).run(
       },
       {
         code: 'import { palette } from "./palette.stylex"\nexport const t = stylex.createTheme(colors, { a: "#fff" })',
-        filename: String.raw`C:\repo\packages\ui\src\styles\themes.ts`,
+        filename: "C:\\repo\\packages\\ui\\src\\styles\\themes.ts",
       },
     ],
     invalid: [

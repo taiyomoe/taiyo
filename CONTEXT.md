@@ -4,7 +4,7 @@
 
 **Media document**: the denormalised record of one media in the Meilisearch `medias` index, built by `getMediaDocument` from `medias`, `titles`, `covers`, `mediaStaffs` + `staffs`, `chapters`, `userLibraryEntries` and `mediaRatingStats`. A media with no live main title or main cover has no media document.
 
-**Search outbox**: the `searchOutbox` table of mediaIds whose media document may be stale. Postgres triggers on the seven source tables write to it inside the same transaction as the change, so no write path can skip it. The only direct writer is the forced reindex route.
+**Search outbox**: the `searchOutbox` table of mediaIds whose media document may be stale. Postgres triggers on the seven source tables write to it inside the same transaction as the change, so no write path can skip it. The only direct writers are the forced reindex route and the full rebuild of the index.
 
 **Drain**: reading pending search outbox rows and rebuilding, or removing, each media document. The API drains right after a transaction commits; the worker drains on a schedule to retry anything a failed drain left behind. A row is only removed once its media document has been pushed.
 
@@ -32,7 +32,7 @@
 
 **Owned group / unowned group**: a group is owned while at least one `groupMemberships` row for it has the OWNER role, and unowned otherwise. Groups created in bulk start unowned.
 
-**Group membership**: a user's MEMBER or OWNER role in a group. Every change to it goes through the group membership module (`apps/api/src/group-membership.ts`), which locks the group so an owned group never loses its last owner through a membership operation. Deleting the only owner's account is the exception: the group becomes unowned.
+**Group membership**: a user's MEMBER or OWNER role in a group. Every change to it goes through the group membership module (`apps/api/src/group-membership.ts`), which locks the group so an owned group never loses its last owner through a membership operation unless an admin makes it (`canLoseOwner` in `@taiyomoe/permissions`). Deleting the only owner's account is the other exception. Either way the group becomes unowned.
 
 **Claim**: making the first owner of an unowned group, which happens when a moderator approves an ownership request. It fails if the group became owned in the meantime.
 
@@ -46,7 +46,11 @@
 
 ## Accounts
 
-**Session**: the signed-in user as the web app's root route loads it. It is cached with `staleTime: "static"`, so it never refetches on its own; an auth action that changes who is signed in (sign-in, sign-out) must drop every cached query, the session included, reset the per-account state kept outside the cache (the reader-settings sync), and re-run the router. That rule lives in `createAuthActions` (`apps/web/src/lib/auth.ts`), the only module the web app uses to change who is signed in. Settings updates (`useUpdateSettings`) patch the cached session in place instead, since the user stays the same.
+**Session**: the signed-in user, as the web app's root route loads it into the query cache (`sessionQueryOptions`, `apps/web/src/lib/session.ts`). That is its only copy, kept with `staleTime: "static"` so it never refetches on its own: components read it with `useSession()` (`useOptionalSession()` where the visitor may be signed out) and loaders with `context.session`, which the root route reads from the cache on every navigation. A change to the signed-in user (settings, profile, account) goes through `updateSession`, which patches or reloads the cached session. On the API side, Better Auth keeps a copy of the user in every session, so the API writes the `users` columns through `apps/api/src/user-account.ts`, which rewrites the user's sessions once the transaction commits.
+
+**Sign-in gate**: every page but the landing page (`/`), the auth pages and the legal pages needs a session. The pathless `_authed` route (`apps/web/src/routes/_authed/`) owns that rule: it sends a signed-out visitor to sign in with the page as `redirect`, and its children, including unknown addresses, can rely on a session.
+
+**Account change**: an auth action that changes who is signed in (sign-in, sign-out) drops every cached query, the session included, resets the per-account state kept outside the cache (the reader-settings sync, the palette's recent entities), and re-runs the router; signing out first clears what must not outlive the account on this device (the push subscription, offline chapters). A failure is reported and never blocks the change. That rule lives in `createAuthActions` (`apps/web/src/lib/auth.ts`), the only module the web app uses to change who is signed in.
 
 **Auth error**: a failed auth action, reported to the user through a fixed message chosen from Better Auth's error code (or the 429 status). Server-provided error text is never shown.
 
@@ -54,7 +58,7 @@
 
 **Audit log**: the `auditLogs` table, one row per action: who did it (the actor), what they did (an action from the catalogs in `@taiyomoe/audit`), to which resource (the target), whether it succeeded, failed or was denied, and from where (IP, user agent, request id). Rows are append-only: a trigger rejects UPDATE, DELETE and TRUNCATE. Each row keeps the whole wide event in `event`, and HyperDX receives the same event as a second copy.
 
-**Audited route**: an API route that passes `audited(action)`. It records the action once the response is known, so failures and denials are logged along with successes. Every POST, PUT, PATCH and DELETE route must be audited; the `taiyo/require-audited-route` lint rule enforces it. Better Auth's routes are recorded by `auditAuthRequest`.
+**Audited route**: an API route that passes `audited(action)`. It records the action once the response is known, so failures and denials are logged along with successes. Every POST, PUT, PATCH and DELETE route must be audited; the `taiyo/require-audited-route` lint rule enforces it. Better Auth's routes are recorded by `auditAuthRequest`, as `authEndpoints` in `@taiyomoe/auth` describes them.
 
 **Actor**: the signed-in user who made the request, or `anonymous` for a signed-out one. An admin impersonating a user is the actor of what they do, with the impersonated user kept in `impersonating`. Worker jobs act as named `system` actors.
 

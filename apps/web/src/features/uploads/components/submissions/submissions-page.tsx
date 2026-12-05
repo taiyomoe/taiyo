@@ -41,7 +41,7 @@ import { WithdrawSubmissionsDialog } from "@/features/uploads/components/submiss
 import { CHAPTER_STATUS_OPTIONS } from "@/features/uploads/lib/submission-status-options"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/submissions")
+const routeApi = getRouteApi("/_authed/dashboard/submissions")
 
 export function SubmissionsPage() {
   const params = routeApi.useSearch()

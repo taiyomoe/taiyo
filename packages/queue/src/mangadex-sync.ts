@@ -6,6 +6,7 @@ import type {
   SupportedLanguage,
 } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
+import { isBannedSql } from "@taiyomoe/db"
 import {
   type MangaDexChapter,
   type MangaDexClient,
@@ -444,9 +445,7 @@ export const runMangaDexSync = async (
       .select("users.id")
       .where("users.id", "=", sync.userId)
       .where("users.role", "in", ["UPLOADER", "ADMIN"])
-      .where(
-        sql<boolean>`not (coalesce("users"."banned", false) and ("users"."banExpires" is null or "users"."banExpires" > (CURRENT_TIMESTAMP at time zone 'UTC')))`,
-      )
+      .where(sql<boolean>`not ${isBannedSql("users")}`)
       .executeTakeFirst()
 
     if (uploader === undefined) {
@@ -573,11 +572,14 @@ export const runMangaDexSync = async (
 
 type JobState = Awaited<ReturnType<Queue["getJobState"]>>
 
+// A running sync bumps updatedAt before each item: one this quiet, whose job is gone, died.
+const STALE_SYNC_MINUTES = 120
+
 export const failStaleMangaDexSyncs = async (
   deps: MangaDexSyncDeps & { getJobState: (syncId: string) => Promise<JobState> },
   now = new Date(),
 ) => {
-  const cutoff = new Date(now.getTime() - config.mangaDex.staleSyncMinutes * 60_000)
+  const cutoff = new Date(now.getTime() - STALE_SYNC_MINUTES * 60_000)
   const candidates = await deps.db
     .selectFrom("mangaDexSyncs")
     .select(["id", "mediaId"])

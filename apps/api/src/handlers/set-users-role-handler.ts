@@ -1,18 +1,16 @@
 import { adminAudit } from "@taiyomoe/audit"
-import { ROLES } from "@taiyomoe/permissions"
+import { ROLES } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
 import { audited } from "../middlewares/audited-middleware"
-import { authorizeUser } from "../middlewares/authorize-user-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { setUsersRole } from "../user-account"
 import { bulkIdsSchema, bulkResultSchema, partitionFound, skippedSchema } from "../utils/bulk"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { setUsersRole } from "../utils/user-role"
 
 const setUsersRoleSchema = z.object({
   userIds: bulkIdsSchema("users", [
@@ -23,8 +21,8 @@ const setUsersRoleSchema = z.object({
 })
 const skippedUserSchema = skippedSchema(
   "user",
-  ["NOT_FOUND", "SELF", "FORBIDDEN"],
-  "Why the user was left alone: it does not exist, it is you, or you cannot change its role.",
+  ["NOT_FOUND", "FORBIDDEN"],
+  "Why the user was left alone: it does not exist, or you cannot change its role (such as your own).",
 )
 
 export const setUsersRoleHandler = new Hono().patch(
@@ -32,7 +30,7 @@ export const setUsersRoleHandler = new Hono().patch(
   describeRoute({
     summary: "Set the role of users in bulk",
     description:
-      "Sets the same role on several users at once, exactly as setting each user's role does: it applies to their very next request, and the cosmetics the new role does not unlock are unequipped. Users who already have the role count as updated. Users that do not exist, your own account and users whose role you cannot change are skipped and reported.\n\n**Required roles:** admin.",
+      "Sets the same role on several users at once, exactly as setting each user's role does: it applies to their very next request, and the cosmetics the new role does not unlock are unequipped. Users who already have the role count as updated. Users that do not exist and users whose role you cannot change, your own account included, are skipped and reported.\n\n**Required roles:** admin.",
     tags: ["Users"],
     responses: {
       200: {
@@ -53,12 +51,11 @@ export const setUsersRoleHandler = new Hono().patch(
     },
   }),
   audited(adminAudit.ROLE_SET_MANY),
-  withAuth(),
-  authorizeUser("setRole"),
+  withAuth("user.setRoles"),
   validateJson(setUsersRoleSchema),
   withTransaction,
   async (c) => {
-    const { auth, can, db, user } = c.var
+    const { can, db } = c.var
     const { userIds, role } = c.var.json
     const rows = await db
       .selectFrom("users")
@@ -67,22 +64,11 @@ export const setUsersRoleHandler = new Hono().patch(
       .forUpdate()
       .execute()
     const { found, missing } = partitionFound(userIds, rows)
-    const getSkipReason = (id: string) => {
-      if (id === user.id) {
-        return "SELF" as const
-      }
-
-      return can("user.setRole", { id }) ? null : ("FORBIDDEN" as const)
-    }
-    const allowed = found.filter((row) => getSkipReason(row.id) === null)
+    const allowed = found.filter((row) => can("user.setRole", row))
     const done = allowed.map((row) => row.id)
 
-    await setUsersRole(db, done, role)
+    await setUsersRole(c.var, done, role)
 
-    // Better Auth serves its own routes (admin plugin included) from the user cached in each session.
-    c.var.afterCommit(async () => {
-      await Promise.all(done.map((id) => refreshUserSessions(auth, id)))
-    })
     c.var.audit.set({
       changes: {
         before: { roles: Object.fromEntries(allowed.map((row) => [row.id, row.role])) },
@@ -94,11 +80,9 @@ export const setUsersRoleHandler = new Hono().patch(
       done,
       skipped: [
         ...missing.map((id) => ({ id, reason: "NOT_FOUND" as const })),
-        ...found.flatMap((row) => {
-          const reason = getSkipReason(row.id)
-
-          return reason === null ? [] : [{ id: row.id, reason }]
-        }),
+        ...found
+          .filter((row) => !can("user.setRole", row))
+          .map((row) => ({ id: row.id, reason: "FORBIDDEN" as const })),
       ],
     })
   },

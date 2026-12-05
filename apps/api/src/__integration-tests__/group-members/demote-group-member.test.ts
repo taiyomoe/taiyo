@@ -86,6 +86,23 @@ describe("POST /groups/:id/members/:userId/demote", () => {
     expect(res.status).toBe(201)
   })
 
+  test("an admin who is the only owner can step down", async ({ app, services }) => {
+    const { headers, userId: adminId } = await signInAs(services, { role: "ADMIN" })
+    const groupId = await seedGroup(services, adminId)
+
+    await services.db
+      .insertInto("groupMemberships")
+      .values({ userId: adminId, groupId, role: "OWNER", addedBy: adminId })
+      .execute()
+
+    const res = await api(app, `/groups/${groupId}/members/${adminId}/demote`, {
+      method: "POST",
+      headers,
+    })
+
+    expect(res.status).toBe(201)
+  })
+
   test("returns GROUP_LAST_OWNER when target is the only owner", async ({ app, services }) => {
     const { headers, userId: ownerId } = await signInAs(services)
     const groupId = await seedGroup(services, ownerId)

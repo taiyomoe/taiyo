@@ -3,7 +3,6 @@ import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
-import type { Session } from "@/lib/session"
 import {
   mediaChapterFacetsQueryOptions,
   mediaChaptersQueryOptions,
@@ -19,7 +18,7 @@ import { ContentFilterEmpty } from "@/features/settings/components/content-filte
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/media/$mediaId")
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   root: {
     gap: "1rem",
@@ -39,20 +38,13 @@ const styles = stylex.create({
 
 type ChapterSearch = ReturnType<typeof routeApi.useSearch>
 
-export function MediaChapters({
-  mediaId,
-  user,
-}: {
-  mediaId: string
-  user: Session["user"] | null
-}) {
-  const signedIn = user !== null
+export function MediaChapters({ mediaId }: { mediaId: string }) {
   const search = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const sort = search.sort ?? "newest"
   const page = search.page ?? 1
-  const unread = signedIn && search.unread === true
+  const unread = search.unread === true
   const filters = { contentRatings, language: search.lang }
   const facets = useQuery({
     ...mediaChapterFacetsQueryOptions(mediaId, filters),
@@ -81,7 +73,7 @@ export function MediaChapters({
   const filtered =
     search.lang !== undefined || search.volume !== undefined || search.q !== undefined || unread
   const languages = facets.data?.languages ?? []
-  const upcoming = <UpcomingChapters mediaId={mediaId} user={user} />
+  const upcoming = <UpcomingChapters mediaId={mediaId} />
   const hasVolumes = facets.data?.volumes.some(({ volume }) => volume !== null) === true
 
   if (facets.data?.total === 0 && search.lang === undefined) {
@@ -116,7 +108,6 @@ export function MediaChapters({
           update({ unread: checked ? true : undefined })
         }}
         query={search.q}
-        signedIn={signedIn}
         sort={sort}
         unread={unread}
       />
@@ -136,13 +127,9 @@ export function MediaChapters({
           onClear={() => {
             update({ lang: undefined, q: undefined, unread: undefined, volume: undefined })
           }}
-          onToggleRead={
-            signedIn
-              ? (chapter, read) => {
-                  setRead.mutate({ chapter, read })
-                }
-              : undefined
-          }
+          onToggleRead={(chapter, read) => {
+            setRead.mutate({ chapter, read })
+          }}
           page={page}
           stale={chapters.isPlaceholderData}
           title={

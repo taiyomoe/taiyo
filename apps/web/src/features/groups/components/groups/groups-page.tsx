@@ -10,7 +10,7 @@ import { GroupsGridSkeleton } from "@/features/groups/components/groups/groups-g
 import { GroupsSearch } from "@/features/groups/components/groups/groups-search"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/groups/")
+const routeApi = getRouteApi("/_authed/groups/")
 const styles = stylex.create({
   page: {
     gap: "1.75rem",
@@ -56,12 +56,10 @@ const styles = stylex.create({
 })
 
 export function GroupsPage() {
-  const { session } = routeApi.useRouteContext()
   const { q: search, page } = routeApi.useLoaderDeps()
-  const user = session?.user ?? null
 
   return (
-    <AppShell user={user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
           <div sx={styles.intro}>
@@ -75,10 +73,7 @@ export function GroupsPage() {
         </Suspense>
         <p sx={styles.footer}>
           {m.groups_request_cta()}{" "}
-          <Link
-            {...stylex.props(styles.footerLink)}
-            to={user === null ? "/auth/sign-in" : "/dashboard/groups"}
-          >
+          <Link {...stylex.props(styles.footerLink)} to="/dashboard/groups">
             {m.groups_request_link()}
           </Link>
         </p>

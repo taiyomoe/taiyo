@@ -25,7 +25,7 @@ import {
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/users/$username")
+const routeApi = getRouteApi("/_authed/users/$username")
 const styles = stylex.create({
   root: {
     gap: "1.5rem",
@@ -43,7 +43,7 @@ export function ListsTab({
   page: number
   isOwner: boolean
 }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(userListsQueryOptions(profile.id, page, contentRatings))
   const navigate = routeApi.useNavigate()
   const pageCount = Math.ceil(data.meta.total / USER_LISTS_PER_PAGE)

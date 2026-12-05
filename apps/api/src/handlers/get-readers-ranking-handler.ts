@@ -1,5 +1,11 @@
-import { ALL_TIME_START, type DB, isBannedSql, type Kysely, sql } from "@taiyomoe/db"
-import { getLevelProgress } from "@taiyomoe/db/levels"
+import {
+  ALL_TIME_START,
+  type DB,
+  getLevelProgress,
+  isBannedSql,
+  type Kysely,
+  sql,
+} from "@taiyomoe/db"
 import { RANKING_SIZE, READER_ORDER, selectReaderTotals } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -160,7 +166,7 @@ const getStanding = async (db: Kysely<DB>, window: Window, viewerId: string) => 
     .where("me.kind", "=", window.totals.kind)
     .where("me.startsAt", "=", window.totals.startsAt)
     .where("me.userId", "=", viewerId)
-    .where(sql<boolean>`not (${isBannedSql})`)
+    .where(sql<boolean>`not (${isBannedSql("users")})`)
     .select(
       ahead()
         .select((eb) => eb.fn.countAll<string>().as("count"))

@@ -145,17 +145,21 @@ test.describe("command palette", () => {
   })
 
   test("runs a command", async ({ page }) => {
+    const body = page.locator("body")
+    // Without a theme cookie the page starts in the dark theme.
+    const dark = await body.evaluate((element) => getComputedStyle(element).backgroundColor)
+
     await openPalette(page)
     await search(page, "light theme")
     await option(page, "Use light theme").click()
 
-    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/)
+    await expect(body).not.toHaveCSS("background-color", dark)
 
     await openPalette(page)
     await search(page, "dark theme")
     await option(page, "Use dark theme").click()
 
-    await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+    await expect(body).toHaveCSS("background-color", dark)
   })
 })
 

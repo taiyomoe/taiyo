@@ -9,18 +9,11 @@ import { TanStackDevtools } from "@tanstack/react-devtools"
 import { HotkeysProvider, detectPlatform } from "@tanstack/react-hotkeys"
 import { hotkeysDevtoolsPlugin } from "@tanstack/react-hotkeys-devtools"
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools"
-import {
-  HeadContent,
-  Outlet,
-  Scripts,
-  createRootRouteWithContext,
-  redirect,
-} from "@tanstack/react-router"
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { getCookies, getRequestHeader } from "@tanstack/react-start/server"
 import { fromEntries, map, pipe } from "remeda"
-import type { FileRoutesById } from "@/routeTree.gen"
 import { env } from "@/env/client"
 import { UMAMI_PROXY_PATH } from "@/features/analytics/lib/umami"
 import { AuthRedirectError } from "@/features/auth/components/auth-redirect-error"
@@ -28,7 +21,7 @@ import { CommandPaletteProvider } from "@/features/command-palette/components/co
 import { NotificationStream } from "@/features/notifications/components/notification-stream"
 import { siteOgMeta } from "@/features/og/lib/og-meta"
 import { appHotkeys } from "@/lib/app-hotkeys"
-import { sessionQueryOptions } from "@/lib/session"
+import { SessionContext, sessionQueryOptions, useOptionalSession } from "@/lib/session"
 import {
   THEME_COOKIE,
   ThemeContext,
@@ -40,7 +33,6 @@ import {
 import { getLocale } from "@/paraglide/runtime"
 import appCss from "../styles.css?url"
 
-const PUBLIC_ROUTES: Array<keyof FileRoutesById> = ["/", "/auth", "/terms", "/privacy", "/dmca"]
 const readCookies = createIsomorphicFn()
   .server(() => getCookies())
   .client(() =>
@@ -59,16 +51,13 @@ const getPlatform = createIsomorphicFn()
   .client(() => detectPlatform())
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: async ({ context, location, matches }) => {
+  beforeLoad: async ({ context }) => {
     const cookies = readCookies()
     const theme = cookies[THEME_COOKIE]
     const themePreference: ThemePreference =
       theme === "light" || theme === "system" ? theme : "dark"
-    const session = await context.queryClient.query({ ...sessionQueryOptions, staleTime: "static" })
-
-    if (session === null && !matches.some((match) => PUBLIC_ROUTES.includes(match.routeId))) {
-      throw redirect({ to: "/auth/sign-in", search: { redirect: location.href } })
-    }
+    // For the loaders: this runs on every navigation, so it follows the cached session.
+    const session = await context.queryClient.query(sessionQueryOptions)
 
     return {
       session,
@@ -136,10 +125,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 })
 
 function RootComponent() {
-  const { session } = Route.useRouteContext()
+  const session = useOptionalSession()
 
   return (
-    <>
+    <SessionContext value={session}>
       <ToastProvider>
         <CommandPaletteProvider>
           {session === null ? null : <NotificationStream key={session.user.id} />}
@@ -149,7 +138,7 @@ function RootComponent() {
       {/* After the provider: React runs a child's effects before its parent's, so a toast shown
           on mount from inside would be added before the provider listens, and never appear. */}
       <AuthRedirectError />
-    </>
+    </SessionContext>
   )
 }
 

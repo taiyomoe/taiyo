@@ -178,7 +178,6 @@ const noRawColors: Rule = {
     },
   },
   create(context) {
-    // Windows paths use backslashes.
     const filename = context.filename.replaceAll("\\", "/")
     const isTokenFile = filename.includes("/packages/ui/src/styles/")
 

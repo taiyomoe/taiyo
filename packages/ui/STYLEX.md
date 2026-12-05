@@ -20,9 +20,10 @@ writing a new component.
    `<div sx={styles.x} />` into `<div {...stylex.props(styles.x)} />` — but
    only for LOWERCASE JSX names. On a component, `sx` is an ordinary prop that
    works if and only if that component plumbs it into its own
-   `stylex.props()`. Every component in this package does. A third-party one
-   (`HugeiconsIcon`, a lucide icon) does NOT: pass it `{...stylex.props(…)}`
-   instead.
+   `stylex.props()`. Every component in this package does, the icons in
+   `src/components/icons.tsx` included. A third-party one (`HugeiconsIcon`, a
+   lucide icon) does NOT: wrap the glyph in `icons.tsx` (`apps/web` may not
+   import `@hugeicons/*` at all), or pass it `{...stylex.props(…)}`.
 
    **A file using `sx` on a host element MUST import `@stylexjs/stylex`**, even
    if nothing in it calls `stylex.*`. The bundler plugin only processes files
@@ -71,10 +72,9 @@ writing a new component.
    and so also serves canvas, meta tags and other runtime uses. Pure artwork
    that cannot read CSS variables (logos, WebGL, OG images, avatar borders) is
    listed in the rule's exemption block in `oxlint.config.ts`.
-   Plain CSS (`structural.css`, the apps' `styles.css`) reads the
-   `--background`/`--primary`/… custom properties that `css-vars.stylex.ts`
-   points at the tokens; add a key there (and to `darkCssVars`) rather than
-   writing a colour in CSS.
+   Plain CSS (`structural.css`, the apps' `styles.css`) reads the `--taiyo-*`
+   custom properties that `themeRoot` points at the tokens (see **Themes**);
+   add a key to `cssVars` in `themes.ts` rather than writing a colour in CSS.
 4. **Concentric radii.** An element inside a rounded, padded container takes
    `calc(<container radius> - <container padding>)`, never a fixed step from
    the scale. A `radius.sm` row inside a `radius.xl` popup reads as a square

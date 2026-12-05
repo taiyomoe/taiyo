@@ -1,4 +1,5 @@
 import { sql } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -11,7 +12,7 @@ import { apiSuccessEnvelope } from "../utils/schemas"
 const groupListItemSchema = z.object({
   id: z.uuid().meta({ description: "The ID of the group." }),
   name: z.string().meta({ description: "The name of the group.", example: "scansPROJECT" }),
-  logo: z.string().nullable().meta({ description: "The key of the group's logo image, if any." }),
+  logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
   owned: z.boolean().meta({ description: "Whether the group has an owner." }),
 })
 const querySchema = paginationQuerySchema.extend({
@@ -75,7 +76,11 @@ export const listGroupsHandler = new Hono().get(
     ])
 
     return c.ok(
-      items.map((item) => ({ ...item, owned: Boolean(item.owned) })),
+      items.map(({ logo, ...item }) => ({
+        ...item,
+        logoUrl: logo === null ? null : getPublicImageUrl(logo),
+        owned: Boolean(item.owned),
+      })),
       { page, perPage, total: Number(totalRow.count) },
     )
   },

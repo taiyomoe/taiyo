@@ -20,7 +20,7 @@ const styles = stylex.create({
 })
 
 export function FeaturedCarousel() {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: medias } = useSuspenseQuery(featuredMediasQueryOptions(contentRatings))
 
   if (medias.length > 0) {

@@ -33,7 +33,7 @@ import { ReviewDialog } from "@/features/uploads/components/chapter-reviews/revi
 import { ReviewQueueRow } from "@/features/uploads/components/chapter-reviews/review-queue-row"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/chapter-reviews")
+const routeApi = getRouteApi("/_authed/dashboard/chapter-reviews")
 
 export function ChapterReviewsPage() {
   const params = routeApi.useSearch()

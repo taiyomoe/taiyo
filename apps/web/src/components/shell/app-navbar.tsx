@@ -8,6 +8,7 @@ import type { Session } from "@/lib/session"
 import { layout } from "@/components/layout/layout.stylex"
 import { AppNavbarBrand } from "@/components/shell/app-navbar-brand"
 import { AppNavbarSearch } from "@/components/shell/app-navbar-search"
+import { authLink } from "@/features/auth/lib/auth-link"
 import { NotificationBell } from "@/features/notifications/components/notification-bell"
 import { useCurrentHref } from "@/hooks/use-current-href"
 import { createLazyComponent } from "@/lib/lazy-component"
@@ -151,9 +152,5 @@ export function AppNavbar({
 function SignInButton() {
   const href = useCurrentHref()
 
-  return (
-    <Button render={<Link search={{ redirect: href }} to="/auth/sign-in" />}>
-      {m.auth_sign_in()}
-    </Button>
-  )
+  return <Button render={<Link {...authLink("/auth/sign-in", href)} />}>{m.auth_sign_in()}</Button>
 }

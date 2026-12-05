@@ -7,7 +7,7 @@ import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { bulkIdsSchema, bulkResultSchema, partitionFound, skippedSchema } from "../utils/bulk"
-import { notifyModeration } from "../utils/notifications/moderation"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
@@ -74,7 +74,7 @@ export const deleteListsHandler = new Hono().delete(
         .execute()
     }
 
-    await notifyModeration(
+    await notify(
       c.var,
       deleted.map((row) => ({
         type: "LIST_MODERATED",
