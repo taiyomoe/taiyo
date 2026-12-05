@@ -1,11 +1,3 @@
-import {
-  GROUP_MEMBERSHIP_ROLES,
-  GROUP_PERMISSIONS,
-  type GroupMembershipRole,
-  type GroupPermission,
-  ROLES,
-  type Role,
-} from "@taiyomoe/db/constants"
 import { createCheck, type DataAtPath, type RulesPaths } from "permix"
 import type { Actor, PermissionsDefinition } from "./definition"
 import { buildRules, getChapterGroupIds, toRole } from "./rules"
@@ -27,10 +19,6 @@ export const allows = (actor: Actor | null, path: StaticPermissionPath) => {
 
   return rules[entity]?.[action] === true
 }
-
-export { GROUP_MEMBERSHIP_ROLES, GROUP_PERMISSIONS, ROLES }
-
-export type { GroupMembershipRole, GroupPermission, Role }
 
 export type * from "./definition"
 

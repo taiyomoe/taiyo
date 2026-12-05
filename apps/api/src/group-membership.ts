@@ -1,5 +1,11 @@
-import type { DB, GroupMembershipRole, GroupPermission, Kysely } from "@taiyomoe/db"
-import { type Actor, createPermissions, GROUP_PERMISSIONS } from "@taiyomoe/permissions"
+import {
+  type DB,
+  GROUP_PERMISSIONS,
+  type GroupMembershipRole,
+  type GroupPermission,
+  type Kysely,
+} from "@taiyomoe/db"
+import { type Actor, createPermissions } from "@taiyomoe/permissions"
 
 export const withGroupLock = <T>(
   db: Kysely<DB>,

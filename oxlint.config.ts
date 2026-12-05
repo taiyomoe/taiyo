@@ -46,6 +46,30 @@ export default defineConfig({
       },
     },
     {
+      files: ["apps/web/src/**", "apps/maintenance/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "@taiyomoe/db",
+                message:
+                  "The root entry pulls the database driver into the bundle. Import a browser-safe subpath (@taiyomoe/db/constants, /cosmetics, …).",
+              },
+            ],
+            patterns: [
+              {
+                regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
+                message:
+                  "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // Artwork, and renderers that cannot read CSS variables (WebGL, GLSL, OG images).
       files: [
         "**/__tests__/**",

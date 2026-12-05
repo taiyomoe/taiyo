@@ -1,4 +1,10 @@
-import type { ChapterStatus } from "@taiyomoe/db/constants"
+import {
+  type ChapterStatus,
+  GROUP_PERMISSIONS,
+  type GroupPermission,
+  ROLES,
+  type Role,
+} from "@taiyomoe/db/constants"
 import { describe, expect, it } from "vitest"
 import {
   type Actor,
@@ -8,12 +14,8 @@ import {
   buildRules,
   createPermissions,
   getChapterGroupIds,
-  GROUP_PERMISSIONS,
-  type GroupPermission,
   type MediaSuggestionTarget,
   type MemberTarget,
-  ROLES,
-  type Role,
   type StaticPermissionPath,
   toRole,
 } from ".."

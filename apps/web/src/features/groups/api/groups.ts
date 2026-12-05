@@ -1,4 +1,4 @@
-import type { GroupPermission } from "@taiyomoe/permissions"
+import type { GroupPermission } from "@taiyomoe/db/constants"
 import type { InferRequestType, InferResponseType } from "hono/client"
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query"
 import { isDefined, pickBy } from "remeda"

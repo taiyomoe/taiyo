@@ -5,12 +5,15 @@ export type RankingPeriodKind = (typeof RANKING_PERIOD_KINDS)[number]
 /** The periods `readerTotals` keeps a reader's credited chapters for: all time adds to the closed kinds. */
 export type ReaderTotalKind = RankingPeriodKind | "ALL"
 
-/** Where the all-time period of `readerTotals` starts. */
+/** Where the all-time period of `readerTotals` starts: the `timestamp '1970-01-01'` its trigger writes. */
 export const ALL_TIME_START = new Date(0)
 
 const DAY_MS = 86_400_000
 
-/** When the UTC calendar period of `kind` containing `date` starts: midnight, Monday or the 1st. */
+/**
+ * When the UTC calendar period of `kind` containing `date` starts: midnight, Monday or the 1st, as
+ * `date_trunc` in the `readerTotals` trigger.
+ */
 export const getRankingPeriodStart = (kind: RankingPeriodKind, date: Date) => {
   const day = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 

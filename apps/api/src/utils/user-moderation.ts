@@ -1,4 +1,4 @@
-import { ROLES } from "@taiyomoe/permissions"
+import { ROLES } from "@taiyomoe/db"
 import z from "zod"
 import { userSummarySchema } from "./schemas"
 

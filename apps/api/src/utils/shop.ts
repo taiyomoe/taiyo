@@ -1,8 +1,14 @@
 import type { Session } from "@taiyomoe/auth/server"
-import type { CosmeticKind } from "@taiyomoe/db/cosmetics"
-import { type DB, type Kysely, ROLES, sql } from "@taiyomoe/db"
-import { ACHIEVEMENT_KEYS } from "@taiyomoe/db/achievements"
-import { COSMETIC_KINDS, COSMETIC_RARITIES } from "@taiyomoe/db/cosmetics"
+import {
+  ACHIEVEMENT_KEYS,
+  COSMETIC_KINDS,
+  COSMETIC_RARITIES,
+  type CosmeticKind,
+  type DB,
+  type Kysely,
+  ROLES,
+  sql,
+} from "@taiyomoe/db"
 import z from "zod"
 
 export const isImpersonating = (session: Session["session"]) =>

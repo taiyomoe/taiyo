@@ -707,6 +707,9 @@ importers:
       magic-bytes.js:
         specifier: ^1.13.1
         version: 1.13.1
+      remeda:
+        specifier: ^2.61.0
+        version: 2.61.0
       sharp:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@26.6.6)
