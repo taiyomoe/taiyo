@@ -37,7 +37,7 @@ export function ChapterReader({
   linkedCommentId: string | null
 }) {
   const [chapterId] = useState(routeChapterId)
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const { data: chapter } = useSuspenseQuery(chapterQueryOptions(chapterId))
   const { data } = useSuspenseQuery(chapterReaderQueryOptions(chapterId, contentRatings))
   const media = useQuery(mediaQueryOptions(chapter.mediaId))

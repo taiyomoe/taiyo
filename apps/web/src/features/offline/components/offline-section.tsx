@@ -63,7 +63,7 @@ export function OfflineSection({
   source: Omit<OfflineChapterSource, "contentRatings">
 }) {
   const offline = useOfflineChapters()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
 
   if (!offline.supported) {
     return null

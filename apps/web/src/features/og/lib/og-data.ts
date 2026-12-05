@@ -1,4 +1,4 @@
-import { config } from "@taiyomoe/config"
+import { DEFAULT_USER_SETTINGS } from "@taiyomoe/db/user-settings"
 import { z } from "zod"
 import type { OgKind } from "@/features/og/lib/og-meta"
 import { getRichTextSummary } from "@/components/rich-text/rich-text-document"
@@ -20,7 +20,7 @@ import { m } from "@/paraglide/messages"
 // visitor sees the page: forwarding the viewer's cookie could put a private
 // list into a public image.
 const api = createApiClient({ withSession: false })
-const contentRating = config.settings.contentRating.join(",")
+const contentRating = DEFAULT_USER_SETTINGS.contentRating.join(",")
 const uuid = z.uuid()
 const loadMedia = async (id: string) => {
   const response = await api.medias[":id"].$get({ param: { id } })

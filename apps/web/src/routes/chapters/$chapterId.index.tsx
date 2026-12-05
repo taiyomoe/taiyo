@@ -13,7 +13,7 @@ import { ReaderPage } from "@/features/reader/components/reader-page"
 import { getInitialPage } from "@/features/reader/lib/reader-initial-page"
 import { chapterQueryOptions } from "@/features/uploads/api/submissions"
 import { getLockedMediaId } from "@/lib/envelope"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const searchSchema = z.object({
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/chapters/$chapterId/")({
     const chapter = context.queryClient.query(chapterQueryOptions(chapterId))
     const media = chapter.then((data) => context.queryClient.query(mediaQueryOptions(data.mediaId)))
     const reader = context.queryClient.query(
-      chapterReaderQueryOptions(chapterId, getContentRatings(context.session)),
+      chapterReaderQueryOptions(chapterId, getSettings(context.session).contentRating),
     )
     const prefetch = Promise.all([media, reader]).catch(noop)
 

@@ -21,7 +21,7 @@ export function ReadButton({
   mediaId: string
   progress: ReadingProgress | null
 }) {
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const first = useQuery({
     ...mediaChaptersQueryOptions(mediaId, {
       contentRatings,
