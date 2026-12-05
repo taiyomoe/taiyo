@@ -122,7 +122,7 @@ function ImageActions({ image, visible }: { image: CommentImageData; visible: bo
   const remove = useRemoveCommentImage()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
 
-  if (context?.viewer === null || context === null) {
+  if (context === null) {
     return null
   }
 

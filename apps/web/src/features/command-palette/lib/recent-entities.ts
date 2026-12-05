@@ -58,12 +58,14 @@ const read = () => {
 
   return cache.entities
 }
-const write = (entities: readonly PaletteEntity[]) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entities))
-
+const notify = () => {
   for (const listener of listeners) {
     listener()
   }
+}
+const write = (entities: readonly PaletteEntity[]) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entities))
+  notify()
 }
 const subscribe = (listener: () => void) => {
   const onStorage = (event: StorageEvent) => {
@@ -91,6 +93,11 @@ export const rememberEntity = (found: PaletteEntity) => {
   }
 
   write([entity, ...current.filter((other) => entityKey(other) !== key)].slice(0, MAX_RECENTS))
+}
+
+export const forgetRecentEntities = () => {
+  localStorage.removeItem(STORAGE_KEY)
+  notify()
 }
 
 export const useRecentEntities = () => useSyncExternalStore(subscribe, read, () => EMPTY)

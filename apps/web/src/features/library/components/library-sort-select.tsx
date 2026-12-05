@@ -22,7 +22,7 @@ import type { LibrarySort } from "@/features/library/api/library"
 import { LIBRARY_SORTS } from "@/features/library/lib/library-search"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/library")
+const routeApi = getRouteApi("/_authed/library")
 const SORT_OPTIONS: Record<
   LibrarySort,
   { label: () => string; icon: (props: IconProps) => ReactElement }

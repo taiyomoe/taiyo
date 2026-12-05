@@ -44,7 +44,7 @@ const styles = stylex.create({
     fontWeight: 600,
   },
 })
-const routeApi = getRouteApi("/users/$username")
+const routeApi = getRouteApi("/_authed/users/$username")
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 })
 
 export function ProfileStats({ profile }: { profile: UserProfile }) {

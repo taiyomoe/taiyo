@@ -27,12 +27,13 @@ import { DeleteStaffsDialog } from "@/features/staffs/components/delete-staffs-d
 import { RenameStaffDialog } from "@/features/staffs/components/rename-staff-dialog"
 import { StaffRow } from "@/features/staffs/components/staff-row"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/staffs")
+const routeApi = getRouteApi("/_authed/dashboard/staffs")
 
 export function StaffsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)

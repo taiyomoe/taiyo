@@ -46,12 +46,13 @@ import { formatNumber } from "@/features/dashboard/lib/format"
 import { EditChapterDialog } from "@/features/groups/components/manage-group/chapters/edit-chapter-dialog"
 import { CHAPTER_STATUS_OPTIONS } from "@/features/uploads/lib/submission-status-options"
 import { usePermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/chapters")
+const routeApi = getRouteApi("/_authed/dashboard/chapters")
 
 export function ChaptersPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = usePermissions(session.user)

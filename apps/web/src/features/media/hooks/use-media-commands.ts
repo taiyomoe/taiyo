@@ -15,9 +15,9 @@ const TABS = [
   { tab: "info", label: m.media_tab_information, icon: Info },
 ] as const
 
-export function useMediaCommands(media: Media, signedIn: boolean) {
+export function useMediaCommands(media: Media) {
   const entityActions = useEntityActions()
-  const entry = useQuery({ ...libraryEntryQueryOptions(media.id), enabled: signedIn })
+  const entry = useQuery(libraryEntryQueryOptions(media.id))
   const title = toTitleEntity({
     id: media.id,
     title: getMainTitle(media.titles) ?? "",
@@ -31,7 +31,7 @@ export function useMediaCommands(media: Media, signedIn: boolean) {
   useRegisterCommands([
     ...entityActions(title, {
       context: true,
-      libraryStatus: signedIn ? (entry.data?.entry?.status ?? null) : undefined,
+      libraryStatus: entry.data?.entry?.status ?? null,
     }),
     ...TABS.map(({ tab, label, icon }): PaletteCommand => ({
       id: `title.tab.${tab}`,

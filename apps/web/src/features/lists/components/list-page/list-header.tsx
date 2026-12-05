@@ -85,12 +85,10 @@ const styles = stylex.create({
 export function ListHeader({
   list,
   canEdit,
-  viewerId,
 }: {
   list: ListDetail
   /** Its owner, or a moderator or admin on a public list. */
   canEdit: boolean
-  viewerId: string | null
 }) {
   return (
     <header sx={styles.header}>
@@ -118,9 +116,7 @@ export function ListHeader({
         </div>
       </div>
       <div sx={styles.actions}>
-        {list.visibility === "PUBLIC" ? (
-          <ListVoteButton list={list} size="default" viewerId={viewerId} />
-        ) : null}
+        {list.visibility === "PUBLIC" ? <ListVoteButton list={list} size="default" /> : null}
         {canEdit ? (
           <Button
             render={<Link params={{ listId: list.id }} to="/lists/$listId/edit" />}

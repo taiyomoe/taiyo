@@ -59,11 +59,12 @@ import {
 import { FollowListDialog } from "@/features/users/components/profile/dialogs/follow-list-dialog"
 import { useClientValue } from "@/hooks/use-client-value"
 import { getErrorMessage } from "@/lib/errors"
+import { useSession } from "@/lib/session"
 import { useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
-const routeApi = getRouteApi("/notifications")
+const routeApi = getRouteApi("/_authed/notifications")
 const SEARCH_DELAY_MS = 300
 const NAV_ITEMS = [
   { category: undefined, label: m.notifications_category_all, icon: Inbox },
@@ -409,13 +410,13 @@ const styles = stylex.create({
 type Search = NotificationsSearch
 
 export function NotificationsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const search = routeApi.useSearch()
   const counts = useQuery(notificationCountsQueryOptions()).data
   const markAllRead = useMarkAllNotificationsRead()
 
   return (
-    <AppShell user={session.user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.layout}>
           <header sx={styles.header}>

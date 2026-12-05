@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useDeferredValue } from "react"
-import type { Session } from "@/lib/session"
 import { mediaQueryOptions } from "@/features/media/api/medias"
 import { Cover } from "@/features/media/components/cover"
 import { MediaLockdown } from "@/features/media/components/media-lockdown/media-lockdown"
@@ -9,7 +8,7 @@ import { MediaBackdrop } from "@/features/media/components/media-page/media-back
 import { MediaHeader } from "@/features/media/components/media-page/media-header"
 import { mediaPageStyles } from "@/features/media/components/media-page/media-page-styles"
 import { MediaTabs } from "@/features/media/components/media-page/media-tabs"
-import { ReadingActions } from "@/features/media/components/media-sidebar/reading-actions"
+import { SignedInActions } from "@/features/media/components/media-sidebar/signed-in-actions"
 import { useMediaCommands } from "@/features/media/hooks/use-media-commands"
 import { getMainTitle } from "@/features/media/lib/media-labels"
 import { useSettings } from "@/lib/settings"
@@ -31,21 +30,12 @@ const styles = stylex.create({
   },
 })
 
-export function MediaPageContent({
-  mediaId,
-  user,
-  canEdit,
-}: {
-  mediaId: string
-  user: Session["user"] | null
-  canEdit: boolean
-}) {
-  const signedIn = user !== null
+export function MediaPageContent({ mediaId, canEdit }: { mediaId: string; canEdit: boolean }) {
   const { data: media } = useSuspenseQuery(mediaQueryOptions(mediaId))
   const locked = media.flag === "LOCKED"
   const title = getMainTitle(media.titles)
 
-  useMediaCommands(media, signedIn)
+  useMediaCommands(media)
 
   const contentRatings = useDeferredValue(useSettings().contentRating)
   const backdrop =
@@ -68,13 +58,13 @@ export function MediaPageContent({
           </div>
           {locked ? null : (
             <div sx={styles.actionsSlot}>
-              <ReadingActions canEdit={canEdit} mediaId={mediaId} signedIn={signedIn} />
+              <SignedInActions canEdit={canEdit} mediaId={mediaId} />
             </div>
           )}
         </aside>
         <div sx={mediaPageStyles.main}>
           <MediaHeader media={media} />
-          {locked ? null : <MediaTabs media={media} user={user} />}
+          {locked ? null : <MediaTabs media={media} />}
         </div>
       </div>
       {locked ? (

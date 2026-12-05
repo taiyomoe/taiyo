@@ -26,12 +26,13 @@ import { DeleteListsDialog } from "@/features/lists/components/delete-lists-dial
 import { EditListDialog } from "@/features/lists/components/manage/edit-list-dialog"
 import { ManagedListRow } from "@/features/lists/components/manage/managed-list-row"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/lists")
+const routeApi = getRouteApi("/_authed/dashboard/lists")
 
 export function ManagedListsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)

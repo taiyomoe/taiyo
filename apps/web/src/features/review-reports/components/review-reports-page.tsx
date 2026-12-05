@@ -46,6 +46,7 @@ import { ReviewReportRow } from "@/features/review-reports/components/review-rep
 import { useDeleteReview } from "@/features/reviews/api/reviews"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 type CloseStatus = "RESOLVED" | "DISMISSED"
@@ -54,7 +55,7 @@ type ReportsDialog =
   | { kind: "delete"; entry: ReportedReview }
   | { kind: "close"; status: CloseStatus; entries: ReportedReview[] }
 
-const routeApi = getRouteApi("/dashboard/review-reports")
+const routeApi = getRouteApi("/_authed/dashboard/review-reports")
 const styles = stylex.create({
   colReports: { width: "16rem" },
 })
@@ -64,7 +65,7 @@ const CLOSED_LABELS: Record<CloseStatus, (inputs: { count: number }) => string> 
 }
 
 export function ReviewReportsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const canDelete = getPermissions(session.user)("mediaReview.delete")

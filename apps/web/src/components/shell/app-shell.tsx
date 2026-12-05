@@ -1,16 +1,15 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { SidebarInset, SidebarProvider } from "@taiyomoe/ui/components/ui/sidebar"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQueryClient } from "@tanstack/react-query"
 import { useRouteContext } from "@tanstack/react-router"
 import { useEffect, useSyncExternalStore } from "react"
-import type { Session } from "@/lib/session"
 import { AppNavbar } from "@/components/shell/app-navbar"
 import { type AppSidebarSection, AppSidebar } from "@/components/shell/app-sidebar"
 import { ShellCommands } from "@/components/shell/shell-commands"
 import { uploadStore } from "@/features/uploads/lib/chapter-batch/upload-store"
 import { createLazyComponent } from "@/lib/lazy-component"
-import { sessionQueryOptions } from "@/lib/session"
+import { useOptionalSession } from "@/lib/session"
 
 // Both only show in rare states, so they download when that state starts.
 const UploadTray = createLazyComponent(
@@ -36,17 +35,16 @@ const styles = stylex.create({
 })
 
 export function AppShell({
-  user,
   overlayNavbar = false,
   sections,
   children,
 }: {
-  user: Session["user"] | null
   overlayNavbar?: boolean
   sections?: readonly AppSidebarSection[]
   children: ReactNode
 }) {
   const { sidebarPrefs } = useRouteContext({ from: "__root__" })
+  const session = useOptionalSession()
 
   return (
     <SidebarProvider
@@ -55,13 +53,13 @@ export function AppShell({
       defaultWidth={sidebarPrefs.defaultWidth ?? 248}
       sx={styles.provider}
     >
-      <AppNavbar overlay={overlayNavbar} user={user} />
+      <AppNavbar overlay={overlayNavbar} user={session?.user ?? null} />
       <div sx={styles.body}>
         <AppSidebar fullHeight={overlayNavbar} sections={sections} />
         <SidebarInset sx={styles.inset}>{children}</SidebarInset>
       </div>
       <ActiveUploads />
-      <Impersonation />
+      {typeof session?.session.impersonatedBy === "string" ? <ImpersonationBar /> : null}
       <ShellCommands />
     </SidebarProvider>
   )
@@ -80,10 +78,4 @@ function ActiveUploads() {
   }, [queryClient])
 
   return uploading ? <UploadTray /> : null
-}
-
-function Impersonation() {
-  const { data } = useQuery(sessionQueryOptions)
-
-  return typeof data?.session.impersonatedBy === "string" ? <ImpersonationBar /> : null
 }

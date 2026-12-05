@@ -47,6 +47,7 @@ import { COMMENT_TARGET_OPTIONS } from "@/features/comments/lib/comment-target-o
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 type CloseStatus = "RESOLVED" | "DISMISSED"
@@ -55,7 +56,7 @@ type ReportsDialog =
   | { kind: "delete"; entries: ReportedComment[]; bulk: boolean }
   | { kind: "close"; status: CloseStatus; entries: ReportedComment[] }
 
-const routeApi = getRouteApi("/dashboard/comment-reports")
+const routeApi = getRouteApi("/_authed/dashboard/comment-reports")
 // Wide enough for the longest reason, "Sexual or shocking content", in every language.
 const styles = stylex.create({
   colReports: { width: "16rem" },
@@ -66,7 +67,7 @@ const CLOSED_LABELS: Record<CloseStatus, (inputs: { count: number }) => string> 
 }
 
 export function CommentReportsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const canDelete = getPermissions(session.user)("comment.delete")

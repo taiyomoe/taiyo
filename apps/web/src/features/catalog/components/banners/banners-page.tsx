@@ -47,7 +47,7 @@ import { EditBannerDialog } from "@/features/media-images/components/banners/edi
 import { CONTENT_RATING_OPTIONS } from "@/features/media/lib/media-options"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/banners/")
+const routeApi = getRouteApi("/_authed/dashboard/banners/")
 
 export function BannersPage() {
   const params = routeApi.useSearch()
