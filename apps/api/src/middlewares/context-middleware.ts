@@ -12,7 +12,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status"
 import type { JSONParsed } from "hono/utils/types"
 import type { Kysely } from "kysely"
 import type { Mailer } from "../services"
-import type { ErrorCode, errors } from "../utils/errors"
+import type { ErrorCode, ErrorCodeWithoutDetails, ErrorDetails, errors } from "../utils/errors"
 
 export type SuccessEnvelope<T> = {
   success: true
@@ -45,10 +45,16 @@ export type AppContext = {
       meta: M,
     ): JsonResponse<PaginatedEnvelope<T, M>, 200 | 201>
   }
-  fail: <C extends ErrorCode>(
-    errorCode: C,
-    details?: unknown,
-  ) => JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+  fail: {
+    <C extends keyof ErrorDetails>(
+      errorCode: C,
+      details: ErrorDetails[C],
+    ): JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+    <C extends ErrorCodeWithoutDetails>(
+      errorCode: C,
+      details?: unknown,
+    ): JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+  }
 }
 
 export type AppContextVariables = EvlogVariables["Variables"] & {

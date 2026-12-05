@@ -429,7 +429,7 @@ describe("POST /medias/:id/mangadex-sync", () => {
     const refused = await start()
 
     expect(locked.status).toBe(451)
-    expect(locked.body).toMatchObject({ code: "MEDIA_LOCKED" })
+    expect(locked.body).toMatchObject({ code: "MEDIA_LOCKED", details: { mediaId } })
     expect(refused.status).toBe(451)
   }, 60_000)
 
