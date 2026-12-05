@@ -142,7 +142,7 @@ export const getUserProfileHandler = new Hono().get(
   withOptionalAuth,
   async (c) => {
     const { db, viewer, can } = c.var
-    const notBanned = sql<boolean>`not (${isBannedSql})`
+    const notBanned = sql<boolean>`not (${isBannedSql("users")})`
     const { username } = c.var.param
     const user = await db
       .selectFrom("users")

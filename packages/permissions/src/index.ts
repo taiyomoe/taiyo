@@ -14,6 +14,10 @@ export type StaticPermissionPath = {
 export const createPermissions = (actor: Actor | null) =>
   createCheck<PermissionsDefinition>(buildRules(actor))
 
+/** Whether a chapter credited to these groups goes live without review. */
+export const publishesChapter = (can: Permissions, groupIds: readonly string[]) =>
+  can("chapter.publish") || groupIds.some((id) => can("group.uploadChapters", { id }))
+
 export const allows = (actor: Actor | null, path: StaticPermissionPath) => {
   const rules: Partial<Record<string, Partial<Record<string, unknown>>>> = buildRules(actor)
   const [entity = "", action = ""] = path.split(".")

@@ -159,7 +159,7 @@ export const quickSearchHandler = new Hono().get(
             eb("users.displayUsername", "ilike", pattern),
           ]),
         )
-        .where(sql<boolean>`not (${isBannedSql})`)
+        .where(sql<boolean>`not (${isBannedSql("users")})`)
         .orderBy(
           sql`case when lower("users"."username") = lower(${q}) then 0 when "users"."username" ilike ${prefix} or "users"."displayUsername" ilike ${prefix} then 1 else 2 end`,
         )

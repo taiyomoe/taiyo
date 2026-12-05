@@ -1,6 +1,7 @@
 import {
   ACHIEVEMENT_KEYS,
   type DB,
+  isBannedSql,
   type Kysely,
   NOTIFICATION_CATEGORIES,
   type NotificationCategory,
@@ -8,12 +9,12 @@ import {
   sql,
 } from "@taiyomoe/db"
 import type { NotificationFilters } from "./schemas"
-import { bannedSql, liveCommentSql, visibleThreadTargetSql } from "../comments"
+import { liveCommentSql, visibleThreadTargetSql } from "../comments"
 import { escapeLike } from "../escape-like"
 
 /** People behind a FOLLOW or COMMENT_LIKE notification (aliases n, na, au) who still follow or upvote. */
 export const liveActorSql = sql<SqlBool>`(
-  not ${bannedSql("au")}
+  not ${isBannedSql("au")}
   and case "n"."type"
     when 'FOLLOW' then exists (
       select 1 from "userFollows" as "uf"

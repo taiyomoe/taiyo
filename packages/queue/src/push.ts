@@ -7,7 +7,7 @@ import type {
 } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
 import { webPaths } from "@taiyomoe/config/web-paths"
-import { isAchievementKey, userSettingSql } from "@taiyomoe/db"
+import { isAchievementKey, isBannedSql, userSettingSql } from "@taiyomoe/db"
 import { getCoverUrl } from "@taiyomoe/s3"
 import { getCommentText } from "@taiyomoe/schemas/comment-content"
 import { sql, type Kysely } from "kysely"
@@ -418,10 +418,7 @@ const loadPushRows = async (db: Kysely<DB>, notificationIds: string[]) => {
       FROM "notificationActors" AS "na"
       INNER JOIN "users" AS "pa" ON "pa"."id" = "na"."actorId"
       WHERE "na"."notificationId" = "n"."id"
-        AND NOT (
-          coalesce("pa"."banned", false)
-          AND ("pa"."banExpires" IS NULL OR "pa"."banExpires" > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))
-        )
+        AND NOT ${isBannedSql("pa")}
         AND CASE "n"."type"
           WHEN 'FOLLOW' THEN EXISTS (
             SELECT 1 FROM "userFollows" AS "uf"
