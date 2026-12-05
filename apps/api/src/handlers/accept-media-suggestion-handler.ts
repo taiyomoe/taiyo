@@ -89,6 +89,7 @@ export const acceptMediaSuggestionHandler = new Hono().post(
         authorId: locked.authorId,
       },
       changes: body.changes,
+      base: null,
       reviewerId: user.id,
       note: body.note ?? null,
     })
