@@ -2,6 +2,8 @@ import type { Auth, AuthEmail, Session, User } from "./config"
 
 export { createAuth } from "./config"
 
+export * from "./endpoints"
+
 /** @internal Exported for its tests. */
 export { captchaEndpoints, rateLimitRules } from "./config"
 
