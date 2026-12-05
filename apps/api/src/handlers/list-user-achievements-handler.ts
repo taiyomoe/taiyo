@@ -5,9 +5,9 @@ import {
   ACHIEVEMENTS,
   COSMETIC_KINDS,
   COSMETIC_RARITIES,
+  getAchievementProgress,
   RANKING_PERIOD_KINDS,
 } from "@taiyomoe/db"
-import { getAchievementProgress } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

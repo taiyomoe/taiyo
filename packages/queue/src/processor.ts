@@ -1,5 +1,11 @@
+import { chapterUploadAudit, systemActor } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { type ChapterStatus, type DB, IMAGE_MIME_TYPES } from "@taiyomoe/db"
+import {
+  awardMetricAchievements,
+  type ChapterStatus,
+  type DB,
+  IMAGE_MIME_TYPES,
+} from "@taiyomoe/db"
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -11,7 +17,8 @@ import {
 import { sql, type Kysely } from "kysely"
 import { filetypeinfo } from "magic-bytes.js"
 import sharp from "sharp"
-import { awardMetricAchievements } from "./achievements"
+import { env } from "./env"
+import { defineJob, defineQueue, type JobContext, type Producer } from "./job"
 import {
   type ChapterUploadJobData,
   type ChapterUploadManifest,
@@ -87,7 +94,7 @@ export const transcodeChapterPage = async (pageId: string, buffer: Buffer) => {
 export const processChapterUpload = async (
   deps: ProcessorDeps,
   { taskId }: ChapterUploadJobData,
-  { isFinalAttempt = true }: { isFinalAttempt?: boolean } = {},
+  { isFinalAttempt }: JobContext,
 ) => {
   const { db, s3, s3Bucket } = deps
   const task = await db
@@ -238,3 +245,21 @@ export const processChapterUpload = async (
     throw err
   }
 }
+
+export const chapterUploadJob = defineJob({
+  queue: defineQueue("chapter-upload", {
+    concurrency: env.CHAPTER_PROCESSING_CONCURRENCY,
+    options: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 5_000 },
+      removeOnComplete: { age: 3_600, count: 1_000 },
+      removeOnFail: { age: 24 * 3_600 },
+    },
+  }),
+  name: "process",
+  id: ({ taskId }: ChapterUploadJobData) => taskId,
+  run: processChapterUpload,
+  audit: { actor: systemActor("chapter-upload-worker"), action: chapterUploadAudit.PROCESS },
+})
+
+export type ChapterUploadProducer = Producer<ChapterUploadJobData>

@@ -5,15 +5,13 @@ import {
   type DB,
   getRankingPeriodEnd,
   getRankingPeriodStart,
-  isBannedSql,
   RANKING_PERIOD_KINDS,
+  RANKING_SIZE,
   type RankingPeriodKind,
-  type ReaderTotalKind,
+  READER_ORDER,
+  selectReaderTotals,
 } from "@taiyomoe/db"
-import { type Kysely, type QueryCreator, sql } from "kysely"
-
-/** How many readers a closed period keeps, and how many the live rankings show. */
-export const RANKING_SIZE = 10
+import { type Kysely, sql } from "kysely"
 
 /** The points a closed readers period pays, by rank: index 0 is #1. Days pay nothing. */
 export const RANKING_REWARD_POINTS = {
@@ -25,29 +23,6 @@ export const RANKING_REWARD_POINTS = {
 const DAY_MS = 86_400_000
 // Days only matter until they are closed and their streaks counted: older daily totals go.
 const DAILY_TOTALS_KEPT_DAYS = 7
-
-/**
- * Every non-banned reader with at least one credited chapter in the period of `kind` starting at
- * `startsAt`, with their credited chapters and pages and when they reached that total, aliased
- * `totals`.
- */
-export const selectReaderTotals = (
-  db: QueryCreator<DB>,
-  { kind, startsAt }: { kind: ReaderTotalKind; startsAt: Date },
-) =>
-  db
-    .selectFrom("readerTotals as totals")
-    .innerJoin("users", "users.id", "totals.userId")
-    .where("totals.kind", "=", kind)
-    .where("totals.startsAt", "=", startsAt)
-    .where(sql<boolean>`not (${isBannedSql})`)
-
-/**
- * The readers ranking order: most credited chapters, then most credited pages, then whoever
- * reached their total first, then user ID.
- */
-export const READER_ORDER = sql`"totals"."chapters" desc, "totals"."pages" desc, "totals"."lastAt" asc, "totals"."userId" asc`
-
 const RANK_ACHIEVEMENTS = ACHIEVEMENT_KEYS.flatMap((key) => {
   const { criteria } = ACHIEVEMENTS[key]
 

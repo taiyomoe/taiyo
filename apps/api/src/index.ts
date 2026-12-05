@@ -4,10 +4,10 @@ import { createNotificationEvents } from "@taiyomoe/cache/notification-events"
 import { getDb } from "@taiyomoe/db"
 import { createMangaDexClient } from "@taiyomoe/mangadex"
 import {
+  chapterUploadJob,
   createWebPushSender,
-  getChapterUploadProducer,
-  getMangaDexSyncProducer,
   getVapidPublicKey,
+  mangaDexSyncJob,
 } from "@taiyomoe/queue"
 import { getS3Bucket, getS3Client } from "@taiyomoe/s3"
 import { getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
@@ -33,9 +33,9 @@ if ((process.env.TEST ?? "") === "") {
     meili: getMeiliClient(),
     mediasIndex: SEARCH_INDEXES.MEDIAS,
     auth: createAuth({ db, trustedOrigins: corsAllowedOrigins, sendEmail: sendAuthEmail }),
-    chapterUploadQueue: getChapterUploadProducer(),
+    chapterUploadQueue: chapterUploadJob,
     mangaDex: createMangaDexClient(),
-    mangaDexSyncQueue: getMangaDexSyncProducer(),
+    mangaDexSyncQueue: mangaDexSyncJob,
     mailer: {
       sendGroupInvitation:
         process.env.NODE_ENV === "production" ? sendGroupInvitationEmail : () => Promise.resolve(),

@@ -1,16 +1,14 @@
-import { awardMetricAchievements, getAchievementProgress } from "./achievements"
 import { reapOrphanCommentImages } from "./comment-image-reaper"
-import { createBullConnection } from "./connection"
+import { defineJob, defineQueue, startJobs } from "./job"
 import {
   failStaleMangaDexSyncs,
-  getMangaDexSyncProducer,
-  MANGADEX_SYNC_QUEUE,
   type MangaDexSyncJobData,
   type MangaDexSyncProducer,
+  mangaDexSyncJob,
   runMangaDexSync,
 } from "./mangadex-sync"
 import { drainNotificationOutbox, purgeNotifications } from "./notifier"
-import { processChapterUpload } from "./processor"
+import { type ChapterUploadProducer, chapterUploadJob, processChapterUpload } from "./processor"
 import { publishScheduledChapters } from "./publisher"
 import {
   createWebPushSender,
@@ -22,56 +20,37 @@ import {
 } from "./push"
 import { isPushServiceEndpoint } from "./push-service"
 import { PUSH_TEXTS } from "./push-texts"
-import { CHAPTER_UPLOAD_QUEUE, type ChapterUploadProducer, getChapterUploadProducer } from "./queue"
-import {
-  closeRankingPeriods,
-  RANKING_REWARD_POINTS,
-  RANKING_SIZE,
-  READER_ORDER,
-  selectReaderTotals,
-} from "./rankings"
+import { closeRankingPeriods, RANKING_REWARD_POINTS } from "./rankings"
 import { reapStaleChapterUploads } from "./reaper"
-import { type ChapterUploadJobData, chapterUploadManifestSchema } from "./types"
+import { chapterUploadManifestSchema } from "./types"
 
 export {
-  awardMetricAchievements,
-  CHAPTER_UPLOAD_QUEUE,
+  chapterUploadJob,
   chapterUploadManifestSchema,
   closeRankingPeriods,
-  createBullConnection,
   createWebPushSender,
+  defineJob,
+  defineQueue,
   drainNotificationOutbox,
   failStaleMangaDexSyncs,
-  getAchievementProgress,
-  getChapterUploadProducer,
-  getMangaDexSyncProducer,
   getVapidPublicKey,
   isExpiredPushStatus,
   isPushServiceEndpoint,
-  MANGADEX_SYNC_QUEUE,
-  processChapterUpload,
+  mangaDexSyncJob,
   PUSH_TEXTS,
   publishScheduledChapters,
   purgeNotifications,
-  RANKING_SIZE,
-  READER_ORDER,
   reapOrphanCommentImages,
   reapStaleChapterUploads,
   runMangaDexSync,
-  selectReaderTotals,
   sendPendingPushes,
+  startJobs,
 }
 
-export type {
-  ChapterUploadJobData,
-  ChapterUploadProducer,
-  MangaDexSyncJobData,
-  MangaDexSyncProducer,
-  PushSender,
-}
+export type { ChapterUploadProducer, MangaDexSyncProducer, PushSender }
 
 /** @internal Exported for its tests. */
-export { RANKING_REWARD_POINTS }
+export { processChapterUpload, RANKING_REWARD_POINTS }
 
 /** @internal Exported for its tests. */
-export type { PushMessage }
+export type { MangaDexSyncJobData, PushMessage }

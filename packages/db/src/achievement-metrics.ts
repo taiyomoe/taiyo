@@ -1,11 +1,11 @@
+import { type Kysely, type RawBuilder, sql } from "kysely"
+import type { DB } from "./database"
 import {
   type AchievementMetric,
   type AchievementProgress,
-  type DB,
-  isBannedSql,
   METRIC_ACHIEVEMENTS,
-} from "@taiyomoe/db"
-import { type Kysely, type RawBuilder, sql } from "kysely"
+} from "./achievements"
+import { isBannedSql } from "./moderation"
 
 /** The current value of each metric for one user, as a scalar subquery. */
 const metricSql = (userId: string): Record<AchievementMetric, RawBuilder<string>> => ({

@@ -153,7 +153,7 @@ const stageAndProcess = async (
       .execute()
   }
 
-  await processChapterUpload({ db, s3, s3Bucket }, { taskId })
+  await processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true })
 
   return db
     .selectFrom("chapters")
@@ -214,7 +214,7 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await processChapterUpload({ db, s3, s3Bucket }, { taskId })
+    await processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true })
 
     const task = await db
       .selectFrom("tasks")
@@ -359,7 +359,7 @@ describe("processChapterUpload", () => {
         })
         .execute()
 
-      await processChapterUpload({ db, s3, s3Bucket }, { taskId })
+      await processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true })
 
       const chapter = await db
         .selectFrom("chapters")
@@ -417,7 +417,9 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await expect(processChapterUpload({ db, s3, s3Bucket }, { taskId })).rejects.toThrow(Error)
+    await expect(
+      processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow(Error)
 
     const task = await db
       .selectFrom("tasks")
@@ -438,9 +440,9 @@ describe("processChapterUpload", () => {
       .toBuffer()
     const { taskId } = await seedStagedUpload(services, 96_301, page)
 
-    await expect(processChapterUpload({ db, s3, s3Bucket }, { taskId })).rejects.toThrow(
-      "pixel limit",
-    )
+    await expect(
+      processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow("pixel limit")
 
     const task = await db
       .selectFrom("tasks")
@@ -547,7 +549,9 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await expect(processChapterUpload({ db, s3, s3Bucket }, { taskId })).rejects.toThrow(Error)
+    await expect(
+      processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow(Error)
 
     const listed = await s3.send(
       new ListObjectsV2Command({
@@ -617,9 +621,9 @@ describe("processChapterUpload", () => {
       const send = vi.spyOn(s3, "send")
 
       try {
-        await expect(processChapterUpload({ db, s3, s3Bucket }, { taskId })).rejects.toThrow(
-          "exceeds max size",
-        )
+        await expect(
+          processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true }),
+        ).rejects.toThrow("exceeds max size")
 
         const sentFor = (command: typeof GetObjectCommand | typeof HeadObjectCommand) =>
           send.mock.calls.filter(
@@ -683,9 +687,9 @@ describe("processChapterUpload", () => {
       })
       .execute()
 
-    await expect(processChapterUpload({ db, s3, s3Bucket }, { taskId })).rejects.toThrow(
-      "already has pages",
-    )
+    await expect(
+      processChapterUpload({ db, s3, s3Bucket }, { taskId }, { isFinalAttempt: true }),
+    ).rejects.toThrow("already has pages")
 
     const after = await db
       .selectFrom("chapters")
@@ -709,8 +713,16 @@ describe("processChapterUpload", () => {
     const { db, s3, s3Bucket } = services
     const upload = await seedStagedUpload(services, 96_006)
 
-    await processChapterUpload({ db, s3, s3Bucket }, { taskId: upload.taskId })
-    await processChapterUpload({ db, s3, s3Bucket }, { taskId: upload.taskId })
+    await processChapterUpload(
+      { db, s3, s3Bucket },
+      { taskId: upload.taskId },
+      { isFinalAttempt: true },
+    )
+    await processChapterUpload(
+      { db, s3, s3Bucket },
+      { taskId: upload.taskId },
+      { isFinalAttempt: true },
+    )
 
     const state = await readUploadState(services, upload)
 
@@ -725,7 +737,11 @@ describe("processChapterUpload", () => {
     const { db, s3, s3Bucket } = services
     const upload = await seedStagedUpload(services, 96_007)
 
-    await processChapterUpload({ db, s3, s3Bucket }, { taskId: upload.taskId })
+    await processChapterUpload(
+      { db, s3, s3Bucket },
+      { taskId: upload.taskId },
+      { isFinalAttempt: true },
+    )
     await db
       .updateTable("tasks")
       .set({ status: "DOWNLOADING" })
@@ -740,7 +756,11 @@ describe("processChapterUpload", () => {
       }),
     )
 
-    await processChapterUpload({ db, s3, s3Bucket }, { taskId: upload.taskId })
+    await processChapterUpload(
+      { db, s3, s3Bucket },
+      { taskId: upload.taskId },
+      { isFinalAttempt: true },
+    )
 
     const state = await readUploadState(services, upload)
 
@@ -753,7 +773,11 @@ describe("processChapterUpload", () => {
     const { db, s3, s3Bucket } = services
     const upload = await seedStagedUpload(services, 96_008)
 
-    await processChapterUpload({ db, s3, s3Bucket }, { taskId: upload.taskId })
+    await processChapterUpload(
+      { db, s3, s3Bucket },
+      { taskId: upload.taskId },
+      { isFinalAttempt: true },
+    )
     await db
       .updateTable("tasks")
       .set({ status: "DOWNLOADING" })
@@ -761,7 +785,11 @@ describe("processChapterUpload", () => {
       .execute()
 
     await expect(
-      processChapterUpload({ db, s3, s3Bucket }, { taskId: upload.taskId }),
+      processChapterUpload(
+        { db, s3, s3Bucket },
+        { taskId: upload.taskId },
+        { isFinalAttempt: true },
+      ),
     ).rejects.toThrow(Error)
 
     const state = await readUploadState(services, upload)
@@ -775,7 +803,11 @@ describe("processChapterUpload", () => {
     const { db, s3, s3Bucket } = services
 
     await expect(
-      processChapterUpload({ db, s3, s3Bucket }, { taskId: crypto.randomUUID() }),
+      processChapterUpload(
+        { db, s3, s3Bucket },
+        { taskId: crypto.randomUUID() },
+        { isFinalAttempt: true },
+      ),
     ).resolves.toBeUndefined()
   })
 })

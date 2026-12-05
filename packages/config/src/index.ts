@@ -143,6 +143,9 @@ export const config = {
     requestIntervalMs: 300,
     atHomeIntervalMs: 1600,
     maxAttempts: 5,
+    // Fewer than for API requests: a page that keeps failing is retried from another
+    // MangaDex@Home node, which a new page source assigns.
+    maxDownloadAttempts: 3,
     pageSize: 100,
     feedPageSize: 500,
     maxSelectedItems: 5000,

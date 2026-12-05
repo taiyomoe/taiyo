@@ -1,3 +1,4 @@
+import { getAchievementProgress } from "@taiyomoe/db"
 import { ACHIEVEMENT_METRICS } from "@taiyomoe/db/achievements"
 import {
   AVATAR_BORDER_KEYS,
@@ -11,7 +12,6 @@ import {
   USER_TITLE_KEYS,
   USER_TITLES,
 } from "@taiyomoe/db/cosmetics"
-import { getAchievementProgress } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
