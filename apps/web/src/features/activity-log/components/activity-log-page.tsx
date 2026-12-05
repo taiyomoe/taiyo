@@ -13,7 +13,7 @@ import { ResultsContent } from "@/features/activity-log/components/page/results-
 import { useActivityLog } from "@/features/activity-log/hooks/use-activity-log"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/activity-log")
+const routeApi = getRouteApi("/_authed/dashboard/activity-log")
 const styles = stylex.create({
   page: {
     gap: "1.5rem",

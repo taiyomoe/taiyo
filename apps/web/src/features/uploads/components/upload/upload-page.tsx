@@ -26,9 +26,10 @@ import { byNumber, linkNumber, parseNumber } from "@/features/uploads/lib/chapte
 import { uploadStore } from "@/features/uploads/lib/chapter-batch/upload-store"
 import { useNow } from "@/hooks/use-now"
 import { usePermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/upload")
+const routeApi = getRouteApi("/_authed/dashboard/upload")
 const styles = stylex.create({
   layout: {
     gap: "1.5rem",
@@ -48,7 +49,7 @@ const styles = stylex.create({
 })
 
 export function UploadPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const prefill = routeApi.useLoaderData()
   const { user } = session
   const can = usePermissions(user)

@@ -41,7 +41,7 @@ export function CommentActions({
 }) {
   const { viewer } = useCommentsContext()
   const vote = useVoteComment()
-  const isAuthor = viewer !== null && comment.author?.id === viewer.id
+  const isAuthor = comment.author?.id === viewer.id
   const voteLabel = comment.viewerVoted ? m.comments_unvote() : m.comments_vote()
 
   return (
@@ -49,7 +49,7 @@ export function CommentActions({
       <Button
         aria-label={voteLabel}
         aria-pressed={comment.viewerVoted}
-        disabled={viewer === null || isAuthor}
+        disabled={isAuthor}
         onClick={() => {
           vote.mutate(
             { id: comment.id, voted: !comment.viewerVoted },

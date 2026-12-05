@@ -1,10 +1,9 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { useQuery } from "@tanstack/react-query"
 import type { Notification } from "@/features/notifications/api/notifications"
 import { kindOf } from "@/features/notifications/lib/notification-kinds"
-import { sessionQueryOptions } from "@/lib/session"
+import { useSession } from "@/lib/session"
 import { notificationRowStyles as styles } from "./notification-row-styles"
 
 /** The link that opens the notification: it covers the whole row. */
@@ -23,7 +22,7 @@ export function PrimaryLink({
   children: ReactNode
   sx?: Sx
 }) {
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useSession()
   const button = (onClick: () => void) => (
     <button
       {...stylex.props(styles.primary, styles.primaryButton, sx)}
@@ -51,7 +50,7 @@ export function PrimaryLink({
     kindOf(notification).link(
       notification,
       { ...stylex.props(styles.primary, sx), onClick: onOpen, "data-primary": "", children },
-      session?.user.username ?? "",
+      session.user.username ?? "",
     ) ?? button(onRead ?? onOpen)
   )
 }

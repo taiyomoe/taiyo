@@ -25,7 +25,7 @@ import {
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/users/$username")
+const routeApi = getRouteApi("/_authed/users/$username")
 const styles = stylex.create({
   root: {
     gap: "1.5rem",

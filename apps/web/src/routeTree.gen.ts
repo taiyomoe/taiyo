@@ -10,74 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthedRouteRouteImport } from './routes/_authed/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
-import { Route as ChangelogRouteImport } from './routes/changelog'
-import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as DmcaRouteImport } from './routes/dmca'
-import { Route as LatestRouteImport } from './routes/latest'
-import { Route as LibraryRouteImport } from './routes/library'
-import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as RankingsRouteImport } from './routes/rankings'
-import { Route as RecentlyAddedRouteImport } from './routes/recently-added'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as TitlesRouteImport } from './routes/titles'
+import { Route as AuthedSplatRouteImport } from './routes/_authed/$'
+import { Route as AuthedChangelogRouteImport } from './routes/_authed/changelog'
+import { Route as AuthedDashboardRouteRouteImport } from './routes/_authed/dashboard/route'
+import { Route as AuthedLatestRouteImport } from './routes/_authed/latest'
+import { Route as AuthedLibraryRouteImport } from './routes/_authed/library'
+import { Route as AuthedNotificationsRouteImport } from './routes/_authed/notifications'
+import { Route as AuthedRankingsRouteImport } from './routes/_authed/rankings'
+import { Route as AuthedRecentlyAddedRouteImport } from './routes/_authed/recently-added'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedShopRouteImport } from './routes/_authed/shop'
+import { Route as AuthedTitlesRouteImport } from './routes/_authed/titles'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
-import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as DashboardActivityLogRouteImport } from './routes/dashboard/activity-log'
-import { Route as DashboardAllGroupsRouteImport } from './routes/dashboard/all-groups'
-import { Route as DashboardChapterReviewsRouteImport } from './routes/dashboard/chapter-reviews'
-import { Route as DashboardChaptersRouteImport } from './routes/dashboard/chapters'
-import { Route as DashboardCommentReportsRouteImport } from './routes/dashboard/comment-reports'
-import { Route as DashboardCommentsRouteImport } from './routes/dashboard/comments'
-import { Route as DashboardGroupReportsRouteImport } from './routes/dashboard/group-reports'
-import { Route as DashboardGroupRequestsRouteImport } from './routes/dashboard/group-requests'
-import { Route as DashboardInvitationsRouteImport } from './routes/dashboard/invitations'
-import { Route as DashboardListsRouteImport } from './routes/dashboard/lists'
-import { Route as DashboardMangadexSyncRouteImport } from './routes/dashboard/mangadex-sync'
-import { Route as DashboardMySuggestionsRouteImport } from './routes/dashboard/my-suggestions'
-import { Route as DashboardPageReportsRouteImport } from './routes/dashboard/page-reports'
-import { Route as DashboardReviewReportsRouteImport } from './routes/dashboard/review-reports'
-import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
-import { Route as DashboardStaffsRouteImport } from './routes/dashboard/staffs'
-import { Route as DashboardSubmissionsRouteImport } from './routes/dashboard/submissions'
-import { Route as DashboardUploadRouteImport } from './routes/dashboard/upload'
-import { Route as DashboardUserReportsRouteImport } from './routes/dashboard/user-reports'
-import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
-import { Route as GroupsIndexRouteImport } from './routes/groups/index'
-import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
-import { Route as ListsIndexRouteImport } from './routes/lists/index'
-import { Route as ListsListIdRouteImport } from './routes/lists/$listId'
-import { Route as ListsNewRouteImport } from './routes/lists/new'
-import { Route as MediaIndexRouteImport } from './routes/media/index'
-import { Route as MediaMediaIdRouteImport } from './routes/media/$mediaId'
-import { Route as NotificationsOpenRouteImport } from './routes/notifications_.open'
 import { Route as USplatRouteImport } from './routes/u/$'
-import { Route as UsersUsernameRouteImport } from './routes/users/$username'
-import { Route as ChaptersChapterIdIndexRouteImport } from './routes/chapters/$chapterId.index'
-import { Route as ChaptersChapterIdSourceRouteImport } from './routes/chapters/$chapterId.source'
-import { Route as DashboardBannersIndexRouteImport } from './routes/dashboard/banners/index'
-import { Route as DashboardBannersUploadRouteImport } from './routes/dashboard/banners/upload'
-import { Route as DashboardCoversIndexRouteImport } from './routes/dashboard/covers/index'
-import { Route as DashboardCoversUploadRouteImport } from './routes/dashboard/covers/upload'
-import { Route as DashboardGroupsIndexRouteImport } from './routes/dashboard/groups/index'
-import { Route as DashboardGroupsGroupIdRouteImport } from './routes/dashboard/groups/$groupId'
-import { Route as DashboardMediasIndexRouteImport } from './routes/dashboard/medias/index'
-import { Route as DashboardMediasNewRouteImport } from './routes/dashboard/medias/new'
-import { Route as DashboardSuggestionsIndexRouteImport } from './routes/dashboard/suggestions/index'
-import { Route as DashboardSuggestionsSuggestionIdRouteImport } from './routes/dashboard/suggestions/$suggestionId'
-import { Route as ListsListIdEditRouteImport } from './routes/lists/$listId_.edit'
-import { Route as MediaMediaIdEditRouteImport } from './routes/media/$mediaId_.edit'
+import { Route as AuthedDashboardIndexRouteImport } from './routes/_authed/dashboard/index'
+import { Route as AuthedDashboardActivityLogRouteImport } from './routes/_authed/dashboard/activity-log'
+import { Route as AuthedDashboardAllGroupsRouteImport } from './routes/_authed/dashboard/all-groups'
+import { Route as AuthedDashboardChapterReviewsRouteImport } from './routes/_authed/dashboard/chapter-reviews'
+import { Route as AuthedDashboardChaptersRouteImport } from './routes/_authed/dashboard/chapters'
+import { Route as AuthedDashboardCommentReportsRouteImport } from './routes/_authed/dashboard/comment-reports'
+import { Route as AuthedDashboardCommentsRouteImport } from './routes/_authed/dashboard/comments'
+import { Route as AuthedDashboardGroupReportsRouteImport } from './routes/_authed/dashboard/group-reports'
+import { Route as AuthedDashboardGroupRequestsRouteImport } from './routes/_authed/dashboard/group-requests'
+import { Route as AuthedDashboardInvitationsRouteImport } from './routes/_authed/dashboard/invitations'
+import { Route as AuthedDashboardListsRouteImport } from './routes/_authed/dashboard/lists'
+import { Route as AuthedDashboardMangadexSyncRouteImport } from './routes/_authed/dashboard/mangadex-sync'
+import { Route as AuthedDashboardMySuggestionsRouteImport } from './routes/_authed/dashboard/my-suggestions'
+import { Route as AuthedDashboardPageReportsRouteImport } from './routes/_authed/dashboard/page-reports'
+import { Route as AuthedDashboardReviewReportsRouteImport } from './routes/_authed/dashboard/review-reports'
+import { Route as AuthedDashboardSettingsRouteImport } from './routes/_authed/dashboard/settings'
+import { Route as AuthedDashboardStaffsRouteImport } from './routes/_authed/dashboard/staffs'
+import { Route as AuthedDashboardSubmissionsRouteImport } from './routes/_authed/dashboard/submissions'
+import { Route as AuthedDashboardUploadRouteImport } from './routes/_authed/dashboard/upload'
+import { Route as AuthedDashboardUserReportsRouteImport } from './routes/_authed/dashboard/user-reports'
+import { Route as AuthedDashboardUsersRouteImport } from './routes/_authed/dashboard/users'
+import { Route as AuthedGroupsIndexRouteImport } from './routes/_authed/groups/index'
+import { Route as AuthedGroupsGroupIdRouteImport } from './routes/_authed/groups/$groupId'
+import { Route as AuthedListsIndexRouteImport } from './routes/_authed/lists/index'
+import { Route as AuthedListsListIdRouteImport } from './routes/_authed/lists/$listId'
+import { Route as AuthedListsNewRouteImport } from './routes/_authed/lists/new'
+import { Route as AuthedMediaIndexRouteImport } from './routes/_authed/media/index'
+import { Route as AuthedMediaMediaIdRouteImport } from './routes/_authed/media/$mediaId'
+import { Route as AuthedNotificationsOpenRouteImport } from './routes/_authed/notifications_.open'
+import { Route as AuthedUsersUsernameRouteImport } from './routes/_authed/users/$username'
 import { Route as OgKindIdRouteImport } from './routes/og/$kind.$id'
+import { Route as AuthedChaptersChapterIdIndexRouteImport } from './routes/_authed/chapters/$chapterId.index'
+import { Route as AuthedChaptersChapterIdSourceRouteImport } from './routes/_authed/chapters/$chapterId.source'
+import { Route as AuthedDashboardBannersIndexRouteImport } from './routes/_authed/dashboard/banners/index'
+import { Route as AuthedDashboardBannersUploadRouteImport } from './routes/_authed/dashboard/banners/upload'
+import { Route as AuthedDashboardCoversIndexRouteImport } from './routes/_authed/dashboard/covers/index'
+import { Route as AuthedDashboardCoversUploadRouteImport } from './routes/_authed/dashboard/covers/upload'
+import { Route as AuthedDashboardGroupsIndexRouteImport } from './routes/_authed/dashboard/groups/index'
+import { Route as AuthedDashboardGroupsGroupIdRouteImport } from './routes/_authed/dashboard/groups/$groupId'
+import { Route as AuthedDashboardMediasIndexRouteImport } from './routes/_authed/dashboard/medias/index'
+import { Route as AuthedDashboardMediasNewRouteImport } from './routes/_authed/dashboard/medias/new'
+import { Route as AuthedDashboardSuggestionsIndexRouteImport } from './routes/_authed/dashboard/suggestions/index'
+import { Route as AuthedDashboardSuggestionsSuggestionIdRouteImport } from './routes/_authed/dashboard/suggestions/$suggestionId'
+import { Route as AuthedListsListIdEditRouteImport } from './routes/_authed/lists/$listId_.edit'
+import { Route as AuthedMediaMediaIdEditRouteImport } from './routes/_authed/media/$mediaId_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedRouteRoute = AuthedRouteRouteImport.update({
+  id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
@@ -85,34 +91,9 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRouteRoute = DashboardRouteRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DmcaRoute = DmcaRouteImport.update({
   id: '/dmca',
   path: '/dmca',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LatestRoute = LatestRouteImport.update({
-  id: '/latest',
-  path: '/latest',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LibraryRoute = LibraryRouteImport.update({
-  id: '/library',
-  path: '/library',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotificationsRoute = NotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -120,35 +101,65 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RankingsRoute = RankingsRouteImport.update({
-  id: '/rankings',
-  path: '/rankings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RecentlyAddedRoute = RecentlyAddedRouteImport.update({
-  id: '/recently-added',
-  path: '/recently-added',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShopRoute = ShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TitlesRoute = TitlesRouteImport.update({
+const AuthedSplatRoute = AuthedSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedChangelogRoute = AuthedChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedDashboardRouteRoute = AuthedDashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedLatestRoute = AuthedLatestRouteImport.update({
+  id: '/latest',
+  path: '/latest',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedLibraryRoute = AuthedLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedNotificationsRoute = AuthedNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedRankingsRoute = AuthedRankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedRecentlyAddedRoute = AuthedRecentlyAddedRouteImport.update({
+  id: '/recently-added',
+  path: '/recently-added',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedShopRoute = AuthedShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedTitlesRoute = AuthedTitlesRouteImport.update({
   id: '/titles',
   path: '/titles',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   id: '/forgot-password',
@@ -170,462 +181,491 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardActivityLogRoute = DashboardActivityLogRouteImport.update({
-  id: '/activity-log',
-  path: '/activity-log',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardAllGroupsRoute = DashboardAllGroupsRouteImport.update({
-  id: '/all-groups',
-  path: '/all-groups',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardChapterReviewsRoute = DashboardChapterReviewsRouteImport.update({
-  id: '/chapter-reviews',
-  path: '/chapter-reviews',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardChaptersRoute = DashboardChaptersRouteImport.update({
-  id: '/chapters',
-  path: '/chapters',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardCommentReportsRoute = DashboardCommentReportsRouteImport.update({
-  id: '/comment-reports',
-  path: '/comment-reports',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardCommentsRoute = DashboardCommentsRouteImport.update({
-  id: '/comments',
-  path: '/comments',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardGroupReportsRoute = DashboardGroupReportsRouteImport.update({
-  id: '/group-reports',
-  path: '/group-reports',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardGroupRequestsRoute = DashboardGroupRequestsRouteImport.update({
-  id: '/group-requests',
-  path: '/group-requests',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardInvitationsRoute = DashboardInvitationsRouteImport.update({
-  id: '/invitations',
-  path: '/invitations',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardListsRoute = DashboardListsRouteImport.update({
-  id: '/lists',
-  path: '/lists',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardMangadexSyncRoute = DashboardMangadexSyncRouteImport.update({
-  id: '/mangadex-sync',
-  path: '/mangadex-sync',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardMySuggestionsRoute = DashboardMySuggestionsRouteImport.update({
-  id: '/my-suggestions',
-  path: '/my-suggestions',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPageReportsRoute = DashboardPageReportsRouteImport.update({
-  id: '/page-reports',
-  path: '/page-reports',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardReviewReportsRoute = DashboardReviewReportsRouteImport.update({
-  id: '/review-reports',
-  path: '/review-reports',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardStaffsRoute = DashboardStaffsRouteImport.update({
-  id: '/staffs',
-  path: '/staffs',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardSubmissionsRoute = DashboardSubmissionsRouteImport.update({
-  id: '/submissions',
-  path: '/submissions',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardUploadRoute = DashboardUploadRouteImport.update({
-  id: '/upload',
-  path: '/upload',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardUserReportsRoute = DashboardUserReportsRouteImport.update({
-  id: '/user-reports',
-  path: '/user-reports',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardUsersRoute = DashboardUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const GroupsIndexRoute = GroupsIndexRouteImport.update({
-  id: '/groups/',
-  path: '/groups/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
-  id: '/groups/$groupId',
-  path: '/groups/$groupId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ListsIndexRoute = ListsIndexRouteImport.update({
-  id: '/lists/',
-  path: '/lists/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ListsListIdRoute = ListsListIdRouteImport.update({
-  id: '/lists/$listId',
-  path: '/lists/$listId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ListsNewRoute = ListsNewRouteImport.update({
-  id: '/lists/new',
-  path: '/lists/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MediaIndexRoute = MediaIndexRouteImport.update({
-  id: '/media/',
-  path: '/media/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MediaMediaIdRoute = MediaMediaIdRouteImport.update({
-  id: '/media/$mediaId',
-  path: '/media/$mediaId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotificationsOpenRoute = NotificationsOpenRouteImport.update({
-  id: '/notifications_/open',
-  path: '/notifications/open',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const USplatRoute = USplatRouteImport.update({
   id: '/u/$',
   path: '/u/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UsersUsernameRoute = UsersUsernameRouteImport.update({
-  id: '/users/$username',
-  path: '/users/$username',
-  getParentRoute: () => rootRouteImport,
+const AuthedDashboardIndexRoute = AuthedDashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const ChaptersChapterIdIndexRoute = ChaptersChapterIdIndexRouteImport.update({
-  id: '/chapters/$chapterId/',
-  path: '/chapters/$chapterId/',
-  getParentRoute: () => rootRouteImport,
+const AuthedDashboardActivityLogRoute =
+  AuthedDashboardActivityLogRouteImport.update({
+    id: '/activity-log',
+    path: '/activity-log',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardAllGroupsRoute =
+  AuthedDashboardAllGroupsRouteImport.update({
+    id: '/all-groups',
+    path: '/all-groups',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardChapterReviewsRoute =
+  AuthedDashboardChapterReviewsRouteImport.update({
+    id: '/chapter-reviews',
+    path: '/chapter-reviews',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardChaptersRoute = AuthedDashboardChaptersRouteImport.update({
+  id: '/chapters',
+  path: '/chapters',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const ChaptersChapterIdSourceRoute = ChaptersChapterIdSourceRouteImport.update({
-  id: '/chapters/$chapterId/source',
-  path: '/chapters/$chapterId/source',
-  getParentRoute: () => rootRouteImport,
+const AuthedDashboardCommentReportsRoute =
+  AuthedDashboardCommentReportsRouteImport.update({
+    id: '/comment-reports',
+    path: '/comment-reports',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardCommentsRoute = AuthedDashboardCommentsRouteImport.update({
+  id: '/comments',
+  path: '/comments',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const DashboardBannersIndexRoute = DashboardBannersIndexRouteImport.update({
-  id: '/banners/',
-  path: '/banners/',
-  getParentRoute: () => DashboardRouteRoute,
+const AuthedDashboardGroupReportsRoute =
+  AuthedDashboardGroupReportsRouteImport.update({
+    id: '/group-reports',
+    path: '/group-reports',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardGroupRequestsRoute =
+  AuthedDashboardGroupRequestsRouteImport.update({
+    id: '/group-requests',
+    path: '/group-requests',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardInvitationsRoute =
+  AuthedDashboardInvitationsRouteImport.update({
+    id: '/invitations',
+    path: '/invitations',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardListsRoute = AuthedDashboardListsRouteImport.update({
+  id: '/lists',
+  path: '/lists',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const DashboardBannersUploadRoute = DashboardBannersUploadRouteImport.update({
-  id: '/banners/upload',
-  path: '/banners/upload',
-  getParentRoute: () => DashboardRouteRoute,
+const AuthedDashboardMangadexSyncRoute =
+  AuthedDashboardMangadexSyncRouteImport.update({
+    id: '/mangadex-sync',
+    path: '/mangadex-sync',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardMySuggestionsRoute =
+  AuthedDashboardMySuggestionsRouteImport.update({
+    id: '/my-suggestions',
+    path: '/my-suggestions',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardPageReportsRoute =
+  AuthedDashboardPageReportsRouteImport.update({
+    id: '/page-reports',
+    path: '/page-reports',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardReviewReportsRoute =
+  AuthedDashboardReviewReportsRouteImport.update({
+    id: '/review-reports',
+    path: '/review-reports',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardSettingsRoute = AuthedDashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const DashboardCoversIndexRoute = DashboardCoversIndexRouteImport.update({
-  id: '/covers/',
-  path: '/covers/',
-  getParentRoute: () => DashboardRouteRoute,
+const AuthedDashboardStaffsRoute = AuthedDashboardStaffsRouteImport.update({
+  id: '/staffs',
+  path: '/staffs',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const DashboardCoversUploadRoute = DashboardCoversUploadRouteImport.update({
-  id: '/covers/upload',
-  path: '/covers/upload',
-  getParentRoute: () => DashboardRouteRoute,
+const AuthedDashboardSubmissionsRoute =
+  AuthedDashboardSubmissionsRouteImport.update({
+    id: '/submissions',
+    path: '/submissions',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardUploadRoute = AuthedDashboardUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
-const DashboardGroupsIndexRoute = DashboardGroupsIndexRouteImport.update({
+const AuthedDashboardUserReportsRoute =
+  AuthedDashboardUserReportsRouteImport.update({
+    id: '/user-reports',
+    path: '/user-reports',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardUsersRoute = AuthedDashboardUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthedDashboardRouteRoute,
+} as any)
+const AuthedGroupsIndexRoute = AuthedGroupsIndexRouteImport.update({
   id: '/groups/',
   path: '/groups/',
-  getParentRoute: () => DashboardRouteRoute,
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
-const DashboardGroupsGroupIdRoute = DashboardGroupsGroupIdRouteImport.update({
+const AuthedGroupsGroupIdRoute = AuthedGroupsGroupIdRouteImport.update({
   id: '/groups/$groupId',
   path: '/groups/$groupId',
-  getParentRoute: () => DashboardRouteRoute,
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
-const DashboardMediasIndexRoute = DashboardMediasIndexRouteImport.update({
-  id: '/medias/',
-  path: '/medias/',
-  getParentRoute: () => DashboardRouteRoute,
+const AuthedListsIndexRoute = AuthedListsIndexRouteImport.update({
+  id: '/lists/',
+  path: '/lists/',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
-const DashboardMediasNewRoute = DashboardMediasNewRouteImport.update({
-  id: '/medias/new',
-  path: '/medias/new',
-  getParentRoute: () => DashboardRouteRoute,
+const AuthedListsListIdRoute = AuthedListsListIdRouteImport.update({
+  id: '/lists/$listId',
+  path: '/lists/$listId',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
-const DashboardSuggestionsIndexRoute =
-  DashboardSuggestionsIndexRouteImport.update({
-    id: '/suggestions/',
-    path: '/suggestions/',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
-const DashboardSuggestionsSuggestionIdRoute =
-  DashboardSuggestionsSuggestionIdRouteImport.update({
-    id: '/suggestions/$suggestionId',
-    path: '/suggestions/$suggestionId',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
-const ListsListIdEditRoute = ListsListIdEditRouteImport.update({
-  id: '/lists/$listId_/edit',
-  path: '/lists/$listId/edit',
-  getParentRoute: () => rootRouteImport,
+const AuthedListsNewRoute = AuthedListsNewRouteImport.update({
+  id: '/lists/new',
+  path: '/lists/new',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
-const MediaMediaIdEditRoute = MediaMediaIdEditRouteImport.update({
-  id: '/media/$mediaId_/edit',
-  path: '/media/$mediaId/edit',
-  getParentRoute: () => rootRouteImport,
+const AuthedMediaIndexRoute = AuthedMediaIndexRouteImport.update({
+  id: '/media/',
+  path: '/media/',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedMediaMediaIdRoute = AuthedMediaMediaIdRouteImport.update({
+  id: '/media/$mediaId',
+  path: '/media/$mediaId',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedNotificationsOpenRoute = AuthedNotificationsOpenRouteImport.update({
+  id: '/notifications_/open',
+  path: '/notifications/open',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedUsersUsernameRoute = AuthedUsersUsernameRouteImport.update({
+  id: '/users/$username',
+  path: '/users/$username',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const OgKindIdRoute = OgKindIdRouteImport.update({
   id: '/og/$kind/$id',
   path: '/og/$kind/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedChaptersChapterIdIndexRoute =
+  AuthedChaptersChapterIdIndexRouteImport.update({
+    id: '/chapters/$chapterId/',
+    path: '/chapters/$chapterId/',
+    getParentRoute: () => AuthedRouteRoute,
+  } as any)
+const AuthedChaptersChapterIdSourceRoute =
+  AuthedChaptersChapterIdSourceRouteImport.update({
+    id: '/chapters/$chapterId/source',
+    path: '/chapters/$chapterId/source',
+    getParentRoute: () => AuthedRouteRoute,
+  } as any)
+const AuthedDashboardBannersIndexRoute =
+  AuthedDashboardBannersIndexRouteImport.update({
+    id: '/banners/',
+    path: '/banners/',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardBannersUploadRoute =
+  AuthedDashboardBannersUploadRouteImport.update({
+    id: '/banners/upload',
+    path: '/banners/upload',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardCoversIndexRoute =
+  AuthedDashboardCoversIndexRouteImport.update({
+    id: '/covers/',
+    path: '/covers/',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardCoversUploadRoute =
+  AuthedDashboardCoversUploadRouteImport.update({
+    id: '/covers/upload',
+    path: '/covers/upload',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardGroupsIndexRoute =
+  AuthedDashboardGroupsIndexRouteImport.update({
+    id: '/groups/',
+    path: '/groups/',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardGroupsGroupIdRoute =
+  AuthedDashboardGroupsGroupIdRouteImport.update({
+    id: '/groups/$groupId',
+    path: '/groups/$groupId',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardMediasIndexRoute =
+  AuthedDashboardMediasIndexRouteImport.update({
+    id: '/medias/',
+    path: '/medias/',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardMediasNewRoute =
+  AuthedDashboardMediasNewRouteImport.update({
+    id: '/medias/new',
+    path: '/medias/new',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardSuggestionsIndexRoute =
+  AuthedDashboardSuggestionsIndexRouteImport.update({
+    id: '/suggestions/',
+    path: '/suggestions/',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedDashboardSuggestionsSuggestionIdRoute =
+  AuthedDashboardSuggestionsSuggestionIdRouteImport.update({
+    id: '/suggestions/$suggestionId',
+    path: '/suggestions/$suggestionId',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
+const AuthedListsListIdEditRoute = AuthedListsListIdEditRouteImport.update({
+  id: '/lists/$listId_/edit',
+  path: '/lists/$listId/edit',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
+const AuthedMediaMediaIdEditRoute = AuthedMediaMediaIdEditRouteImport.update({
+  id: '/media/$mediaId_/edit',
+  path: '/media/$mediaId/edit',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
-  '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/changelog': typeof ChangelogRoute
   '/dmca': typeof DmcaRoute
-  '/latest': typeof LatestRoute
-  '/library': typeof LibraryRoute
-  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
-  '/rankings': typeof RankingsRoute
-  '/recently-added': typeof RecentlyAddedRoute
-  '/settings': typeof SettingsRoute
-  '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
-  '/titles': typeof TitlesRoute
+  '/dashboard': typeof AuthedDashboardRouteRouteWithChildren
+  '/$': typeof AuthedSplatRoute
+  '/changelog': typeof AuthedChangelogRoute
+  '/latest': typeof AuthedLatestRoute
+  '/library': typeof AuthedLibraryRoute
+  '/notifications': typeof AuthedNotificationsRoute
+  '/rankings': typeof AuthedRankingsRoute
+  '/recently-added': typeof AuthedRecentlyAddedRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/shop': typeof AuthedShopRoute
+  '/titles': typeof AuthedTitlesRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/dashboard/activity-log': typeof DashboardActivityLogRoute
-  '/dashboard/all-groups': typeof DashboardAllGroupsRoute
-  '/dashboard/chapter-reviews': typeof DashboardChapterReviewsRoute
-  '/dashboard/chapters': typeof DashboardChaptersRoute
-  '/dashboard/comment-reports': typeof DashboardCommentReportsRoute
-  '/dashboard/comments': typeof DashboardCommentsRoute
-  '/dashboard/group-reports': typeof DashboardGroupReportsRoute
-  '/dashboard/group-requests': typeof DashboardGroupRequestsRoute
-  '/dashboard/invitations': typeof DashboardInvitationsRoute
-  '/dashboard/lists': typeof DashboardListsRoute
-  '/dashboard/mangadex-sync': typeof DashboardMangadexSyncRoute
-  '/dashboard/my-suggestions': typeof DashboardMySuggestionsRoute
-  '/dashboard/page-reports': typeof DashboardPageReportsRoute
-  '/dashboard/review-reports': typeof DashboardReviewReportsRoute
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/staffs': typeof DashboardStaffsRoute
-  '/dashboard/submissions': typeof DashboardSubmissionsRoute
-  '/dashboard/upload': typeof DashboardUploadRoute
-  '/dashboard/user-reports': typeof DashboardUserReportsRoute
-  '/dashboard/users': typeof DashboardUsersRoute
-  '/groups/$groupId': typeof GroupsGroupIdRoute
-  '/lists/$listId': typeof ListsListIdRoute
-  '/lists/new': typeof ListsNewRoute
-  '/media/$mediaId': typeof MediaMediaIdRoute
-  '/notifications/open': typeof NotificationsOpenRoute
   '/u/$': typeof USplatRoute
-  '/users/$username': typeof UsersUsernameRoute
-  '/dashboard/': typeof DashboardIndexRoute
-  '/groups/': typeof GroupsIndexRoute
-  '/lists/': typeof ListsIndexRoute
-  '/media/': typeof MediaIndexRoute
-  '/chapters/$chapterId/source': typeof ChaptersChapterIdSourceRoute
-  '/dashboard/banners/upload': typeof DashboardBannersUploadRoute
-  '/dashboard/covers/upload': typeof DashboardCoversUploadRoute
-  '/dashboard/groups/$groupId': typeof DashboardGroupsGroupIdRoute
-  '/dashboard/medias/new': typeof DashboardMediasNewRoute
-  '/dashboard/suggestions/$suggestionId': typeof DashboardSuggestionsSuggestionIdRoute
-  '/lists/$listId/edit': typeof ListsListIdEditRoute
-  '/media/$mediaId/edit': typeof MediaMediaIdEditRoute
+  '/dashboard/activity-log': typeof AuthedDashboardActivityLogRoute
+  '/dashboard/all-groups': typeof AuthedDashboardAllGroupsRoute
+  '/dashboard/chapter-reviews': typeof AuthedDashboardChapterReviewsRoute
+  '/dashboard/chapters': typeof AuthedDashboardChaptersRoute
+  '/dashboard/comment-reports': typeof AuthedDashboardCommentReportsRoute
+  '/dashboard/comments': typeof AuthedDashboardCommentsRoute
+  '/dashboard/group-reports': typeof AuthedDashboardGroupReportsRoute
+  '/dashboard/group-requests': typeof AuthedDashboardGroupRequestsRoute
+  '/dashboard/invitations': typeof AuthedDashboardInvitationsRoute
+  '/dashboard/lists': typeof AuthedDashboardListsRoute
+  '/dashboard/mangadex-sync': typeof AuthedDashboardMangadexSyncRoute
+  '/dashboard/my-suggestions': typeof AuthedDashboardMySuggestionsRoute
+  '/dashboard/page-reports': typeof AuthedDashboardPageReportsRoute
+  '/dashboard/review-reports': typeof AuthedDashboardReviewReportsRoute
+  '/dashboard/settings': typeof AuthedDashboardSettingsRoute
+  '/dashboard/staffs': typeof AuthedDashboardStaffsRoute
+  '/dashboard/submissions': typeof AuthedDashboardSubmissionsRoute
+  '/dashboard/upload': typeof AuthedDashboardUploadRoute
+  '/dashboard/user-reports': typeof AuthedDashboardUserReportsRoute
+  '/dashboard/users': typeof AuthedDashboardUsersRoute
+  '/groups/$groupId': typeof AuthedGroupsGroupIdRoute
+  '/lists/$listId': typeof AuthedListsListIdRoute
+  '/lists/new': typeof AuthedListsNewRoute
+  '/media/$mediaId': typeof AuthedMediaMediaIdRoute
+  '/notifications/open': typeof AuthedNotificationsOpenRoute
+  '/users/$username': typeof AuthedUsersUsernameRoute
   '/og/$kind/$id': typeof OgKindIdRoute
-  '/chapters/$chapterId/': typeof ChaptersChapterIdIndexRoute
-  '/dashboard/banners/': typeof DashboardBannersIndexRoute
-  '/dashboard/covers/': typeof DashboardCoversIndexRoute
-  '/dashboard/groups/': typeof DashboardGroupsIndexRoute
-  '/dashboard/medias/': typeof DashboardMediasIndexRoute
-  '/dashboard/suggestions/': typeof DashboardSuggestionsIndexRoute
+  '/dashboard/': typeof AuthedDashboardIndexRoute
+  '/groups/': typeof AuthedGroupsIndexRoute
+  '/lists/': typeof AuthedListsIndexRoute
+  '/media/': typeof AuthedMediaIndexRoute
+  '/chapters/$chapterId/source': typeof AuthedChaptersChapterIdSourceRoute
+  '/dashboard/banners/upload': typeof AuthedDashboardBannersUploadRoute
+  '/dashboard/covers/upload': typeof AuthedDashboardCoversUploadRoute
+  '/dashboard/groups/$groupId': typeof AuthedDashboardGroupsGroupIdRoute
+  '/dashboard/medias/new': typeof AuthedDashboardMediasNewRoute
+  '/dashboard/suggestions/$suggestionId': typeof AuthedDashboardSuggestionsSuggestionIdRoute
+  '/lists/$listId/edit': typeof AuthedListsListIdEditRoute
+  '/media/$mediaId/edit': typeof AuthedMediaMediaIdEditRoute
+  '/chapters/$chapterId/': typeof AuthedChaptersChapterIdIndexRoute
+  '/dashboard/banners/': typeof AuthedDashboardBannersIndexRoute
+  '/dashboard/covers/': typeof AuthedDashboardCoversIndexRoute
+  '/dashboard/groups/': typeof AuthedDashboardGroupsIndexRoute
+  '/dashboard/medias/': typeof AuthedDashboardMediasIndexRoute
+  '/dashboard/suggestions/': typeof AuthedDashboardSuggestionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
-  '/changelog': typeof ChangelogRoute
   '/dmca': typeof DmcaRoute
-  '/latest': typeof LatestRoute
-  '/library': typeof LibraryRoute
-  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
-  '/rankings': typeof RankingsRoute
-  '/recently-added': typeof RecentlyAddedRoute
-  '/settings': typeof SettingsRoute
-  '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
-  '/titles': typeof TitlesRoute
+  '/$': typeof AuthedSplatRoute
+  '/changelog': typeof AuthedChangelogRoute
+  '/latest': typeof AuthedLatestRoute
+  '/library': typeof AuthedLibraryRoute
+  '/notifications': typeof AuthedNotificationsRoute
+  '/rankings': typeof AuthedRankingsRoute
+  '/recently-added': typeof AuthedRecentlyAddedRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/shop': typeof AuthedShopRoute
+  '/titles': typeof AuthedTitlesRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/dashboard/activity-log': typeof DashboardActivityLogRoute
-  '/dashboard/all-groups': typeof DashboardAllGroupsRoute
-  '/dashboard/chapter-reviews': typeof DashboardChapterReviewsRoute
-  '/dashboard/chapters': typeof DashboardChaptersRoute
-  '/dashboard/comment-reports': typeof DashboardCommentReportsRoute
-  '/dashboard/comments': typeof DashboardCommentsRoute
-  '/dashboard/group-reports': typeof DashboardGroupReportsRoute
-  '/dashboard/group-requests': typeof DashboardGroupRequestsRoute
-  '/dashboard/invitations': typeof DashboardInvitationsRoute
-  '/dashboard/lists': typeof DashboardListsRoute
-  '/dashboard/mangadex-sync': typeof DashboardMangadexSyncRoute
-  '/dashboard/my-suggestions': typeof DashboardMySuggestionsRoute
-  '/dashboard/page-reports': typeof DashboardPageReportsRoute
-  '/dashboard/review-reports': typeof DashboardReviewReportsRoute
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/staffs': typeof DashboardStaffsRoute
-  '/dashboard/submissions': typeof DashboardSubmissionsRoute
-  '/dashboard/upload': typeof DashboardUploadRoute
-  '/dashboard/user-reports': typeof DashboardUserReportsRoute
-  '/dashboard/users': typeof DashboardUsersRoute
-  '/groups/$groupId': typeof GroupsGroupIdRoute
-  '/lists/$listId': typeof ListsListIdRoute
-  '/lists/new': typeof ListsNewRoute
-  '/media/$mediaId': typeof MediaMediaIdRoute
-  '/notifications/open': typeof NotificationsOpenRoute
   '/u/$': typeof USplatRoute
-  '/users/$username': typeof UsersUsernameRoute
-  '/dashboard': typeof DashboardIndexRoute
-  '/groups': typeof GroupsIndexRoute
-  '/lists': typeof ListsIndexRoute
-  '/media': typeof MediaIndexRoute
-  '/chapters/$chapterId/source': typeof ChaptersChapterIdSourceRoute
-  '/dashboard/banners/upload': typeof DashboardBannersUploadRoute
-  '/dashboard/covers/upload': typeof DashboardCoversUploadRoute
-  '/dashboard/groups/$groupId': typeof DashboardGroupsGroupIdRoute
-  '/dashboard/medias/new': typeof DashboardMediasNewRoute
-  '/dashboard/suggestions/$suggestionId': typeof DashboardSuggestionsSuggestionIdRoute
-  '/lists/$listId/edit': typeof ListsListIdEditRoute
-  '/media/$mediaId/edit': typeof MediaMediaIdEditRoute
+  '/dashboard/activity-log': typeof AuthedDashboardActivityLogRoute
+  '/dashboard/all-groups': typeof AuthedDashboardAllGroupsRoute
+  '/dashboard/chapter-reviews': typeof AuthedDashboardChapterReviewsRoute
+  '/dashboard/chapters': typeof AuthedDashboardChaptersRoute
+  '/dashboard/comment-reports': typeof AuthedDashboardCommentReportsRoute
+  '/dashboard/comments': typeof AuthedDashboardCommentsRoute
+  '/dashboard/group-reports': typeof AuthedDashboardGroupReportsRoute
+  '/dashboard/group-requests': typeof AuthedDashboardGroupRequestsRoute
+  '/dashboard/invitations': typeof AuthedDashboardInvitationsRoute
+  '/dashboard/lists': typeof AuthedDashboardListsRoute
+  '/dashboard/mangadex-sync': typeof AuthedDashboardMangadexSyncRoute
+  '/dashboard/my-suggestions': typeof AuthedDashboardMySuggestionsRoute
+  '/dashboard/page-reports': typeof AuthedDashboardPageReportsRoute
+  '/dashboard/review-reports': typeof AuthedDashboardReviewReportsRoute
+  '/dashboard/settings': typeof AuthedDashboardSettingsRoute
+  '/dashboard/staffs': typeof AuthedDashboardStaffsRoute
+  '/dashboard/submissions': typeof AuthedDashboardSubmissionsRoute
+  '/dashboard/upload': typeof AuthedDashboardUploadRoute
+  '/dashboard/user-reports': typeof AuthedDashboardUserReportsRoute
+  '/dashboard/users': typeof AuthedDashboardUsersRoute
+  '/groups/$groupId': typeof AuthedGroupsGroupIdRoute
+  '/lists/$listId': typeof AuthedListsListIdRoute
+  '/lists/new': typeof AuthedListsNewRoute
+  '/media/$mediaId': typeof AuthedMediaMediaIdRoute
+  '/notifications/open': typeof AuthedNotificationsOpenRoute
+  '/users/$username': typeof AuthedUsersUsernameRoute
   '/og/$kind/$id': typeof OgKindIdRoute
-  '/chapters/$chapterId': typeof ChaptersChapterIdIndexRoute
-  '/dashboard/banners': typeof DashboardBannersIndexRoute
-  '/dashboard/covers': typeof DashboardCoversIndexRoute
-  '/dashboard/groups': typeof DashboardGroupsIndexRoute
-  '/dashboard/medias': typeof DashboardMediasIndexRoute
-  '/dashboard/suggestions': typeof DashboardSuggestionsIndexRoute
+  '/dashboard': typeof AuthedDashboardIndexRoute
+  '/groups': typeof AuthedGroupsIndexRoute
+  '/lists': typeof AuthedListsIndexRoute
+  '/media': typeof AuthedMediaIndexRoute
+  '/chapters/$chapterId/source': typeof AuthedChaptersChapterIdSourceRoute
+  '/dashboard/banners/upload': typeof AuthedDashboardBannersUploadRoute
+  '/dashboard/covers/upload': typeof AuthedDashboardCoversUploadRoute
+  '/dashboard/groups/$groupId': typeof AuthedDashboardGroupsGroupIdRoute
+  '/dashboard/medias/new': typeof AuthedDashboardMediasNewRoute
+  '/dashboard/suggestions/$suggestionId': typeof AuthedDashboardSuggestionsSuggestionIdRoute
+  '/lists/$listId/edit': typeof AuthedListsListIdEditRoute
+  '/media/$mediaId/edit': typeof AuthedMediaMediaIdEditRoute
+  '/chapters/$chapterId': typeof AuthedChaptersChapterIdIndexRoute
+  '/dashboard/banners': typeof AuthedDashboardBannersIndexRoute
+  '/dashboard/covers': typeof AuthedDashboardCoversIndexRoute
+  '/dashboard/groups': typeof AuthedDashboardGroupsIndexRoute
+  '/dashboard/medias': typeof AuthedDashboardMediasIndexRoute
+  '/dashboard/suggestions': typeof AuthedDashboardSuggestionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authed': typeof AuthedRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
-  '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/changelog': typeof ChangelogRoute
   '/dmca': typeof DmcaRoute
-  '/latest': typeof LatestRoute
-  '/library': typeof LibraryRoute
-  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
-  '/rankings': typeof RankingsRoute
-  '/recently-added': typeof RecentlyAddedRoute
-  '/settings': typeof SettingsRoute
-  '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
-  '/titles': typeof TitlesRoute
+  '/_authed/dashboard': typeof AuthedDashboardRouteRouteWithChildren
+  '/_authed/$': typeof AuthedSplatRoute
+  '/_authed/changelog': typeof AuthedChangelogRoute
+  '/_authed/latest': typeof AuthedLatestRoute
+  '/_authed/library': typeof AuthedLibraryRoute
+  '/_authed/notifications': typeof AuthedNotificationsRoute
+  '/_authed/rankings': typeof AuthedRankingsRoute
+  '/_authed/recently-added': typeof AuthedRecentlyAddedRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/shop': typeof AuthedShopRoute
+  '/_authed/titles': typeof AuthedTitlesRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/dashboard/activity-log': typeof DashboardActivityLogRoute
-  '/dashboard/all-groups': typeof DashboardAllGroupsRoute
-  '/dashboard/chapter-reviews': typeof DashboardChapterReviewsRoute
-  '/dashboard/chapters': typeof DashboardChaptersRoute
-  '/dashboard/comment-reports': typeof DashboardCommentReportsRoute
-  '/dashboard/comments': typeof DashboardCommentsRoute
-  '/dashboard/group-reports': typeof DashboardGroupReportsRoute
-  '/dashboard/group-requests': typeof DashboardGroupRequestsRoute
-  '/dashboard/invitations': typeof DashboardInvitationsRoute
-  '/dashboard/lists': typeof DashboardListsRoute
-  '/dashboard/mangadex-sync': typeof DashboardMangadexSyncRoute
-  '/dashboard/my-suggestions': typeof DashboardMySuggestionsRoute
-  '/dashboard/page-reports': typeof DashboardPageReportsRoute
-  '/dashboard/review-reports': typeof DashboardReviewReportsRoute
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/staffs': typeof DashboardStaffsRoute
-  '/dashboard/submissions': typeof DashboardSubmissionsRoute
-  '/dashboard/upload': typeof DashboardUploadRoute
-  '/dashboard/user-reports': typeof DashboardUserReportsRoute
-  '/dashboard/users': typeof DashboardUsersRoute
-  '/groups/$groupId': typeof GroupsGroupIdRoute
-  '/lists/$listId': typeof ListsListIdRoute
-  '/lists/new': typeof ListsNewRoute
-  '/media/$mediaId': typeof MediaMediaIdRoute
-  '/notifications_/open': typeof NotificationsOpenRoute
   '/u/$': typeof USplatRoute
-  '/users/$username': typeof UsersUsernameRoute
-  '/dashboard/': typeof DashboardIndexRoute
-  '/groups/': typeof GroupsIndexRoute
-  '/lists/': typeof ListsIndexRoute
-  '/media/': typeof MediaIndexRoute
-  '/chapters/$chapterId/source': typeof ChaptersChapterIdSourceRoute
-  '/dashboard/banners/upload': typeof DashboardBannersUploadRoute
-  '/dashboard/covers/upload': typeof DashboardCoversUploadRoute
-  '/dashboard/groups/$groupId': typeof DashboardGroupsGroupIdRoute
-  '/dashboard/medias/new': typeof DashboardMediasNewRoute
-  '/dashboard/suggestions/$suggestionId': typeof DashboardSuggestionsSuggestionIdRoute
-  '/lists/$listId_/edit': typeof ListsListIdEditRoute
-  '/media/$mediaId_/edit': typeof MediaMediaIdEditRoute
+  '/_authed/dashboard/activity-log': typeof AuthedDashboardActivityLogRoute
+  '/_authed/dashboard/all-groups': typeof AuthedDashboardAllGroupsRoute
+  '/_authed/dashboard/chapter-reviews': typeof AuthedDashboardChapterReviewsRoute
+  '/_authed/dashboard/chapters': typeof AuthedDashboardChaptersRoute
+  '/_authed/dashboard/comment-reports': typeof AuthedDashboardCommentReportsRoute
+  '/_authed/dashboard/comments': typeof AuthedDashboardCommentsRoute
+  '/_authed/dashboard/group-reports': typeof AuthedDashboardGroupReportsRoute
+  '/_authed/dashboard/group-requests': typeof AuthedDashboardGroupRequestsRoute
+  '/_authed/dashboard/invitations': typeof AuthedDashboardInvitationsRoute
+  '/_authed/dashboard/lists': typeof AuthedDashboardListsRoute
+  '/_authed/dashboard/mangadex-sync': typeof AuthedDashboardMangadexSyncRoute
+  '/_authed/dashboard/my-suggestions': typeof AuthedDashboardMySuggestionsRoute
+  '/_authed/dashboard/page-reports': typeof AuthedDashboardPageReportsRoute
+  '/_authed/dashboard/review-reports': typeof AuthedDashboardReviewReportsRoute
+  '/_authed/dashboard/settings': typeof AuthedDashboardSettingsRoute
+  '/_authed/dashboard/staffs': typeof AuthedDashboardStaffsRoute
+  '/_authed/dashboard/submissions': typeof AuthedDashboardSubmissionsRoute
+  '/_authed/dashboard/upload': typeof AuthedDashboardUploadRoute
+  '/_authed/dashboard/user-reports': typeof AuthedDashboardUserReportsRoute
+  '/_authed/dashboard/users': typeof AuthedDashboardUsersRoute
+  '/_authed/groups/$groupId': typeof AuthedGroupsGroupIdRoute
+  '/_authed/lists/$listId': typeof AuthedListsListIdRoute
+  '/_authed/lists/new': typeof AuthedListsNewRoute
+  '/_authed/media/$mediaId': typeof AuthedMediaMediaIdRoute
+  '/_authed/notifications_/open': typeof AuthedNotificationsOpenRoute
+  '/_authed/users/$username': typeof AuthedUsersUsernameRoute
   '/og/$kind/$id': typeof OgKindIdRoute
-  '/chapters/$chapterId/': typeof ChaptersChapterIdIndexRoute
-  '/dashboard/banners/': typeof DashboardBannersIndexRoute
-  '/dashboard/covers/': typeof DashboardCoversIndexRoute
-  '/dashboard/groups/': typeof DashboardGroupsIndexRoute
-  '/dashboard/medias/': typeof DashboardMediasIndexRoute
-  '/dashboard/suggestions/': typeof DashboardSuggestionsIndexRoute
+  '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
+  '/_authed/groups/': typeof AuthedGroupsIndexRoute
+  '/_authed/lists/': typeof AuthedListsIndexRoute
+  '/_authed/media/': typeof AuthedMediaIndexRoute
+  '/_authed/chapters/$chapterId/source': typeof AuthedChaptersChapterIdSourceRoute
+  '/_authed/dashboard/banners/upload': typeof AuthedDashboardBannersUploadRoute
+  '/_authed/dashboard/covers/upload': typeof AuthedDashboardCoversUploadRoute
+  '/_authed/dashboard/groups/$groupId': typeof AuthedDashboardGroupsGroupIdRoute
+  '/_authed/dashboard/medias/new': typeof AuthedDashboardMediasNewRoute
+  '/_authed/dashboard/suggestions/$suggestionId': typeof AuthedDashboardSuggestionsSuggestionIdRoute
+  '/_authed/lists/$listId_/edit': typeof AuthedListsListIdEditRoute
+  '/_authed/media/$mediaId_/edit': typeof AuthedMediaMediaIdEditRoute
+  '/_authed/chapters/$chapterId/': typeof AuthedChaptersChapterIdIndexRoute
+  '/_authed/dashboard/banners/': typeof AuthedDashboardBannersIndexRoute
+  '/_authed/dashboard/covers/': typeof AuthedDashboardCoversIndexRoute
+  '/_authed/dashboard/groups/': typeof AuthedDashboardGroupsIndexRoute
+  '/_authed/dashboard/medias/': typeof AuthedDashboardMediasIndexRoute
+  '/_authed/dashboard/suggestions/': typeof AuthedDashboardSuggestionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
-    | '/dashboard'
-    | '/changelog'
     | '/dmca'
+    | '/privacy'
+    | '/terms'
+    | '/dashboard'
+    | '/$'
+    | '/changelog'
     | '/latest'
     | '/library'
     | '/notifications'
-    | '/privacy'
     | '/rankings'
     | '/recently-added'
     | '/settings'
     | '/shop'
-    | '/terms'
     | '/titles'
     | '/auth/forgot-password'
     | '/auth/reset-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
+    | '/u/$'
     | '/dashboard/activity-log'
     | '/dashboard/all-groups'
     | '/dashboard/chapter-reviews'
@@ -651,8 +691,8 @@ export interface FileRouteTypes {
     | '/lists/new'
     | '/media/$mediaId'
     | '/notifications/open'
-    | '/u/$'
     | '/users/$username'
+    | '/og/$kind/$id'
     | '/dashboard/'
     | '/groups/'
     | '/lists/'
@@ -665,7 +705,6 @@ export interface FileRouteTypes {
     | '/dashboard/suggestions/$suggestionId'
     | '/lists/$listId/edit'
     | '/media/$mediaId/edit'
-    | '/og/$kind/$id'
     | '/chapters/$chapterId/'
     | '/dashboard/banners/'
     | '/dashboard/covers/'
@@ -676,22 +715,24 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/changelog'
     | '/dmca'
+    | '/privacy'
+    | '/terms'
+    | '/$'
+    | '/changelog'
     | '/latest'
     | '/library'
     | '/notifications'
-    | '/privacy'
     | '/rankings'
     | '/recently-added'
     | '/settings'
     | '/shop'
-    | '/terms'
     | '/titles'
     | '/auth/forgot-password'
     | '/auth/reset-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
+    | '/u/$'
     | '/dashboard/activity-log'
     | '/dashboard/all-groups'
     | '/dashboard/chapter-reviews'
@@ -717,8 +758,8 @@ export interface FileRouteTypes {
     | '/lists/new'
     | '/media/$mediaId'
     | '/notifications/open'
-    | '/u/$'
     | '/users/$username'
+    | '/og/$kind/$id'
     | '/dashboard'
     | '/groups'
     | '/lists'
@@ -731,7 +772,6 @@ export interface FileRouteTypes {
     | '/dashboard/suggestions/$suggestionId'
     | '/lists/$listId/edit'
     | '/media/$mediaId/edit'
-    | '/og/$kind/$id'
     | '/chapters/$chapterId'
     | '/dashboard/banners'
     | '/dashboard/covers'
@@ -741,103 +781,83 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_authed'
     | '/auth'
-    | '/dashboard'
-    | '/changelog'
     | '/dmca'
-    | '/latest'
-    | '/library'
-    | '/notifications'
     | '/privacy'
-    | '/rankings'
-    | '/recently-added'
-    | '/settings'
-    | '/shop'
     | '/terms'
-    | '/titles'
+    | '/_authed/dashboard'
+    | '/_authed/$'
+    | '/_authed/changelog'
+    | '/_authed/latest'
+    | '/_authed/library'
+    | '/_authed/notifications'
+    | '/_authed/rankings'
+    | '/_authed/recently-added'
+    | '/_authed/settings'
+    | '/_authed/shop'
+    | '/_authed/titles'
     | '/auth/forgot-password'
     | '/auth/reset-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
-    | '/dashboard/activity-log'
-    | '/dashboard/all-groups'
-    | '/dashboard/chapter-reviews'
-    | '/dashboard/chapters'
-    | '/dashboard/comment-reports'
-    | '/dashboard/comments'
-    | '/dashboard/group-reports'
-    | '/dashboard/group-requests'
-    | '/dashboard/invitations'
-    | '/dashboard/lists'
-    | '/dashboard/mangadex-sync'
-    | '/dashboard/my-suggestions'
-    | '/dashboard/page-reports'
-    | '/dashboard/review-reports'
-    | '/dashboard/settings'
-    | '/dashboard/staffs'
-    | '/dashboard/submissions'
-    | '/dashboard/upload'
-    | '/dashboard/user-reports'
-    | '/dashboard/users'
-    | '/groups/$groupId'
-    | '/lists/$listId'
-    | '/lists/new'
-    | '/media/$mediaId'
-    | '/notifications_/open'
     | '/u/$'
-    | '/users/$username'
-    | '/dashboard/'
-    | '/groups/'
-    | '/lists/'
-    | '/media/'
-    | '/chapters/$chapterId/source'
-    | '/dashboard/banners/upload'
-    | '/dashboard/covers/upload'
-    | '/dashboard/groups/$groupId'
-    | '/dashboard/medias/new'
-    | '/dashboard/suggestions/$suggestionId'
-    | '/lists/$listId_/edit'
-    | '/media/$mediaId_/edit'
+    | '/_authed/dashboard/activity-log'
+    | '/_authed/dashboard/all-groups'
+    | '/_authed/dashboard/chapter-reviews'
+    | '/_authed/dashboard/chapters'
+    | '/_authed/dashboard/comment-reports'
+    | '/_authed/dashboard/comments'
+    | '/_authed/dashboard/group-reports'
+    | '/_authed/dashboard/group-requests'
+    | '/_authed/dashboard/invitations'
+    | '/_authed/dashboard/lists'
+    | '/_authed/dashboard/mangadex-sync'
+    | '/_authed/dashboard/my-suggestions'
+    | '/_authed/dashboard/page-reports'
+    | '/_authed/dashboard/review-reports'
+    | '/_authed/dashboard/settings'
+    | '/_authed/dashboard/staffs'
+    | '/_authed/dashboard/submissions'
+    | '/_authed/dashboard/upload'
+    | '/_authed/dashboard/user-reports'
+    | '/_authed/dashboard/users'
+    | '/_authed/groups/$groupId'
+    | '/_authed/lists/$listId'
+    | '/_authed/lists/new'
+    | '/_authed/media/$mediaId'
+    | '/_authed/notifications_/open'
+    | '/_authed/users/$username'
     | '/og/$kind/$id'
-    | '/chapters/$chapterId/'
-    | '/dashboard/banners/'
-    | '/dashboard/covers/'
-    | '/dashboard/groups/'
-    | '/dashboard/medias/'
-    | '/dashboard/suggestions/'
+    | '/_authed/dashboard/'
+    | '/_authed/groups/'
+    | '/_authed/lists/'
+    | '/_authed/media/'
+    | '/_authed/chapters/$chapterId/source'
+    | '/_authed/dashboard/banners/upload'
+    | '/_authed/dashboard/covers/upload'
+    | '/_authed/dashboard/groups/$groupId'
+    | '/_authed/dashboard/medias/new'
+    | '/_authed/dashboard/suggestions/$suggestionId'
+    | '/_authed/lists/$listId_/edit'
+    | '/_authed/media/$mediaId_/edit'
+    | '/_authed/chapters/$chapterId/'
+    | '/_authed/dashboard/banners/'
+    | '/_authed/dashboard/covers/'
+    | '/_authed/dashboard/groups/'
+    | '/_authed/dashboard/medias/'
+    | '/_authed/dashboard/suggestions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthedRouteRoute: typeof AuthedRouteRouteWithChildren
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
-  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
-  ChangelogRoute: typeof ChangelogRoute
   DmcaRoute: typeof DmcaRoute
-  LatestRoute: typeof LatestRoute
-  LibraryRoute: typeof LibraryRoute
-  NotificationsRoute: typeof NotificationsRoute
   PrivacyRoute: typeof PrivacyRoute
-  RankingsRoute: typeof RankingsRoute
-  RecentlyAddedRoute: typeof RecentlyAddedRoute
-  SettingsRoute: typeof SettingsRoute
-  ShopRoute: typeof ShopRoute
   TermsRoute: typeof TermsRoute
-  TitlesRoute: typeof TitlesRoute
-  GroupsGroupIdRoute: typeof GroupsGroupIdRoute
-  ListsListIdRoute: typeof ListsListIdRoute
-  ListsNewRoute: typeof ListsNewRoute
-  MediaMediaIdRoute: typeof MediaMediaIdRoute
-  NotificationsOpenRoute: typeof NotificationsOpenRoute
   USplatRoute: typeof USplatRoute
-  UsersUsernameRoute: typeof UsersUsernameRoute
-  GroupsIndexRoute: typeof GroupsIndexRoute
-  ListsIndexRoute: typeof ListsIndexRoute
-  MediaIndexRoute: typeof MediaIndexRoute
-  ChaptersChapterIdSourceRoute: typeof ChaptersChapterIdSourceRoute
-  ListsListIdEditRoute: typeof ListsListIdEditRoute
-  MediaMediaIdEditRoute: typeof MediaMediaIdEditRoute
   OgKindIdRoute: typeof OgKindIdRoute
-  ChaptersChapterIdIndexRoute: typeof ChaptersChapterIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -849,25 +869,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dmca': {
@@ -877,60 +890,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DmcaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/latest': {
-      id: '/latest'
-      path: '/latest'
-      fullPath: '/latest'
-      preLoaderRoute: typeof LatestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/library': {
-      id: '/library'
-      path: '/library'
-      fullPath: '/library'
-      preLoaderRoute: typeof LibraryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications': {
-      id: '/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rankings': {
-      id: '/rankings'
-      path: '/rankings'
-      fullPath: '/rankings'
-      preLoaderRoute: typeof RankingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recently-added': {
-      id: '/recently-added'
-      path: '/recently-added'
-      fullPath: '/recently-added'
-      preLoaderRoute: typeof RecentlyAddedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shop': {
-      id: '/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -940,12 +904,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/titles': {
-      id: '/titles'
+    '/_authed/$': {
+      id: '/_authed/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof AuthedSplatRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/changelog': {
+      id: '/_authed/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof AuthedChangelogRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/dashboard': {
+      id: '/_authed/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthedDashboardRouteRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/latest': {
+      id: '/_authed/latest'
+      path: '/latest'
+      fullPath: '/latest'
+      preLoaderRoute: typeof AuthedLatestRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/library': {
+      id: '/_authed/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AuthedLibraryRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/notifications': {
+      id: '/_authed/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthedNotificationsRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/rankings': {
+      id: '/_authed/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof AuthedRankingsRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/recently-added': {
+      id: '/_authed/recently-added'
+      path: '/recently-added'
+      fullPath: '/recently-added'
+      preLoaderRoute: typeof AuthedRecentlyAddedRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/shop': {
+      id: '/_authed/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof AuthedShopRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/titles': {
+      id: '/_authed/titles'
       path: '/titles'
       fullPath: '/titles'
-      preLoaderRoute: typeof TitlesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedTitlesRouteImport
+      parentRoute: typeof AuthedRouteRoute
     }
     '/auth/forgot-password': {
       id: '/auth/forgot-password'
@@ -975,209 +1009,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/dashboard/': {
-      id: '/dashboard/'
-      path: '/'
-      fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/activity-log': {
-      id: '/dashboard/activity-log'
-      path: '/activity-log'
-      fullPath: '/dashboard/activity-log'
-      preLoaderRoute: typeof DashboardActivityLogRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/all-groups': {
-      id: '/dashboard/all-groups'
-      path: '/all-groups'
-      fullPath: '/dashboard/all-groups'
-      preLoaderRoute: typeof DashboardAllGroupsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/chapter-reviews': {
-      id: '/dashboard/chapter-reviews'
-      path: '/chapter-reviews'
-      fullPath: '/dashboard/chapter-reviews'
-      preLoaderRoute: typeof DashboardChapterReviewsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/chapters': {
-      id: '/dashboard/chapters'
-      path: '/chapters'
-      fullPath: '/dashboard/chapters'
-      preLoaderRoute: typeof DashboardChaptersRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/comment-reports': {
-      id: '/dashboard/comment-reports'
-      path: '/comment-reports'
-      fullPath: '/dashboard/comment-reports'
-      preLoaderRoute: typeof DashboardCommentReportsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/comments': {
-      id: '/dashboard/comments'
-      path: '/comments'
-      fullPath: '/dashboard/comments'
-      preLoaderRoute: typeof DashboardCommentsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/group-reports': {
-      id: '/dashboard/group-reports'
-      path: '/group-reports'
-      fullPath: '/dashboard/group-reports'
-      preLoaderRoute: typeof DashboardGroupReportsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/group-requests': {
-      id: '/dashboard/group-requests'
-      path: '/group-requests'
-      fullPath: '/dashboard/group-requests'
-      preLoaderRoute: typeof DashboardGroupRequestsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/invitations': {
-      id: '/dashboard/invitations'
-      path: '/invitations'
-      fullPath: '/dashboard/invitations'
-      preLoaderRoute: typeof DashboardInvitationsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/lists': {
-      id: '/dashboard/lists'
-      path: '/lists'
-      fullPath: '/dashboard/lists'
-      preLoaderRoute: typeof DashboardListsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/mangadex-sync': {
-      id: '/dashboard/mangadex-sync'
-      path: '/mangadex-sync'
-      fullPath: '/dashboard/mangadex-sync'
-      preLoaderRoute: typeof DashboardMangadexSyncRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/my-suggestions': {
-      id: '/dashboard/my-suggestions'
-      path: '/my-suggestions'
-      fullPath: '/dashboard/my-suggestions'
-      preLoaderRoute: typeof DashboardMySuggestionsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/page-reports': {
-      id: '/dashboard/page-reports'
-      path: '/page-reports'
-      fullPath: '/dashboard/page-reports'
-      preLoaderRoute: typeof DashboardPageReportsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/review-reports': {
-      id: '/dashboard/review-reports'
-      path: '/review-reports'
-      fullPath: '/dashboard/review-reports'
-      preLoaderRoute: typeof DashboardReviewReportsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/settings': {
-      id: '/dashboard/settings'
-      path: '/settings'
-      fullPath: '/dashboard/settings'
-      preLoaderRoute: typeof DashboardSettingsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/staffs': {
-      id: '/dashboard/staffs'
-      path: '/staffs'
-      fullPath: '/dashboard/staffs'
-      preLoaderRoute: typeof DashboardStaffsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/submissions': {
-      id: '/dashboard/submissions'
-      path: '/submissions'
-      fullPath: '/dashboard/submissions'
-      preLoaderRoute: typeof DashboardSubmissionsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/upload': {
-      id: '/dashboard/upload'
-      path: '/upload'
-      fullPath: '/dashboard/upload'
-      preLoaderRoute: typeof DashboardUploadRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/user-reports': {
-      id: '/dashboard/user-reports'
-      path: '/user-reports'
-      fullPath: '/dashboard/user-reports'
-      preLoaderRoute: typeof DashboardUserReportsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/users': {
-      id: '/dashboard/users'
-      path: '/users'
-      fullPath: '/dashboard/users'
-      preLoaderRoute: typeof DashboardUsersRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/groups/': {
-      id: '/groups/'
-      path: '/groups'
-      fullPath: '/groups/'
-      preLoaderRoute: typeof GroupsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/groups/$groupId': {
-      id: '/groups/$groupId'
-      path: '/groups/$groupId'
-      fullPath: '/groups/$groupId'
-      preLoaderRoute: typeof GroupsGroupIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lists/': {
-      id: '/lists/'
-      path: '/lists'
-      fullPath: '/lists/'
-      preLoaderRoute: typeof ListsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lists/$listId': {
-      id: '/lists/$listId'
-      path: '/lists/$listId'
-      fullPath: '/lists/$listId'
-      preLoaderRoute: typeof ListsListIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lists/new': {
-      id: '/lists/new'
-      path: '/lists/new'
-      fullPath: '/lists/new'
-      preLoaderRoute: typeof ListsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/media/': {
-      id: '/media/'
-      path: '/media'
-      fullPath: '/media/'
-      preLoaderRoute: typeof MediaIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/media/$mediaId': {
-      id: '/media/$mediaId'
-      path: '/media/$mediaId'
-      fullPath: '/media/$mediaId'
-      preLoaderRoute: typeof MediaMediaIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications_/open': {
-      id: '/notifications_/open'
-      path: '/notifications/open'
-      fullPath: '/notifications/open'
-      preLoaderRoute: typeof NotificationsOpenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/u/$': {
       id: '/u/$'
       path: '/u/$'
@@ -1185,110 +1016,215 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/users/$username': {
-      id: '/users/$username'
+    '/_authed/dashboard/': {
+      id: '/_authed/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthedDashboardIndexRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/activity-log': {
+      id: '/_authed/dashboard/activity-log'
+      path: '/activity-log'
+      fullPath: '/dashboard/activity-log'
+      preLoaderRoute: typeof AuthedDashboardActivityLogRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/all-groups': {
+      id: '/_authed/dashboard/all-groups'
+      path: '/all-groups'
+      fullPath: '/dashboard/all-groups'
+      preLoaderRoute: typeof AuthedDashboardAllGroupsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/chapter-reviews': {
+      id: '/_authed/dashboard/chapter-reviews'
+      path: '/chapter-reviews'
+      fullPath: '/dashboard/chapter-reviews'
+      preLoaderRoute: typeof AuthedDashboardChapterReviewsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/chapters': {
+      id: '/_authed/dashboard/chapters'
+      path: '/chapters'
+      fullPath: '/dashboard/chapters'
+      preLoaderRoute: typeof AuthedDashboardChaptersRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/comment-reports': {
+      id: '/_authed/dashboard/comment-reports'
+      path: '/comment-reports'
+      fullPath: '/dashboard/comment-reports'
+      preLoaderRoute: typeof AuthedDashboardCommentReportsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/comments': {
+      id: '/_authed/dashboard/comments'
+      path: '/comments'
+      fullPath: '/dashboard/comments'
+      preLoaderRoute: typeof AuthedDashboardCommentsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/group-reports': {
+      id: '/_authed/dashboard/group-reports'
+      path: '/group-reports'
+      fullPath: '/dashboard/group-reports'
+      preLoaderRoute: typeof AuthedDashboardGroupReportsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/group-requests': {
+      id: '/_authed/dashboard/group-requests'
+      path: '/group-requests'
+      fullPath: '/dashboard/group-requests'
+      preLoaderRoute: typeof AuthedDashboardGroupRequestsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/invitations': {
+      id: '/_authed/dashboard/invitations'
+      path: '/invitations'
+      fullPath: '/dashboard/invitations'
+      preLoaderRoute: typeof AuthedDashboardInvitationsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/lists': {
+      id: '/_authed/dashboard/lists'
+      path: '/lists'
+      fullPath: '/dashboard/lists'
+      preLoaderRoute: typeof AuthedDashboardListsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/mangadex-sync': {
+      id: '/_authed/dashboard/mangadex-sync'
+      path: '/mangadex-sync'
+      fullPath: '/dashboard/mangadex-sync'
+      preLoaderRoute: typeof AuthedDashboardMangadexSyncRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/my-suggestions': {
+      id: '/_authed/dashboard/my-suggestions'
+      path: '/my-suggestions'
+      fullPath: '/dashboard/my-suggestions'
+      preLoaderRoute: typeof AuthedDashboardMySuggestionsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/page-reports': {
+      id: '/_authed/dashboard/page-reports'
+      path: '/page-reports'
+      fullPath: '/dashboard/page-reports'
+      preLoaderRoute: typeof AuthedDashboardPageReportsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/review-reports': {
+      id: '/_authed/dashboard/review-reports'
+      path: '/review-reports'
+      fullPath: '/dashboard/review-reports'
+      preLoaderRoute: typeof AuthedDashboardReviewReportsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/settings': {
+      id: '/_authed/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof AuthedDashboardSettingsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/staffs': {
+      id: '/_authed/dashboard/staffs'
+      path: '/staffs'
+      fullPath: '/dashboard/staffs'
+      preLoaderRoute: typeof AuthedDashboardStaffsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/submissions': {
+      id: '/_authed/dashboard/submissions'
+      path: '/submissions'
+      fullPath: '/dashboard/submissions'
+      preLoaderRoute: typeof AuthedDashboardSubmissionsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/upload': {
+      id: '/_authed/dashboard/upload'
+      path: '/upload'
+      fullPath: '/dashboard/upload'
+      preLoaderRoute: typeof AuthedDashboardUploadRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/user-reports': {
+      id: '/_authed/dashboard/user-reports'
+      path: '/user-reports'
+      fullPath: '/dashboard/user-reports'
+      preLoaderRoute: typeof AuthedDashboardUserReportsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/users': {
+      id: '/_authed/dashboard/users'
+      path: '/users'
+      fullPath: '/dashboard/users'
+      preLoaderRoute: typeof AuthedDashboardUsersRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/groups/': {
+      id: '/_authed/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof AuthedGroupsIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/groups/$groupId': {
+      id: '/_authed/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof AuthedGroupsGroupIdRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/lists/': {
+      id: '/_authed/lists/'
+      path: '/lists'
+      fullPath: '/lists/'
+      preLoaderRoute: typeof AuthedListsIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/lists/$listId': {
+      id: '/_authed/lists/$listId'
+      path: '/lists/$listId'
+      fullPath: '/lists/$listId'
+      preLoaderRoute: typeof AuthedListsListIdRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/lists/new': {
+      id: '/_authed/lists/new'
+      path: '/lists/new'
+      fullPath: '/lists/new'
+      preLoaderRoute: typeof AuthedListsNewRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/media/': {
+      id: '/_authed/media/'
+      path: '/media'
+      fullPath: '/media/'
+      preLoaderRoute: typeof AuthedMediaIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/media/$mediaId': {
+      id: '/_authed/media/$mediaId'
+      path: '/media/$mediaId'
+      fullPath: '/media/$mediaId'
+      preLoaderRoute: typeof AuthedMediaMediaIdRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/notifications_/open': {
+      id: '/_authed/notifications_/open'
+      path: '/notifications/open'
+      fullPath: '/notifications/open'
+      preLoaderRoute: typeof AuthedNotificationsOpenRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/users/$username': {
+      id: '/_authed/users/$username'
       path: '/users/$username'
       fullPath: '/users/$username'
-      preLoaderRoute: typeof UsersUsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/chapters/$chapterId/': {
-      id: '/chapters/$chapterId/'
-      path: '/chapters/$chapterId'
-      fullPath: '/chapters/$chapterId/'
-      preLoaderRoute: typeof ChaptersChapterIdIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/chapters/$chapterId/source': {
-      id: '/chapters/$chapterId/source'
-      path: '/chapters/$chapterId/source'
-      fullPath: '/chapters/$chapterId/source'
-      preLoaderRoute: typeof ChaptersChapterIdSourceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard/banners/': {
-      id: '/dashboard/banners/'
-      path: '/banners'
-      fullPath: '/dashboard/banners/'
-      preLoaderRoute: typeof DashboardBannersIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/banners/upload': {
-      id: '/dashboard/banners/upload'
-      path: '/banners/upload'
-      fullPath: '/dashboard/banners/upload'
-      preLoaderRoute: typeof DashboardBannersUploadRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/covers/': {
-      id: '/dashboard/covers/'
-      path: '/covers'
-      fullPath: '/dashboard/covers/'
-      preLoaderRoute: typeof DashboardCoversIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/covers/upload': {
-      id: '/dashboard/covers/upload'
-      path: '/covers/upload'
-      fullPath: '/dashboard/covers/upload'
-      preLoaderRoute: typeof DashboardCoversUploadRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/groups/': {
-      id: '/dashboard/groups/'
-      path: '/groups'
-      fullPath: '/dashboard/groups/'
-      preLoaderRoute: typeof DashboardGroupsIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/groups/$groupId': {
-      id: '/dashboard/groups/$groupId'
-      path: '/groups/$groupId'
-      fullPath: '/dashboard/groups/$groupId'
-      preLoaderRoute: typeof DashboardGroupsGroupIdRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/medias/': {
-      id: '/dashboard/medias/'
-      path: '/medias'
-      fullPath: '/dashboard/medias/'
-      preLoaderRoute: typeof DashboardMediasIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/medias/new': {
-      id: '/dashboard/medias/new'
-      path: '/medias/new'
-      fullPath: '/dashboard/medias/new'
-      preLoaderRoute: typeof DashboardMediasNewRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/suggestions/': {
-      id: '/dashboard/suggestions/'
-      path: '/suggestions'
-      fullPath: '/dashboard/suggestions/'
-      preLoaderRoute: typeof DashboardSuggestionsIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/suggestions/$suggestionId': {
-      id: '/dashboard/suggestions/$suggestionId'
-      path: '/suggestions/$suggestionId'
-      fullPath: '/dashboard/suggestions/$suggestionId'
-      preLoaderRoute: typeof DashboardSuggestionsSuggestionIdRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/lists/$listId_/edit': {
-      id: '/lists/$listId_/edit'
-      path: '/lists/$listId/edit'
-      fullPath: '/lists/$listId/edit'
-      preLoaderRoute: typeof ListsListIdEditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/media/$mediaId_/edit': {
-      id: '/media/$mediaId_/edit'
-      path: '/media/$mediaId/edit'
-      fullPath: '/media/$mediaId/edit'
-      preLoaderRoute: typeof MediaMediaIdEditRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedUsersUsernameRouteImport
+      parentRoute: typeof AuthedRouteRoute
     }
     '/og/$kind/$id': {
       id: '/og/$kind/$id'
@@ -1297,8 +1233,236 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgKindIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/chapters/$chapterId/': {
+      id: '/_authed/chapters/$chapterId/'
+      path: '/chapters/$chapterId'
+      fullPath: '/chapters/$chapterId/'
+      preLoaderRoute: typeof AuthedChaptersChapterIdIndexRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/chapters/$chapterId/source': {
+      id: '/_authed/chapters/$chapterId/source'
+      path: '/chapters/$chapterId/source'
+      fullPath: '/chapters/$chapterId/source'
+      preLoaderRoute: typeof AuthedChaptersChapterIdSourceRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/dashboard/banners/': {
+      id: '/_authed/dashboard/banners/'
+      path: '/banners'
+      fullPath: '/dashboard/banners/'
+      preLoaderRoute: typeof AuthedDashboardBannersIndexRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/banners/upload': {
+      id: '/_authed/dashboard/banners/upload'
+      path: '/banners/upload'
+      fullPath: '/dashboard/banners/upload'
+      preLoaderRoute: typeof AuthedDashboardBannersUploadRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/covers/': {
+      id: '/_authed/dashboard/covers/'
+      path: '/covers'
+      fullPath: '/dashboard/covers/'
+      preLoaderRoute: typeof AuthedDashboardCoversIndexRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/covers/upload': {
+      id: '/_authed/dashboard/covers/upload'
+      path: '/covers/upload'
+      fullPath: '/dashboard/covers/upload'
+      preLoaderRoute: typeof AuthedDashboardCoversUploadRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/groups/': {
+      id: '/_authed/dashboard/groups/'
+      path: '/groups'
+      fullPath: '/dashboard/groups/'
+      preLoaderRoute: typeof AuthedDashboardGroupsIndexRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/groups/$groupId': {
+      id: '/_authed/dashboard/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/dashboard/groups/$groupId'
+      preLoaderRoute: typeof AuthedDashboardGroupsGroupIdRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/medias/': {
+      id: '/_authed/dashboard/medias/'
+      path: '/medias'
+      fullPath: '/dashboard/medias/'
+      preLoaderRoute: typeof AuthedDashboardMediasIndexRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/medias/new': {
+      id: '/_authed/dashboard/medias/new'
+      path: '/medias/new'
+      fullPath: '/dashboard/medias/new'
+      preLoaderRoute: typeof AuthedDashboardMediasNewRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/suggestions/': {
+      id: '/_authed/dashboard/suggestions/'
+      path: '/suggestions'
+      fullPath: '/dashboard/suggestions/'
+      preLoaderRoute: typeof AuthedDashboardSuggestionsIndexRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/dashboard/suggestions/$suggestionId': {
+      id: '/_authed/dashboard/suggestions/$suggestionId'
+      path: '/suggestions/$suggestionId'
+      fullPath: '/dashboard/suggestions/$suggestionId'
+      preLoaderRoute: typeof AuthedDashboardSuggestionsSuggestionIdRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
+    '/_authed/lists/$listId_/edit': {
+      id: '/_authed/lists/$listId_/edit'
+      path: '/lists/$listId/edit'
+      fullPath: '/lists/$listId/edit'
+      preLoaderRoute: typeof AuthedListsListIdEditRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
+    '/_authed/media/$mediaId_/edit': {
+      id: '/_authed/media/$mediaId_/edit'
+      path: '/media/$mediaId/edit'
+      fullPath: '/media/$mediaId/edit'
+      preLoaderRoute: typeof AuthedMediaMediaIdEditRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
   }
 }
+
+interface AuthedDashboardRouteRouteChildren {
+  AuthedDashboardActivityLogRoute: typeof AuthedDashboardActivityLogRoute
+  AuthedDashboardAllGroupsRoute: typeof AuthedDashboardAllGroupsRoute
+  AuthedDashboardChapterReviewsRoute: typeof AuthedDashboardChapterReviewsRoute
+  AuthedDashboardChaptersRoute: typeof AuthedDashboardChaptersRoute
+  AuthedDashboardCommentReportsRoute: typeof AuthedDashboardCommentReportsRoute
+  AuthedDashboardCommentsRoute: typeof AuthedDashboardCommentsRoute
+  AuthedDashboardGroupReportsRoute: typeof AuthedDashboardGroupReportsRoute
+  AuthedDashboardGroupRequestsRoute: typeof AuthedDashboardGroupRequestsRoute
+  AuthedDashboardInvitationsRoute: typeof AuthedDashboardInvitationsRoute
+  AuthedDashboardListsRoute: typeof AuthedDashboardListsRoute
+  AuthedDashboardMangadexSyncRoute: typeof AuthedDashboardMangadexSyncRoute
+  AuthedDashboardMySuggestionsRoute: typeof AuthedDashboardMySuggestionsRoute
+  AuthedDashboardPageReportsRoute: typeof AuthedDashboardPageReportsRoute
+  AuthedDashboardReviewReportsRoute: typeof AuthedDashboardReviewReportsRoute
+  AuthedDashboardSettingsRoute: typeof AuthedDashboardSettingsRoute
+  AuthedDashboardStaffsRoute: typeof AuthedDashboardStaffsRoute
+  AuthedDashboardSubmissionsRoute: typeof AuthedDashboardSubmissionsRoute
+  AuthedDashboardUploadRoute: typeof AuthedDashboardUploadRoute
+  AuthedDashboardUserReportsRoute: typeof AuthedDashboardUserReportsRoute
+  AuthedDashboardUsersRoute: typeof AuthedDashboardUsersRoute
+  AuthedDashboardIndexRoute: typeof AuthedDashboardIndexRoute
+  AuthedDashboardBannersUploadRoute: typeof AuthedDashboardBannersUploadRoute
+  AuthedDashboardCoversUploadRoute: typeof AuthedDashboardCoversUploadRoute
+  AuthedDashboardGroupsGroupIdRoute: typeof AuthedDashboardGroupsGroupIdRoute
+  AuthedDashboardMediasNewRoute: typeof AuthedDashboardMediasNewRoute
+  AuthedDashboardSuggestionsSuggestionIdRoute: typeof AuthedDashboardSuggestionsSuggestionIdRoute
+  AuthedDashboardBannersIndexRoute: typeof AuthedDashboardBannersIndexRoute
+  AuthedDashboardCoversIndexRoute: typeof AuthedDashboardCoversIndexRoute
+  AuthedDashboardGroupsIndexRoute: typeof AuthedDashboardGroupsIndexRoute
+  AuthedDashboardMediasIndexRoute: typeof AuthedDashboardMediasIndexRoute
+  AuthedDashboardSuggestionsIndexRoute: typeof AuthedDashboardSuggestionsIndexRoute
+}
+
+const AuthedDashboardRouteRouteChildren: AuthedDashboardRouteRouteChildren = {
+  AuthedDashboardActivityLogRoute: AuthedDashboardActivityLogRoute,
+  AuthedDashboardAllGroupsRoute: AuthedDashboardAllGroupsRoute,
+  AuthedDashboardChapterReviewsRoute: AuthedDashboardChapterReviewsRoute,
+  AuthedDashboardChaptersRoute: AuthedDashboardChaptersRoute,
+  AuthedDashboardCommentReportsRoute: AuthedDashboardCommentReportsRoute,
+  AuthedDashboardCommentsRoute: AuthedDashboardCommentsRoute,
+  AuthedDashboardGroupReportsRoute: AuthedDashboardGroupReportsRoute,
+  AuthedDashboardGroupRequestsRoute: AuthedDashboardGroupRequestsRoute,
+  AuthedDashboardInvitationsRoute: AuthedDashboardInvitationsRoute,
+  AuthedDashboardListsRoute: AuthedDashboardListsRoute,
+  AuthedDashboardMangadexSyncRoute: AuthedDashboardMangadexSyncRoute,
+  AuthedDashboardMySuggestionsRoute: AuthedDashboardMySuggestionsRoute,
+  AuthedDashboardPageReportsRoute: AuthedDashboardPageReportsRoute,
+  AuthedDashboardReviewReportsRoute: AuthedDashboardReviewReportsRoute,
+  AuthedDashboardSettingsRoute: AuthedDashboardSettingsRoute,
+  AuthedDashboardStaffsRoute: AuthedDashboardStaffsRoute,
+  AuthedDashboardSubmissionsRoute: AuthedDashboardSubmissionsRoute,
+  AuthedDashboardUploadRoute: AuthedDashboardUploadRoute,
+  AuthedDashboardUserReportsRoute: AuthedDashboardUserReportsRoute,
+  AuthedDashboardUsersRoute: AuthedDashboardUsersRoute,
+  AuthedDashboardIndexRoute: AuthedDashboardIndexRoute,
+  AuthedDashboardBannersUploadRoute: AuthedDashboardBannersUploadRoute,
+  AuthedDashboardCoversUploadRoute: AuthedDashboardCoversUploadRoute,
+  AuthedDashboardGroupsGroupIdRoute: AuthedDashboardGroupsGroupIdRoute,
+  AuthedDashboardMediasNewRoute: AuthedDashboardMediasNewRoute,
+  AuthedDashboardSuggestionsSuggestionIdRoute:
+    AuthedDashboardSuggestionsSuggestionIdRoute,
+  AuthedDashboardBannersIndexRoute: AuthedDashboardBannersIndexRoute,
+  AuthedDashboardCoversIndexRoute: AuthedDashboardCoversIndexRoute,
+  AuthedDashboardGroupsIndexRoute: AuthedDashboardGroupsIndexRoute,
+  AuthedDashboardMediasIndexRoute: AuthedDashboardMediasIndexRoute,
+  AuthedDashboardSuggestionsIndexRoute: AuthedDashboardSuggestionsIndexRoute,
+}
+
+const AuthedDashboardRouteRouteWithChildren =
+  AuthedDashboardRouteRoute._addFileChildren(AuthedDashboardRouteRouteChildren)
+
+interface AuthedRouteRouteChildren {
+  AuthedDashboardRouteRoute: typeof AuthedDashboardRouteRouteWithChildren
+  AuthedSplatRoute: typeof AuthedSplatRoute
+  AuthedChangelogRoute: typeof AuthedChangelogRoute
+  AuthedLatestRoute: typeof AuthedLatestRoute
+  AuthedLibraryRoute: typeof AuthedLibraryRoute
+  AuthedNotificationsRoute: typeof AuthedNotificationsRoute
+  AuthedRankingsRoute: typeof AuthedRankingsRoute
+  AuthedRecentlyAddedRoute: typeof AuthedRecentlyAddedRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedShopRoute: typeof AuthedShopRoute
+  AuthedTitlesRoute: typeof AuthedTitlesRoute
+  AuthedGroupsGroupIdRoute: typeof AuthedGroupsGroupIdRoute
+  AuthedListsListIdRoute: typeof AuthedListsListIdRoute
+  AuthedListsNewRoute: typeof AuthedListsNewRoute
+  AuthedMediaMediaIdRoute: typeof AuthedMediaMediaIdRoute
+  AuthedNotificationsOpenRoute: typeof AuthedNotificationsOpenRoute
+  AuthedUsersUsernameRoute: typeof AuthedUsersUsernameRoute
+  AuthedGroupsIndexRoute: typeof AuthedGroupsIndexRoute
+  AuthedListsIndexRoute: typeof AuthedListsIndexRoute
+  AuthedMediaIndexRoute: typeof AuthedMediaIndexRoute
+  AuthedChaptersChapterIdSourceRoute: typeof AuthedChaptersChapterIdSourceRoute
+  AuthedListsListIdEditRoute: typeof AuthedListsListIdEditRoute
+  AuthedMediaMediaIdEditRoute: typeof AuthedMediaMediaIdEditRoute
+  AuthedChaptersChapterIdIndexRoute: typeof AuthedChaptersChapterIdIndexRoute
+}
+
+const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
+  AuthedDashboardRouteRoute: AuthedDashboardRouteRouteWithChildren,
+  AuthedSplatRoute: AuthedSplatRoute,
+  AuthedChangelogRoute: AuthedChangelogRoute,
+  AuthedLatestRoute: AuthedLatestRoute,
+  AuthedLibraryRoute: AuthedLibraryRoute,
+  AuthedNotificationsRoute: AuthedNotificationsRoute,
+  AuthedRankingsRoute: AuthedRankingsRoute,
+  AuthedRecentlyAddedRoute: AuthedRecentlyAddedRoute,
+  AuthedSettingsRoute: AuthedSettingsRoute,
+  AuthedShopRoute: AuthedShopRoute,
+  AuthedTitlesRoute: AuthedTitlesRoute,
+  AuthedGroupsGroupIdRoute: AuthedGroupsGroupIdRoute,
+  AuthedListsListIdRoute: AuthedListsListIdRoute,
+  AuthedListsNewRoute: AuthedListsNewRoute,
+  AuthedMediaMediaIdRoute: AuthedMediaMediaIdRoute,
+  AuthedNotificationsOpenRoute: AuthedNotificationsOpenRoute,
+  AuthedUsersUsernameRoute: AuthedUsersUsernameRoute,
+  AuthedGroupsIndexRoute: AuthedGroupsIndexRoute,
+  AuthedListsIndexRoute: AuthedListsIndexRoute,
+  AuthedMediaIndexRoute: AuthedMediaIndexRoute,
+  AuthedChaptersChapterIdSourceRoute: AuthedChaptersChapterIdSourceRoute,
+  AuthedListsListIdEditRoute: AuthedListsListIdEditRoute,
+  AuthedMediaMediaIdEditRoute: AuthedMediaMediaIdEditRoute,
+  AuthedChaptersChapterIdIndexRoute: AuthedChaptersChapterIdIndexRoute,
+}
+
+const AuthedRouteRouteWithChildren = AuthedRouteRoute._addFileChildren(
+  AuthedRouteRouteChildren,
+)
 
 interface AuthRouteRouteChildren {
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
@@ -1318,109 +1482,15 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
-interface DashboardRouteRouteChildren {
-  DashboardActivityLogRoute: typeof DashboardActivityLogRoute
-  DashboardAllGroupsRoute: typeof DashboardAllGroupsRoute
-  DashboardChapterReviewsRoute: typeof DashboardChapterReviewsRoute
-  DashboardChaptersRoute: typeof DashboardChaptersRoute
-  DashboardCommentReportsRoute: typeof DashboardCommentReportsRoute
-  DashboardCommentsRoute: typeof DashboardCommentsRoute
-  DashboardGroupReportsRoute: typeof DashboardGroupReportsRoute
-  DashboardGroupRequestsRoute: typeof DashboardGroupRequestsRoute
-  DashboardInvitationsRoute: typeof DashboardInvitationsRoute
-  DashboardListsRoute: typeof DashboardListsRoute
-  DashboardMangadexSyncRoute: typeof DashboardMangadexSyncRoute
-  DashboardMySuggestionsRoute: typeof DashboardMySuggestionsRoute
-  DashboardPageReportsRoute: typeof DashboardPageReportsRoute
-  DashboardReviewReportsRoute: typeof DashboardReviewReportsRoute
-  DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardStaffsRoute: typeof DashboardStaffsRoute
-  DashboardSubmissionsRoute: typeof DashboardSubmissionsRoute
-  DashboardUploadRoute: typeof DashboardUploadRoute
-  DashboardUserReportsRoute: typeof DashboardUserReportsRoute
-  DashboardUsersRoute: typeof DashboardUsersRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
-  DashboardBannersUploadRoute: typeof DashboardBannersUploadRoute
-  DashboardCoversUploadRoute: typeof DashboardCoversUploadRoute
-  DashboardGroupsGroupIdRoute: typeof DashboardGroupsGroupIdRoute
-  DashboardMediasNewRoute: typeof DashboardMediasNewRoute
-  DashboardSuggestionsSuggestionIdRoute: typeof DashboardSuggestionsSuggestionIdRoute
-  DashboardBannersIndexRoute: typeof DashboardBannersIndexRoute
-  DashboardCoversIndexRoute: typeof DashboardCoversIndexRoute
-  DashboardGroupsIndexRoute: typeof DashboardGroupsIndexRoute
-  DashboardMediasIndexRoute: typeof DashboardMediasIndexRoute
-  DashboardSuggestionsIndexRoute: typeof DashboardSuggestionsIndexRoute
-}
-
-const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardActivityLogRoute: DashboardActivityLogRoute,
-  DashboardAllGroupsRoute: DashboardAllGroupsRoute,
-  DashboardChapterReviewsRoute: DashboardChapterReviewsRoute,
-  DashboardChaptersRoute: DashboardChaptersRoute,
-  DashboardCommentReportsRoute: DashboardCommentReportsRoute,
-  DashboardCommentsRoute: DashboardCommentsRoute,
-  DashboardGroupReportsRoute: DashboardGroupReportsRoute,
-  DashboardGroupRequestsRoute: DashboardGroupRequestsRoute,
-  DashboardInvitationsRoute: DashboardInvitationsRoute,
-  DashboardListsRoute: DashboardListsRoute,
-  DashboardMangadexSyncRoute: DashboardMangadexSyncRoute,
-  DashboardMySuggestionsRoute: DashboardMySuggestionsRoute,
-  DashboardPageReportsRoute: DashboardPageReportsRoute,
-  DashboardReviewReportsRoute: DashboardReviewReportsRoute,
-  DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardStaffsRoute: DashboardStaffsRoute,
-  DashboardSubmissionsRoute: DashboardSubmissionsRoute,
-  DashboardUploadRoute: DashboardUploadRoute,
-  DashboardUserReportsRoute: DashboardUserReportsRoute,
-  DashboardUsersRoute: DashboardUsersRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
-  DashboardBannersUploadRoute: DashboardBannersUploadRoute,
-  DashboardCoversUploadRoute: DashboardCoversUploadRoute,
-  DashboardGroupsGroupIdRoute: DashboardGroupsGroupIdRoute,
-  DashboardMediasNewRoute: DashboardMediasNewRoute,
-  DashboardSuggestionsSuggestionIdRoute: DashboardSuggestionsSuggestionIdRoute,
-  DashboardBannersIndexRoute: DashboardBannersIndexRoute,
-  DashboardCoversIndexRoute: DashboardCoversIndexRoute,
-  DashboardGroupsIndexRoute: DashboardGroupsIndexRoute,
-  DashboardMediasIndexRoute: DashboardMediasIndexRoute,
-  DashboardSuggestionsIndexRoute: DashboardSuggestionsIndexRoute,
-}
-
-const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
-  DashboardRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthedRouteRoute: AuthedRouteRouteWithChildren,
   AuthRouteRoute: AuthRouteRouteWithChildren,
-  DashboardRouteRoute: DashboardRouteRouteWithChildren,
-  ChangelogRoute: ChangelogRoute,
   DmcaRoute: DmcaRoute,
-  LatestRoute: LatestRoute,
-  LibraryRoute: LibraryRoute,
-  NotificationsRoute: NotificationsRoute,
   PrivacyRoute: PrivacyRoute,
-  RankingsRoute: RankingsRoute,
-  RecentlyAddedRoute: RecentlyAddedRoute,
-  SettingsRoute: SettingsRoute,
-  ShopRoute: ShopRoute,
   TermsRoute: TermsRoute,
-  TitlesRoute: TitlesRoute,
-  GroupsGroupIdRoute: GroupsGroupIdRoute,
-  ListsListIdRoute: ListsListIdRoute,
-  ListsNewRoute: ListsNewRoute,
-  MediaMediaIdRoute: MediaMediaIdRoute,
-  NotificationsOpenRoute: NotificationsOpenRoute,
   USplatRoute: USplatRoute,
-  UsersUsernameRoute: UsersUsernameRoute,
-  GroupsIndexRoute: GroupsIndexRoute,
-  ListsIndexRoute: ListsIndexRoute,
-  MediaIndexRoute: MediaIndexRoute,
-  ChaptersChapterIdSourceRoute: ChaptersChapterIdSourceRoute,
-  ListsListIdEditRoute: ListsListIdEditRoute,
-  MediaMediaIdEditRoute: MediaMediaIdEditRoute,
   OgKindIdRoute: OgKindIdRoute,
-  ChaptersChapterIdIndexRoute: ChaptersChapterIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

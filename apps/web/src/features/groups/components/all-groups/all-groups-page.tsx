@@ -28,12 +28,13 @@ import { CreateGroupDialog } from "@/features/groups/components/all-groups/creat
 import { DeleteGroupsDialog } from "@/features/groups/components/all-groups/delete-groups-dialog"
 import { ManagedGroupRow } from "@/features/groups/components/all-groups/managed-group-row"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/all-groups")
+const routeApi = getRouteApi("/_authed/dashboard/all-groups")
 
 export function AllGroupsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)

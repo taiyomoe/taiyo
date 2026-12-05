@@ -27,7 +27,7 @@ import { m } from "@/paraglide/messages"
 const StatsTab = createLazyComponent(
   async () => (await import("@/features/users/components/profile/tabs/stats-tab")).StatsTab,
 )
-const routeApi = getRouteApi("/users/$username")
+const routeApi = getRouteApi("/_authed/users/$username")
 const styles = stylex.create({
   tabs: {
     gap: "1.5rem",
@@ -64,7 +64,7 @@ export function ProfileTabs({
   viewer,
 }: {
   profile: UserProfile
-  viewer: Session["user"] | null
+  viewer: Session["user"]
 }) {
   const { tab = "profile", page = 1 } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
@@ -115,7 +115,7 @@ export function ProfileTabs({
       </TabsList>
       <TabsPanel value="profile">
         <Suspense fallback={<StatsTabSkeleton />}>
-          <OverviewTab isOwner={viewer?.id === profile.id} profile={profile} />
+          <OverviewTab isOwner={viewer.id === profile.id} profile={profile} />
         </Suspense>
       </TabsPanel>
       <TabsPanel value="stats">
@@ -135,14 +135,14 @@ export function ProfileTabs({
       </TabsPanel>
       <TabsPanel value="lists">
         <Suspense fallback={<ListsTabSkeleton />}>
-          <ListsTab isOwner={viewer?.id === profile.id} page={page} profile={profile} />
+          <ListsTab isOwner={viewer.id === profile.id} page={page} profile={profile} />
         </Suspense>
       </TabsPanel>
       <TabsPanel value="comments">
-        <CommentsTab profile={profile} viewer={viewer} />
+        <CommentsTab profile={profile} />
       </TabsPanel>
       <TabsPanel value="reviews">
-        <UserReviews isOwner={viewer?.id === profile.id} userId={profile.id} />
+        <UserReviews isOwner={viewer.id === profile.id} userId={profile.id} />
       </TabsPanel>
     </Tabs>
   )

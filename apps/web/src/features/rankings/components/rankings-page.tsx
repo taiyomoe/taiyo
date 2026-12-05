@@ -20,10 +20,11 @@ import {
 } from "@/features/rankings/components/ranking-board"
 import { flame, metal } from "@/features/rankings/lib/podium.stylex"
 import { RANKING_CATEGORIES, RANKING_PERIODS } from "@/features/rankings/lib/rankings"
+import { useSession } from "@/lib/session"
 import { darkThemeClassName } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/rankings")
+const routeApi = getRouteApi("/_authed/rankings")
 const drift = stylex.keyframes({
   "0%": { transform: "translate(0, 0) scale(1)" },
   "100%": { transform: "translate(140px, 70px) scale(1.18)" },
@@ -213,13 +214,13 @@ function RankingControls({
 }
 
 export function RankingsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { category, period } = routeApi.useLoaderDeps()
   const { user } = session
   const scene = stylex.props(styles.scene)
 
   return (
-    <AppShell overlayNavbar user={user}>
+    <AppShell overlayNavbar>
       <div data-rankings="" sx={styles.root}>
         <section sx={[styles.hero, navbarBleed.banner]}>
           <div aria-hidden sx={styles.aurora}>

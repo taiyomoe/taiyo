@@ -27,6 +27,7 @@ import { PrivacySettings } from "@/features/settings/components/privacy/privacy-
 import { ProfileSettings } from "@/features/settings/components/profile/profile-settings"
 import { SETTINGS_TABS, type SettingsTab } from "@/features/settings/lib/settings-tabs"
 import { createLazyComponent } from "@/lib/lazy-component"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 const SecuritySettings = createLazyComponent(
@@ -46,7 +47,7 @@ const TABS = {
   notifications: { label: m.user_settings_tab_notifications, icon: Bell },
   privacy: { label: m.user_settings_tab_privacy, icon: Eye },
 } satisfies Record<SettingsTab, { label: () => string; icon: (props: IconProps) => ReactElement }>
-const routeApi = getRouteApi("/settings")
+const routeApi = getRouteApi("/_authed/settings")
 const styles = stylex.create({
   page: {
     gap: "1.75rem",
@@ -104,13 +105,13 @@ const styles = stylex.create({
 })
 
 export function SettingsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { tab = "profile" } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const fallback = <Skeleton sx={styles.skeleton} />
 
   return (
-    <AppShell user={session.user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <header sx={styles.header}>
           <div sx={styles.heading}>

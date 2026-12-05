@@ -1,7 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Navigate } from "@tanstack/react-router"
 import { useState } from "react"
-import type { Session } from "@/lib/session"
 import { mediaQueryOptions } from "@/features/media/api/medias"
 import { getMainTitle } from "@/features/media/lib/media-labels"
 import { chapterReaderQueryOptions } from "@/features/reader/api/reader"
@@ -20,20 +19,16 @@ import { m } from "@/paraglide/messages"
 export function ChapterReader({
   chapterId: routeChapterId,
   requestedPage,
-  signedIn,
   sheetOpen,
   onSheetOpenChange,
   onSessionChapters,
-  viewer,
   linkedCommentId,
 }: {
   chapterId: string
   requestedPage: number | undefined
-  signedIn: boolean
   sheetOpen: boolean
   onSheetOpenChange: (open: boolean) => void
   onSessionChapters: (chapters: readonly string[]) => void
-  viewer: Session["user"] | null
   linkedCommentId: string | null
 }) {
   const [chapterId] = useState(routeChapterId)
@@ -42,9 +37,9 @@ export function ChapterReader({
   const { data } = useSuspenseQuery(chapterReaderQueryOptions(chapterId, contentRatings))
   const media = useQuery(mediaQueryOptions(chapter.mediaId))
   const longStrip = media.data?.type === "MANHWA" || media.data?.type === "MANHUA"
-  const { settings } = useReaderSettings(longStrip, signedIn)
+  const { settings } = useReaderSettings(longStrip)
 
-  useReaderSettingsSync(signedIn)
+  useReaderSettingsSync()
 
   const pages = chapter.pages ?? []
 
@@ -78,8 +73,6 @@ export function ChapterReader({
       onSessionChapters={onSessionChapters}
       onSheetOpenChange={onSheetOpenChange}
       sheetOpen={sheetOpen}
-      signedIn={signedIn}
-      viewer={viewer}
     />
   )
 }

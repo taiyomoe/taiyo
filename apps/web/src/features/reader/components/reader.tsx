@@ -8,7 +8,6 @@ import type {
   ReaderChapter,
   ReaderChapterDetail,
 } from "@/features/reader/api/reader"
-import type { Session } from "@/lib/session"
 import { getChapterLabel } from "@/features/chapters/lib/chapter-label"
 import { commentCountQueryOptions } from "@/features/comments/api/comments"
 import {
@@ -57,11 +56,9 @@ export function Reader({
   mediaTitle,
   initialPage,
   longStrip,
-  signedIn,
   sheetOpen,
   onSheetOpenChange,
   onSessionChapters,
-  viewer,
   linkedCommentId,
 }: {
   entry: ReaderSegment
@@ -69,14 +66,12 @@ export function Reader({
   mediaTitle: string
   initialPage: number
   longStrip: boolean
-  signedIn: boolean
   sheetOpen: boolean
   onSheetOpenChange: (open: boolean) => void
   onSessionChapters: (chapters: readonly string[]) => void
-  viewer: Session["user"] | null
   linkedCommentId: string | null
 }) {
-  const controls = useReaderSettings(longStrip, signedIn)
+  const controls = useReaderSettings(longStrip)
   const { settings, update } = controls
   const navigate = useNavigate()
   const router = useRouter()
@@ -212,7 +207,6 @@ export function Reader({
     mediaId: chapter.mediaId,
     chapterId: chapter.id,
     pageId: currentPageId,
-    signedIn,
   })
   const zoom = usePageZoom({
     stage,
@@ -577,9 +571,7 @@ export function Reader({
           <ReaderHistoryTracker
             chapterId={segment.id}
             completed={active ? last === pageCount - 1 : page === segment.pages.length - 1}
-            enabled={
-              signedIn && segment.status === "PUBLISHED" && (active || positions.has(segment.id))
-            }
+            enabled={segment.status === "PUBLISHED" && (active || positions.has(segment.id))}
             key={segment.id}
             mediaId={segment.mediaId}
             pageId={segment.pages[page]?.id ?? null}
@@ -588,7 +580,7 @@ export function Reader({
       })}
       <ReaderToolbar
         autoScrolling={autoScrolling}
-        bookmarked={signedIn && currentPageId !== undefined ? bookmarks.bookmarked : null}
+        bookmarked={currentPageId === undefined ? null : bookmarks.bookmarked}
         chapterLabel={current.title === null ? currentLabel : `${currentLabel} – ${current.title}`}
         mediaId={chapter.mediaId}
         mediaTitle={mediaTitle}
@@ -599,8 +591,9 @@ export function Reader({
           onSheetOpenChange(true)
         }}
         onReport={
-          signedIn && currentPageId !== undefined
-            ? () => {
+          currentPageId === undefined
+            ? null
+            : () => {
                 setAutoScrolling(false)
                 setReporting({
                   chapterId: chapter.id,
@@ -609,7 +602,6 @@ export function Reader({
                   chapterLabel: currentLabel,
                 })
               }
-            : null
         }
         commentCount={commentCount}
         onComments={openComments}
@@ -646,27 +638,23 @@ export function Reader({
           },
           onSelectPage: navigation.goTo,
         }}
-        bookmarks={
-          signedIn
-            ? {
-                bookmarks: bookmarks.bookmarks,
-                chapterId: chapter.id,
-                onOpen: (bookmark) => {
-                  onSheetOpenChange(false)
+        bookmarks={{
+          bookmarks: bookmarks.bookmarks,
+          chapterId: chapter.id,
+          onOpen: (bookmark) => {
+            onSheetOpenChange(false)
 
-                  if (bookmark.chapterId === chapter.id) {
-                    navigation.goTo(bookmark.page - 1)
-                  } else {
-                    openChapter(
-                      data.chapters.find((row) => row.id === bookmark.chapterId) ?? null,
-                      bookmark.page,
-                    )
-                  }
-                },
-                onRemove: bookmarks.remove,
-              }
-            : null
-        }
+            if (bookmark.chapterId === chapter.id) {
+              navigation.goTo(bookmark.page - 1)
+            } else {
+              openChapter(
+                data.chapters.find((row) => row.id === bookmark.chapterId) ?? null,
+                bookmark.page,
+              )
+            }
+          },
+          onRemove: bookmarks.remove,
+        }}
         controls={controls}
         offline={{
           id: chapter.id,
@@ -677,7 +665,6 @@ export function Reader({
         }}
         onOpenChange={onSheetOpenChange}
         open={sheetOpen}
-        signedIn={signedIn}
       />
       {chapter.status === "PUBLISHED" ? (
         <ReaderCommentsSheet
@@ -686,7 +673,6 @@ export function Reader({
           linkedCommentId={chapter.id === entry.id ? linkedCommentId : null}
           onOpenChange={setCommentsOpen}
           open={commentsOpen}
-          viewer={viewer}
         />
       ) : null}
       <ReportPageDialog

@@ -1,11 +1,11 @@
 import type { InferRequestType } from "hono/client"
 import { CONTENT_RATINGS } from "@taiyomoe/db/constants"
 import { DEFAULT_USER_SETTINGS, type UserSettings } from "@taiyomoe/db/user-settings"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { isDefined, pickBy } from "remeda"
 import { api } from "@/lib/api"
 import { unwrap } from "@/lib/envelope"
-import { type Session, sessionQueryOptions } from "@/lib/session"
+import { type Session, sessionQueryOptions, updateSession, useOptionalSession } from "@/lib/session"
 
 export type ContentRating = UserSettings["contentRating"][number]
 
@@ -20,9 +20,9 @@ export const getSettings = (session: Session | null): UserSettings => ({
 })
 
 export function useSettings() {
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useOptionalSession()
 
-  return getSettings(session ?? null)
+  return getSettings(session)
 }
 
 /** The content ratings with `rating` shown or hidden, kept in their canonical order. */
@@ -42,26 +42,24 @@ export function useUpdateSettings() {
     mutationFn: async (patch: SettingsPatch) =>
       unwrap(await api.users.me.settings.$patch({ json: patch })),
     onMutate: async (patch) => {
-      await queryClient.cancelQueries({ queryKey: sessionQueryOptions.queryKey })
-
       const previous = queryClient.getQueryData(sessionQueryOptions.queryKey)
 
-      queryClient.setQueryData(sessionQueryOptions.queryKey, (session) =>
-        session
-          ? {
-              ...session,
-              user: {
-                ...session.user,
-                settings: { ...session.user.settings, ...pickBy(patch, isDefined) },
-              },
-            }
-          : session,
-      )
+      await updateSession(queryClient, (session) => ({
+        ...session,
+        user: {
+          ...session.user,
+          settings: { ...session.user.settings, ...pickBy(patch, isDefined) },
+        },
+      }))
 
       return { previous }
     },
-    onError: (_error, _patch, context) => {
-      queryClient.setQueryData(sessionQueryOptions.queryKey, context?.previous)
+    onError: async (_error, _patch, context) => {
+      const previous = context?.previous
+
+      if (previous) {
+        await updateSession(queryClient, () => previous)
+      }
     },
   })
 }

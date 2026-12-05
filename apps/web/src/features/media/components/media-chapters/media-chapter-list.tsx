@@ -9,7 +9,7 @@ import { MediaChapterListBody } from "@/features/media/components/media-chapters
 import { CHAPTERS_PER_PAGE } from "@/features/media/lib/media-page"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/media/$mediaId")
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   list: {
     gap: "1rem",

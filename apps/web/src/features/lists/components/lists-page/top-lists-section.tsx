@@ -28,7 +28,7 @@ const styles = stylex.create({
   },
 })
 
-export function TopListsSection({ page, viewerId }: { page: number; viewerId: string | null }) {
+export function TopListsSection({ page }: { page: number }) {
   const navigate = useNavigate({ from: "/lists/" })
   const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(topListsQueryOptions(page, contentRatings))
@@ -57,7 +57,6 @@ export function TopListsSection({ page, viewerId }: { page: number; viewerId: st
               key={list.id}
               list={list}
               rank={(page - 1) * TOP_LISTS_PER_PAGE + index + 1}
-              viewerId={viewerId}
             />
           ))}
         </ol>

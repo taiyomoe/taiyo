@@ -13,7 +13,7 @@ import {
 } from "@/features/library/lib/library-statuses"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/library")
+const routeApi = getRouteApi("/_authed/library")
 const styles = stylex.create({
   tabs: {
     gap: "0.375rem",

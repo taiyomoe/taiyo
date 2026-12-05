@@ -48,7 +48,6 @@ export function ChaptersToolbar({
   language,
   languages,
   sort,
-  signedIn,
   unread,
   onSearch,
   onLanguageChange,
@@ -60,7 +59,6 @@ export function ChaptersToolbar({
   language: string | undefined
   languages: MediaChapterFacets["languages"]
   sort: ChapterSort
-  signedIn: boolean
   unread: boolean
   onSearch: (q?: string) => void
   onLanguageChange: (language: string | undefined) => void
@@ -87,22 +85,18 @@ export function ChaptersToolbar({
           ))}
         </TabsList>
       </Tabs>
-      {signedIn ? (
-        <label sx={styles.unread}>
-          <Switch
-            checked={unread}
-            onCheckedChange={(checked) => {
-              onUnreadChange(checked)
-            }}
-          />
-          {m.media_chapters_unread()}
-        </label>
-      ) : null}
-      {signedIn ? (
-        <span sx={styles.end}>
-          <MarkAllReadButton mediaId={mediaId} />
-        </span>
-      ) : null}
+      <label sx={styles.unread}>
+        <Switch
+          checked={unread}
+          onCheckedChange={(checked) => {
+            onUnreadChange(checked)
+          }}
+        />
+        {m.media_chapters_unread()}
+      </label>
+      <span sx={styles.end}>
+        <MarkAllReadButton mediaId={mediaId} />
+      </span>
     </div>
   )
 }

@@ -7,7 +7,7 @@ import {
   toUrlSearch,
 } from "@/features/advanced-search/lib/advanced-search"
 
-const routeApi = getRouteApi("/media/")
+const routeApi = getRouteApi("/_authed/media/")
 
 export function useAdvancedSearch() {
   const url = routeApi.useSearch()
