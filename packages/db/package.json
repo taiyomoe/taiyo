@@ -12,7 +12,6 @@
     "./env": "./src/env.ts",
     "./levels": "./src/levels.ts",
     "./loot-boxes": "./src/loot-boxes.ts",
-    "./rankings": "./src/rankings.ts",
     "./sample": "./src/sample.ts",
     "./user-settings": "./src/user-settings.ts"
   },

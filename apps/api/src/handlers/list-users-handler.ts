@@ -1,5 +1,4 @@
-import { sql, isBannedSql } from "@taiyomoe/db"
-import { ROLES } from "@taiyomoe/permissions"
+import { sql, isBannedSql, ROLES } from "@taiyomoe/db"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"

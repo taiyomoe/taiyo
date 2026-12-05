@@ -1,5 +1,5 @@
-import type { GroupMembershipRole, GroupPermission } from "@taiyomoe/db"
-import type { Actor, Role } from "@taiyomoe/permissions"
+import type { GroupMembershipRole, GroupPermission, Role } from "@taiyomoe/db"
+import type { Actor } from "@taiyomoe/permissions"
 import { randomUUID } from "node:crypto"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"

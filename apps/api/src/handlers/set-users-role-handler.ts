@@ -1,5 +1,5 @@
 import { adminAudit } from "@taiyomoe/audit"
-import { ROLES } from "@taiyomoe/permissions"
+import { ROLES } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
