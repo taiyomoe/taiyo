@@ -86,7 +86,8 @@ The client-side ones are validated in `src/env/client.ts` (`@t3-oss/env-core`,
 | `UMAMI_INTERNAL_URL`      | server (optional)           | Umami, which `/u/*` relays the tracker to; 404 if unset.      |
 
 Every key is registered in root `turbo.json` `globalEnv`; add new ones there too,
-or Turbo's cache will not notice them. If you later add server functions that need
+or Turbo's cache will not notice them (`tooling/scripts/src/__tests__/turbo-env.test.ts`
+fails on any `VITE_` key it is missing). If you later add server functions that need
 secrets, follow the `apps/api` pattern (`dotenv -e ../../.env --` via a `with-env`
 script) rather than reading `process.env` directly.
 
