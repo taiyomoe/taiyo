@@ -104,6 +104,17 @@ export const mediaTagsSchema = z
     ],
   })
 
+/** `mediaTagsSchema` for multipart bodies, whose fields all arrive as strings. */
+export const mediaTagsFormSchema = mediaTagsSchema.element
+  .extend({
+    isSpoiler: z
+      .stringbool()
+      .default(false)
+      .meta({ description: "Whether the tag is a spoiler.", example: false }),
+  })
+  .array()
+  .meta({ description: "The tags describing the elements and themes of the media." })
+
 const httpUrlSchema = z.url({ protocol: /^https?$/ }).max(config.input.maxUrlLength)
 
 export const mediaLinksSchema = z
@@ -165,6 +176,30 @@ export const mediaLinksSchema = z
       myAnimeList: 1224,
     },
   })
+
+/** `mediaLinksSchema` for multipart bodies, whose fields all arrive as strings. */
+export const mediaLinksFormSchema = mediaLinksSchema
+  .extend({
+    anilist: z.coerce
+      .number()
+      .int()
+      .positive()
+      .exactOptional()
+      .meta({ description: "The ID of the media on AniList." }),
+    myAnimeList: z.coerce
+      .number()
+      .int()
+      .positive()
+      .exactOptional()
+      .meta({ description: "The ID of the media on MyAnimeList." }),
+    kuroMangas: z.coerce
+      .number()
+      .int()
+      .positive()
+      .exactOptional()
+      .meta({ description: "The ID of the media on Kuro Mangás." }),
+  })
+  .meta({ description: "The links of the media on external sites." })
 
 export const mediaSynopsisSchema = z
   .partialRecord(z.enum(SUPPORTED_LANGUAGES), z.string().max(config.input.maxSynopsisLength))
