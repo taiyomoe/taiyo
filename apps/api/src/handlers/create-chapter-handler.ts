@@ -7,6 +7,7 @@ import {
   FLAGS,
   type NewChapter,
 } from "@taiyomoe/db"
+import { publishesChapter } from "@taiyomoe/permissions"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -116,9 +117,7 @@ export const createChapterHandler = new Hono().post(
     const body = c.var.json
     const groupIds = [...new Set(body.groupIds)]
     const id = crypto.randomUUID()
-    const publishes =
-      can("chapter.publish") ||
-      groupIds.some((groupId) => can("group.uploadChapters", { id: groupId }))
+    const publishes = publishesChapter(can, groupIds)
 
     if (!publishes && !can("chapter.submit")) {
       return c.fail("FORBIDDEN")

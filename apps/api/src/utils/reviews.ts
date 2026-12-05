@@ -1,12 +1,12 @@
 import { config } from "@taiyomoe/config"
-import { COMMENT_REPORT_REASONS, type DB, type Kysely, sql } from "@taiyomoe/db"
+import { COMMENT_REPORT_REASONS, type DB, isBannedSql, type Kysely, sql } from "@taiyomoe/db"
 import {
   countReviewCharacters,
   countReviewCodePoints,
   normalizeReviewBody,
 } from "@taiyomoe/schemas/review-body"
 import z from "zod"
-import { bannedSql, timestampSql } from "./comments"
+import { timestampSql } from "./comments"
 import { userSummarySchema } from "./schemas"
 
 export const REVIEW_SORTS = ["helpful", "newest", "highest", "lowest"] as const
@@ -65,7 +65,7 @@ export const reviewSchema = z.object({
 
 /** A review the public sees: not deleted, by an author who is not banned. */
 export const liveReviewSql = (review: string, author: string) =>
-  sql<boolean>`(${sql.ref(`${review}.deletedAt`)} is null and not ${bannedSql(author)})`
+  sql<boolean>`(${sql.ref(`${review}.deletedAt`)} is null and not ${isBannedSql(author)})`
 
 export const selectReviews = (db: Kysely<DB>, viewerId: string | null) =>
   db

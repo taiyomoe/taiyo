@@ -1,12 +1,13 @@
-import type { DB, Kysely } from "@taiyomoe/db"
-import { isBannedSql } from "@taiyomoe/db"
-import { type Actor, toRole } from "@taiyomoe/permissions"
+import { type DB, isBannedSql, type Kysely } from "@taiyomoe/db"
+import type { Actor } from "./definition"
+import { toRole } from "./rules"
 
+/** The user as permissions see them, or `null` when no such user exists. */
 export const loadActor = async (db: Kysely<DB>, userId: string) => {
   const [user, memberships] = await Promise.all([
     db
       .selectFrom("users")
-      .select(["role", isBannedSql.as("banned")])
+      .select(["role", isBannedSql("users").as("banned")])
       .where("id", "=", userId)
       .executeTakeFirst(),
     db

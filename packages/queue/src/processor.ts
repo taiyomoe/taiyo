@@ -1,5 +1,7 @@
 import { config } from "@taiyomoe/config"
 import { type ChapterStatus, type DB, IMAGE_MIME_TYPES } from "@taiyomoe/db"
+import { createPermissions, publishesChapter } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -8,7 +10,7 @@ import {
   PutObjectCommand,
   type S3Client,
 } from "@taiyomoe/s3"
-import { sql, type Kysely } from "kysely"
+import { sql, type Kysely, type Transaction } from "kysely"
 import { filetypeinfo } from "magic-bytes.js"
 import sharp from "sharp"
 import { awardMetricAchievements } from "./achievements"
@@ -22,21 +24,21 @@ export type ProcessorDeps = { db: Kysely<DB>; s3: S3Client; s3Bucket: string }
 
 // create-chapter only decided `UPLOADING` at creation: the right to publish without review is
 // checked again here, since the uploader may have been removed, demoted or banned since.
-const uploaderMayPublish = sql<boolean>`exists (
-  select 1 from "users" as "u"
-  where "u"."id" = "chapters"."uploaderId"
-    and not (coalesce("u"."banned", false) and ("u"."banExpires" is null or "u"."banExpires" > (CURRENT_TIMESTAMP at time zone 'UTC')))
-    and (
-      "u"."role" in ('UPLOADER_INTERN', 'UPLOADER', 'ADMIN')
-      or exists (
-        select 1 from "chapterGroups" as "cg"
-        inner join "groups" as "g" on "g"."id" = "cg"."groupId" and "g"."deletedAt" is null
-        inner join "groupMemberships" as "gm" on "gm"."groupId" = "cg"."groupId" and "gm"."userId" = "u"."id"
-        where "cg"."chapterId" = "chapters"."id"
-          and ("gm"."role" = 'OWNER' or 'UPLOAD_CHAPTERS' = any("gm"."permissions"))
-      )
+const uploaderPublishes = async (trx: Transaction<DB>, chapterId: string) => {
+  const [chapter, groups] = await Promise.all([
+    trx.selectFrom("chapters").select("uploaderId").where("id", "=", chapterId).executeTakeFirst(),
+    trx.selectFrom("chapterGroups").select("groupId").where("chapterId", "=", chapterId).execute(),
+  ])
+  const uploader = chapter === undefined ? null : await loadActor(trx, chapter.uploaderId)
+
+  return (
+    uploader !== null &&
+    publishesChapter(
+      createPermissions(uploader),
+      groups.map(({ groupId }) => groupId),
     )
-)`
+  )
+}
 const chapterReferencesManifest = async (
   db: Kysely<DB>,
   { chapterId, pages }: ChapterUploadManifest,
@@ -147,19 +149,20 @@ export const processChapterUpload = async (
     // Publishing moves the uploader's chapters uploaded: their achievements follow in the same
     // transaction.
     const attached = await db.transaction().execute(async (trx) => {
+      const publishes = sql.lit(await uploaderPublishes(trx, chapterId))
       const row = await trx
         .updateTable("chapters")
         .set({
           pages: pages.map(({ pageId }) => ({ id: pageId })),
           status: sql<ChapterStatus>`case
           when "status" <> 'UPLOADING' then "status"
-          when not ${uploaderMayPublish} then 'PENDING'::"ChapterStatus"
+          when not ${publishes} then 'PENDING'::"ChapterStatus"
           when "publishAt" > (CURRENT_TIMESTAMP at time zone 'UTC') then 'SCHEDULED'::"ChapterStatus"
           else 'PUBLISHED'::"ChapterStatus"
         end`,
           createdAt: sql<Date>`case
           when "status" <> 'UPLOADING' then "createdAt"
-          when not ${uploaderMayPublish} then "createdAt"
+          when not ${publishes} then "createdAt"
           when "publishAt" > (CURRENT_TIMESTAMP at time zone 'UTC') then "createdAt"
           else CURRENT_TIMESTAMP
         end`,

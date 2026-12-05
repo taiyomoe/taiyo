@@ -2,7 +2,8 @@ import type { DB, Kysely, Role, UserSettings } from "@taiyomoe/db"
 import { kyselyAdapter } from "@better-auth/kysely-adapter"
 import { cacheClient } from "@taiyomoe/cache"
 import { config } from "@taiyomoe/config"
-import { createPermissions, toRole } from "@taiyomoe/permissions"
+import { createPermissions } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
 import { betterAuth } from "better-auth"
 import { emailHarmony } from "better-auth-harmony"
 import { APIError, createAuthMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api"
@@ -207,11 +208,7 @@ export const createAuth = ({
               : null
           const targetId = revokesOneSession ? targetSession?.session.userId : userId
           const [actor, target] = await Promise.all([
-            db
-              .selectFrom("users")
-              .select(["id", "role", "banned", "banExpires"])
-              .where("id", "=", session.user.id)
-              .executeTakeFirst(),
+            loadActor(db, session.user.id),
             targetId === undefined
               ? undefined
               : db
@@ -220,19 +217,8 @@ export const createAuth = ({
                   .where("id", "=", targetId)
                   .executeTakeFirst(),
           ])
-          const can =
-            actor === undefined
-              ? undefined
-              : createPermissions({
-                  id: actor.id,
-                  role: toRole(actor.role),
-                  banned:
-                    actor.banned === true &&
-                    (actor.banExpires === null || actor.banExpires > new Date()),
-                  memberships: [],
-                })
 
-          if (can === undefined || target === undefined || !can(action, target)) {
+          if (actor === null || target === undefined || !createPermissions(actor)(action, target)) {
             throw new APIError("FORBIDDEN", {
               code: "FORBIDDEN_TARGET",
               message: "You can't do this for this user",

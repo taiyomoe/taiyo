@@ -692,6 +692,9 @@ importers:
       '@taiyomoe/mangadex':
         specifier: workspace:^
         version: link:../mangadex
+      '@taiyomoe/permissions':
+        specifier: workspace:^
+        version: link:../permissions
       '@taiyomoe/s3':
         specifier: workspace:^
         version: link:../s3
