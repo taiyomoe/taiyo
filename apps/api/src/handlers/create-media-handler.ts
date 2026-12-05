@@ -10,7 +10,7 @@ import {
   type NewCover,
   STAFF_ROLES,
 } from "@taiyomoe/db"
-import { compactSynopsis, mediaLinksSchema } from "@taiyomoe/schemas/media-edit"
+import { compactSynopsis } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import { pick } from "remeda"
@@ -30,27 +30,28 @@ import {
   contentRatingSchema,
   fileSchema,
   mediaLanguageSchema,
+  mediaLinksFormSchema,
   mediaSynopsisSchema,
-  mediaTagsSchema,
+  mediaTagsFormSchema,
 } from "../utils/schemas"
 
 const createMediaSchema = z.object({
   titles: z
     .object({
-      title: z.coerce.string().min(1).max(config.input.maxNameLength).meta({
+      title: z.string().min(1).max(config.input.maxNameLength).meta({
         description: "The title of the media in the given language.",
         example: "One Punch Man",
       }),
       language: mediaLanguageSchema("The language of the title."),
-      main: z.boolean().default(false).meta({
+      main: z.stringbool().default(false).meta({
         description: "Whether the title is the main title of the media.",
         example: false,
       }),
-      priority: z.int().min(1).default(1).meta({
+      priority: z.coerce.number().int().min(1).default(1).meta({
         description: "The rank of the title among the titles of its language, 1 first.",
         example: 1,
       }),
-      isAcronym: z.boolean().default(false).meta({
+      isAcronym: z.stringbool().default(false).meta({
         description: "Whether the title is an acronym.",
         example: false,
       }),
@@ -98,11 +99,11 @@ const createMediaSchema = z.object({
       file: fileSchema("The image of the cover."),
       language: mediaLanguageSchema("The language of the cover."),
       contentRating: contentRatingSchema("The content rating of the cover."),
-      main: z.boolean().default(false).meta({
+      main: z.stringbool().default(false).meta({
         description: "Whether the cover is the main cover of the media.",
         example: false,
       }),
-      volume: z.number().min(1).optional().meta({
+      volume: z.coerce.number().min(1).optional().meta({
         description: "The volume the cover belongs to.",
         example: 1,
       }),
@@ -181,8 +182,8 @@ const createMediaSchema = z.object({
     description: "The country where the media was originally created.",
     example: "JAPAN",
   }),
-  tags: mediaTagsSchema.default([]),
-  links: mediaLinksSchema.default({}),
+  tags: mediaTagsFormSchema.default([]),
+  links: mediaLinksFormSchema.default({}),
   staffs: z
     .object({
       staffId: z.uuid().meta({

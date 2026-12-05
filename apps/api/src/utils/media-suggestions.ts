@@ -196,10 +196,12 @@ export const summarize = (
   },
 })
 
+/** The fields of a suggestion that changed on the media since it was made. */
+const changedSince = (base: MediaEdit, current: MediaEdit) =>
+  editedFields(base).filter((field) => !sameValue(base[field], current[field]))
+
 export const conflictsOf = (row: SuggestionRow[number], current: MediaEdit | undefined) =>
-  row.status === "PENDING" && current !== undefined
-    ? editedFields(row.base).filter((field) => !sameValue(row.base[field], current[field]))
-    : []
+  row.status === "PENDING" && current !== undefined ? changedSince(row.base, current) : []
 
 export const loadContext = async (
   db: Kysely<DB>,
@@ -277,17 +279,23 @@ export const withdrawSuggestions = async (db: Kysely<DB>, ids: readonly string[]
 /**
  * Applies the accepted fields of a locked pending suggestion to its media, credited to the
  * author, and marks the suggestion accepted. Nothing is written when the edit cannot apply.
+ *
+ * Accepting as suggested passes the suggestion's `base`: the suggestion is then refused with
+ * `CONFLICT` when one of its fields changed on the media since. A reviewer who went through the
+ * fields one by one was shown the current values, and passes `null`.
  */
 export const acceptSuggestion = async (
   db: Kysely<DB>,
   {
     suggestion,
     changes,
+    base,
     reviewerId,
     note,
   }: {
     suggestion: { id: string; mediaId: string; authorId: string }
     changes: MediaEdit
+    base: MediaEdit | null
     reviewerId: string
     note: string | null
   },
@@ -297,6 +305,11 @@ export const acceptSuggestion = async (
   }
 
   const current = await readMediaEdit(db, suggestion.mediaId)
+
+  if (base !== null && changedSince(base, current).length > 0) {
+    return { error: { code: "CONFLICT" as const } }
+  }
+
   const edit = diffMediaEdit(current, normalizeMediaEdit(changes))
   const error = await checkMediaEdit(db, suggestion.mediaId, edit)
 

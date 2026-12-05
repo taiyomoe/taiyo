@@ -20,9 +20,10 @@ writing a new component.
    `<div sx={styles.x} />` into `<div {...stylex.props(styles.x)} />` — but
    only for LOWERCASE JSX names. On a component, `sx` is an ordinary prop that
    works if and only if that component plumbs it into its own
-   `stylex.props()`. Every component in this package does. A third-party one
-   (`HugeiconsIcon`, a lucide icon) does NOT: pass it `{...stylex.props(…)}`
-   instead.
+   `stylex.props()`. Every component in this package does, the icons in
+   `src/components/icons.tsx` included. A third-party one (`HugeiconsIcon`, a
+   lucide icon) does NOT: wrap the glyph in `icons.tsx` (`apps/web` may not
+   import `@hugeicons/*` at all), or pass it `{...stylex.props(…)}`.
 
    **A file using `sx` on a host element MUST import `@stylexjs/stylex`**, even
    if nothing in it calls `stylex.*`. The bundler plugin only processes files

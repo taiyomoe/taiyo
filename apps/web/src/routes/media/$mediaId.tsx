@@ -26,7 +26,7 @@ import {
   myReviewQueryOptions,
   reviewCountQueryOptions,
 } from "@/features/reviews/api/reviews"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const searchSchema = z.object({
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/media/$mediaId")({
   loaderDeps: ({ search }) => search,
   remountDeps: ({ params }) => params,
   loader: async ({ context, params: { mediaId }, deps }) => {
-    const contentRatings = getContentRatings(context.session)
+    const contentRatings = getSettings(context.session).contentRating
     const filters = { contentRatings, language: deps.lang }
     const media = context.queryClient.query(mediaQueryOptions(mediaId))
     const prefetch = Promise.all(

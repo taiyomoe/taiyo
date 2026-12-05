@@ -1,4 +1,4 @@
-import { LOOT_BOXES, LOOT_BOX_POOL } from "@taiyomoe/db/loot-boxes"
+import { LOOT_BOXES, LOOT_BOX_POOL } from "@taiyomoe/db"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
 import { signInAs } from "../helpers/auth"

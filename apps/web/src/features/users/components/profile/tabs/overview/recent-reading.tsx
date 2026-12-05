@@ -280,7 +280,7 @@ function HistoryDays({ entries, timeZone }: { entries: ReadingHistoryEntry[]; ti
 }
 
 function HistoryContent({ profile }: { profile: UserProfile }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const [timeZone] = useState(() => new Intl.DateTimeFormat().resolvedOptions().timeZone)
   const history = useQuery(readingHistoryQueryOptions(profile.id, contentRatings, timeZone))
 

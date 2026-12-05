@@ -108,11 +108,11 @@ describe("POST /medias", () => {
     expect(media.endDate).toBeNull()
   })
 
-  test("keeps a numeric title as text", async ({ app, services }) => {
+  test("keeps a numeric title verbatim", async ({ app, services }) => {
     const { headers } = await signInAs(services, { role: "ADMIN" })
     const form = await getForm({ skipTitle: true })
 
-    form.append("titles.0.title", "86")
+    form.append("titles.0.title", "007")
     form.append("titles.0.language", "ja")
     form.append("titles.0.main", "true")
 
@@ -130,7 +130,53 @@ describe("POST /medias", () => {
       .where("mediaId", "=", res.body.data.id)
       .executeTakeFirstOrThrow()
 
-    expect(title.title).toBe("86")
+    expect(title.title).toBe("007")
+  })
+
+  test("parses the number and boolean fields sent as text", async ({ app, services }) => {
+    const { headers } = await signInAs(services, { role: "ADMIN" })
+    const form = await getForm({ skipTitle: true })
+    const anilistId = Math.floor(Math.random() * 1_000_000_000) + 1
+
+    form.append("titles.0.title", "Test true")
+    form.append("titles.0.language", "en")
+    form.append("titles.0.main", "true")
+    form.append("titles.0.priority", "2")
+    form.append("titles.0.isAcronym", "true")
+    form.append("covers.0.volume", "3")
+    form.append("tags.0.key", "COWBOYS")
+    form.append("tags.0.isSpoiler", "true")
+    form.append("links.anilist", String(anilistId))
+
+    const res = await api<{ id: string }>(app, "/medias", { method: "POST", headers, form })
+
+    expect(res.status).toBe(201)
+
+    if (!res.body.success) {
+      throw new Error(`Expected success: ${JSON.stringify(res.body)}`)
+    }
+
+    const mediaId = res.body.data.id
+    const media = await services.db
+      .selectFrom("medias")
+      .select(["tags", "links"])
+      .where("id", "=", mediaId)
+      .executeTakeFirstOrThrow()
+    const title = await services.db
+      .selectFrom("titles")
+      .select(["title", "priority", "isAcronym"])
+      .where("mediaId", "=", mediaId)
+      .executeTakeFirstOrThrow()
+    const cover = await services.db
+      .selectFrom("covers")
+      .select("volume")
+      .where("mediaId", "=", mediaId)
+      .executeTakeFirstOrThrow()
+
+    expect(media.tags).toEqual([{ key: "COWBOYS", isSpoiler: true }])
+    expect(media.links).toEqual({ anilist: anilistId })
+    expect(title).toEqual({ title: "Test true", priority: 2, isAcronym: true })
+    expect(Number(cover.volume)).toBe(3)
   })
 
   test("rejects unauthenticated requests with UNAUTHORIZED", async ({ app }) => {

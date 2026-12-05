@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "@tanstack/react-router"
 import type { Notification } from "@/features/notifications/api/notifications"
+import { commentLocation } from "@/features/comments/lib/comment-location"
 
 type CommentTarget = Extract<Notification, { type: "COMMENT_REPLY" }>["comment"]["target"]
 type LinkProps = {
@@ -20,47 +21,5 @@ export function CommentLink({
   sx,
   ...props
 }: LinkProps & { target: CommentTarget; commentId: string }) {
-  const shared = { ...props, ...stylex.props(sx) }
-
-  if (target.type === "MEDIA") {
-    return (
-      <Link
-        {...shared}
-        params={{ mediaId: target.id }}
-        search={{ tab: "comments", comment: commentId }}
-        to="/media/$mediaId"
-      />
-    )
-  }
-
-  if (target.type === "CHAPTER") {
-    return (
-      <Link
-        {...shared}
-        params={{ chapterId: target.id }}
-        search={{ comment: commentId }}
-        to="/chapters/$chapterId"
-      />
-    )
-  }
-
-  if (target.type === "GROUP") {
-    return (
-      <Link
-        {...shared}
-        params={{ groupId: target.id }}
-        search={{ tab: "comments", comment: commentId }}
-        to="/groups/$groupId"
-      />
-    )
-  }
-
-  return (
-    <Link
-      {...shared}
-      params={{ username: target.username ?? "" }}
-      search={{ tab: "comments", comment: commentId }}
-      to="/users/$username"
-    />
-  )
+  return <Link {...props} {...stylex.props(sx)} {...commentLocation(target, commentId)} />
 }

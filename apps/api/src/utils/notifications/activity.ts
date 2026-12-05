@@ -1,5 +1,4 @@
-import { config } from "@taiyomoe/config"
-import { type DB, type Kysely, sql } from "@taiyomoe/db"
+import { type DB, type Kysely, sql, userSettingSql } from "@taiyomoe/db"
 
 const ACTIVITY_SETTINGS = { FOLLOW: "notifyFollows", COMMENT_LIKE: "notifyLikes" } as const
 
@@ -26,11 +25,7 @@ export const recordActivity = async (
   const setting = ACTIVITY_SETTINGS[type]
   const recipient = await db
     .selectFrom("users")
-    .select(
-      sql<boolean>`coalesce(("settings" ->> ${setting})::boolean, ${config.settings[setting]})`.as(
-        "enabled",
-      ),
-    )
+    .select(userSettingSql(setting).as("enabled"))
     .where("id", "=", recipientId)
     .executeTakeFirst()
 

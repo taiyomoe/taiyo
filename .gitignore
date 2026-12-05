@@ -33,6 +33,9 @@ apps/web/e2e/.auth
 apps/web/test-results
 apps/web/playwright-report
 
+# inlang (paraglide-js compile writes its plugin cache here)
+project.inlang/cache
+
 # env
 .env*
 !.env.example

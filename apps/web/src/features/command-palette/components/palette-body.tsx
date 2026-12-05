@@ -150,7 +150,7 @@ export function PaletteBody({
   const globalCommands = useGlobalCommands()
   const entityActions = useEntityActions()
   const recents = useRecentEntities()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const execute = useRunPaletteCommand(onClose)
   const [query, setQuery] = useState(initialQuery)
   const [stack, setStack] = useState<PalettePage[]>([])

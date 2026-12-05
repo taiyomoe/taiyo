@@ -1,0 +1,3 @@
+export const MAX_JSON_BODY_BYTES = 1024 * 1024
+
+export const MAX_MULTIPART_BODY_BYTES = 100 * 1024 * 1024

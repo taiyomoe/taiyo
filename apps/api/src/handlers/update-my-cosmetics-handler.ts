@@ -8,7 +8,7 @@ import {
   NAME_EFFECTS,
   USER_TITLE_KEYS,
   USER_TITLES,
-} from "@taiyomoe/db/cosmetics"
+} from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
