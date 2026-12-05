@@ -1,5 +1,5 @@
 import type { z } from "zod"
-import { config } from "@taiyomoe/config"
+import { mangaDexConfig } from "./config"
 import {
   atHomeResponseSchema,
   chaptersResponseSchema,
@@ -83,6 +83,11 @@ const compact = (localized: Record<string, string | null> | null): Localized =>
       value === null || value.trim() === "" ? [] : [[key, value.trim()] as const],
     ),
   )
+
+/** The URL of a cover on MangaDex. Append `.256.jpg` for a 256px-wide thumbnail. */
+export const mangaDexCoverUrl = (mangaId: string, fileName: string) =>
+  `${mangaDexConfig.uploadsUrl}/covers/${mangaId}/${fileName}`
+
 const toCover = (mangaId: string, cover: z.infer<typeof coversResponseSchema>["data"][number]) =>
   ({
     id: cover.id,
@@ -92,7 +97,7 @@ const toCover = (mangaId: string, cover: z.infer<typeof coversResponseSchema>["d
         : cover.attributes.volume.trim(),
     locale: cover.attributes.locale,
     fileName: cover.attributes.fileName,
-    url: `${config.mangaDex.uploadsUrl}/covers/${mangaId}/${cover.attributes.fileName}`,
+    url: mangaDexCoverUrl(mangaId, cover.attributes.fileName),
   }) satisfies MangaDexCover
 const toChapter = (chapter: z.infer<typeof chaptersResponseSchema>["data"][number]) =>
   ({
@@ -168,9 +173,9 @@ export const createMangaDexClient = ({
       }
     }
   }
-  const apiSlot = throttle(config.mangaDex.requestIntervalMs)
-  const atHomeSlot = throttle(config.mangaDex.atHomeIntervalMs)
-  const headers = { "User-Agent": config.mangaDex.userAgent }
+  const apiSlot = throttle(mangaDexConfig.requestIntervalMs)
+  const atHomeSlot = throttle(mangaDexConfig.atHomeIntervalMs)
+  const headers = { "User-Agent": mangaDexConfig.userAgent }
   const backoff = (attempt: number) => sleep(2 ** attempt * 500)
   const request = async <T extends z.ZodType>(
     path: string,
@@ -178,7 +183,7 @@ export const createMangaDexClient = ({
     schema: T,
     slot = apiSlot,
   ): Promise<z.infer<T>> => {
-    const url = new URL(path, config.mangaDex.apiUrl)
+    const url = new URL(path, mangaDexConfig.apiUrl)
 
     for (const [key, value] of params) {
       url.searchParams.append(key, value)
@@ -186,7 +191,7 @@ export const createMangaDexClient = ({
 
     let failure = "no response"
 
-    for (let attempt = 1; attempt <= config.mangaDex.maxAttempts; attempt++) {
+    for (let attempt = 1; attempt <= mangaDexConfig.maxAttempts; attempt++) {
       await slot()
 
       let response: Response
@@ -307,7 +312,7 @@ export const createMangaDexClient = ({
             [
               ["manga[]", mangaId],
               ["order[volume]", "asc"],
-              ["limit", String(config.mangaDex.pageSize)],
+              ["limit", String(mangaDexConfig.pageSize)],
               ["offset", String(offset)],
             ],
             coversResponseSchema,
@@ -317,12 +322,12 @@ export const createMangaDexClient = ({
     getCovers: async (mangaId: string, ids: readonly string[]) => {
       const covers = []
 
-      for (const batch of chunk(ids, config.mangaDex.pageSize)) {
+      for (const batch of chunk(ids, mangaDexConfig.pageSize)) {
         const page = await request(
           "/cover",
           [
             ...batch.map((id) => ["ids[]", id] as [string, string]),
-            ["limit", String(config.mangaDex.pageSize)],
+            ["limit", String(mangaDexConfig.pageSize)],
           ],
           coversResponseSchema,
         )
@@ -345,7 +350,7 @@ export const createMangaDexClient = ({
               ["includes[]", "scanlation_group"],
               ["order[volume]", "asc"],
               ["order[chapter]", "asc"],
-              ["limit", String(config.mangaDex.feedPageSize)],
+              ["limit", String(mangaDexConfig.feedPageSize)],
               ["offset", String(offset)],
             ],
             chaptersResponseSchema,
@@ -355,14 +360,14 @@ export const createMangaDexClient = ({
     getChapters: async (ids: readonly string[]) => {
       const chapters = []
 
-      for (const batch of chunk(ids, config.mangaDex.pageSize)) {
+      for (const batch of chunk(ids, mangaDexConfig.pageSize)) {
         const page = await request(
           "/chapter",
           [
             ...batch.map((id) => ["ids[]", id] as [string, string]),
             ...ratings,
             ["includes[]", "scanlation_group"],
-            ["limit", String(config.mangaDex.pageSize)],
+            ["limit", String(mangaDexConfig.pageSize)],
           ],
           chaptersResponseSchema,
         )
@@ -385,19 +390,19 @@ export const createMangaDexClient = ({
         // Images served by MangaDex@Home nodes must be reported back, mangadex.org ones not.
         reportsTo: new URL(baseUrl).hostname.endsWith("mangadex.org")
           ? null
-          : config.mangaDex.networkReportUrl,
+          : mangaDexConfig.networkReportUrl,
       } satisfies MangaDexPageSource
     },
     download: async (
       url: string,
       {
         reportsTo = null,
-        maxBytes = config.mangaDex.maxDownloadBytes,
+        maxBytes = mangaDexConfig.maxDownloadBytes,
       }: { reportsTo?: string | null; maxBytes?: number } = {},
     ) => {
       let failure = "no response"
 
-      for (let attempt = 1; attempt <= config.mangaDex.maxDownloadAttempts; attempt++) {
+      for (let attempt = 1; attempt <= mangaDexConfig.maxDownloadAttempts; attempt++) {
         const startedAt = Date.now()
         let bytes: Buffer | null = null
         let cached = false

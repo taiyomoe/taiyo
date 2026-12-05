@@ -5,17 +5,18 @@ import { PageBodySkeleton, PageEyebrowSkeleton } from "@/components/layout/page-
 import { AppShell } from "@/components/shell/app-shell"
 import { MediaEditForm } from "@/features/media-suggestions/components/media-edit/media-edit-form"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/media/$mediaId_/edit")
+const routeApi = getRouteApi("/_authed/media/$mediaId_/edit")
 
 export function MediaEditPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { mediaId } = routeApi.useParams()
   const direct = getPermissions(session.user)("media.update")
 
   return (
-    <AppShell user={session.user}>
+    <AppShell>
       <Suspense
         fallback={
           <DashboardPage

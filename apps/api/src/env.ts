@@ -5,8 +5,6 @@ import { env as s3Env } from "@taiyomoe/s3/env"
 import { env as searchEnv } from "@taiyomoe/search/env"
 import { z } from "zod"
 
-const isProduction = process.env.NODE_ENV === "production"
-
 export const env = createEnv({
   extends: [authEnv, dbEnv, s3Env, searchEnv],
 
@@ -14,8 +12,6 @@ export const env = createEnv({
 
   server: {
     PORT: z.coerce.number().int().positive().default(3002),
-    HYPERDX_ENDPOINT: isProduction ? z.url() : z.url().optional(),
-    HYPERDX_INGESTION_KEY: isProduction ? z.string().nonempty() : z.string().optional(),
     /**
      * Comma-separated list of origins allowed to call the API with credentials.
      * Empty / unset → CORS middleware disabled (same-origin only).

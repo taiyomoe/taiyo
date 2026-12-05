@@ -109,15 +109,7 @@ const styles = stylex.create({
   },
 })
 
-export function TopListRow({
-  list,
-  rank,
-  viewerId,
-}: {
-  list: ListSummary
-  rank: number
-  viewerId: string | null
-}) {
+export function TopListRow({ list, rank }: { list: ListSummary; rank: number }) {
   return (
     <li sx={styles.row}>
       <span sx={[styles.rank, rank <= 3 && styles.podium]}>{rank}</span>
@@ -135,7 +127,7 @@ export function TopListRow({
           <span sx={styles.count}>{formatTitleCount(list.itemCount)}</span>
         </div>
       </div>
-      <ListVoteButton list={list} viewerId={viewerId} />
+      <ListVoteButton list={list} />
     </li>
   )
 }

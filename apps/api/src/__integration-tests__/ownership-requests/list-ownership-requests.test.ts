@@ -5,11 +5,14 @@ import { api } from "../helpers/request"
 import { seedGroup } from "../helpers/seed"
 import { test } from "../setup"
 
+const anyString: unknown = expect.any(String)
+
 describe("GET /ownership-requests", () => {
   test("admins see pending claims across groups with the proof", async ({ app, services }) => {
     const admin = await signInAs(services, { role: "ADMIN" })
     const requester = await signInAs(services)
-    const groupId = await seedGroup(services, admin.userId, `G ${randomUUID()}`)
+    const groupName = `G ${randomUUID()}`
+    const groupId = await seedGroup(services, admin.userId, groupName)
 
     await api(app, `/groups/${groupId}/ownership-requests`, {
       method: "POST",
@@ -17,24 +20,33 @@ describe("GET /ownership-requests", () => {
       json: { message: "It's mine.", proofLinks: ["https://example.com/proof"] },
     })
 
-    const res = await api<
-      Array<{
-        group: { id: string; owned: boolean }
-        requester: { id: string }
-        message: string
-        proofLinks: string[]
-      }>
-    >(app, "/ownership-requests", { headers: admin.headers })
+    const res = await api<Array<{ group: { id: string } }>>(app, "/ownership-requests", {
+      headers: admin.headers,
+    })
 
     if (!res.body.success) {
       throw new Error(`Expected success: ${JSON.stringify(res.body)}`)
     }
 
-    expect(res.body.data.find((item) => item.group.id === groupId)).toMatchObject({
-      group: { id: groupId, owned: false },
-      requester: { id: requester.userId },
+    const handle = `u${requester.userId.replace(/-/g, "").slice(0, 12)}`
+
+    expect(res.body.data.find((item) => item.group.id === groupId)).toStrictEqual({
+      id: anyString,
+      status: "PENDING",
       message: "It's mine.",
       proofLinks: ["https://example.com/proof"],
+      reviewerNote: null,
+      createdAt: anyString,
+      updatedAt: anyString,
+      group: { id: groupId, name: groupName, logoUrl: null, owned: false },
+      requester: {
+        id: requester.userId,
+        username: handle,
+        displayUsername: handle,
+        image: null,
+        nameEffect: null,
+        avatarBorder: null,
+      },
     })
   })
 

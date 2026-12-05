@@ -11,7 +11,7 @@ import { ListHeaderSkeleton } from "@/features/lists/components/list-page/list-h
 import { ListItemsSkeleton } from "@/features/lists/components/list-page/list-items"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/lists/$listId")
+const routeApi = getRouteApi("/_authed/lists/$listId")
 const styles = stylex.create({
   page: {
     gap: "2rem",
@@ -27,12 +27,10 @@ const styles = stylex.create({
 })
 
 export function ListPage() {
-  const { session } = routeApi.useRouteContext()
   const { listId } = routeApi.useParams()
-  const user = session?.user ?? null
 
   return (
-    <AppShell user={user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <Button render={<Link to="/lists" />} size="sm" sx={styles.back} variant="ghost">
           <ArrowLeft />
@@ -47,7 +45,7 @@ export function ListPage() {
               </>
             }
           >
-            <ListContent listId={listId} user={user} />
+            <ListContent listId={listId} />
           </Suspense>
         </CatchBoundary>
       </div>

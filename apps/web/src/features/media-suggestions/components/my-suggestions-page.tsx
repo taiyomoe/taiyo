@@ -35,7 +35,7 @@ import { WithdrawSuggestionsDialog } from "@/features/media-suggestions/componen
 import { SUGGESTION_STATUS_OPTIONS } from "@/features/media-suggestions/lib/suggestion-status"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/my-suggestions")
+const routeApi = getRouteApi("/_authed/dashboard/my-suggestions")
 
 export function MySuggestionsPage() {
   const params = routeApi.useSearch()

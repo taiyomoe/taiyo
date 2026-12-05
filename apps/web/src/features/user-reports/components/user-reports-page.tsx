@@ -37,9 +37,10 @@ import { UserReportRow } from "@/features/user-reports/components/user-report-ro
 import { USER_REPORT_REASON_OPTIONS } from "@/features/user-reports/lib/user-report-labels"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/user-reports")
+const routeApi = getRouteApi("/_authed/dashboard/user-reports")
 const DONE = {
   RESOLVED: m.group_reports_bulk_resolved,
   DISMISSED: m.group_reports_bulk_dismissed,
@@ -47,7 +48,7 @@ const DONE = {
 const SKIP_REASONS = { NOT_PENDING: m.group_requests_skipped_closed }
 
 export function UserReportsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)

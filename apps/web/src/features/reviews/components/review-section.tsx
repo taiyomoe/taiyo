@@ -9,11 +9,9 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { colors, consts, font, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { useDeferredValue, useEffect, useRef, useState } from "react"
 import { uniqueBy } from "remeda"
 import type { OptionSet } from "@/components/fields/option-select"
-import type { Session } from "@/lib/session"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { OptionSelect } from "@/components/fields/option-select"
 import { useLoadMoreOnScroll } from "@/features/comments/hooks/use-load-more-on-scroll"
@@ -32,6 +30,7 @@ import { ReviewComposer } from "@/features/reviews/components/review-composer"
 import { loadReviewDraft } from "@/features/reviews/lib/review-body"
 import { useClientValue } from "@/hooks/use-client-value"
 import { getErrorMessage } from "@/lib/errors"
+import { type Session, useSession } from "@/lib/session"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -109,10 +108,6 @@ const styles = stylex.create({
   promptNote: {
     fontSize: "0.8125rem",
   },
-  link: {
-    color: colors.foreground,
-    fontWeight: 600,
-  },
   slot: {
     outline: "none",
   },
@@ -150,7 +145,7 @@ const styles = stylex.create({
 })
 
 export function useReviewCount(mediaId: string) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
 
   return useQuery(reviewCountQueryOptions(mediaId, contentRatings)).data
 }
@@ -301,7 +296,7 @@ function ReviewList({
   /** The viewer's own review, shown above the list; undefined until it has loaded. */
   mineId: string | null | undefined
 }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const query = useInfiniteQuery(mediaReviewsQueryOptions(mediaId, sort, contentRatings))
   const sentinel = useRef<HTMLDivElement | null>(null)
   const reviews = uniqueBy(
@@ -360,16 +355,11 @@ function ReviewList({
 const getOwnReviewId = (review: Review | null | undefined) =>
   review === undefined ? undefined : (review?.id ?? null)
 
-export function ReviewSection({
-  mediaId,
-  viewer,
-}: {
-  mediaId: string
-  viewer: Session["user"] | null
-}) {
+export function ReviewSection({ mediaId }: { mediaId: string }) {
+  const viewer = useSession().user
   const [sort, setSort] = useState<ReviewSort>("helpful")
   const total = useReviewCount(mediaId)
-  const mine = useQuery({ ...myReviewQueryOptions(mediaId), enabled: viewer !== null })
+  const mine = useQuery(myReviewQueryOptions(mediaId))
 
   return (
     <section aria-label={m.reviews_title()} sx={styles.root}>
@@ -389,21 +379,10 @@ export function ReviewSection({
           value={sort}
         />
       </div>
-      {viewer === null ? (
-        <p sx={styles.prompt}>
-          <span>
-            <Link to="/auth/sign-in" {...stylex.props(styles.link)}>
-              {m.comments_sign_in_link()}
-            </Link>{" "}
-            {m.reviews_sign_in()}
-          </span>
-        </p>
-      ) : (
-        <MyReview mediaId={mediaId} viewer={viewer} />
-      )}
+      <MyReview mediaId={mediaId} viewer={viewer} />
       <ReviewList
         mediaId={mediaId}
-        mineId={viewer === null || mine.isError ? null : getOwnReviewId(mine.data)}
+        mineId={mine.isError ? null : getOwnReviewId(mine.data)}
         sort={sort}
       />
     </section>

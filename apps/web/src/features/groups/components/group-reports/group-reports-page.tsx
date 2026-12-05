@@ -37,7 +37,7 @@ import {
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/group-reports")
+const routeApi = getRouteApi("/_authed/dashboard/group-reports")
 const DONE = {
   RESOLVED: m.group_reports_bulk_resolved,
   DISMISSED: m.group_reports_bulk_dismissed,

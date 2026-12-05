@@ -21,6 +21,7 @@ describe("Better Auth trusted origins", () => {
   test("accepts a cookie-bearing request from a trusted origin", async ({ services }) => {
     const auth = createAuth({
       db: services.db,
+      cache: services.cache,
       trustedOrigins: [WEB_ORIGIN],
       sendEmail: () => Promise.resolve(),
     })
@@ -33,6 +34,7 @@ describe("Better Auth trusted origins", () => {
   test("rejects a cookie-bearing request from any other origin", async ({ services }) => {
     const auth = createAuth({
       db: services.db,
+      cache: services.cache,
       trustedOrigins: [WEB_ORIGIN],
       sendEmail: () => Promise.resolve(),
     })

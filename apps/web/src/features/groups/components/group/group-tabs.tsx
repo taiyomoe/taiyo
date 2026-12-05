@@ -5,7 +5,6 @@ import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { getRouteApi } from "@tanstack/react-router"
 import type { Group } from "@/features/groups/api/groups"
 import type { GroupTab } from "@/features/groups/lib/group-page"
-import type { Session } from "@/lib/session"
 import { CommentSection } from "@/features/comments/components/comment-section"
 import { useCommentCount } from "@/features/comments/hooks/use-comment-count"
 import { formatCompact } from "@/features/dashboard/lib/format"
@@ -15,7 +14,7 @@ import { GroupStats } from "@/features/groups/components/group/tabs/group-stats"
 import { GroupTitles } from "@/features/groups/components/group/tabs/group-titles"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/groups/$groupId")
+const routeApi = getRouteApi("/_authed/groups/$groupId")
 const styles = stylex.create({
   tabs: {
     gap: "1.5rem",
@@ -47,15 +46,7 @@ const styles = stylex.create({
   },
 })
 
-export function GroupTabs({
-  group,
-  user,
-  overview,
-}: {
-  group: Group
-  user: Session["user"] | null
-  overview: ReactNode
-}) {
+export function GroupTabs({ group, overview }: { group: Group; overview: ReactNode }) {
   const { tab = "info", comment } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const commentCount = useCommentCount({ type: "GROUP", id: group.id }, group.commentCount)
@@ -102,10 +93,8 @@ export function GroupTabs({
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection
-          getPermalink={(id) => `/groups/${group.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "GROUP", id: group.id }}
-          viewer={user}
         />
       </TabsPanel>
       <TabsPanel value="stats">

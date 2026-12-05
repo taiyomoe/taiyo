@@ -1,4 +1,5 @@
 import { GROUP_OWNERSHIP_REQUEST_STATUSES, sql } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -6,6 +7,7 @@ import z from "zod"
 import { validateQuery } from "../middlewares/validate-query-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { getOpenApiResponses } from "../utils/openapi-helper"
+import { ownershipRequestColumns, ownershipRequestSchema } from "../utils/ownership-requests"
 import { apiSuccessEnvelope, groupSummarySchema, userSummarySchema } from "../utils/schemas"
 
 const querySchema = paginationQuerySchema.extend({
@@ -14,34 +16,13 @@ const querySchema = paginationQuerySchema.extend({
     example: "PENDING",
   }),
 })
-const itemSchema = z.object({
-  id: z.uuid().meta({ description: "The ID of the ownership request." }),
-  status: z
-    .enum(GROUP_OWNERSHIP_REQUEST_STATUSES)
-    .meta({ description: "The status of the ownership request.", example: "PENDING" }),
-  message: z.string().nullable().meta({
-    description: "The requester's message to the admins, if any.",
-    example: "I founded Akira Scans in 2019 and still lead the team.",
-  }),
-  proofLinks: z
-    .url()
-    .array()
-    .meta({
-      description: "The public links proving the requester's claim.",
-      example: ["https://discord.gg/akira-scans"],
-    }),
-  reviewerNote: z.string().nullable().meta({
-    description: "The note the admin left for the requester, if any.",
-    example: "No proof of ownership.",
-  }),
+const itemSchema = ownershipRequestSchema.extend({
   group: groupSummarySchema
     .extend({
       owned: z.boolean().meta({ description: "Whether the group has an owner right now." }),
     })
     .meta({ description: "The group the requester asked to own." }),
   requester: userSummarySchema.meta({ description: "The user who filed the request." }),
-  createdAt: z.iso.datetime().meta({ description: "When the request was filed." }),
-  updatedAt: z.iso.datetime().meta({ description: "When the request was last updated." }),
 })
 
 export const listOwnershipRequestsHandler = new Hono().get(
@@ -81,13 +62,7 @@ export const listOwnershipRequestsHandler = new Hono().get(
     const [rows, totalRow] = await Promise.all([
       base
         .select((eb) => [
-          "groupOwnershipRequests.id",
-          "groupOwnershipRequests.status",
-          "groupOwnershipRequests.message",
-          "groupOwnershipRequests.proofLinks",
-          "groupOwnershipRequests.reviewerNote",
-          "groupOwnershipRequests.createdAt",
-          "groupOwnershipRequests.updatedAt",
+          ...ownershipRequestColumns,
           "groups.id as groupId",
           "groups.name as groupName",
           "groups.logo as groupLogo",
@@ -125,7 +100,7 @@ export const listOwnershipRequestsHandler = new Hono().get(
         group: {
           id: row.groupId,
           name: row.groupName,
-          logo: row.groupLogo,
+          logoUrl: row.groupLogo === null ? null : getPublicImageUrl(row.groupLogo),
           owned: Boolean(row.owned),
         },
         requester: {

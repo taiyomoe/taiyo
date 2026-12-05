@@ -1,6 +1,7 @@
 import type { Hono } from "hono"
-import { afterEach, beforeEach, describe, expect, vi } from "vitest"
+import { describe, expect } from "vitest"
 import z from "zod"
+import { createApp } from "../app"
 import { validateFormData } from "../middlewares/validate-form-data-middleware"
 import { test } from "./setup"
 
@@ -30,20 +31,6 @@ const getTestApp = (app: Hono): Hono =>
 const anyInstanceOf = (type: unknown): unknown => expect.any(type)
 
 describe("API Response Standardization", () => {
-  beforeEach(({ task }) => {
-    if (task.name === "should include error details in development mode") {
-      vi.stubEnv("NODE_ENV", "development")
-    }
-
-    if (task.name === "should not include error details in production mode") {
-      vi.stubEnv("NODE_ENV", "production")
-    }
-  })
-
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
   describe("Success Responses", () => {
     test("should return standardized success response format", async ({ app }) => {
       const testApp = getTestApp(app)
@@ -145,7 +132,7 @@ describe("API Response Standardization", () => {
       })
     })
 
-    test("should include error details in development mode", async ({ app }) => {
+    test("should include error details when the app exposes errors", async ({ app }) => {
       const testApp = getTestApp(app)
       const res = await testApp.request("/test-exception")
       const json = await res.json()
@@ -156,8 +143,8 @@ describe("API Response Standardization", () => {
       })
     })
 
-    test("should not include error details in production mode", async ({ app }) => {
-      const testApp = getTestApp(app)
+    test("should not include error details by default", async ({ services }) => {
+      const testApp = getTestApp(createApp(services))
       const res = await testApp.request("/test-exception")
       const json = await res.json()
 

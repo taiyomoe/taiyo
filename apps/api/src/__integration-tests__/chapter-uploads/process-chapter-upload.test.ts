@@ -311,6 +311,57 @@ describe("processChapterUpload", () => {
     expect(await stage(96_302)).toMatchObject({ status: "PENDING" })
   })
 
+  test("sends a banned uploader's chapter to review until the ban expires", async ({
+    services,
+  }) => {
+    const { userId: uploaderId } = await signInAs(services, { role: "UPLOADER" })
+    const ban = (banExpires: Date | null) =>
+      services.db
+        .updateTable("users")
+        .set({ banned: true, banExpires })
+        .where("id", "=", uploaderId)
+        .execute()
+    const stage = (number: number) =>
+      stageAndProcess(services, { status: "UPLOADING", number, uploaderId })
+
+    await ban(null)
+
+    expect(await stage(96_401)).toMatchObject({ status: "PENDING" })
+
+    await ban(new Date(Date.now() + 24 * 60 * 60 * 1000))
+
+    expect(await stage(96_402)).toMatchObject({ status: "PENDING" })
+
+    await ban(new Date("2000-01-01T00:00:00Z"))
+
+    expect(await stage(96_403)).toMatchObject({ status: "PUBLISHED" })
+  })
+
+  test("sends an owner's chapter to review once their group is deleted", async ({ services }) => {
+    const owner = await signInAs(services)
+    const groupId = await seedGroup(services, owner.userId, `Scans ${crypto.randomUUID()}`)
+
+    await seedMembership(services, { groupId, userId: owner.userId, role: "OWNER" })
+
+    const stage = (number: number) =>
+      stageAndProcess(services, {
+        status: "UPLOADING",
+        number,
+        uploaderId: owner.userId,
+        groupIds: [groupId],
+      })
+
+    expect(await stage(96_501)).toMatchObject({ status: "PUBLISHED" })
+
+    await services.db
+      .updateTable("groups")
+      .set({ deletedAt: new Date() })
+      .where("id", "=", groupId)
+      .execute()
+
+    expect(await stage(96_502)).toMatchObject({ status: "PENDING" })
+  })
+
   test("leaves rejected and withdrawn chapters without pages and removes the processed files", async ({
     services,
   }) => {

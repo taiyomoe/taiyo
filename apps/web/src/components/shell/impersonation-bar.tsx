@@ -3,10 +3,10 @@ import { authClient } from "@taiyomoe/auth/client"
 import { Eye } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { renderWithName } from "@/components/user-name/with-name"
 import { unwrapAuth } from "@/features/users/api/user-admin"
-import { sessionQueryOptions } from "@/lib/session"
+import { useOptionalSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -43,7 +43,7 @@ const styles = stylex.create({
 })
 
 export function ImpersonationBar() {
-  const { data: current } = useQuery(sessionQueryOptions)
+  const current = useOptionalSession()
   const stopImpersonating = useMutation({
     mutationFn: () => unwrapAuth(authClient.admin.stopImpersonating()),
     onSuccess: () => {

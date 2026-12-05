@@ -1,5 +1,5 @@
 import { adminAudit } from "@taiyomoe/audit"
-import { ROLES } from "@taiyomoe/permissions"
+import { ROLES } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -9,11 +9,10 @@ import { checkUser } from "../middlewares/check-user-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { setUsersRole } from "../user-account"
 import { auditChanges } from "../utils/audit"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { setUsersRole } from "../utils/user-role"
 
 const roleSchema = z.object({
   role: z.enum(ROLES).meta({ description: "The new role of the user.", example: "UPLOADER" }),
@@ -59,14 +58,12 @@ export const setUserRoleHandler = new Hono().patch(
   checkUser({ includeBanned: true }),
   withTransaction,
   async (c) => {
-    const { auth, db, targetUser } = c.var
+    const { targetUser } = c.var
     const { role } = c.var.json
 
     c.var.audit.set({ changes: auditChanges(targetUser, { role }) })
 
-    await setUsersRole(db, [targetUser.id], role)
-    // Better Auth serves its own routes (admin plugin included) from the user cached in each session.
-    c.var.afterCommit(() => refreshUserSessions(auth, targetUser.id))
+    await setUsersRole(c.var, [targetUser.id], role)
 
     return c.ok({ id: targetUser.id, role })
   },

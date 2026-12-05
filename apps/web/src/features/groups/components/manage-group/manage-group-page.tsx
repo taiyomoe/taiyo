@@ -16,9 +16,10 @@ import { GroupInvitationsPanel } from "@/features/groups/components/manage-group
 import { GroupMembersPanel } from "@/features/groups/components/manage-group/members/group-members-panel"
 import { MANAGE_GROUP_TABS, type ManageGroupTab } from "@/features/groups/lib/manage-group-tabs"
 import { usePermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/groups/$groupId")
+const routeApi = getRouteApi("/_authed/dashboard/groups/$groupId")
 const styles = stylex.create({
   title: {
     gap: "1rem",
@@ -64,7 +65,7 @@ const styles = stylex.create({
 })
 
 export function ManageGroupPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { groupId } = routeApi.useParams()
   const search = routeApi.useSearch()
   const navigate = routeApi.useNavigate()

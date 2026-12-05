@@ -28,9 +28,10 @@ import {
 } from "@/features/media-suggestions/lib/media-edit-model"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/suggestions/$suggestionId")
+const routeApi = getRouteApi("/_authed/dashboard/suggestions/$suggestionId")
 const styles = stylex.create({
   back: {
     gap: "0.375rem",
@@ -68,7 +69,7 @@ export function SuggestionReviewPage() {
 }
 
 function SuggestionReview() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { suggestionId } = routeApi.useParams()
   const { user } = session
   const { data: suggestion } = useSuspenseQuery(suggestionQueryOptions(suggestionId))

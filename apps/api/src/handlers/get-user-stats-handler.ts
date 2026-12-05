@@ -1,4 +1,3 @@
-import { cacheClient } from "@taiyomoe/cache"
 import { tags } from "@taiyomoe/config"
 import {
   type ContentRating,
@@ -7,6 +6,7 @@ import {
   MEDIA_TYPES,
   sql,
   USER_LIBRARY_STATUSES,
+  userSettingsSchema,
 } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -329,24 +329,23 @@ export const getUserStatsHandler = new Hono().get(
   checkUser(),
   withOptionalAuth,
   async (c) => {
-    const { db, targetUser, viewer, cacheNamespace } = c.var
+    const { db, targetUser, viewer, cache } = c.var
     const { contentRating } = c.var.query
-    const visible = targetUser.settings.showLibrary !== false || viewer?.id === targetUser.id
-    const cacheKey = `${cacheNamespace}${targetUser.id}:${visible ? "all" : "public"}:${contentRating.join(",")}`
-    const cached = await cacheClient.users.stats.get<Stats>(cacheKey)
+    const visible =
+      userSettingsSchema.parse(targetUser.settings).showLibrary || viewer?.id === targetUser.id
+    const stats = await cache.cached<Stats>(
+      `users:stats:${targetUser.id}:${visible ? "all" : "public"}:${contentRating.join(",")}`,
+      CACHE_TTL_SECONDS,
+      async () => {
+        const [reading, library, uploads] = await Promise.all([
+          visible ? getReading(db, targetUser.id, contentRating) : null,
+          visible ? countLibraryEntries(db, targetUser.id) : null,
+          getUploads(db, targetUser.id),
+        ])
 
-    if (cached) {
-      return c.ok(cached)
-    }
-
-    const [reading, library, uploads] = await Promise.all([
-      visible ? getReading(db, targetUser.id, contentRating) : null,
-      visible ? countLibraryEntries(db, targetUser.id) : null,
-      getUploads(db, targetUser.id),
-    ])
-    const stats = { reading, library, uploads } satisfies Stats
-
-    await cacheClient.users.stats.set(cacheKey, stats, CACHE_TTL_SECONDS)
+        return { reading, library, uploads }
+      },
+    )
 
     return c.ok(stats)
   },

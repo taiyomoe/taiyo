@@ -1,4 +1,4 @@
-import type { Role } from "@taiyomoe/permissions"
+import type { Role } from "@taiyomoe/db/constants"
 import { Field, FieldDescription, FieldLabel } from "@taiyomoe/ui/components/ui/field"
 import { useState } from "react"
 import type { ManagedUser } from "@/features/users/api/users"

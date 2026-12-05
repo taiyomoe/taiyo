@@ -12,9 +12,15 @@ import { sessionQueryOptions } from "../session"
 
 const origin = "http://localhost"
 const absolute = (path: string) => new URL(path, origin).href
-const setup = (error: AuthError | null = null, callbackURL?: string, signInData?: unknown) => {
+const setup = (
+  error: AuthError | null = null,
+  callbackURL?: string,
+  signInData?: unknown,
+  failure?: Error,
+) => {
   const calls: Array<{ method: string; args: unknown[] }> = []
   const navigation: string[] = []
+  const reported: unknown[] = []
   const respond =
     (method: string, data?: unknown) =>
     (...args: unknown[]) => {
@@ -55,15 +61,39 @@ const setup = (error: AuthError | null = null, callbackURL?: string, signInData?
     },
     callbackURL,
     getOrigin: () => origin,
-    onAccountChange: () => {
-      navigation.push("account changed")
+    accountState: {
+      clearOnSignOut: [
+        () => {
+          calls.push({ method: "clearOnSignOut", args: [] })
+
+          return failure === undefined ? Promise.resolve() : Promise.reject(failure)
+        },
+        () => {
+          calls.push({ method: "clearOnSignOut", args: [] })
+
+          return Promise.resolve()
+        },
+      ],
+      reset: [
+        () => {
+          if (failure !== undefined) {
+            throw failure
+          }
+        },
+        () => {
+          navigation.push("account changed")
+        },
+      ],
+    },
+    reportError: (reason) => {
+      reported.push(reason)
     },
   })
   const hasCachedSession = () =>
     queryClient.getQueryState(sessionQueryOptions.queryKey) !== undefined
   const hasCachedLibrary = () => queryClient.getQueryState(["library"]) !== undefined
 
-  return { actions, calls, navigation, hasCachedSession, hasCachedLibrary }
+  return { actions, calls, navigation, reported, hasCachedSession, hasCachedLibrary }
 }
 const credentials = { email: "reader@taiyo.moe", password: "hunter22", rememberMe: true }
 
@@ -179,12 +209,38 @@ describe("createAuthActions", () => {
     expect(navigation).toEqual([])
   })
 
-  it("signs out and drops the cached session", async () => {
-    const { actions, navigation, hasCachedSession } = setup()
+  it("clears the account's state, signs out and drops the cached session", async () => {
+    const { actions, calls, navigation, reported, hasCachedSession } = setup()
 
     expect(await actions.signOut()).toEqual({ ok: true })
+    expect(calls.map(({ method }) => method)).toEqual([
+      "clearOnSignOut",
+      "clearOnSignOut",
+      "signOut",
+    ])
     expect(hasCachedSession()).toBe(false)
     expect(navigation).toEqual(["account changed", "invalidate"])
+    expect(reported).toEqual([])
+  })
+
+  it("reports a reset that fails and still runs the others and signs out", async () => {
+    const failure = new Error("push subscription gone")
+    const { actions, calls, navigation, reported, hasCachedSession } = setup(
+      null,
+      undefined,
+      undefined,
+      failure,
+    )
+
+    expect(await actions.signOut()).toEqual({ ok: true })
+    expect(calls.map(({ method }) => method)).toEqual([
+      "clearOnSignOut",
+      "clearOnSignOut",
+      "signOut",
+    ])
+    expect(hasCachedSession()).toBe(false)
+    expect(navigation).toEqual(["account changed", "invalidate"])
+    expect(reported).toEqual([failure, failure])
   })
 
   it("drops every cached query when signing in", async () => {
@@ -219,6 +275,13 @@ describe("createAuthActions", () => {
     expect(await actions.signOut()).toEqual({ ok: false, message: m.error_server() })
     expect(hasCachedSession()).toBe(true)
     expect(navigation).toEqual([])
+  })
+
+  it("clears nothing meant for sign-out when signing in", async () => {
+    const { actions, calls } = setup()
+
+    expect(await actions.signIn(credentials)).toEqual({ ok: true })
+    expect(calls.map(({ method }) => method)).toEqual(["signIn.email"])
   })
 
   it("sends the captcha token with a sign-up and leaves the session alone", async () => {

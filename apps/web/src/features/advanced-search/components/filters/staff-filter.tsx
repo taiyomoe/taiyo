@@ -1,14 +1,11 @@
 import * as stylex from "@stylexjs/stylex"
 import { keepPreviousData, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import {
-  type StaffOption,
-  staffQueryOptions,
-  staffSearchQueryOptions,
-} from "@/features/advanced-search/api/staffs"
+import { type StaffOption, staffQueryOptions } from "@/features/advanced-search/api/staffs"
 import { ComboFilter } from "@/features/advanced-search/components/filters/combo-filter"
 import { FilterSummary } from "@/features/advanced-search/components/filters/filter-summary"
 import { StaffRow } from "@/features/advanced-search/components/filters/staff-row"
+import { staffSearchQueryOptions } from "@/features/staffs/api/staffs"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { m } from "@/paraglide/messages"
 
@@ -34,7 +31,7 @@ export function StaffFilter({
   const [input, setInput] = useState("")
   const term = useDebouncedValue(input.trim(), SEARCH_DEBOUNCE_MS)
   const results = useQuery({
-    ...staffSearchQueryOptions(term),
+    ...staffSearchQueryOptions({ search: term, perPage: 12 }),
     enabled: term.length > 0,
     placeholderData: keepPreviousData,
   })

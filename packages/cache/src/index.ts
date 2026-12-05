@@ -4,24 +4,38 @@ import { env } from "./env"
 import { parseCache } from "./utils/parse-cache"
 
 const HOUR = 60 * 60
-const client = new DF(env.DRAGONFLY_URL)
 const INCREMENT_WITH_TTL = `
 local value = redis.call('INCR', KEYS[1])
 if value == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
 return value
 `
 
-export const rawCacheClient = client
+export type Cache = ReturnType<typeof createCache>
 
-export const cacheClient = {
-  users: {
+/**
+ * A Dragonfly client that connects on its first command. Every key starts with `namespace`, so
+ * test apps sharing one server never read each other's entries.
+ */
+export const createCache = ({
+  url = env.DRAGONFLY_URL,
+  namespace = "",
+}: { url?: string; namespace?: string } = {}) => {
+  const redis = new DF(url, { lazyConnect: true })
+  const inFlight = new Map<string, Promise<unknown>>()
+  const authKey = (id: string) => `${namespace}users:auth:${id}`
+  const verificationKey = (id: string) => `${namespace}users:verification-email-sent-at:${id}`
+
+  return {
+    redis,
+    namespace,
+    /** Better Auth's secondary storage. */
     auth: {
-      set: (id: string, value: string, ttl = 60) => client.setex(`users:auth:${id}`, ttl, value),
-      get: (id: string) => client.get(`users:auth:${id}`),
-      invalidate: (id: string) => client.del(`users:auth:${id}`).then(() => null),
-      getAndDelete: (id: string) => client.getdel(`users:auth:${id}`),
+      set: (id: string, value: string, ttl = 60) => redis.setex(authKey(id), ttl, value),
+      get: (id: string) => redis.get(authKey(id)),
+      invalidate: (id: string) => redis.del(authKey(id)).then(() => null),
+      getAndDelete: (id: string) => redis.getdel(authKey(id)),
       increment: (id: string, ttl: number) =>
-        client.eval(INCREMENT_WITH_TTL, 1, `users:auth:${id}`, ttl).then((value) => {
+        redis.eval(INCREMENT_WITH_TTL, 1, authKey(id), ttl).then((value) => {
           if (typeof value !== "number") {
             throw new TypeError(`Expected a number reply, got ${typeof value}`)
           }
@@ -29,35 +43,50 @@ export const cacheClient = {
           return value
         }),
     },
-    stats: {
-      set: (key: string, value: unknown, ttl: number) =>
-        client.setex(`users:stats:${key}`, ttl, SuperJSON.stringify(value)),
-      get: <T>(key: string) => parseCache<T>(client.get(`users:stats:${key}`)),
-    },
     verificationEmailSentAt: {
       set: (id: string, value: Date) =>
-        client.setex(`users:verification-email-sent-at:${id}`, HOUR, SuperJSON.stringify(value)),
-      get: (id: string) => parseCache<Date>(client.get(`users:verification-email-sent-at:${id}`)),
+        redis.setex(verificationKey(id), HOUR, SuperJSON.stringify(value)),
+      get: (id: string) => parseCache<Date>(redis.get(verificationKey(id))),
     },
-  },
-  medias: {
-    showcase: {
-      set: (key: string, value: unknown, ttl: number) =>
-        client.setex(`medias:showcase:${key}`, ttl, SuperJSON.stringify(value)),
-      get: <T>(key: string) => parseCache<T>(client.get(`medias:showcase:${key}`)),
+    /**
+     * The value cached under `key`, or the result of `load`, cached for `ttl` seconds unless
+     * `cacheIf` rejects it. Concurrent misses share one load instead of each running it.
+     */
+    cached: async <T>(
+      key: string,
+      ttl: number,
+      load: () => Promise<T>,
+      { cacheIf }: { cacheIf?: (value: T) => boolean } = {},
+    ): Promise<T> => {
+      const fullKey = `${namespace}${key}`
+      const hit = await parseCache<T>(redis.get(fullKey))
+
+      if (hit !== null) {
+        return hit
+      }
+
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      const loading = inFlight.get(fullKey) as Promise<T> | undefined
+
+      if (loading !== undefined) {
+        return loading
+      }
+
+      const pending = load()
+        .then(async (value) => {
+          if (cacheIf?.(value) ?? true) {
+            await redis.setex(fullKey, ttl, SuperJSON.stringify(value))
+          }
+
+          return value
+        })
+        .finally(() => {
+          inFlight.delete(fullKey)
+        })
+
+      inFlight.set(fullKey, pending)
+
+      return pending
     },
-  },
-  rankings: {
-    set: (key: string, value: unknown, ttl: number) =>
-      client.setex(`rankings:${key}`, ttl, SuperJSON.stringify(value)),
-    get: <T>(key: string) => parseCache<T>(client.get(`rankings:${key}`)),
-  },
-  dashboard: {
-    overview: {
-      set: (key: string, value: unknown, ttl: number) =>
-        client.setex(`dashboard:overview:${key}`, ttl, SuperJSON.stringify(value)),
-      get: <T>(key: string) => parseCache<T>(client.get(`dashboard:overview:${key}`)),
-    },
-  },
-  clear: () => client.flushdb(),
+  }
 }

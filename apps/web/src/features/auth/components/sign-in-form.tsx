@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { LockPasswordIcon, Mail01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { LockPassword, Mail } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
 import { Link, useHydrated } from "@tanstack/react-router"
 import { useState } from "react"
@@ -86,13 +85,13 @@ export const SignInForm = () => {
             control={form.control}
             label={m.global_email()}
             type="email"
-            startIcon={<HugeiconsIcon icon={Mail01Icon} />}
+            startIcon={<Mail />}
             size="lg"
             autoComplete="email"
             placeholder={m.auth_email_placeholder()}
           />
           <PasswordField
-            startIcon={<HugeiconsIcon icon={LockPasswordIcon} />}
+            startIcon={<LockPassword />}
             control={form.control}
             name="password"
             size="lg"

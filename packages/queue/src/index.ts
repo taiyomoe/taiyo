@@ -42,7 +42,6 @@ export {
   purgeNotifications,
   reapOrphanCommentImages,
   reapStaleChapterUploads,
-  runMangaDexSync,
   sendPendingPushes,
   startJobs,
 }
@@ -50,7 +49,7 @@ export {
 export type { ChapterUploadProducer, MangaDexSyncProducer, PushSender }
 
 /** @internal Exported for its tests. */
-export { processChapterUpload, RANKING_REWARD_POINTS }
+export { processChapterUpload, RANKING_REWARD_POINTS, runMangaDexSync }
 
 /** @internal Exported for its tests. */
 export type { MangaDexSyncJobData, PushMessage }

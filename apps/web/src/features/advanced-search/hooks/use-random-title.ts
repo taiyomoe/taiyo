@@ -13,7 +13,7 @@ import { m } from "@/paraglide/messages"
 export function useRandomTitle() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
 
   return useMutation({
     mutationFn: async (search: AdvancedSearch) => {

@@ -45,7 +45,7 @@ import { fromClaim, fromCreation } from "@/features/groups/lib/group-requests"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/group-requests")
+const routeApi = getRouteApi("/_authed/dashboard/group-requests")
 const SKIP_REASONS = {
   NOT_PENDING: m.group_requests_skipped_closed,
   ALREADY_OWNED: m.group_requests_skipped_owned,

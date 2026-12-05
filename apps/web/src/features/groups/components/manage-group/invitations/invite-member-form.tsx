@@ -1,5 +1,6 @@
+import type { Permissions } from "@taiyomoe/permissions"
 import * as stylex from "@stylexjs/stylex"
-import { GROUP_PERMISSIONS, type GroupPermission, type Permissions } from "@taiyomoe/permissions"
+import { GROUP_PERMISSIONS, type GroupPermission } from "@taiyomoe/db/constants"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Field, FieldDescription, FieldLabel } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"

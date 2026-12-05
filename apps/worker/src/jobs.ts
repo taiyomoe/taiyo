@@ -1,4 +1,4 @@
-import type { NotificationEvents } from "@taiyomoe/cache/notification-events"
+import type { createRuntime } from "@taiyomoe/runtime"
 import {
   chapterAudit,
   chapterUploadAudit,
@@ -19,15 +19,12 @@ import {
   purgeNotifications,
   reapOrphanCommentImages,
   reapStaleChapterUploads,
-  type runMangaDexSync,
   sendPendingPushes,
 } from "@taiyomoe/queue"
 import { drainSearchOutbox } from "@taiyomoe/search"
 import { audit } from "evlog"
 
-export type WorkerDeps = Parameters<typeof runMangaDexSync>[0] &
-  Parameters<typeof drainSearchOutbox>[0] &
-  Parameters<typeof sendPendingPushes>[0] & { notificationEvents: NotificationEvents }
+type WorkerDeps = ReturnType<typeof createRuntime>
 
 const maintenanceActor = systemActor("chapter-maintenance-worker")
 const commentMaintenanceActor = systemActor("comment-maintenance-worker")
@@ -148,7 +145,7 @@ export const JOBS = [
       const { userIds } = await drainNotificationOutbox(deps)
 
       await deps.notificationEvents.publish(userIds)
-      await sendPendingPushes(deps)
+      await sendPendingPushes({ db: deps.db, send: deps.pushSender })
     },
   }),
   defineJob({
@@ -156,7 +153,7 @@ export const JOBS = [
     name: "send-pushes",
     schedule: { every: 5000 },
     run: async (deps: WorkerDeps) => {
-      await sendPendingPushes(deps)
+      await sendPendingPushes({ db: deps.db, send: deps.pushSender })
     },
   }),
   defineJob({

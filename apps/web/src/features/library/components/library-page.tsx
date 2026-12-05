@@ -2,14 +2,12 @@ import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
-import { getRouteApi } from "@tanstack/react-router"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import { libraryCountsQueryOptions } from "@/features/library/api/library"
 import { LibraryShelf } from "@/features/library/components/library-shelf"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/library")
 const styles = stylex.create({
   page: {
     gap: { default: "1.25rem", [breakpoints.md]: "1.75rem" },
@@ -45,11 +43,10 @@ const formatTotal = (total: number) =>
     : m.profile_stats_library_total({ count: total })
 
 export function LibraryPage() {
-  const { session } = routeApi.useRouteContext()
   const counts = useQuery(libraryCountsQueryOptions()).data
 
   return (
-    <AppShell user={session.user}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <header sx={styles.heading}>
           <h1 sx={styles.title}>{m.library_title()}</h1>

@@ -47,14 +47,14 @@ describe("useReaderSettings", () => {
 
   it("starts from the defaults when nothing is stored", async () => {
     const { useReaderSettings } = await loadHooks()
-    const { result } = renderHook(() => useReaderSettings(false, false))
+    const { result } = renderHook(() => useReaderSettings(false))
 
     expect(result.current.settings).toEqual(DEFAULT_READER_SETTINGS)
   })
 
   it("applies an update and persists it", async () => {
     const { useReaderSettings } = await loadHooks()
-    const { result } = renderHook(() => useReaderSettings(false, false))
+    const { result } = renderHook(() => useReaderSettings(false))
 
     act(() => {
       result.current.update({ direction: "rtl" })
@@ -66,7 +66,7 @@ describe("useReaderSettings", () => {
 
   it("stores the mode of a long strip under longStripMode", async () => {
     const { useReaderSettings } = await loadHooks()
-    const { result } = renderHook(() => useReaderSettings(true, false))
+    const { result } = renderHook(() => useReaderSettings(true))
 
     act(() => {
       result.current.update({ mode: "double" })
@@ -77,11 +77,11 @@ describe("useReaderSettings", () => {
     expect(result.current.settings.mode).toBe("double")
   })
 
-  it("pushes the latest settings once after the debounce when signed in", async () => {
+  it("pushes the latest settings once after the debounce", async () => {
     vi.useFakeTimers()
 
     const { useReaderSettings } = await loadHooks()
-    const { result } = renderHook(() => useReaderSettings(false, true))
+    const { result } = renderHook(() => useReaderSettings(false))
 
     act(() => {
       result.current.update({ direction: "rtl" })
@@ -107,22 +107,6 @@ describe("useReaderSettings", () => {
     )
   })
 
-  it("never pushes when signed out", async () => {
-    vi.useFakeTimers()
-
-    const { useReaderSettings } = await loadHooks()
-    const { result } = renderHook(() => useReaderSettings(false, false))
-
-    act(() => {
-      result.current.update({ direction: "rtl" })
-    })
-    act(() => {
-      vi.advanceTimersByTime(5000)
-    })
-
-    expect(api.saveReaderSettings).not.toHaveBeenCalled()
-  })
-
   it("adopts the account settings when nothing was edited locally", async () => {
     api.remote = { settings: { direction: "rtl", fit: "width" } }
 
@@ -131,12 +115,12 @@ describe("useReaderSettings", () => {
 
     renderHook(
       () => {
-        useReaderSettingsSync(true)
+        useReaderSettingsSync()
       },
       { wrapper },
     )
 
-    const { result } = renderHook(() => useReaderSettings(false, true))
+    const { result } = renderHook(() => useReaderSettings(false))
 
     await waitFor(() => {
       expect(result.current.settings).toMatchObject({ direction: "rtl", fit: "width" })
@@ -147,11 +131,11 @@ describe("useReaderSettings", () => {
     api.remote = { settings: { direction: "rtl" } }
 
     const { resetReaderSettingsSync, useReaderSettings, useReaderSettingsSync } = await loadHooks()
-    const { result } = renderHook(() => useReaderSettings(false, true))
+    const { result } = renderHook(() => useReaderSettings(false))
 
     renderHook(
       () => {
-        useReaderSettingsSync(true)
+        useReaderSettingsSync()
       },
       { wrapper: withQueryClient() },
     )
@@ -168,7 +152,7 @@ describe("useReaderSettings", () => {
     api.remote = { settings: { direction: "ltr", fit: "width" } }
     renderHook(
       () => {
-        useReaderSettingsSync(true)
+        useReaderSettingsSync()
       },
       { wrapper: withQueryClient() },
     )

@@ -13,6 +13,7 @@
     "@taiyomoe/config": "workspace:^",
     "@taiyomoe/db": "workspace:^",
     "@taiyomoe/mangadex": "workspace:^",
+    "@taiyomoe/permissions": "workspace:^",
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/schemas": "workspace:^",
     "bullmq": "^6.7.6",

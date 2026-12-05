@@ -91,28 +91,50 @@ const needsTwoFactor = (data: unknown) =>
   "twoFactorRedirect" in data &&
   data.twoFactorRedirect === true
 
+/** What an account keeps outside the query cache, which the next account must not inherit. */
+export type AccountState = {
+  /** Cleared before signing out, while the session can still reach the api. */
+  clearOnSignOut: ReadonlyArray<() => Promise<void>>
+  /** Reset whenever who is signed in changes. */
+  reset: ReadonlyArray<() => void>
+}
+
 export const createAuthActions = ({
   client,
   queryClient,
   router,
   callbackURL: requestedCallbackURL = "/",
   getOrigin = () => window.location.origin,
-  onAccountChange = () => {},
+  accountState = { clearOnSignOut: [], reset: [] },
+  reportError = (error) => {
+    globalThis.reportError(error)
+  },
 }: {
   client: AuthClient
   queryClient: QueryClient
   router: AuthRouter
   callbackURL?: string | undefined
   getOrigin?: () => string
-  onAccountChange?: () => void
+  accountState?: AccountState
+  reportError?: (error: unknown) => void
 }) => {
   const callbackURL = toInternalPath(requestedCallbackURL)
   // Better Auth runs on the api's origin and resolves a relative callbackURL against it,
   // so the redirects it issues (social sign-in, verification links) would land on the
   // api. Resolved when an action runs: the hook also renders on the server.
   const authCallbackURL = () => new URL(callbackURL, getOrigin()).href
+  // One that fails must not keep the others from running, nor the account from changing.
+  const runAll = async (tasks: ReadonlyArray<() => unknown>) => {
+    for (const result of await Promise.allSettled(
+      tasks.map((task) => Promise.resolve().then(task)),
+    )) {
+      if (result.status === "rejected") {
+        reportError(result.reason)
+      }
+    }
+  }
   const refreshSession = async () => {
-    onAccountChange()
+    await runAll(accountState.reset)
     await queryClient.cancelQueries()
     queryClient.removeQueries()
     await router.invalidate()
@@ -194,6 +216,8 @@ export const createAuthActions = ({
       )
     },
     signOut: async () => {
+      await runAll(accountState.clearOnSignOut)
+
       const result = toResult(await client.signOut())
 
       if (result.ok) {

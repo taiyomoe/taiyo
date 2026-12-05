@@ -1,4 +1,5 @@
 import { config } from "@taiyomoe/config"
+import { mangaDexCoverUrl } from "@taiyomoe/mangadex"
 import { Hono } from "hono"
 import { describeRoute } from "hono-openapi"
 import z from "zod"
@@ -39,7 +40,7 @@ export const getMangaDexCoverHandler = new Hono().get(
   async (c) => {
     const { mangaDexId, fileName } = c.var.param
     const bytes = await c.var.mangaDex
-      .download(`${config.mangaDex.uploadsUrl}/covers/${mangaDexId}/${fileName}.256.jpg`, {
+      .download(`${mangaDexCoverUrl(mangaDexId, fileName)}.256.jpg`, {
         maxBytes: config.images.maxSizeBytes,
       })
       .catch(() => null)

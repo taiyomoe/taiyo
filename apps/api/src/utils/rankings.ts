@@ -1,4 +1,4 @@
-import { cacheClient } from "@taiyomoe/cache"
+import type { Cache } from "@taiyomoe/cache"
 import {
   ALL_TIME_START,
   getRankingPeriodEnd,
@@ -15,24 +15,14 @@ export const RANKING_CACHE_TTL_SECONDS = 300
  * next to nothing to load, and once a period starts it would hide its first entries for minutes,
  * saying nobody is ranked next to the live standing of a reader who already is.
  */
-export const getCachedBoard = async <Board extends { entries: unknown[] }>(
+export const getCachedBoard = <Board extends { entries: unknown[] }>(
+  cache: Cache,
   key: string,
   load: () => Promise<Board>,
-) => {
-  const cached = await cacheClient.rankings.get<Board>(key)
-
-  if (cached !== null) {
-    return cached
-  }
-
-  const board = await load()
-
-  if (board.entries.length > 0) {
-    await cacheClient.rankings.set(key, board, RANKING_CACHE_TTL_SECONDS)
-  }
-
-  return board
-}
+) =>
+  cache.cached(`rankings:${key}`, RANKING_CACHE_TTL_SECONDS, load, {
+    cacheIf: (board) => board.entries.length > 0,
+  })
 
 const KINDS = { week: "WEEK", month: "MONTH" } as const
 const PERIODS = ["week", "month", "all"] as const
