@@ -1,7 +1,7 @@
 import { groupInvitationAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
 import { webPaths } from "@taiyomoe/config/web-paths"
-import { sql } from "@taiyomoe/db"
+import { isBannedSql, sql } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -82,7 +82,7 @@ export const createGroupInvitationHandler = new Hono().post(
       .selectFrom("users")
       .select(["id", "name", "email", "emailVerified"])
       .where("username", "=", c.var.json.username.toLowerCase())
-      .where((eb) => eb.or([eb("banned", "is", null), eb("banned", "=", false)]))
+      .where((eb) => eb.not(isBannedSql("users")))
       .executeTakeFirst()
 
     if (invitee === undefined) {
