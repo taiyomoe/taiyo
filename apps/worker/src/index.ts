@@ -7,16 +7,12 @@ import {
   rankingAudit,
   systemActor,
 } from "@taiyomoe/audit"
-import { createNotificationEvents } from "@taiyomoe/cache/notification-events"
 import { config } from "@taiyomoe/config"
-import { getDb } from "@taiyomoe/db"
-import { createMangaDexClient } from "@taiyomoe/mangadex"
 import {
   CHAPTER_UPLOAD_QUEUE,
   type ChapterUploadJobData,
   closeRankingPeriods,
   createBullConnection,
-  createWebPushSender,
   drainNotificationOutbox,
   failStaleMangaDexSyncs,
   MANGADEX_SYNC_QUEUE,
@@ -29,12 +25,11 @@ import {
   runMangaDexSync,
   sendPendingPushes,
 } from "@taiyomoe/queue"
-import { getS3Bucket, getS3Client, PutBucketLifecycleConfigurationCommand } from "@taiyomoe/s3"
-import { drainSearchOutbox, getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
+import { createRuntime, initRuntimeLogger } from "@taiyomoe/runtime"
+import { PutBucketLifecycleConfigurationCommand } from "@taiyomoe/s3"
+import { drainSearchOutbox } from "@taiyomoe/search"
 import { Queue, Worker } from "bullmq"
-import { audit, auditRedactPreset, type DrainContext, initLogger, log } from "evlog"
-import { createHyperDXDrain } from "evlog/hyperdx"
-import { createDrainPipeline } from "evlog/pipeline"
+import { audit, log } from "evlog"
 import { env } from "./env"
 import {
   CHAPTER_MAINTENANCE_QUEUE,
@@ -68,36 +63,18 @@ const logConnectionErrors = (
     log.error("bullmq", `${name}: ${err.message}`)
   })
 }
-const deps = { db: getDb(), s3: getS3Client(), s3Bucket: getS3Bucket() }
-const mangaDexDeps = { ...deps, mangaDex: createMangaDexClient() }
+const runtime = createRuntime()
+const { notificationEvents } = runtime
 const mangaDexSyncQueue = new Queue(MANGADEX_SYNC_QUEUE, { connection: createBullConnection() })
-const notificationEvents = createNotificationEvents()
-const pushDeps = { db: deps.db, send: createWebPushSender() }
-const searchDeps = { db: deps.db, meili: getMeiliClient(), mediasIndex: SEARCH_INDEXES.MEDIAS }
-const auditLogDrain = createAuditLogDrain(deps.db)
-const hyperdxDrain =
-  (process.env.TEST ?? "") !== "" ||
-  env.HYPERDX_ENDPOINT === undefined ||
-  env.HYPERDX_INGESTION_KEY === undefined
-    ? null
-    : createDrainPipeline<DrainContext>()(
-        createHyperDXDrain({ endpoint: env.HYPERDX_ENDPOINT, apiKey: env.HYPERDX_INGESTION_KEY }),
-      )
+const pushDeps = { db: runtime.db, send: runtime.pushSender }
 
-// initLogger takes a single drain: audit events go to Postgres, every event to HyperDX.
-initLogger({
-  env: { service: "worker" },
-  drain: async (ctx) => {
-    hyperdxDrain?.(ctx)
-    await auditLogDrain(ctx)
-  },
-  redact: { ...auditRedactPreset, builtins: false },
-})
+// Worker events carry no request: their audit events go to Postgres through the logger.
+initRuntimeLogger({ service: "worker", drain: createAuditLogDrain(runtime.db) })
 
-await deps.s3
+await runtime.s3
   .send(
     new PutBucketLifecycleConfigurationCommand({
-      Bucket: deps.s3Bucket,
+      Bucket: runtime.s3Bucket,
       LifecycleConfiguration: {
         Rules: [
           {
@@ -119,7 +96,7 @@ const chapterWorker = new Worker<ChapterUploadJobData>(
   CHAPTER_UPLOAD_QUEUE,
   async (job) => {
     try {
-      const processed = await processChapterUpload(deps, job.data, {
+      const processed = await processChapterUpload(runtime, job.data, {
         isFinalAttempt: job.attemptsMade + 1 >= (job.opts.attempts ?? 1),
       })
 
@@ -152,7 +129,7 @@ const mangaDexSyncWorker = new Worker<MangaDexSyncJobData>(
   MANGADEX_SYNC_QUEUE,
   async (job) => {
     try {
-      const processed = await runMangaDexSync(mangaDexDeps, job.data, {
+      const processed = await runMangaDexSync(runtime, job.data, {
         isFinalAttempt: job.attemptsMade + 1 >= (job.opts.attempts ?? 1),
       })
 
@@ -184,7 +161,7 @@ const maintenanceWorker = new Worker(
   CHAPTER_MAINTENANCE_QUEUE,
   routeJobs(CHAPTER_MAINTENANCE_QUEUE, {
     [PUBLISH_JOB]: async () => {
-      const { chapters, awardedUserIds } = await publishScheduledChapters(deps)
+      const { chapters, awardedUserIds } = await publishScheduledChapters(runtime)
 
       await notificationEvents.publish(awardedUserIds)
 
@@ -200,7 +177,7 @@ const maintenanceWorker = new Worker(
     },
     [FAIL_STALE_SYNCS_JOB]: async () => {
       const failed = await failStaleMangaDexSyncs({
-        ...mangaDexDeps,
+        ...runtime,
         getJobState: (syncId) => mangaDexSyncQueue.getJobState(syncId),
       })
 
@@ -216,7 +193,7 @@ const maintenanceWorker = new Worker(
       }
     },
     [REAP_JOB]: async () => {
-      const { abandonedChapters, tasks } = await reapStaleChapterUploads(deps)
+      const { abandonedChapters, tasks } = await reapStaleChapterUploads(runtime)
 
       for (const { id, mediaId } of abandonedChapters) {
         audit(
@@ -246,7 +223,7 @@ const searchWorker = new Worker(
   SEARCH_MAINTENANCE_QUEUE,
   routeJobs(SEARCH_MAINTENANCE_QUEUE, {
     [DRAIN_JOB]: async () => {
-      await drainSearchOutbox(searchDeps, { limit: Number.POSITIVE_INFINITY })
+      await drainSearchOutbox(runtime, { limit: Number.POSITIVE_INFINITY })
     },
   }),
   { connection: createBullConnection(), concurrency: 1 },
@@ -255,7 +232,7 @@ const commentWorker = new Worker(
   COMMENT_MAINTENANCE_QUEUE,
   routeJobs(COMMENT_MAINTENANCE_QUEUE, {
     [REAP_COMMENT_IMAGES_JOB]: async () => {
-      const reaped = await reapOrphanCommentImages(deps)
+      const reaped = await reapOrphanCommentImages(runtime)
 
       for (const { id, uploaderId } of reaped) {
         audit(
@@ -274,10 +251,10 @@ const notificationWorker = new Worker(
   NOTIFICATION_MAINTENANCE_QUEUE,
   routeJobs(NOTIFICATION_MAINTENANCE_QUEUE, {
     [PURGE_NOTIFICATIONS_JOB]: async () => {
-      await purgeNotifications(deps)
+      await purgeNotifications(runtime)
     },
     [DRAIN_NOTIFICATIONS_JOB]: async () => {
-      const { userIds } = await drainNotificationOutbox(deps)
+      const { userIds } = await drainNotificationOutbox(runtime)
 
       await notificationEvents.publish(userIds)
       await sendPendingPushes(pushDeps)
@@ -292,7 +269,7 @@ const rankingWorker = new Worker(
   RANKING_MAINTENANCE_QUEUE,
   routeJobs(RANKING_MAINTENANCE_QUEUE, {
     [CLOSE_RANKING_PERIODS_JOB]: async () => {
-      const closed = await closeRankingPeriods(deps)
+      const closed = await closeRankingPeriods(runtime)
 
       for (const { id, kind, startsAt, endsAt, results, points, achievements } of closed) {
         audit(

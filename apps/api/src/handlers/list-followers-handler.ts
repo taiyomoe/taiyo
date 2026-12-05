@@ -1,4 +1,4 @@
-import { userSettingSql } from "@taiyomoe/db"
+import { isBannedSql, userSettingSql } from "@taiyomoe/db"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -40,7 +40,7 @@ export const listFollowersHandler = new Hono().get(
       .selectFrom("userFollows")
       .innerJoin("users", "users.id", "userFollows.followerId")
       .where("userFollows.followingId", "=", targetUser.id)
-      .where((eb) => eb.or([eb("users.banned", "is", null), eb("users.banned", "=", false)]))
+      .where((eb) => eb.not(isBannedSql("users")))
       .$if(viewer?.id !== targetUser.id, (qb) =>
         qb.where((eb) =>
           eb.or([

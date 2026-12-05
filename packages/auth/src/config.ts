@@ -1,6 +1,6 @@
+import type { Cache } from "@taiyomoe/cache"
 import type { DB, Kysely, Role, SavedUserSettings } from "@taiyomoe/db"
 import { kyselyAdapter } from "@better-auth/kysely-adapter"
-import { cacheClient } from "@taiyomoe/cache"
 import { config } from "@taiyomoe/config"
 import { createPermissions } from "@taiyomoe/permissions"
 import { loadActor } from "@taiyomoe/permissions/actor"
@@ -70,10 +70,12 @@ export type AuthEmail =
 
 export const createAuth = ({
   db,
+  cache,
   trustedOrigins = [],
   sendEmail,
 }: {
   db: Kysely<DB>
+  cache: Cache
   trustedOrigins?: string[]
   sendEmail: (email: AuthEmail) => Promise<void>
 }) =>
@@ -148,11 +150,11 @@ export const createAuth = ({
       },
     },
     secondaryStorage: {
-      set: cacheClient.users.auth.set,
-      get: cacheClient.users.auth.get,
-      delete: cacheClient.users.auth.invalidate,
-      getAndDelete: cacheClient.users.auth.getAndDelete,
-      increment: cacheClient.users.auth.increment,
+      set: cache.auth.set,
+      get: cache.auth.get,
+      delete: cache.auth.invalidate,
+      getAndDelete: cache.auth.getAndDelete,
+      increment: cache.auth.increment,
     },
     rateLimit: {
       enabled: true,
@@ -306,7 +308,7 @@ export const createAuth = ({
             return
           }
 
-          const cacheController = cacheClient.users.verificationEmailSentAt
+          const cacheController = cache.verificationEmailSentAt
           const verificationEmailSentAt = await cacheController.get(user.id)
 
           if (verificationEmailSentAt) {

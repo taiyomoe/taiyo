@@ -245,12 +245,11 @@ export const getReadersRankingHandler = new Hono().get(
   withAuth(),
   validateQuery(rankingQuerySchema),
   async (c) => {
-    const { db, user, cacheNamespace } = c.var
+    const { db, user, cache } = c.var
     const { period } = c.var.query
     const window = getRankingWindow(period)
-    const board = await getCachedBoard(
-      `${cacheNamespace}readers:${period}:${window.startsAt ?? "all"}`,
-      () => loadBoard(db, period, window),
+    const board = await getCachedBoard(cache, `readers:${period}:${window.startsAt ?? "all"}`, () =>
+      loadBoard(db, period, window),
     )
 
     return c.ok({

@@ -10,10 +10,11 @@ describe("Email sign-in of an unverified account", () => {
   test("sends a new verification link, then refuses to resend it within the hour", async ({
     services,
   }) => {
-    const { db } = services
+    const { db, cache } = services
     const sent: Array<Pick<AuthEmail, "kind" | "to">> = []
     const auth = createAuth({
       db,
+      cache,
       trustedOrigins: [ORIGIN],
       sendEmail: ({ kind, to }) => {
         sent.push({ kind, to })
