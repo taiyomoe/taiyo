@@ -7,7 +7,12 @@ import { SettingChoice } from "@/features/reader/components/sheet/setting-contro
 import { ContentRatingLabel } from "@/features/settings/components/content-rating-label"
 import { SettingsSection } from "@/features/settings/components/settings-section"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
-import { type ContentRating, useSettings, useUpdateSettings } from "@/lib/settings"
+import {
+  type ContentRating,
+  toggleContentRating,
+  useSettings,
+  useUpdateSettings,
+} from "@/lib/settings"
 import { type ThemePreference, ThemeContext } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
 
@@ -47,7 +52,7 @@ const styles = stylex.create({
 
 export function PreferencesSettings() {
   const theme = use(ThemeContext)
-  const { contentRatings, latestUpdatesLayout } = useSettings()
+  const { contentRating: contentRatings, latestUpdatesLayout } = useSettings()
   const updateSettings = useUpdateSettings()
 
   return (
@@ -99,10 +104,7 @@ export function PreferencesSettings() {
                     disabled={last}
                     onCheckedChange={(next) => {
                       updateSettings.mutate({
-                        contentRating: CONTENT_RATINGS.map((rating) => rating.value).filter(
-                          (candidate) =>
-                            candidate === value ? next : contentRatings.includes(candidate),
-                        ),
+                        contentRating: toggleContentRating(contentRatings, value, next),
                       })
                     }}
                     sx={styles.checkbox}

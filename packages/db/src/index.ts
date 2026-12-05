@@ -158,4 +158,8 @@ export * from "./models/verification-model"
 
 export * from "./rankings"
 
+export * from "./user-settings"
+
+export * from "./user-settings-sql"
+
 export type { Json } from "./types"

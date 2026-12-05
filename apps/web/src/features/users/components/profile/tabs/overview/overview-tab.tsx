@@ -35,7 +35,7 @@ const styles = stylex.create({
 })
 
 export function OverviewTab({ profile, isOwner }: { profile: UserProfile; isOwner: boolean }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: stats } = useSuspenseQuery(userStatsQueryOptions(profile.id, contentRatings))
 
   return (

@@ -1,7 +1,6 @@
 import type {
   ContentRating,
   Language,
-  LatestUpdatesLayout,
   ListModerationAction,
   MediaCountryOfOrigin,
   MediaDemography,
@@ -71,24 +70,6 @@ export type MangaDexSyncItemDetails = {
 export type MangaDexSyncSummary = Partial<
   Record<"titles" | "synopses" | "staff" | "tags" | "links" | "fields", number>
 >
-
-export type UserSettings = {
-  contentRating?: ContentRating[]
-  preferredTitles?: Language
-  showFollowing?: boolean
-  showLibrary?: boolean
-  homeLayout?: "ROWS" | "COLUMNS"
-  latestUpdatesLayout?: LatestUpdatesLayout
-  notifyChapters?: boolean
-  notifyReplies?: boolean
-  notifyLikes?: boolean
-  notifyFollows?: boolean
-  pushLibraryChapters?: boolean
-  pushGroupChapters?: boolean
-  pushReplies?: boolean
-  pushLikes?: boolean
-  pushFollows?: boolean
-}
 
 /**
  * What a moderation notification is about. IDs are kept without foreign keys: the notification

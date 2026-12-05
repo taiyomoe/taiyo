@@ -1,21 +1,14 @@
 // oxlint-disable-next-line no-unused-vars
 import * as stylex from "@stylexjs/stylex"
-import { config } from "@taiyomoe/config"
-import { useQuery } from "@tanstack/react-query"
-import type { Session } from "@/lib/session"
 import { SettingSwitch } from "@/features/reader/components/sheet/setting-controls"
 import { SettingsSection } from "@/features/settings/components/settings-section"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
-import { sessionQueryOptions } from "@/lib/session"
-import { useUpdateSettings } from "@/lib/settings"
+import { useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-export function PrivacySettings({ user }: { user: Session["user"] }) {
+export function PrivacySettings() {
   const updateSettings = useUpdateSettings()
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
-  const settings = session?.user.settings ?? user.settings
-  const showLibrary = settings.showLibrary ?? config.settings.showLibrary
-  const showFollowing = settings.showFollowing ?? config.settings.showFollowing
+  const { showLibrary, showFollowing } = useSettings()
 
   return (
     <SettingsSection

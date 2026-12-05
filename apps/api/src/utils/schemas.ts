@@ -2,6 +2,7 @@ import { config, tagKeys } from "@taiyomoe/config"
 import {
   CHAPTER_STATUSES,
   CONTENT_RATINGS,
+  DEFAULT_USER_SETTINGS,
   GROUP_PERMISSIONS,
   LANGUAGES,
   MEDIA_COUNTRIES_OF_ORIGIN,
@@ -77,7 +78,7 @@ export const contentRatingsQuerySchema = z
   .string()
   .transform((value) => value.split(","))
   .pipe(z.enum(CONTENT_RATINGS).array().min(1))
-  .default([...config.settings.contentRating])
+  .default([...DEFAULT_USER_SETTINGS.contentRating])
   .meta({
     description:
       "Comma-separated content ratings to include. A chapter counts as the stricter of its own rating and its media's. Defaults to the default user setting.",

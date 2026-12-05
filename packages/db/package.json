@@ -13,7 +13,8 @@
     "./levels": "./src/levels.ts",
     "./loot-boxes": "./src/loot-boxes.ts",
     "./rankings": "./src/rankings.ts",
-    "./sample": "./src/sample.ts"
+    "./sample": "./src/sample.ts",
+    "./user-settings": "./src/user-settings.ts"
   },
   "scripts": {
     "kysely": "node --env-file-if-exists=../../apps/api/.env node_modules/kysely-ctl/dist/bin.mjs"

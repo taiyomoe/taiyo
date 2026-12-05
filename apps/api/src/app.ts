@@ -1,6 +1,5 @@
 import { Scalar } from "@scalar/hono-api-reference"
 import { createAuditLogDrain } from "@taiyomoe/audit"
-import { config } from "@taiyomoe/config"
 import { auditRedactPreset, type DrainContext, drainPlugin } from "evlog"
 import { evlog } from "evlog/hono"
 import { createHyperDXDrain } from "evlog/hyperdx"
@@ -51,7 +50,9 @@ import { staffsRouter } from "./routers/staffs-router"
 import { userReportsRouter } from "./routers/user-reports-router"
 import { usersRouter } from "./routers/users-router"
 import { enrichAudit } from "./utils/audit"
+import { MAX_JSON_BODY_BYTES } from "./utils/body-limits"
 import { type ErrorCode, errors } from "./utils/errors"
+import { API_DESCRIPTION, API_TITLE } from "./utils/openapi-helper"
 
 declare module "hono" {
   // oxlint-disable-next-line typescript/consistent-type-definitions
@@ -63,7 +64,7 @@ declare module "hono" {
 const hyperdxEndpoint = env.HYPERDX_ENDPOINT ?? ""
 const hyperdxIngestionKey = env.HYPERDX_INGESTION_KEY ?? ""
 const jsonBodyLimit = bodyLimit({
-  maxSize: config.input.maxJsonBodyBytes,
+  maxSize: MAX_JSON_BODY_BYTES,
   onError: (c) => c.fail("PAYLOAD_TOO_LARGE"),
 })
 // The reference runs on the session origin: serve its bundle from the locked dependency rather
@@ -295,9 +296,9 @@ export const createApp = (services: Services) => {
         defaultValidationErrorResponse: false,
         documentation: {
           info: {
-            title: config.openapi.title,
+            title: API_TITLE,
             version: packageJson.version,
-            description: config.openapi.description,
+            description: API_DESCRIPTION,
           },
           ...scalarExtensions,
           tags: [
@@ -498,7 +499,7 @@ export const createApp = (services: Services) => {
         const nonce = c.get("secureHeadersNonce")
 
         return {
-          pageTitle: config.openapi.title,
+          pageTitle: API_TITLE,
           favicon: "/docs/favicon.svg",
           theme: "deepSpace",
           url: "/openapi.json",

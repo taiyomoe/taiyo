@@ -350,7 +350,7 @@ function GroupsBoard({ period, viewer }: { period: RankingPeriod; viewer: Viewer
 }
 
 function TitlesBoard({ period }: { period: RankingPeriod }) {
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const { data } = useSuspenseQuery(titlesRankingQueryOptions(period, contentRatings))
 
   return (

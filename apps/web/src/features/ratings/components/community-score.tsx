@@ -28,7 +28,7 @@ const styles = stylex.create({
 })
 
 export function CommunityScore({ mediaId }: { mediaId: string }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useQuery(mediaStatsQueryOptions(mediaId, contentRatings))
 
   if (data === undefined) {

@@ -1,4 +1,4 @@
-import type { DB, Kysely, Role, UserSettings } from "@taiyomoe/db"
+import type { DB, Kysely, Role, SavedUserSettings } from "@taiyomoe/db"
 import { kyselyAdapter } from "@better-auth/kysely-adapter"
 import { cacheClient } from "@taiyomoe/cache"
 import { config } from "@taiyomoe/config"
@@ -422,7 +422,7 @@ export const createAuth = ({
               banReason: string | null | undefined
               banExpires: Date | null | undefined
               role: Role
-              settings: UserSettings
+              settings: SavedUserSettings
               nameEffect: string | null | undefined
               twoFactorEnabled: boolean | null | undefined
               avatarBorder: string | null | undefined
@@ -437,7 +437,7 @@ export type Auth = ReturnType<typeof createAuth>
 
 export type User = Omit<Auth["$Infer"]["Session"]["user"], "settings"> & {
   role: Role
-  settings: UserSettings
+  settings: SavedUserSettings
 }
 
 export type Session = Omit<Auth["$Infer"]["Session"], "user"> & {

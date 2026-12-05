@@ -370,7 +370,7 @@ function Uploads({ uploads }: { uploads: UserStats["uploads"] }) {
 }
 
 export function StatsTab({ profile }: { profile: UserProfile }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: stats } = useSuspenseQuery(userStatsQueryOptions(profile.id, contentRatings))
 
   return (

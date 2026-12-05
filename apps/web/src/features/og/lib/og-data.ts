@@ -1,5 +1,5 @@
 import type { AppType } from "@taiyomoe/api/app"
-import { config } from "@taiyomoe/config"
+import { DEFAULT_USER_SETTINGS } from "@taiyomoe/db/user-settings"
 import { hc } from "hono/client"
 import { z } from "zod"
 import type { OgKind } from "@/features/og/lib/og-meta"
@@ -22,7 +22,7 @@ import { m } from "@/paraglide/messages"
 // visitor sees the page: the app's own client would forward the viewer's
 // cookie and could put a private list into a public image.
 const api = hc<AppType>(env.VITE_API_URL)
-const contentRating = config.settings.contentRating.join(",")
+const contentRating = DEFAULT_USER_SETTINGS.contentRating.join(",")
 const uuid = z.uuid()
 const loadMedia = async (id: string) => {
   const response = await api.medias[":id"].$get({ param: { id } })

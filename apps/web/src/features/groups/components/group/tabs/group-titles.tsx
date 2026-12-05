@@ -158,7 +158,7 @@ export function GroupTitles({ groupId }: { groupId: string }) {
 
 function useGroupMedias(groupId: string) {
   const { sort = "recent", page = 1 } = routeApi.useSearch()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
 
   return useSuspenseQuery(
     groupMediasQueryOptions(groupId, contentRatings, {
