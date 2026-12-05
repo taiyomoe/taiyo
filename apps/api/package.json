@@ -34,7 +34,7 @@
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/schemas": "workspace:^",
     "@taiyomoe/search": "workspace:^",
-    "evlog": "^2.35.1",
+    "evlog": "^2.37.1",
     "hono": "^4.13.18",
     "hono-openapi": "^1.6.0",
     "hono-rate-limiter": "^0.5.4",

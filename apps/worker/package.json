@@ -16,7 +16,7 @@
     "@taiyomoe/runtime": "workspace:^",
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/search": "workspace:^",
-    "evlog": "^2.35.1",
+    "evlog": "^2.37.1",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
