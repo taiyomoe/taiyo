@@ -1,4 +1,3 @@
-import { cacheClient } from "@taiyomoe/cache"
 import { MEDIA_TYPES, sql } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -29,7 +28,6 @@ const CACHE_TTL_SECONDS: Record<DashboardRange, number> = {
   "90d": 900,
   "12m": 900,
 }
-const inFlight = new Map<string, Promise<WindowedOverview>>()
 const RECENT_ACTIVITY_ROWS = 100
 const recentSince = (table: "chapters" | "covers" | "medias") =>
   sql<string>`coalesce((select date_trunc('hour', ${sql.ref(`${table}.createdAt`)}) from ${sql.table(table)} order by ${sql.ref(`${table}.createdAt`)} desc offset ${sql.lit(RECENT_ACTIVITY_ROWS - 1)} limit 1), '-infinity')::text`
@@ -226,31 +224,14 @@ export const getDashboardOverviewHandler = new Hono().get(
   withAuth("dashboard.viewStats"),
   validateQuery(querySchema),
   async (c) => {
-    const { db, cacheNamespace } = c.var
+    const { db, cache } = c.var
     const { range, tz } = c.var.query
-    const cacheKey = `${cacheNamespace}${range}:${tz}`
     const [windowed, catalogMix, attention, recentActivity] = await Promise.all([
-      cacheClient.dashboard.overview.get<WindowedOverview>(cacheKey).then((cached) => {
-        if (cached) {
-          return cached
-        }
-
-        const pending =
-          inFlight.get(cacheKey) ??
-          getWindowedOverview(db, range, tz)
-            .then(async (fresh) => {
-              await cacheClient.dashboard.overview.set(cacheKey, fresh, CACHE_TTL_SECONDS[range])
-
-              return fresh
-            })
-            .finally(() => {
-              inFlight.delete(cacheKey)
-            })
-
-        inFlight.set(cacheKey, pending)
-
-        return pending
-      }),
+      cache.cached<WindowedOverview>(
+        `dashboard:overview:${range}:${tz}`,
+        CACHE_TTL_SECONDS[range],
+        () => getWindowedOverview(db, range, tz),
+      ),
       db
         .selectFrom("medias")
         .where("medias.deletedAt", "is", null)

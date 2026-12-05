@@ -42,6 +42,7 @@ taiyo/
 │   ├── mangadex/          # MangaDex API client + field mappings
 │   ├── permissions/       # Permission rules (permix)
 │   ├── queue/             # BullMQ queues and job functions
+│   ├── runtime/           # Clients and logger setup shared by the api and the worker
 │   ├── s3/                # S3 client + key helpers (works with RustFS / Garage / AWS)
 │   ├── schemas/           # Cross-package Zod schemas (pagination, etc.)
 │   ├── search/            # Meilisearch client + media sync + filter translator
@@ -282,12 +283,13 @@ Each `.env.example` documents its own file's variables, with local-development d
 
 - **`@taiyomoe/audit`** — audit-log action catalog, log drain and KQL query parser
 - **`@taiyomoe/auth`** — Better Auth config, lifecycle hooks, server + client exports
-- **`@taiyomoe/cache`** — Dragonfly (ioredis) client, namespaced cache helpers
+- **`@taiyomoe/cache`** — Dragonfly (ioredis) client with a namespace, single-flight cache-aside
 - **`@taiyomoe/config`** — runtime constants (image limits, auth limits, OpenAPI metadata)
 - **`@taiyomoe/db`** — Kysely + migrations + seeds + per-table model types
 - **`@taiyomoe/mangadex`** — MangaDex API client + field mappings
 - **`@taiyomoe/permissions`** — permission rules, built on permix
 - **`@taiyomoe/queue`** — BullMQ queues and the job functions the worker runs
+- **`@taiyomoe/runtime`** — the clients the api and the worker both run on, and their logger setup (HyperDX drain, redaction)
 - **`@taiyomoe/s3`** — typed S3 client + key derivation
 - **`@taiyomoe/schemas`** — shared Zod schemas (pagination meta, etc.)
 - **`@taiyomoe/search`** — Meilisearch client + media sync + search input schema

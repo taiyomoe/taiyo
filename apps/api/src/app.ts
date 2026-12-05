@@ -1,30 +1,21 @@
 import { Scalar } from "@scalar/hono-api-reference"
 import { createAuditLogDrain } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { auditRedactPreset, type DrainContext, drainPlugin } from "evlog"
+import { drainPlugin } from "evlog"
 import { evlog } from "evlog/hono"
-import { createHyperDXDrain } from "evlog/hyperdx"
-import { createDrainPipeline } from "evlog/pipeline"
 import { Hono } from "hono"
 import { openAPIRouteHandler } from "hono-openapi"
 import { bodyLimit } from "hono/body-limit"
 import { cors } from "hono/cors"
-import { createMiddleware } from "hono/factory"
 import { NONCE, secureHeaders } from "hono/secure-headers"
 import { readFile } from "node:fs/promises"
-import type {
-  AppContext,
-  AppContextVariables,
-  JsonResponse,
-  PaginatedEnvelope,
-  SuccessEnvelope,
-} from "./middlewares/context-middleware"
 import type { Services } from "./services"
 import packageJson from "../../../package.json"
-import { corsAllowedOrigins, env } from "./env"
+import { corsAllowedOrigins } from "./env"
 import { ImageTooComplexError } from "./image-store"
 import { auditAuthRequest } from "./middlewares/audit-auth-middleware"
 import { checkOrigin } from "./middlewares/check-origin-middleware"
+import { contextMiddleware } from "./middlewares/context-middleware"
 import { auditLogsRouter } from "./routers/audit-logs-router"
 import { bannersRouter } from "./routers/banners-router"
 import { chaptersRouter } from "./routers/chapters-router"
@@ -51,17 +42,7 @@ import { staffsRouter } from "./routers/staffs-router"
 import { userReportsRouter } from "./routers/user-reports-router"
 import { usersRouter } from "./routers/users-router"
 import { enrichAudit } from "./utils/audit"
-import { type ErrorCode, errors } from "./utils/errors"
 
-declare module "hono" {
-  // oxlint-disable-next-line typescript/consistent-type-definitions
-  interface Context extends AppContext {}
-  // oxlint-disable-next-line typescript/consistent-type-definitions
-  interface ContextVariableMap extends AppContextVariables {}
-}
-
-const hyperdxEndpoint = env.HYPERDX_ENDPOINT ?? ""
-const hyperdxIngestionKey = env.HYPERDX_INGESTION_KEY ?? ""
 const jsonBodyLimit = bodyLimit({
   maxSize: config.input.maxJsonBodyBytes,
   onError: (c) => c.fail("PAYLOAD_TOO_LARGE"),
@@ -133,24 +114,17 @@ const scalarExtensions = {
   ],
 }
 
-export const createApp = (services: Services) => {
+/**
+ * `exposeErrors` sends the message and stack of an unexpected error back to the client, for
+ * development. The logger, with its drains and redaction, is set up by whoever runs the app.
+ */
+export const createApp = (services: Services, { exposeErrors = false } = {}) => {
   const app = new Hono()
     // Registered before the middlewares so Kubernetes probes skip logging and CORS.
     .get("/health", (c) => c.json({ status: "ok" }))
     .use(
       evlog({
-        ...((process.env.TEST ?? "") !== "" || hyperdxEndpoint === "" || hyperdxIngestionKey === ""
-          ? {}
-          : {
-              drain: createDrainPipeline<DrainContext>()(
-                createHyperDXDrain({
-                  endpoint: hyperdxEndpoint,
-                  apiKey: hyperdxIngestionKey,
-                }),
-              ),
-            }),
         enrich: enrichAudit,
-        redact: { ...auditRedactPreset, builtins: false },
         plugins: [drainPlugin("audit-logs", createAuditLogDrain(services.db))],
       }),
     )
@@ -164,80 +138,7 @@ export const createApp = (services: Services) => {
         maxAge: 600,
       }),
     )
-    .use(
-      createMiddleware(async (c, next) => {
-        const timestamp = new Date().toISOString()
-        const logRequestId = c.get("log").getContext().requestId
-        const requestId =
-          typeof logRequestId === "string" && logRequestId !== ""
-            ? logRequestId
-            : crypto.randomUUID()
-
-        c.set("db", services.db)
-        c.set("s3", services.s3)
-        c.set("s3Bucket", services.s3Bucket)
-        c.set("meili", services.meili)
-        c.set("mediasIndex", services.mediasIndex)
-        c.set("auth", services.auth)
-        c.set("chapterUploadQueue", services.chapterUploadQueue)
-        c.set("mangaDex", services.mangaDex)
-        c.set("mangaDexSyncQueue", services.mangaDexSyncQueue)
-        c.set("mailer", services.mailer)
-        c.set("notificationEvents", services.notificationEvents)
-        c.set("pushSender", services.pushSender)
-        c.set("vapidPublicKey", services.vapidPublicKey)
-        c.set("cacheNamespace", services.cacheNamespace)
-
-        function ok<T>(data: T): JsonResponse<SuccessEnvelope<T>, 200 | 201>
-        function ok<T, M extends Record<string, unknown>>(
-          data: T,
-          meta: M,
-        ): JsonResponse<PaginatedEnvelope<T, M>, 200 | 201>
-        function ok(data: unknown, meta?: Record<string, unknown>) {
-          c.status(c.req.method === "POST" ? 201 : 200)
-
-          return c.json({
-            success: true,
-            data,
-            ...(meta !== undefined ? { meta } : {}),
-            timestamp,
-            requestId,
-          })
-        }
-
-        c.ok = ok
-
-        c.fail = (errorCode: ErrorCode, details?: unknown) => {
-          const error = errors[errorCode]
-
-          c.set("errorCode", errorCode)
-          c.status(error.code)
-
-          const response: {
-            success: false
-            message: string
-            code: ErrorCode
-            timestamp: string
-            requestId: string
-            details?: unknown
-          } = {
-            success: false,
-            code: errorCode,
-            message: error.message,
-            timestamp,
-            requestId,
-          }
-
-          if (details !== undefined) {
-            response.details = details
-          }
-
-          return c.json(response)
-        }
-
-        await next()
-      }),
-    )
+    .use(contextMiddleware(services))
     .use(checkOrigin(corsAllowedOrigins))
     // Multipart routes bound their own body after authentication.
     .use((c, next) =>
@@ -255,9 +156,7 @@ export const createApp = (services: Services) => {
 
       return c.fail(
         "INTERNAL_SERVER_ERROR",
-        process.env.NODE_ENV === "production"
-          ? undefined
-          : { error: err.message, stack: err.stack },
+        exposeErrors ? { error: err.message, stack: err.stack } : undefined,
       )
     })
     .on(["GET", "POST"], "/api/auth/*", auditAuthRequest, (c) => services.auth.handler(c.req.raw))

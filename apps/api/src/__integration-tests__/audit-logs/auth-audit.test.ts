@@ -14,6 +14,7 @@ const createWebApp = (services: Services) =>
     ...services,
     auth: createAuth({
       db: services.db,
+      cache: services.cache,
       trustedOrigins: [WEB_ORIGIN],
       sendEmail: () => Promise.resolve(),
     }),
