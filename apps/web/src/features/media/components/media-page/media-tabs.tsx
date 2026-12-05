@@ -142,7 +142,6 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection
-          getPermalink={(id) => `/media/${media.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "MEDIA", id: media.id }}
           viewer={user}

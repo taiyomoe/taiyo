@@ -1,6 +1,10 @@
 import type { CommentTargetType } from "@taiyomoe/db/constants"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
+import {
+  type CommentLocationTarget,
+  commentLocation,
+} from "@/features/comments/lib/comment-location"
 import { m } from "@/paraglide/messages"
 
 export const COMMENT_TARGET_LABELS = {
@@ -10,8 +14,6 @@ export const COMMENT_TARGET_LABELS = {
   USER: m.comment_reports_target_user,
 } satisfies Record<CommentTargetType, () => string>
 
-type CommentTarget = { type: CommentTargetType; id: string; username: string | null }
-
 /** A link to a comment where it was posted, scrolled to and highlighted. */
 export function CommentTargetLink({
   target,
@@ -19,56 +21,12 @@ export function CommentTargetLink({
   children,
   ...props
 }: Omit<ComponentProps<"a">, "href" | "target"> & {
-  target: CommentTarget
+  target: CommentLocationTarget
   commentId: string
   children?: ReactNode
 }) {
-  if (target.type === "MEDIA") {
-    return (
-      <Link
-        {...props}
-        params={{ mediaId: target.id }}
-        search={{ tab: "comments", comment: commentId }}
-        to="/media/$mediaId"
-      >
-        {children}
-      </Link>
-    )
-  }
-
-  if (target.type === "CHAPTER") {
-    return (
-      <Link
-        {...props}
-        params={{ chapterId: target.id }}
-        search={{ comment: commentId }}
-        to="/chapters/$chapterId"
-      >
-        {children}
-      </Link>
-    )
-  }
-
-  if (target.type === "GROUP") {
-    return (
-      <Link
-        {...props}
-        params={{ groupId: target.id }}
-        search={{ comment: commentId }}
-        to="/groups/$groupId"
-      >
-        {children}
-      </Link>
-    )
-  }
-
   return (
-    <Link
-      {...props}
-      params={{ username: target.username ?? "" }}
-      search={{ tab: "comments", comment: commentId }}
-      to="/users/$username"
-    >
+    <Link {...props} {...commentLocation(target, commentId)}>
       {children}
     </Link>
   )

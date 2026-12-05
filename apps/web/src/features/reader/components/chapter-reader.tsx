@@ -12,6 +12,7 @@ import {
   useReaderSettings,
   useReaderSettingsSync,
 } from "@/features/reader/hooks/use-reader-settings"
+import { getInitialPage } from "@/features/reader/lib/reader-initial-page"
 import { chapterQueryOptions } from "@/features/uploads/api/submissions"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
@@ -59,21 +60,16 @@ export function ChapterReader({
     return <ReaderEmpty mediaId={chapter.mediaId} />
   }
 
-  const history = data.history
-  const resumeIndex =
-    settings.resume && history !== null && !history.completed && history.pageId !== null
-      ? pages.findIndex((page) => page.id === history.pageId)
-      : -1
-  const initialPage =
-    requestedPage === undefined
-      ? Math.max(resumeIndex, 0)
-      : Math.min(Math.max(requestedPage - 1, 0), pages.length - 1)
-
   return (
     <Reader
       data={data}
       entry={{ ...chapter, pages }}
-      initialPage={initialPage}
+      initialPage={getInitialPage({
+        pages,
+        requestedPage,
+        history: data.history,
+        resume: settings.resume,
+      })}
       linkedCommentId={linkedCommentId}
       longStrip={longStrip}
       mediaTitle={

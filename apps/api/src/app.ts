@@ -1,5 +1,6 @@
 import { Scalar } from "@scalar/hono-api-reference"
 import { createAuditLogDrain } from "@taiyomoe/audit"
+import { AUTH_BASE_PATH } from "@taiyomoe/auth/server"
 import { auditRedactPreset, type DrainContext, drainPlugin } from "evlog"
 import { evlog } from "evlog/hono"
 import { createHyperDXDrain } from "evlog/hyperdx"
@@ -261,7 +262,9 @@ export const createApp = (services: Services) => {
           : { error: err.message, stack: err.stack },
       )
     })
-    .on(["GET", "POST"], "/api/auth/*", auditAuthRequest, (c) => services.auth.handler(c.req.raw))
+    .on(["GET", "POST"], `${AUTH_BASE_PATH}/*`, auditAuthRequest, (c) =>
+      services.auth.handler(c.req.raw),
+    )
     .get("/ping", (c) => c.json({ version: packageJson.version }))
     .route("/medias", mediasRouter)
     .route("/covers", coversRouter)

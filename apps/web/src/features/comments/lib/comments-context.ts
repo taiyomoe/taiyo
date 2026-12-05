@@ -1,14 +1,13 @@
 import { createContext, use } from "react"
 import type { CommentImage } from "@/features/comments/api/comments"
-import type { CommentTarget } from "@/features/comments/lib/comment-target"
+import type { CommentLocationTarget } from "@/features/comments/lib/comment-location"
 import type { Session } from "@/lib/session"
 
 export type CommentsContextValue = {
-  target: CommentTarget
+  target: CommentLocationTarget
   viewer: Session["user"] | null
   canReview: boolean
   canRemoveImages: boolean
-  getPermalink: (commentId: string) => string
 }
 
 export const CommentsContext = createContext<CommentsContextValue | null>(null)

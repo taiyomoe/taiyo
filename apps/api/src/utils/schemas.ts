@@ -105,6 +105,17 @@ export const mediaTagsSchema = z
     ],
   })
 
+/** `mediaTagsSchema` for multipart bodies, whose fields all arrive as strings. */
+export const mediaTagsFormSchema = mediaTagsSchema.element
+  .extend({
+    isSpoiler: z
+      .stringbool()
+      .default(false)
+      .meta({ description: "Whether the tag is a spoiler.", example: false }),
+  })
+  .array()
+  .meta({ description: "The tags describing the elements and themes of the media." })
+
 const httpUrlSchema = z.url({ protocol: /^https?$/ }).max(config.input.maxUrlLength)
 
 export const mediaLinksSchema = z
@@ -166,6 +177,30 @@ export const mediaLinksSchema = z
       myAnimeList: 1224,
     },
   })
+
+/** `mediaLinksSchema` for multipart bodies, whose fields all arrive as strings. */
+export const mediaLinksFormSchema = mediaLinksSchema
+  .extend({
+    anilist: z.coerce
+      .number()
+      .int()
+      .positive()
+      .exactOptional()
+      .meta({ description: "The ID of the media on AniList." }),
+    myAnimeList: z.coerce
+      .number()
+      .int()
+      .positive()
+      .exactOptional()
+      .meta({ description: "The ID of the media on MyAnimeList." }),
+    kuroMangas: z.coerce
+      .number()
+      .int()
+      .positive()
+      .exactOptional()
+      .meta({ description: "The ID of the media on Kuro Mangás." }),
+  })
+  .meta({ description: "The links of the media on external sites." })
 
 export const mediaSynopsisSchema = z
   .partialRecord(z.enum(SUPPORTED_LANGUAGES), z.string().max(config.input.maxSynopsisLength))
@@ -401,7 +436,7 @@ export const userSummarySchema = z.object({
 export const groupSummarySchema = z.object({
   id: z.uuid().meta({ description: "The ID of the group." }),
   name: z.string().meta({ description: "The name of the group.", example: "Akira Scans" }),
-  logo: z.string().nullable().meta({ description: "The key of the group's logo image, if any." }),
+  logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
 })
 
 const emptyToNull = z.literal("").transform(() => null)

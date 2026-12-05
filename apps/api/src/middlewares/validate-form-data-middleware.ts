@@ -4,7 +4,6 @@ import { bodyLimit } from "hono/body-limit"
 import { createMiddleware } from "hono/factory"
 import { MAX_MULTIPART_BODY_BYTES } from "../utils/body-limits"
 import { buildFormDataObject } from "../utils/build-form-data-object"
-import { coerceFormDataValue } from "../utils/coerce-form-data-value"
 import { withRequestSpec } from "../utils/openapi-helper"
 
 type Env<TSchema extends z.ZodType> = {
@@ -46,11 +45,7 @@ export const validateFormData = <TSchema extends z.ZodType>(schema: TSchema) =>
       const tooLarge = await multipartBodyLimit(c, async () => {
         const formData = await c.req.formData()
 
-        validated = validate(
-          buildFormDataObject(
-            [...formData.entries()].map(([key, value]) => [key, coerceFormDataValue(value)]),
-          ),
-        )
+        validated = validate(buildFormDataObject(formData.entries()))
         await validated
       })
 

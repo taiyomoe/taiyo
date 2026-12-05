@@ -237,10 +237,7 @@ export const userOgCard = async (user: UserProfile, host: string) => {
 }
 
 export const groupOgCard = async (group: Group, host: string) => {
-  // An empty logo key still comes back as the bucket's root URL.
-  const { images, src } = await fetchImages(
-    group.logo === null || group.logo === "" ? null : group.logoUrl,
-  )
+  const { images, src } = await fetchImages(group.logoUrl)
 
   return {
     images,

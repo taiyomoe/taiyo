@@ -376,6 +376,78 @@ describe("reviewing", () => {
     expect(empty.status).toBe(422)
   })
 
+  test("accepts a field changed since, which the reviewer was shown", async ({ app, services }) => {
+    const { author, reviewer, mediaId } = await setup(services)
+    const id = idOf(
+      await suggest(app, mediaId, author.headers, { changes: { synopsis: { en: "Mine." } } }),
+    )
+
+    await api(app, `/medias/${mediaId}`, {
+      method: "PATCH",
+      headers: reviewer.headers,
+      json: { synopsis: { en: "Edited by staff." } },
+    })
+
+    const res = await api(app, `/media-suggestions/${id}/accept`, {
+      method: "POST",
+      headers: reviewer.headers,
+      json: { changes: { synopsis: { en: "Mine." } } },
+    })
+    const media = await services.db
+      .selectFrom("medias")
+      .select("synopsis")
+      .where("id", "=", mediaId)
+      .executeTakeFirstOrThrow()
+
+    expect(res.status).toBe(201)
+    expect(media.synopsis).toEqual({ en: "Mine." })
+  })
+
+  test("refuses a deleted staff member or a link another media has", async ({ app, services }) => {
+    const { author, reviewer, mediaId } = await setup(services)
+    const other = await signInAs(services)
+    const staffId = await seedStaff(services, reviewer.userId, "Writer")
+    const deletedStaff = idOf(
+      await suggest(app, mediaId, author.headers, {
+        changes: { staffs: [{ staffId, role: "AUTHOR" }] },
+      }),
+    )
+    const linkTaken = idOf(
+      await suggest(app, mediaId, other.headers, { changes: { links: { anilist: 42 } } }),
+    )
+    const otherMediaId = await seedMedia(services, reviewer.userId)
+
+    await services.db
+      .updateTable("staffs")
+      .set({ deletedAt: new Date() })
+      .where("id", "=", staffId)
+      .execute()
+    await services.db
+      .updateTable("medias")
+      .set({ links: { anilist: 42 } })
+      .where("id", "=", otherMediaId)
+      .execute()
+
+    const staffRes = await api(app, `/media-suggestions/${deletedStaff}/accept`, {
+      method: "POST",
+      headers: reviewer.headers,
+      json: { changes: { staffs: [{ staffId, role: "AUTHOR" }] } },
+    })
+    const linkRes = await api(app, `/media-suggestions/${linkTaken}/accept`, {
+      method: "POST",
+      headers: reviewer.headers,
+      json: { changes: { links: { anilist: 42 } } },
+    })
+
+    expect(staffRes.status).toBe(404)
+    expect(staffRes.body).toMatchObject({ code: "STAFF_NOT_FOUND" })
+    expect(linkRes.status).toBe(409)
+    expect(linkRes.body).toMatchObject({
+      code: "MEDIA_LINK_CONFLICT",
+      details: { conflictingMediaId: otherMediaId },
+    })
+  })
+
   test("rejects with a note, once", async ({ app, services }) => {
     const { author, reviewer, mediaId } = await setup(services)
     const id = idOf(await suggest(app, mediaId, author.headers, { changes: { type: "MANHWA" } }))
