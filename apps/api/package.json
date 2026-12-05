@@ -5,9 +5,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
     "./app": "./src/app.ts",
-    "./env": "./src/env.ts",
     "./errors": "./src/utils/errors.ts"
   },
   "scripts": {
@@ -32,6 +30,7 @@
     "@taiyomoe/mangadex": "workspace:^",
     "@taiyomoe/permissions": "workspace:^",
     "@taiyomoe/queue": "workspace:^",
+    "@taiyomoe/runtime": "workspace:^",
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/schemas": "workspace:^",
     "@taiyomoe/search": "workspace:^",
