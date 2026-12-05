@@ -44,7 +44,7 @@ export const checkMedia = (
       }
 
       if (opts.refuseLocked === true && media.flag === "LOCKED") {
-        return c.fail("MEDIA_LOCKED")
+        return c.fail("MEDIA_LOCKED", { mediaId: media.id })
       }
 
       log.set({ media })
