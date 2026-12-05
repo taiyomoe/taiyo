@@ -1,6 +1,5 @@
-import { ArrowDown01Icon, Sun03Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronDown, Sun } from "@taiyomoe/ui/components/icons"
 import { Embers } from "@taiyomoe/ui/components/scene/embers"
 import { LandingSun } from "@taiyomoe/ui/components/scene/landing-sun"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
@@ -101,18 +100,14 @@ export const LandingHero = () => {
         <p sx={styles.subtitle}>{m.landing_hero_subtitle()}</p>
         <div sx={styles.actions}>
           <SunLink to="/auth/sign-up">
-            <HugeiconsIcon icon={Sun03Icon} size={20} {...stylex.props(sunStyles.icon)} />
+            <Sun size={20} sx={sunStyles.icon} />
             {m.landing_hero_cta_primary()}
           </SunLink>
         </div>
       </div>
 
       <a href="#reasons" aria-label={m.landing_hero_scroll_hint()} sx={styles.scrollCue}>
-        <HugeiconsIcon
-          icon={ArrowDown01Icon}
-          size={22}
-          style={{ animation: "scene-bob 2.4s ease-in-out infinite" }}
-        />
+        <ChevronDown size={22} style={{ animation: "scene-bob 2.4s ease-in-out infinite" }} />
       </a>
     </section>
   )
