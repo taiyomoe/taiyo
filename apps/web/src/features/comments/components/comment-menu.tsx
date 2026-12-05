@@ -9,18 +9,21 @@ import {
   MenuTrigger,
 } from "@taiyomoe/ui/components/ui/menu"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
+import { useRouter } from "@tanstack/react-router"
 import { useState } from "react"
 import { type Confirmation, ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { type Comment, useDeleteComment } from "@/features/comments/api/comments"
 import { CommentRevisionsDialog } from "@/features/comments/components/comment-revisions-dialog"
 import { ReportCommentDialog } from "@/features/comments/components/report-comment-dialog"
+import { commentLocation } from "@/features/comments/lib/comment-location"
 import { useCommentsContext } from "@/features/comments/lib/comments-context"
 import { copyText } from "@/lib/copy-text"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
 export function CommentMenu({ comment, onEdit }: { comment: Comment; onEdit: () => void }) {
-  const { canReview, getPermalink } = useCommentsContext()
+  const { target, canReview } = useCommentsContext()
+  const router = useRouter()
   const remove = useDeleteComment()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [reporting, setReporting] = useState(false)
@@ -40,7 +43,10 @@ export function CommentMenu({ comment, onEdit }: { comment: Comment; onEdit: () 
             {visible ? (
               <MenuItem
                 onClick={() => {
-                  const link = new URL(getPermalink(comment.id), window.location.origin).href
+                  const link = new URL(
+                    router.buildLocation(commentLocation(target, comment.id)).href,
+                    window.location.origin,
+                  ).href
 
                   void copyText(link).then((copied) => {
                     toastManager.add(

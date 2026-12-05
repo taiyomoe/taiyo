@@ -38,7 +38,7 @@ const styles = stylex.create({
 })
 
 export function MediaBanners({ media, canManage }: { media: Media; canManage: boolean }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const title = getMainTitle(media.titles) ?? ""
   const banners = media.banners.filter((banner) => contentRatings.includes(banner.contentRating))

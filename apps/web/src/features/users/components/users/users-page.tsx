@@ -58,7 +58,7 @@ export function UsersPage() {
   const { data, isPlaceholderData } = useQuery(usersQueryOptions(useDeferredValue(filter)))
   const unban = useUnbanUser()
   const [dialog, setDialog] = useState<UserDialog | null>(null)
-  const isAdmin = can("user.setRole", { id: "" })
+  const isAdmin = can("user.setRoles")
   const selection = useSelection(data?.data.map((user) => user.id) ?? [])
   const bulk = (kind: UserDialog["kind"]) => () => {
     setDialog({

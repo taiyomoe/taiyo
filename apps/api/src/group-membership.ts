@@ -5,7 +5,7 @@ import {
   type GroupPermission,
   type Kysely,
 } from "@taiyomoe/db"
-import { type Actor, createPermissions } from "@taiyomoe/permissions"
+import { type Actor, canLoseOwner, createPermissions } from "@taiyomoe/permissions"
 
 export const withGroupLock = <T>(
   db: Kysely<DB>,
@@ -45,17 +45,15 @@ export const getLockedPermissions = async (trx: Kysely<DB>, actor: Actor, groupI
   return createPermissions({ ...actor, memberships: own === undefined ? [] : [own] })
 }
 
-const hasOtherOwner = async (trx: Kysely<DB>, groupId: string, userId: string) => {
-  const row = await trx
+const countOwners = async (trx: Kysely<DB>, groupId: string) => {
+  const { owners } = await trx
     .selectFrom("groupMemberships")
-    .select("userId")
+    .select((eb) => eb.fn.countAll<string>().as("owners"))
     .where("groupId", "=", groupId)
     .where("role", "=", "OWNER")
-    .where("userId", "!=", userId)
-    .limit(1)
-    .executeTakeFirst()
+    .executeTakeFirstOrThrow()
 
-  return row !== undefined
+  return Number(owners)
 }
 const updateRole = async (
   trx: Kysely<DB>,
@@ -166,7 +164,7 @@ export const demoteGroupMember = (
       return { ok: false, error: "FORBIDDEN" } as const
     }
 
-    if (actor.role !== "ADMIN" && !(await hasOtherOwner(trx, groupId, userId))) {
+    if (!canLoseOwner(can, member, await countOwners(trx, groupId))) {
       return { ok: false, error: "GROUP_LAST_OWNER" } as const
     }
 
@@ -192,11 +190,7 @@ export const removeGroupMember = (
       return { ok: false, error: "FORBIDDEN" } as const
     }
 
-    if (
-      member.role === "OWNER" &&
-      actor.role !== "ADMIN" &&
-      !(await hasOtherOwner(trx, groupId, userId))
-    ) {
+    if (!canLoseOwner(can, member, await countOwners(trx, groupId))) {
       return { ok: false, error: "GROUP_LAST_OWNER" } as const
     }
 
@@ -209,25 +203,24 @@ export const removeGroupMember = (
     return { ok: true } as const
   })
 
-export const leaveGroup = (
-  db: Kysely<DB>,
-  { groupId, userId }: { groupId: string; userId: string },
-) =>
+export const leaveGroup = (db: Kysely<DB>, { actor, groupId }: { actor: Actor; groupId: string }) =>
   withGroupLock(db, groupId, async (trx) => {
-    const member = await getMembership(trx, groupId, userId)
+    const member = await getMembership(trx, groupId, actor.id)
 
     if (member === undefined) {
       return { ok: false, error: "GROUP_MEMBER_NOT_FOUND" } as const
     }
 
-    if (member.role === "OWNER" && !(await hasOtherOwner(trx, groupId, userId))) {
+    const can = await getLockedPermissions(trx, actor, groupId)
+
+    if (!canLoseOwner(can, member, await countOwners(trx, groupId))) {
       return { ok: false, error: "GROUP_LAST_OWNER" } as const
     }
 
     await trx
       .deleteFrom("groupMemberships")
       .where("groupId", "=", groupId)
-      .where("userId", "=", userId)
+      .where("userId", "=", actor.id)
       .execute()
 
     return { ok: true } as const

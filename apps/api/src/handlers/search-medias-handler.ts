@@ -207,9 +207,9 @@ export const searchMediasHandler = new Hono().post(
       }),
     },
   }),
+  withOptionalAuth,
   rateLimit({ prefix: "search-medias", windowMs: 60_000, limit: 60 }),
   validateJson(searchMediasInputSchema),
-  withOptionalAuth,
   async (c) => {
     const input = c.var.json
     const filters: Record<string, unknown> =

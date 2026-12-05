@@ -3,7 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router"
 import { libraryCountsQueryOptions, libraryQueryOptions } from "@/features/library/api/library"
 import { LibraryPage } from "@/features/library/components/library-page"
 import { LIBRARY_PER_PAGE, librarySearchSchema } from "@/features/library/lib/library-search"
-import { getContentRatings } from "@/lib/settings"
+import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/library")({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/library")({
           q: deps.q ?? "",
           page: deps.page ?? 1,
           perPage: LIBRARY_PER_PAGE,
-          contentRatings: getContentRatings(context.session),
+          contentRatings: getSettings(context.session).contentRating,
         }),
       ),
       context.queryClient.query(libraryCountsQueryOptions()),

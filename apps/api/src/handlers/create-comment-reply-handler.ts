@@ -1,6 +1,5 @@
 import { commentAudit } from "@taiyomoe/audit"
-import { config } from "@taiyomoe/config"
-import { sql } from "@taiyomoe/db"
+import { userSettingSql } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -80,11 +79,7 @@ export const createCommentReplyHandler = new Hono().post(
         ? undefined
         : await db
             .selectFrom("users")
-            .select(
-              sql<boolean>`coalesce(("settings" ->> 'notifyReplies')::boolean, ${config.settings.notifyReplies})`.as(
-                "notify",
-              ),
-            )
+            .select(userSettingSql("notifyReplies").as("notify"))
             .where("id", "=", authorId)
             .executeTakeFirst()
 

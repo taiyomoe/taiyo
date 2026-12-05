@@ -12,8 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useState } from "react"
 import { fieldEditorStyles } from "@/features/media-suggestions/components/field-editors/field-editor-styles"
-import { api } from "@/lib/api"
-import { unwrap } from "@/lib/envelope"
+import { staffSearchQueryOptions } from "@/features/staffs/api/staffs"
 import { m } from "@/paraglide/messages"
 
 type StaffOption = { id: string; name: string }
@@ -22,14 +21,7 @@ export function StaffPicker({ onPick }: { onPick: (staff: StaffOption) => void }
   const [input, setInput] = useState("")
   const query = useDeferredValue(input.trim())
   const { data, isFetching } = useQuery({
-    queryKey: ["staffs", "search", query],
-    queryFn: async ({ signal }) =>
-      unwrap(
-        await api.staffs.$get(
-          { query: { search: query, page: "1", perPage: "10" } },
-          { init: { signal } },
-        ),
-      ),
+    ...staffSearchQueryOptions({ search: query, perPage: 10 }),
     enabled: query.length > 0,
   })
 

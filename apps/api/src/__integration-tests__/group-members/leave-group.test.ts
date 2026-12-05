@@ -82,6 +82,20 @@ describe("POST /groups/:id/leave", () => {
     expect(res.body.code).toBe("GROUP_LAST_OWNER")
   })
 
+  test("an admin who is the sole owner can leave", async ({ app, services }) => {
+    const { headers, userId } = await signInAs(services, { role: "ADMIN" })
+    const groupId = await seedGroup(services, userId)
+
+    await services.db
+      .insertInto("groupMemberships")
+      .values({ userId, groupId, role: "OWNER", addedBy: userId })
+      .execute()
+
+    const res = await api(app, `/groups/${groupId}/leave`, { method: "POST", headers })
+
+    expect(res.status).toBe(201)
+  })
+
   test("returns GROUP_NOT_FOUND for a missing group", async ({ app, services }) => {
     const { headers } = await signInAs(services)
     const res = await api(app, `/groups/${randomUUID()}/leave`, { method: "POST", headers })

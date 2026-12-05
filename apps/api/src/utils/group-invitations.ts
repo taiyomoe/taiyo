@@ -1,4 +1,4 @@
-import { type DB, type Kysely, sql } from "@taiyomoe/db"
+import { type DB, isBannedSql, type Kysely, sql } from "@taiyomoe/db"
 import { type Actor, createPermissions, toRole } from "@taiyomoe/permissions"
 import {
   getLockedPermissions,
@@ -50,7 +50,7 @@ export const acceptGroupInvitation = async (
     const [inviter, inviterMembership] = await Promise.all([
       trx
         .selectFrom("users")
-        .select(["role", "banned"])
+        .select(["role", isBannedSql.as("banned")])
         .where("id", "=", invitation.inviterId)
         .executeTakeFirst(),
       getMembership(trx, groupId, invitation.inviterId),
@@ -61,7 +61,7 @@ export const acceptGroupInvitation = async (
       !createPermissions({
         id: invitation.inviterId,
         role: toRole(inviter.role),
-        banned: inviter.banned === true,
+        banned: inviter.banned,
         memberships: inviterMembership === undefined ? [] : [inviterMembership],
       })("group.inviteMember", { groupId, permissions: invitation.permissions })
     ) {

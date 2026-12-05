@@ -172,10 +172,10 @@ export function SettingsPage() {
             </Suspense>
           </TabsPanel>
           <TabsPanel value="notifications">
-            <NotificationSettings user={session.user} />
+            <NotificationSettings />
           </TabsPanel>
           <TabsPanel value="privacy">
-            <PrivacySettings user={session.user} />
+            <PrivacySettings />
           </TabsPanel>
         </Tabs>
       </div>

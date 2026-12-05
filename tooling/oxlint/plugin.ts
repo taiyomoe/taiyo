@@ -178,9 +178,10 @@ const noRawColors: Rule = {
     },
   },
   create(context) {
-    const isTokenFile = context.filename.includes("/packages/ui/src/styles/")
+    const filename = context.filename.replaceAll("\\", "/")
+    const isTokenFile = filename.includes("/packages/ui/src/styles/")
 
-    if (context.filename.endsWith(".stylex.ts") || context.filename.endsWith("/styles/themes.ts")) {
+    if (filename.endsWith(".stylex.ts") || filename.endsWith("/styles/themes.ts")) {
       return {}
     }
 

@@ -28,6 +28,16 @@ The root pulls in `pg`, so code that runs in the browser imports the subpaths in
 
 Model types are per table and singular. Wrap them in Kysely's `Selectable`, `Insertable` or `Updateable` depending on whether you read, insert or update a row.
 
+## User settings
+
+`users.settings` holds only the settings a user changed. `userSettingsSchema` (`src/user-settings.ts`, also exported as `@taiyomoe/db/user-settings` for the web app) is their single definition: parsing saved settings fills in the defaults, and the API's update body is derived from it. In SQL, read a setting with `userSettingSql(key, table)`, which applies the same default:
+
+```ts
+db.selectFrom("users as u").select(userSettingSql("notifyReplies", "u").as("notify"))
+```
+
+Adding a setting means adding it to the schema, then using it.
+
 ## Migrations
 
 Migrations live in `src/migrations` and are managed with [`kysely-ctl`](https://github.com/kysely-org/kysely-ctl). Each file exports `up`/`down`.

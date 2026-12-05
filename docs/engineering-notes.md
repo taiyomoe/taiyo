@@ -223,6 +223,8 @@ rebuilds them:
   drain that failed is retried rather than lost: Meilisearch down, a process
   crash, a push still pending at the timeout, or a task Meilisearch accepted and
   then failed. A drain removes rows only once their push succeeded.
+- The forced reindex route enqueues its media and drains only that media's
+  rows (`mediaIds`), so a backlog never runs inside an admin's request.
 
 A staff update or delete enqueues every media that credits the staff, through
 `mediaStaffs`. A chapter moved between medias enqueues both.
@@ -247,9 +249,10 @@ Two invariants keep the drain correct, and both are easy to break while
   rows for the same media otherwise race, and the one that read older data can
   push last.
 
-`initMediasIndex` clears the outbox rows that existed when the full rebuild
-started, for the medias it pushed; rows for medias it skipped (deleted, or
-missing a main title or cover) stay so their removal still reaches Meilisearch.
+`initMediasIndex`, the full rebuild, does not push documents itself: it
+enqueues every live media and drains the outbox, so it keeps both invariants
+and can run while other drains do. A rebuild that fails leaves its rows for the
+worker.
 
 ### Popularity signals
 

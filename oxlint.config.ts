@@ -1,5 +1,10 @@
 import { defineConfig } from "oxlint"
 
+const relativePackageImport = {
+  regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
+  message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
+}
+
 export default defineConfig({
   plugins: [
     "eslint",
@@ -59,10 +64,11 @@ export default defineConfig({
               },
             ],
             patterns: [
+              relativePackageImport,
               {
-                regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
+                regex: "^@hugeicons/",
                 message:
-                  "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
+                  "Use the icons in @taiyomoe/ui/components/icons: they take `sx`, raw Hugeicons do not.",
               },
             ],
           },
@@ -149,12 +155,7 @@ export default defineConfig({
     "no-restricted-imports": [
       "error",
       {
-        patterns: [
-          {
-            regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
-            message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
-          },
-        ],
+        patterns: [relativePackageImport],
       },
     ],
     "no-return-assign": ["error", "always"],
