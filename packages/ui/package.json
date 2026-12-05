@@ -28,6 +28,6 @@
     "remeda": "^2.62.2"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0"
+    "@types/react": "^19.3.3"
   }
 }

@@ -11,14 +11,14 @@
     "./env-server": "./src/env/server.ts"
   },
   "dependencies": {
-    "@better-auth/kysely-adapter": "^1.7.25",
+    "@better-auth/kysely-adapter": "^1.7.28",
     "@t3-oss/env-core": "^0.13.11",
     "@taiyomoe/audit": "workspace:^",
     "@taiyomoe/cache": "workspace:^",
     "@taiyomoe/config": "workspace:^",
     "@taiyomoe/db": "workspace:^",
     "@taiyomoe/permissions": "workspace:^",
-    "better-auth": "^1.7.25",
+    "better-auth": "^1.7.28",
     "better-auth-harmony": "^1.3.2",
     "luxon": "^3.7.2",
     "react": "^19.3.1",
@@ -26,7 +26,7 @@
   },
   "devDependencies": {
     "@types/luxon": "^3.7.6",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0"
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3"
   }
 }
