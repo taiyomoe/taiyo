@@ -17,8 +17,6 @@ A manga reading platform — manga, manhwa, manhua, light novels. The repo ships
 - **Group ownership workflow**: scanlation groups can be claimed by their actual owners through a request/approval flow; chapter and group mutations gate on membership (additive model — uploaders/mods/admins keep unconditional access)
 - **Observability**: HyperDX (OpenTelemetry) drains via evlog
 
-What's next is tracked in [docs/roadmap.md](./docs/roadmap.md).
-
 ## 🏗️ Architecture
 
 Monorepo powered by [Turborepo](https://turbo.build/) and [pnpm workspaces](https://pnpm.io/workspaces).
@@ -47,7 +45,6 @@ taiyo/
 │   ├── schemas/           # Cross-package Zod schemas (pagination, etc.)
 │   ├── search/            # Meilisearch client + media sync + filter translator
 │   └── ui/                # Shared React components (StyleX + Base UI)
-├── docs/                  # Engineering notes and roadmap
 ├── .github/
 │   ├── actions/setup/     # pnpm + Node + install composite action
 │   └── workflows/         # CI, image builds, release-please, Discord drafts
