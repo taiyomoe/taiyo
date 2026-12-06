@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "start": "node --env-file-if-exists=.env --import tsx src/index.ts",
-    "clean": "rm -rf .turbo node_modules"
+    "clean": "node -e \"for (const dir of ['.turbo', 'node_modules']) require('node:fs').rmSync(dir, { recursive: true, force: true })\""
   },
   "dependencies": {
     "@taiyomoe/audit": "workspace:^",

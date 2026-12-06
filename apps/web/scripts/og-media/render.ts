@@ -18,6 +18,7 @@ import { execFileSync } from "node:child_process"
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
 const FPS = 30
 // The sun turns once per loop, so the loop also sets how fast it spins.
@@ -32,7 +33,8 @@ const run = (command: string, args: string[]) => {
 const log = (message: string) => {
   process.stdout.write(`${message}\n`)
 }
-const resolveFile = (specifier: string) => new URL(import.meta.resolve(specifier)).pathname
+// fileURLToPath, not URL#pathname, which keeps a leading slash before a Windows drive letter.
+const resolveFile = (specifier: string) => fileURLToPath(import.meta.resolve(specifier))
 const files: Record<string, { path: string; type: string }> = {
   "/": { path: path.join(import.meta.dirname, "stage.html"), type: "text/html" },
   "/three.module.js": { path: resolveFile("three"), type: "text/javascript" },
