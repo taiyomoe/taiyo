@@ -6,7 +6,7 @@ import { ErrorAlert } from "@/components/feedback/error-alert"
 import { authFormStyles as sx } from "@/features/auth/components/auth-form-styles"
 import { AuthNotice } from "@/features/auth/components/auth-notice"
 import { useConfirmAccountDeletion } from "@/features/settings/api/account"
-import { ApiError } from "@/lib/envelope"
+import { getApiErrorCode } from "@/lib/envelope"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -28,9 +28,7 @@ export function ConfirmAccountDeletion({
   username: string
 }) {
   const confirm = useConfirmAccountDeletion()
-  const linkIsDead =
-    token === undefined ||
-    (confirm.error instanceof ApiError && confirm.error.code === "INVALID_TOKEN")
+  const linkIsDead = token === undefined || getApiErrorCode(confirm.error) === "INVALID_TOKEN"
 
   return (
     <AuthNotice

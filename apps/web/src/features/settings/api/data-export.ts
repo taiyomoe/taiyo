@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from "@/lib/api"
-import { ApiError, unwrap } from "@/lib/envelope"
+import { getApiErrorCode, unwrap } from "@/lib/envelope"
 
 const MAX_TIMER_MS = 2 ** 31 - 1
 const POLL_MS = 5000
@@ -67,7 +67,7 @@ export function useDownloadDataExport() {
       window.location.assign(url)
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.code === "DATA_EXPORT_NOT_READY") {
+      if (getApiErrorCode(error) === "DATA_EXPORT_NOT_READY") {
         void queryClient.invalidateQueries({ queryKey: myDataExportQueryOptions.queryKey })
       }
     },
