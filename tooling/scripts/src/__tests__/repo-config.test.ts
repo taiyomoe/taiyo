@@ -11,6 +11,17 @@ const clientEnvSchemas = [
   "packages/auth/src/env/client.ts",
 ]
 
+describe("docker-compose.yml", () => {
+  it("publishes every port on 127.0.0.1 only", () => {
+    const published = [...read("docker-compose.yml").matchAll(/^\s+- "([^"]*:\d+)"$/gm)].map(
+      ([, mapping]) => mapping,
+    )
+
+    expect(published.length).toBeGreaterThan(0)
+    expect(published.filter((mapping) => mapping?.startsWith("127.0.0.1:") !== true)).toEqual([])
+  })
+})
+
 describe("turbo.json", () => {
   it("registers every VITE_ key of the client env schemas in globalEnv", () => {
     // Vite inlines VITE_ keys at build time, so Turbo has to hash them or its cache serves stale builds.
