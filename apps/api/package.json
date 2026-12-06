@@ -37,8 +37,8 @@
     "hono-openapi": "^1.6.0",
     "hono-rate-limiter": "^0.5.4",
     "magic-bytes.js": "^1.13.1",
-    "remeda": "^2.62.2",
-    "sharp": "^0.35.5",
+    "remeda": "^2.62.4",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
