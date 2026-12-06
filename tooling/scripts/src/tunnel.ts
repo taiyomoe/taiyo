@@ -1,19 +1,18 @@
-import { type ChildProcess, spawn } from "node:child_process"
+import type { ChildProcess } from "node:child_process"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
+import { isOnPath, startCommand, stopCommand } from "./command.ts"
 import { readEnvFile, repoRoot, requireEnvValue } from "./env-file.ts"
 
 const TUNNEL_URL = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/
 const TUNNEL_TIMEOUT_MS = 60_000
+const NOT_INSTALLED =
+  "cloudflared is not installed. See https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/"
 const children: ChildProcess[] = []
 const shutdown = (code: number) => {
   for (const child of children) {
     if (child.pid !== undefined && child.exitCode === null) {
-      try {
-        process.kill(-child.pid, "SIGTERM")
-      } catch {
-        child.kill("SIGTERM")
-      }
+      stopCommand(child.pid)
     }
   }
 
@@ -21,10 +20,10 @@ const shutdown = (code: number) => {
 }
 const openTunnel = (port: string) =>
   new Promise<string>((resolveUrl, reject) => {
-    const child = spawn(
+    const child = startCommand(
       "cloudflared",
       ["tunnel", "--no-autoupdate", "--url", `http://localhost:${port}`],
-      { stdio: ["ignore", "pipe", "pipe"], detached: true },
+      { stdio: "pipe" },
     )
 
     children.push(child)
@@ -41,17 +40,11 @@ const openTunnel = (port: string) =>
       }
     }
 
-    child.stdout.on("data", onOutput)
-    child.stderr.on("data", onOutput)
+    child.stdout?.on("data", onOutput)
+    child.stderr?.on("data", onOutput)
     child.once("error", (error: NodeJS.ErrnoException) => {
       clearTimeout(timer)
-      reject(
-        error.code === "ENOENT"
-          ? new Error(
-              "cloudflared is not installed. See https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/",
-            )
-          : error,
-      )
+      reject(error.code === "ENOENT" ? new Error(NOT_INSTALLED) : error)
     })
     child.once("exit", (code) => {
       clearTimeout(timer)
@@ -71,6 +64,12 @@ try {
 
   if (!existsSync(rootEnvPath)) {
     throw new Error("No .env yet. Run `pnpm bootstrap` first.")
+  }
+
+  // Checked up front: on Windows cloudflared starts through cmd.exe, which reports a missing
+  // command as a plain exit code 1 rather than the ENOENT a direct spawn gives.
+  if (!isOnPath("cloudflared")) {
+    throw new Error(NOT_INSTALLED)
   }
 
   const root = readEnvFile(rootEnvPath)
@@ -97,10 +96,9 @@ its own origin, so sign-in, covers and uploading all work.
   API docs  ${apiUrl}/docs
 `)
 
-  const dev = spawn("pnpm", ["run", "dev", "--ui=stream"], {
+  const dev = startCommand("pnpm", ["run", "dev", "--ui=stream"], {
     cwd: repoRoot,
     stdio: "inherit",
-    detached: true,
     env: {
       ...process.env,
       VITE_API_URL: `${webUrl}/_api`,

@@ -1,9 +1,9 @@
-import { execFileSync, spawnSync } from "node:child_process"
 import { generateKeyPairSync } from "node:crypto"
 import { copyFileSync, existsSync } from "node:fs"
 import { createServer } from "node:net"
 import { join, relative } from "node:path"
 import { parseArgs } from "node:util"
+import { captureCommand, runCommand, samePath } from "./command.ts"
 import {
   type EnvValues,
   readEnvFile,
@@ -40,18 +40,9 @@ const step = (message: string) => {
   console.log(`\n\u001B[1m→ ${message}\u001B[0m`)
 }
 const run = (command: string, args: string[]) => {
-  const result = spawnSync(command, args, { cwd: repoRoot, stdio: "inherit" })
-
-  if (result.error) {
-    throw result.error
-  }
-
-  if (result.status !== 0) {
-    throw new Error(`\`${command} ${args.join(" ")}\` exited with code ${result.status}`)
-  }
+  runCommand(command, args, repoRoot)
 }
-const capture = (command: string, args: string[]) =>
-  execFileSync(command, args, { cwd: repoRoot, encoding: "utf8" }).trim()
+const capture = (command: string, args: string[]) => captureCommand(command, args, repoRoot)
 const slotPorts = (base: EnvValues, slot: number) =>
   Object.fromEntries(
     PORT_KEYS.map((key) => [
@@ -65,7 +56,7 @@ const findFreeSlot = async (base: EnvValues) => {
     .split("\n")
     .filter((line) => line.startsWith("worktree "))
     .map((line) => line.slice("worktree ".length))
-    .filter((path) => path !== repoRoot)
+    .filter((path) => !samePath(path, repoRoot))
 
   for (const worktree of worktrees) {
     const values = readEnvFile(join(worktree, ".env"))
