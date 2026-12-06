@@ -1,8 +1,14 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
+import { paraglideOptions as maintenanceParaglide } from "./apps/maintenance/paraglide.config"
+import { paraglideOptions as webParaglide } from "./apps/web/paraglide.config"
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // The apps' Vite servers leave src/paraglide re-exporting virtual modules that only this plugin
+  // serves, so without it tests fail after any `pnpm dev` or build.
+  plugins: [paraglideVitePlugin(webParaglide), paraglideVitePlugin(maintenanceParaglide)],
   test: {
     silent: "passed-only",
     projects: [
