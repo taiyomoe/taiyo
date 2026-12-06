@@ -48,7 +48,7 @@ services:
       - "hyperdx:/data/db"
 
   umami:
-    image: "ghcr.io/umami-software/umami:3.5.0"
+    image: "ghcr.io/umami-software/umami:3.5.1"
     profiles: ["umami"]
     restart: unless-stopped
     depends_on:
@@ -94,7 +94,7 @@ services:
       retries: 30
 
   rustfs:
-    image: rustfs/rustfs:1.0.6
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     environment:
       - RUSTFS_ACCESS_KEY=$RUSTFS_ACCESS_KEY
@@ -113,7 +113,7 @@ services:
       retries: 30
 
   images:
-    image: "nginx:1.31.9-alpine"
+    image: "nginx:1.31.10-alpine"
     restart: unless-stopped
     depends_on:
       - rustfs
