@@ -69,9 +69,14 @@ export function GroupChaptersPanel({
     ...groupChaptersQueryOptions(groupId, ALL_RATINGS, page, CATALOG_PER_PAGE),
     placeholderData: keepPreviousData,
   })
-  const { data: scheduled } = useQuery(
-    upcomingChaptersQueryOptions({ contentRatings: ALL_RATINGS, groupId }),
-  )
+  const upcoming = useQuery(upcomingChaptersQueryOptions({ contentRatings: ALL_RATINGS, groupId }))
+  const scheduled = upcoming.data
+  // Most groups have nothing scheduled, so the scheduled section only shows once it has rows,
+  // and the published table keeps its skeleton until both lists are in. The panel then settles
+  // in one step: a skeleton for a section that turns out empty would vanish and pull the
+  // published table up under the cursor.
+  const settling = upcoming.isPending
+  const publishedData = settling ? undefined : published.data
   const [dialog, setDialog] = useState<ChapterDialog | null>(null)
   const [bulk, setBulk] = useState<BulkDialog | null>(null)
   const pick = (kind: GroupChapterDialogKind) => (dialog?.kind === kind ? dialog.chapter : null)
@@ -95,7 +100,7 @@ export function GroupChaptersPanel({
 
   return (
     <>
-      {scheduled?.length === 0 ? null : (
+      {scheduled === undefined || scheduled.length === 0 ? null : (
         <DashboardSection title={m.group_chapters_scheduled()}>
           <GroupChaptersTable
             {...table}
@@ -104,14 +109,14 @@ export function GroupChaptersPanel({
             empty={null}
             fetching={false}
             pagination={null}
-            total={scheduled?.length}
+            total={scheduled.length}
           />
         </DashboardSection>
       )}
       <DashboardSection title={m.group_chapters_published()}>
         <GroupChaptersTable
           {...table}
-          chapters={published.data?.data}
+          chapters={publishedData?.data}
           dateLabel={m.catalog_column_added()}
           empty={{
             illustration: OpenBookIllustration,
@@ -120,12 +125,12 @@ export function GroupChaptersPanel({
           }}
           fetching={published.isPlaceholderData}
           pagination={
-            published.data === undefined ? null : (
+            publishedData === undefined ? null : (
               <PagePagination
                 fit="container"
                 onJump={onPageChange}
                 page={page}
-                pageCount={Math.ceil(published.data.meta.total / CATALOG_PER_PAGE)}
+                pageCount={Math.ceil(publishedData.meta.total / CATALOG_PER_PAGE)}
                 renderLink={(target) => (
                   <Link
                     params={{ groupId }}
@@ -136,7 +141,7 @@ export function GroupChaptersPanel({
               />
             )
           }
-          total={published.data?.meta.total}
+          total={publishedData?.meta.total}
         />
       </DashboardSection>
       <EditChapterDialog
@@ -277,6 +282,7 @@ function GroupChaptersTable({
       }
       loading={chapters === undefined}
       selection={selection}
+      skeletonRows={CATALOG_PER_PAGE}
       toolbar={null}
     >
       {rows.map(({ chapter, access }) => (

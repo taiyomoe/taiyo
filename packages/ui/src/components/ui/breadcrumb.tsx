@@ -4,7 +4,7 @@ import { useRender } from "@base-ui/react/use-render"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
 import { a11y } from "../../styles/recipes"
-import { breakpoints, colors } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { ChevronRight, Ellipsis } from "../icons"
 
@@ -30,7 +30,7 @@ const styles = stylex.create({
   link: {
     color: {
       default: null,
-      ":hover": colors.foreground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
     },
     transitionProperty: "color",
   },

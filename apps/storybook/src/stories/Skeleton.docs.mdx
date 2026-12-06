@@ -11,6 +11,7 @@ import * as SkeletonStories from "./Skeleton.stories"
 
 - [Overview](#overview)
   - [Composition](#composition)
+  - [Text](#text)
   - [Card](#card)
 - [Feedback](#feedback)
 
@@ -25,6 +26,12 @@ import * as SkeletonStories from "./Skeleton.stories"
 Skeletons compose naturally — combine multiple blocks with utility classes to mirror the layout of the content they replace.
 
 <Canvas of={SkeletonStories.Composition} />
+
+### Text
+
+With `text`, a skeleton stands for a line of text. It is one line-height tall in the typography you give it through `sx` (usually the text's own style, plus a width), with a bar about as tall as the capitals centred in it, so the text that replaces it takes exactly the same room.
+
+<Canvas of={SkeletonStories.Text} />
 
 ### Card
 

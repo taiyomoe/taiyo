@@ -4,7 +4,8 @@ import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 import type { AuditLogEntry } from "@/features/activity-log/api/audit-logs"
 import { avatarStyles } from "@/features/activity-log/components/avatars/avatar-styles"
-import { getTone, initialOf } from "@/features/activity-log/lib/avatar-tones"
+import { getTone } from "@/features/activity-log/lib/avatar-tones"
+import { initialOf } from "@/lib/initials"
 
 export function LogoTile({
   preview,

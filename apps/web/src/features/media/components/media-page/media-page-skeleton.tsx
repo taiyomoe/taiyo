@@ -5,6 +5,8 @@ import { ChapterListSkeleton } from "@/features/chapters/components/chapter-list
 import { CoverSkeleton } from "@/features/media/components/cover"
 import { mediaPageStyles } from "@/features/media/components/media-page/media-page-styles"
 import { mediaSidebarStyles } from "@/features/media/components/media-sidebar/media-sidebar-styles"
+import { CHAPTERS_PER_PAGE } from "@/features/media/lib/media-page"
+import { ScoreCardSkeleton } from "@/features/ratings/components/score-card"
 
 const styles = stylex.create({
   root: {
@@ -16,20 +18,19 @@ const styles = stylex.create({
     gridRowEnd: "actions",
     gridRowStart: "actions",
   },
+  // The sidebar's buttons are `lg`, which is shorter from `sm` up.
   button: {
     borderRadius: radius.full,
-    height: "2.75rem",
+    height: { default: "2.5rem", [breakpoints.sm]: "2.25rem" },
   },
+  // A line of the 0.75rem alternative titles, which only show from `sm` up.
   eyebrow: {
-    display: { default: "none", [breakpoints.sm]: "block" },
-    height: "0.75rem",
+    display: { default: "none", [breakpoints.sm]: "flex" },
+    fontSize: "0.75rem",
     width: "min(16rem, 50%)",
   },
+  // One line of the title, in its type (`mediaPageStyles.title`).
   title: {
-    height: {
-      default: "1.75rem",
-      [breakpoints.sm]: { default: "2.5rem", [breakpoints.lg]: "3.5rem" },
-    },
     width: "min(32rem, 85%)",
   },
   badges: {
@@ -64,21 +65,27 @@ export function MediaPageSkeleton() {
           <div sx={mediaPageStyles.coverSlot}>
             <CoverSkeleton sx={mediaPageStyles.cover} />
           </div>
+          {/* One placeholder per action the sidebar renders (read, library, score, add to list,
+              edit). On a phone the actions sit above the tabs, so a shorter stack here would
+              drop the whole page once the content arrives. */}
           <div sx={[mediaSidebarStyles.actions, styles.actionsSlot]}>
+            <Skeleton sx={styles.button} />
+            <Skeleton sx={styles.button} />
+            <ScoreCardSkeleton />
             <Skeleton sx={styles.button} />
             <Skeleton sx={styles.button} />
           </div>
         </aside>
         <div sx={mediaPageStyles.main}>
           <div sx={mediaPageStyles.header}>
-            <Skeleton sx={styles.eyebrow} />
-            <Skeleton sx={styles.title} />
+            <Skeleton sx={styles.eyebrow} text />
+            <Skeleton sx={[mediaPageStyles.title, styles.title]} text />
             <Skeleton sx={styles.badges} />
           </div>
           <div sx={styles.tabs}>
             <Skeleton sx={styles.tabList} />
             <Skeleton sx={styles.toolbar} />
-            <ChapterListSkeleton count={6} />
+            <ChapterListSkeleton count={CHAPTERS_PER_PAGE} toggles />
           </div>
         </div>
       </div>

@@ -128,7 +128,7 @@ export function CreateGroupDialog() {
               <DialogClose render={<Button type="button" variant="outline" />}>
                 {m.cancel()}
               </DialogClose>
-              <Button disabled={form.formState.isSubmitting} type="submit">
+              <Button loading={form.formState.isSubmitting} type="submit">
                 {m.all_groups_create_submit()}
               </Button>
             </DialogFooter>

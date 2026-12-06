@@ -1,19 +1,24 @@
 import * as stylex from "@stylexjs/stylex"
 import { BadgeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { breakpoints, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Suspense } from "react"
 import { range } from "remeda"
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { groupMembersQueryOptions } from "@/features/groups/api/groups"
-import { GroupPeopleRow } from "@/features/groups/components/group/profile/group-people-row"
+import {
+  GroupPeopleRow,
+  GroupPeopleRowSkeleton,
+} from "@/features/groups/components/group/profile/group-people-row"
 import { groupProfileStyles } from "@/features/groups/components/group/profile/group-profile-styles"
 import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import { RoleBadge } from "@/features/groups/components/role-badge"
 import { formatMonthYear } from "@/features/groups/lib/group-format"
 import { m } from "@/paraglide/messages"
 
+/** Past this many, the rows a skeleton shows already fill the screen. */
+const MAX_SKELETON_ROWS = 12
 const styles = stylex.create({
   grid: {
     margin: 0,
@@ -30,27 +35,37 @@ const styles = stylex.create({
     },
     rowGap: "0.25rem",
   },
-  skeleton: {
-    borderRadius: radius.lg,
-    height: "3.75rem",
+  headingLine: {
+    width: "6rem",
   },
 })
 
-export function GroupMembers({ groupId }: { groupId: string }) {
+export function GroupMembers({ groupId, memberCount }: { groupId: string; memberCount: number }) {
   return (
-    <Suspense
-      fallback={
-        <ul aria-hidden sx={styles.grid}>
-          {range(0, 6).map((index) => (
+    <Suspense fallback={<MembersSkeleton count={memberCount} />}>
+      <MemberSections groupId={groupId} />
+    </Suspense>
+  )
+}
+
+/**
+ * A section heading and one row per member the group counts, at the size of the real ones: six
+ * flat blocks, with no heading, grew into a titled list of another length once it loaded.
+ */
+function MembersSkeleton({ count }: { count: number }) {
+  return (
+    <div aria-hidden sx={groupProfileStyles.column}>
+      <section sx={[groupProfileStyles.section, groupProfileStyles.flush]}>
+        <Skeleton sx={[groupProfileStyles.sectionTitle, styles.headingLine]} text />
+        <ul sx={styles.grid}>
+          {range(0, Math.min(Math.max(count, 1), MAX_SKELETON_ROWS)).map((index) => (
             <li key={index}>
-              <Skeleton sx={styles.skeleton} />
+              <GroupPeopleRowSkeleton />
             </li>
           ))}
         </ul>
-      }
-    >
-      <MemberSections groupId={groupId} />
-    </Suspense>
+      </section>
+    </div>
   )
 }
 
@@ -74,7 +89,7 @@ function MemberSections({ groupId }: { groupId: string }) {
         >
           <h2 sx={groupProfileStyles.sectionTitle}>
             {section.title}
-            <span sx={groupProfileStyles.count}>{section.members.length}</span>
+            <span sx={groupProfileStyles.count}>{formatNumber(section.members.length)}</span>
           </h2>
           <ul sx={styles.grid}>
             {section.members.map((member) => (

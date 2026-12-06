@@ -2,9 +2,12 @@ import type { IconProps } from "@taiyomoe/ui/components/icons"
 import type { ReactElement } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Book, Bookmark, Flame, Library } from "@taiyomoe/ui/components/icons"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { range } from "remeda"
 import type { UserStats } from "@/features/users/api/profile"
 import { profileStyles } from "@/features/users/components/profile/profile-styles"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -67,7 +70,24 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
+  // A tile is as tall as its text: the 0.8125rem label on a 1.5 line, the gap, and the 1.25rem
+  // value on a 1.2 line.
+  skeleton: {
+    height: "calc(0.8125rem * 1.5 + 0.125rem + 1.25rem * 1.2)",
+  },
 })
+
+export function ReadingHighlightsSkeleton() {
+  return (
+    <ul aria-hidden sx={styles.grid}>
+      {range(0, 4).map((index) => (
+        <li key={index}>
+          <Skeleton sx={styles.skeleton} />
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function Tile({
   icon: Icon,
@@ -86,7 +106,9 @@ function Tile({
         <Icon size={20} />
       </span>
       <span sx={styles.text}>
-        <span sx={styles.label}>{label}</span>
+        <span sx={styles.label} title={label}>
+          {label}
+        </span>
         <span sx={styles.value} title={unit === undefined ? value : `${value} ${unit}`}>
           {value}
           {unit === undefined ? null : <span sx={styles.unit}>{unit}</span>}
@@ -128,7 +150,9 @@ export function ReadingHighlights({
       <Tile
         icon={Flame}
         label={m.profile_highlight_streak()}
-        unit={reading.currentStreak === 1 ? m.profile_highlight_day() : m.profile_highlight_days()}
+        unit={
+          isSingular(reading.currentStreak) ? m.profile_highlight_day() : m.profile_highlight_days()
+        }
         value={number.format(reading.currentStreak)}
       />
     </ul>

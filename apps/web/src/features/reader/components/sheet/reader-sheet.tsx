@@ -88,7 +88,6 @@ export function ReaderSheet({
           <BookmarksSection {...bookmarks} />
           <Separator />
           <OfflineSection source={offline} />
-          <Separator />
           <LayoutSection
             longStrip={controls.longStrip}
             settings={controls.settings}

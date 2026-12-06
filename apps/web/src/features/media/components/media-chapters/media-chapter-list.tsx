@@ -13,6 +13,9 @@ const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   list: {
     gap: "1rem",
+    // The list shares the row with the volume rail, so the pagination sizes itself against the
+    // list, not the viewport: with its labels it is wider than the list on a laptop.
+    containerType: "inline-size",
     display: "flex",
     flexDirection: "column",
     minWidth: 0,
@@ -65,6 +68,7 @@ const styles = stylex.create({
 export function MediaChapterList({
   title,
   chapters,
+  skeletonCount,
   total,
   page,
   stale,
@@ -74,6 +78,7 @@ export function MediaChapterList({
 }: {
   title: string
   chapters: MediaChapter[] | undefined
+  skeletonCount: number
   total: number
   page: number
   stale: boolean
@@ -89,7 +94,10 @@ export function MediaChapterList({
   useEffect(() => {
     if (previousPage.current !== page && ref.current !== null) {
       if (ref.current.getBoundingClientRect().top < 0) {
-        ref.current.scrollIntoView({ behavior: "smooth", block: "start" })
+        ref.current.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        })
       }
     }
 
@@ -112,12 +120,14 @@ export function MediaChapterList({
         <MediaChapterListBody
           chapters={chapters}
           filtered={filtered}
+          skeletonCount={skeletonCount}
           onClear={onClear}
           onToggleRead={onToggleRead}
           stale={stale}
         />
       </div>
       <PagePagination
+        fit="container"
         onJump={(target) => {
           void navigate({
             resetScroll: false,

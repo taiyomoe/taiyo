@@ -152,6 +152,7 @@ export function MySuggestionsPage() {
         }
         loading={data === undefined}
         selection={selectable}
+        skeletonRows={SUGGESTIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

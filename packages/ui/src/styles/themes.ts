@@ -111,6 +111,17 @@ const cssVars = stylex.create({
 })
 
 /**
+ * The app background of each theme as plain hex, for the `theme-color` meta that tints the browser
+ * chrome (Android's status bar, an installed app's title bar), which doesn't read oklch or
+ * `color-mix` everywhere. `surface.lightBackground` is oklch(94.2% 0 0) and
+ * `surface.darkBackground` neutral 950 mixed with 1% white, converted to sRGB: keep them in step.
+ */
+export const themeChrome = {
+  light: "#ececec",
+  dark: "#0c0c0c",
+} as const
+
+/**
  * Everything an element needs to carry a theme, for `stylex.props()`. The apps and Storybook put
  * it on `<html>`, so components rendered into portals inherit it too; a subtree that is dark in
  * both themes puts `themeRoot(true)` on its own root.

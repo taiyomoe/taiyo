@@ -12,7 +12,7 @@ import {
 } from "@taiyomoe/ui/components/ui/dialog"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
-import { ErrorAlert } from "@/components/feedback/error-alert"
+import { useState } from "react"
 import { type ShopItem, useBuyShopItem } from "@/features/shop/api/shop"
 import { ItemPreview, type ShopViewer } from "@/features/shop/components/items/item-preview"
 import { PointsAmount } from "@/features/shop/components/points-amount"
@@ -64,15 +64,22 @@ export function PurchaseDialog({
   const buy = useBuyShopItem()
   const sound = useSoundPreference()
   const name = getCosmeticLabel(item.kind, item.key)
+  // The dialog owns its open state and tells the parent only once the exit has played: unmounting
+  // it from `onOpenChange` cut the exit transition off and the dialog vanished in one frame.
+  const [open, setOpen] = useState(true)
+  // A purchase updates the cached balance while the dialog is still fading out, so the rows show
+  // the balance the dialog opened with instead of recomputing "after" from the new one.
+  const [shownBalance] = useState(balance)
 
   return (
     <Dialog
-      defaultOpen
-      onOpenChange={(open) => {
-        if (!open) {
+      onOpenChange={setOpen}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
           onClose()
         }
       }}
+      open={open}
     >
       <DialogPopup>
         <DialogHeader>
@@ -82,17 +89,16 @@ export function PurchaseDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          <ErrorAlert message={buy.isError ? getErrorMessage(buy.error) : null} />
           <div sx={styles.preview}>
             <ItemPreview itemKey={item.key} kind={item.kind} size="5rem" viewer={viewer} />
           </div>
           <div sx={styles.row}>
             <span>{m.shop_balance_label()}</span>
-            <PointsAmount points={balance} sx={styles.value} />
+            <PointsAmount points={shownBalance} sx={styles.value} />
           </div>
           <div sx={styles.row}>
             <span>{m.shop_confirm_balance_after()}</span>
-            <PointsAmount points={balance - price} sx={styles.value} />
+            <PointsAmount points={shownBalance - price} sx={styles.value} />
           </div>
         </DialogPanel>
         <DialogFooter>
@@ -114,7 +120,13 @@ export function PurchaseDialog({
                     }
 
                     toastManager.add({ title: m.shop_purchased({ name }), type: "success" })
-                    onClose()
+                    setOpen(false)
+                  },
+                  // A toast, not an alert in the panel: the error lands a second after the
+                  // click, and an alert above the preview grew the dialog and moved the buy
+                  // button out from under the pointer of someone about to retry.
+                  onError: (error) => {
+                    toastManager.add({ title: getErrorMessage(error), type: "error" })
                   },
                 },
               )

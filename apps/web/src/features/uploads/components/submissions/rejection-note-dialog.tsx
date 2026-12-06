@@ -15,6 +15,7 @@ import { Link } from "@tanstack/react-router"
 import type { ChapterSubmission } from "@/features/uploads/api/submissions"
 import { formatDateTime } from "@/components/fields/date-time-picker"
 import { submissionLabel } from "@/features/uploads/components/submission-cells"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -48,6 +49,10 @@ export function RejectionNoteDialog({
   submission: ChapterSubmission | null
   onClose: () => void
 }) {
+  // The content stays on screen until the popup has faded out: dropping it as soon as `submission`
+  // turns null would collapse the dialog mid-exit. It unmounts once the exit ends.
+  const [shown, releaseShown] = useHeldValue(submission)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -55,23 +60,28 @@ export function RejectionNoteDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+        }
+      }}
       open={submission !== null}
     >
       <DialogPopup>
-        {submission === null ? null : (
+        {shown === null ? null : (
           <>
             <DialogHeader>
               <DialogTitle>
-                {m.submissions_note_title({ name: submissionLabel(submission) })}
+                {m.submissions_note_title({ name: submissionLabel(shown) })}
               </DialogTitle>
               <DialogDescription>{m.submissions_note_description()}</DialogDescription>
             </DialogHeader>
             <DialogPanel>
-              <p sx={styles.note}>{submission.rejectionReason}</p>
-              {submission.reviewedAt === null ? null : (
+              <p sx={styles.note}>{shown.rejectionReason}</p>
+              {shown.reviewedAt === null ? null : (
                 <p sx={styles.reviewed}>
                   {m.submissions_note_reviewed({
-                    date: formatDateTime(new Date(submission.reviewedAt)),
+                    date: formatDateTime(new Date(shown.reviewedAt)),
                   })}
                 </p>
               )}

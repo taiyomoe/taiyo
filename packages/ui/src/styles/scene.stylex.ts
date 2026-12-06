@@ -26,5 +26,7 @@ export const sceneChrome = stylex.defineConsts({
 })
 
 export const sceneFont = stylex.defineVars({
-  display: '"PT Serif", Georgia, "Times New Roman", serif',
+  // "PT Serif Fallback" is Georgia resized to PT Serif's metrics (globals.css), so the display
+  // headings keep their size and line breaks when the web font swaps in.
+  display: '"PT Serif", "PT Serif Fallback", Georgia, "Times New Roman", serif',
 })

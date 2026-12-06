@@ -1,6 +1,6 @@
 import type { RefObject } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { ArrowLeft, Spinner } from "@taiyomoe/ui/components/icons"
+import { ArrowLeft } from "@taiyomoe/ui/components/icons"
 import {
   Command,
   CommandCollection,
@@ -12,7 +12,8 @@ import {
   CommandPanel,
   CommandSeparator,
 } from "@taiyomoe/ui/components/ui/command"
-import { breakpoints, colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
+import { breakpoints, colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { matchesKeyboardEvent, useHotkey } from "@tanstack/react-hotkeys"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Fragment, useEffect, useState, useSyncExternalStore } from "react"
@@ -48,6 +49,9 @@ const FOOTER_LABELS: Record<PaletteRun["type"], () => string> = {
   page: m.palette_footer_show,
   perform: m.palette_footer_run,
 }
+const appear = stylex.keyframes({
+  from: { opacity: 0 },
+})
 const styles = stylex.create({
   inputBar: {
     alignItems: "center",
@@ -71,15 +75,27 @@ const styles = stylex.create({
     fontSize: "0.9375rem",
     fontWeight: 500,
   },
+  // Most searches answer within the debounce and a round trip, and a spinner that flashes for
+  // a few frames on every keystroke reads as a glitch: it only shows once a search runs long.
   spinner: {
+    animationDelay: "300ms",
+    animationDuration: motion.enter,
+    animationFillMode: "both",
+    animationName: appear,
+    animationTimingFunction: motion.easeOut,
     color: colors.mutedForeground,
+    display: "flex",
     pointerEvents: "none",
     position: "absolute",
-    transform: "translateY(-50%)",
+    translate: "0 -50%",
     height: "1rem",
     right: "1.5rem",
     top: "50%",
     width: "1rem",
+  },
+  spinnerIcon: {
+    height: "100%",
+    width: "100%",
   },
   crumb: {
     borderRadius: radius.md,
@@ -88,9 +104,11 @@ const styles = stylex.create({
     paddingBlock: "0.25rem",
     paddingInline: "0.5rem",
     alignItems: "center",
+    // The full-screen palette on a phone has this button too, and a tap leaves its hover on.
     backgroundColor: {
       default: colors.chip,
-      ":hover": colors.chipHover,
+      ":active": colors.chipHover,
+      [consts.hover]: { default: colors.chip, ":hover": colors.chipHover },
     },
     color: colors.foreground,
     cursor: "pointer",
@@ -298,7 +316,11 @@ export function PaletteBody({
             placeholder={page === null ? m.palette_placeholder() : m.palette_placeholder_page()}
             {...(page === null ? {} : { startAddon: null, sx: styles.inputAfterCrumb })}
           />
-          {searching ? <Spinner {...stylex.props(styles.spinner)} /> : null}
+          {searching ? (
+            <span sx={styles.spinner}>
+              <Spinner sx={styles.spinnerIcon} />
+            </span>
+          ) : null}
         </div>
         <button onClick={onClose} sx={styles.cancel} type="button">
           {m.palette_cancel()}
@@ -332,9 +354,7 @@ export function PaletteBody({
             )}
           </CommandList>
         </div>
-        {items.some((item) => item.kind === "entity") ? (
-          <PalettePreview entity={previewed?.kind === "entity" ? previewed.entity : undefined} />
-        ) : null}
+        <PalettePreview entity={previewed?.kind === "entity" ? previewed.entity : undefined} />
       </CommandPanel>
       <PaletteFooter
         hasActions={highlighted !== undefined && actionsPage(highlighted) !== null}

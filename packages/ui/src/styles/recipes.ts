@@ -90,7 +90,7 @@ export const backdrop = stylex.create({
       "[data-ending-style]": motion.exitLarge,
       default: motion.enterLarge,
     },
-    transitionProperty: "all",
+    transitionProperty: "opacity",
     transitionTimingFunction: motion.easeOut,
   },
 })
@@ -122,6 +122,9 @@ export const switches = stylex.create({
     transitionDelay: "0s, 0s, 0.1s, 0s",
     transitionDuration: "0.15s, 0.15s, 0.1s, 0.15s",
     transitionProperty: "translate, border-radius, scale, transform-origin",
+    // The thumb travels across the track and stays on screen, so it eases in and out rather than
+    // decelerating like something that enters.
+    transitionTimingFunction: motion.easeInOut,
     translate: {
       default: null,
       [stylex.when.ancestor("[data-checked]", switchMarker)]: "calc(var(--thumb-size) - 4px)",
@@ -174,7 +177,35 @@ export const a11y = stylex.create({
   },
 })
 
+/**
+ * Content that stays on screen while its replacement loads (a list's previous page kept as
+ * placeholder data, a board while the next one is fetched). Put `base` on the container and add
+ * `dimmed` while the data is stale: it dims only after a beat, so an answer the cache gives at
+ * once never flickers, and brightens without the delay the moment the new data lands. The content
+ * keeps its size the whole time, unlike a swap to a spinner or a skeleton.
+ */
+export const stale = stylex.create({
+  base: {
+    opacity: 1,
+    transitionDuration: motion.hover,
+    transitionProperty: "opacity",
+    transitionTimingFunction: motion.easeOut,
+  },
+  dimmed: {
+    opacity: 0.6,
+    transitionDelay: "150ms",
+  },
+})
+
 export const transitions = stylex.create({
+  /**
+   * An anchored popup grows out of its trigger: a fade plus a scale from 96% around the
+   * `--transform-origin` Base UI computes from the trigger's side. Reduced motion keeps the fade
+   * and drops the scale. `data-instant` is set when the popup opens from the keyboard, closes on
+   * Escape, or follows another popup in the same group (a tooltip after a tooltip, a menubar
+   * menu after its neighbour); those switch with no animation, since anything repeated that often
+   * reads as lag.
+   */
   popup: {
     opacity: {
       "[data-ending-style]": 0,
@@ -182,13 +213,15 @@ export const transitions = stylex.create({
       default: null,
     },
     scale: {
-      "[data-ending-style]": "0.96",
-      "[data-starting-style]": "0.96",
+      "[data-ending-style]": { default: "0.96", [consts.reducedMotion]: "1" },
+      "[data-starting-style]": { default: "0.96", [consts.reducedMotion]: "1" },
       default: null,
     },
     transformOrigin: "var(--transform-origin)",
     transitionDuration: {
       "[data-ending-style]": motion.exit,
+      // Listed last so it wins over the ending style when both apply.
+      "[data-instant]": "0s",
       default: motion.enter,
     },
     transitionProperty: "opacity, scale",

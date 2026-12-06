@@ -2,7 +2,14 @@ import * as stylex from "@stylexjs/stylex"
 import { ShelfIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tabs, TabsList, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
-import { breakpoints, colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { Suspense, useDeferredValue } from "react"
@@ -11,12 +18,14 @@ import type { GroupMedia } from "@/features/groups/api/groups"
 import type { GroupMediaSort } from "@/features/groups/lib/group-page"
 import { PagePagination } from "@/components/pagination/page-pagination"
 import { formatTimeAgo } from "@/components/time/format-time-ago"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import { groupMediasQueryOptions } from "@/features/groups/api/groups"
 import { groupStyles } from "@/features/groups/components/group/group-styles"
 import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import { GROUP_MEDIA_SORTS, GROUP_TITLES_PER_PAGE } from "@/features/groups/lib/group-page"
 import { Cover, CoverSkeleton } from "@/features/media/components/cover"
 import { useNow } from "@/hooks/use-now"
+import { isSingular } from "@/lib/plural"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -53,6 +62,15 @@ const styles = stylex.create({
     outlineOffset: 4,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
+    // The card answers the press before the title opens. Under reduced motion the title's
+    // hover tint alone answers it.
+    transform: {
+      default: null,
+      ":active": { default: "scale(0.98)", [consts.reducedMotion]: null },
+    },
+    transitionDuration: motion.press,
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
   },
   coverFrame: {
     position: "relative",
@@ -61,8 +79,11 @@ const styles = stylex.create({
     borderRadius: radius.lg,
     width: "100%",
   },
+  // Both pills sit on a cover that is 9rem wide on a phone; a longer translation truncates
+  // inside the cover instead of running past its edge.
   pill: {
     borderRadius: radius.full,
+    overflow: "hidden",
     paddingBlock: "0.125rem",
     paddingInline: "0.5rem",
     backgroundColor: colors.primary,
@@ -72,7 +93,9 @@ const styles = stylex.create({
     fontSize: "0.6875rem",
     fontWeight: 600,
     position: "absolute",
+    textOverflow: "ellipsis",
     whiteSpace: "nowrap",
+    maxWidth: "calc(100% - 1rem)",
   },
   byUs: {
     left: "0.5rem",
@@ -88,20 +111,23 @@ const styles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
   },
-  title: {
+  // The clamp is apart from the title's type, so the placeholder lines can take the type alone.
+  clamp: {
     overflow: "hidden",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
+    display: "-webkit-box",
+  },
+  title: {
     color: {
       default: colors.foreground,
       ":is(a:hover *)": `color-mix(in srgb, ${colors.foreground} 72%, ${colors.background})`,
     },
-    display: "-webkit-box",
     fontFamily: font.heading,
     fontSize: "1rem",
     fontWeight: font.weightBold,
     lineHeight: 1.25,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   meta: {
@@ -111,20 +137,27 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
-  skeletonText: {
-    height: "1rem",
-    width: "80%",
+  titleBar: {
+    width: "90%",
+  },
+  shortBar: {
+    width: "60%",
+  },
+  countBar: {
+    width: "8rem",
   },
 })
 
-export function GroupTitles({ groupId }: { groupId: string }) {
+export function GroupTitles({ groupId, mediaCount }: { groupId: string; mediaCount: number }) {
   const { sort = "recent" } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
 
   return (
     <div sx={groupStyles.panel}>
       <div sx={groupStyles.toolbar}>
-        <Suspense fallback={<span />}>
+        <Suspense
+          fallback={<Skeleton aria-hidden sx={[groupStyles.count, styles.countBar]} text />}
+        >
           <TitleCount groupId={groupId} />
         </Suspense>
         <Tabs
@@ -149,7 +182,7 @@ export function GroupTitles({ groupId }: { groupId: string }) {
           </TabsList>
         </Tabs>
       </div>
-      <Suspense fallback={<GroupTitlesSkeleton />}>
+      <Suspense fallback={<GroupTitlesSkeleton count={mediaCount} />}>
         <GroupTitleGrid groupId={groupId} />
       </Suspense>
     </div>
@@ -174,9 +207,9 @@ function TitleCount({ groupId }: { groupId: string }) {
 
   return (
     <p sx={groupStyles.count}>
-      {data.meta.total === 1
-        ? m.group_titles_count_one()
-        : m.group_titles_count({ count: data.meta.total })}
+      {isSingular(data.meta.total)
+        ? m.group_titles_count_one({ count: formatNumber(data.meta.total) })
+        : m.group_titles_count({ count: formatNumber(data.meta.total) })}
     </p>
   )
 }
@@ -234,7 +267,7 @@ function TitleCard({ media }: { media: GroupMedia }) {
           </span>
         </span>
         <span sx={styles.text}>
-          <span sx={styles.title}>{media.title ?? m.media_untitled()}</span>
+          <span sx={[styles.title, styles.clamp]}>{media.title ?? m.media_untitled()}</span>
           {media.authors.length === 0 ? null : (
             <span sx={styles.meta}>{media.authors.join(", ")}</span>
           )}
@@ -249,13 +282,25 @@ function TitleCard({ media }: { media: GroupMedia }) {
   )
 }
 
-function GroupTitlesSkeleton() {
+/**
+ * One card per title on the page, with the lines a typical card has: a two-line title, the
+ * authors and the last release. A single 1rem bar under ten covers grew into twenty-four taller
+ * cards once the titles came back.
+ */
+function GroupTitlesSkeleton({ count }: { count: number }) {
   return (
     <ul aria-hidden sx={styles.grid}>
-      {range(0, 10).map((index) => (
+      {range(0, Math.min(Math.max(count, 1), GROUP_TITLES_PER_PAGE)).map((index) => (
         <li key={index} sx={styles.card}>
           <CoverSkeleton sx={styles.cover} />
-          <Skeleton sx={styles.skeletonText} />
+          <span sx={styles.text}>
+            <div>
+              <Skeleton sx={[styles.title, styles.titleBar]} text />
+              <Skeleton sx={[styles.title, styles.shortBar]} text />
+            </div>
+            <Skeleton sx={[styles.meta, styles.shortBar]} text />
+            <Skeleton sx={[styles.meta, styles.shortBar]} text />
+          </span>
         </li>
       ))}
     </ul>

@@ -55,18 +55,21 @@ export function ReportReviewDialog({
   const report = useReportReview()
   const [reason, setReason] = useState<CommentReportReason>("SPOILER")
   const [details, setDetails] = useState("")
-  const close = () => {
-    onClose()
-    report.reset()
-    setReason("SPOILER")
-    setDetails("")
-  }
 
   return (
     <Dialog
       onOpenChange={(open) => {
         if (!open) {
-          close()
+          onClose()
+        }
+      }}
+      // The form resets once the popup has faded out; resetting as it starts to close would
+      // drop the error and jump the choice back mid-exit.
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          report.reset()
+          setReason("SPOILER")
+          setDetails("")
         }
       }}
       open={reviewId !== null}
@@ -118,7 +121,7 @@ export function ReportReviewDialog({
                   {
                     onSuccess: () => {
                       toastManager.add({ title: m.comments_report_sent(), type: "success" })
-                      close()
+                      onClose()
                     },
                   },
                 )

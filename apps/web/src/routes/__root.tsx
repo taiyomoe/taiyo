@@ -4,12 +4,20 @@ import ptSerifLatinBold from "@fontsource/pt-serif/files/pt-serif-latin-700-norm
 import ptSerifLatinExtBold from "@fontsource/pt-serif/files/pt-serif-latin-ext-700-normal.woff2?url"
 import { readSidebarCookies } from "@taiyomoe/ui/components/ui/sidebar"
 import { ToastProvider } from "@taiyomoe/ui/components/ui/toast"
+import { TooltipProvider } from "@taiyomoe/ui/components/ui/tooltip"
 import { sceneChrome } from "@taiyomoe/ui/styles/scene.stylex"
+import { themeChrome } from "@taiyomoe/ui/styles/themes"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import { HotkeysProvider, detectPlatform } from "@tanstack/react-hotkeys"
 import { hotkeysDevtoolsPlugin } from "@tanstack/react-hotkeys-devtools"
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools"
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router"
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+  useMatches,
+} from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { getCookies, getRequestHeader } from "@tanstack/react-start/server"
@@ -30,6 +38,7 @@ import {
   themeClassName,
   useThemeState,
 } from "@/lib/theme"
+import { readTimeZone, useSyncTimeZoneCookie } from "@/lib/time-zone"
 import { getLocale } from "@/paraglide/runtime"
 import appCss from "../styles.css?url"
 
@@ -63,16 +72,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       session,
       sidebarPrefs: readSidebarCookies(cookies),
       themePreference,
+      timeZone: readTimeZone(cookies),
     }
   },
   head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // `viewport-fit=cover` lets the pages reach under a notch and the home indicator, so every
+      // `env(safe-area-inset-*)` holds the real inset instead of 0: the fixed bars, sheets,
+      // toasts and the reader pad themselves with it.
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Taiyō" },
       { name: "description", content: "Read, track, and organize the manga you love." },
       { name: "apple-mobile-web-app-title", content: "Taiyō" },
-      { name: "theme-color", content: sceneChrome.themeColor },
       ...siteOgMeta(matches.map((match) => match.routeId)),
     ],
     links: [
@@ -126,20 +138,67 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const session = useOptionalSession()
+  const { timeZone } = Route.useRouteContext()
+
+  useSyncTimeZoneCookie(timeZone)
 
   return (
     <SessionContext value={session}>
-      <ToastProvider>
-        <CommandPaletteProvider>
-          {session === null ? null : <NotificationStream key={session.user.id} />}
-          <Outlet />
-        </CommandPaletteProvider>
-      </ToastProvider>
+      {/* One provider for the whole app, so tooltips form a group: once one is open, the next
+          shows at once and without its animation (`data-instant`), instead of each waiting out
+          its delay again. */}
+      <TooltipProvider>
+        <ToastProvider>
+          <CommandPaletteProvider>
+            {session === null ? null : <NotificationStream key={session.user.id} />}
+            <Outlet />
+          </CommandPaletteProvider>
+        </ToastProvider>
+      </TooltipProvider>
       {/* After the provider: React runs a child's effects before its parent's, so a toast shown
           on mount from inside would be added before the provider listens, and never appear. */}
       <AuthRedirectError />
     </SessionContext>
   )
+}
+
+// The landing (signed out), the auth screens and the legal pages paint the night scene whatever
+// the theme, so the browser chrome takes its colour there.
+const SCENE_ROUTES = new Set(["/auth", "/dmca", "/privacy", "/terms"])
+
+/**
+ * The `theme-color` the browser tints its chrome with (Android's status bar, an installed app's
+ * title bar). Rendered here rather than in `head()`, so it follows a theme switch at once: the
+ * scene colour on scene pages, the app background of the chosen theme elsewhere, and one per
+ * colour scheme when the theme follows the system.
+ */
+function ThemeColor({ dark, preference }: { dark: boolean; preference: ThemePreference }) {
+  const { session } = Route.useRouteContext()
+  const scene = useMatches({
+    select: (matches) =>
+      matches.some(
+        ({ routeId }) => SCENE_ROUTES.has(routeId) || (routeId === "/" && session === null),
+      ),
+  })
+
+  if (scene) {
+    return <meta content={sceneChrome.themeColor} name="theme-color" />
+  }
+
+  if (preference === "system") {
+    return (
+      <>
+        <meta
+          content={themeChrome.light}
+          media="(prefers-color-scheme: light)"
+          name="theme-color"
+        />
+        <meta content={themeChrome.dark} media="(prefers-color-scheme: dark)" name="theme-color" />
+      </>
+    )
+  }
+
+  return <meta content={dark ? themeChrome.dark : themeChrome.light} name="theme-color" />
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -153,6 +212,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <script dangerouslySetInnerHTML={{ __html: systemThemeScript }} />
         ) : null}
         <HeadContent />
+        <ThemeColor dark={theme.dark} preference={theme.preference} />
       </head>
       <body>
         <HotkeysProvider appHotkeys={appHotkeys} defaultOptions={{ platform: getPlatform() }}>

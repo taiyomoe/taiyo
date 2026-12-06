@@ -2,7 +2,7 @@ import type React from "react"
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { breakpoints, colors, shadows } from "../../styles/tokens.stylex"
+import { breakpoints, colors, motion, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Check } from "../icons"
 
@@ -49,9 +49,9 @@ const styles = stylex.create({
     },
     outlineWidth: 2,
     position: "relative",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    transitionTimingFunction: motion.easeOut,
     height: {
       default: "1.125rem",
       [breakpoints.sm]: "1rem",

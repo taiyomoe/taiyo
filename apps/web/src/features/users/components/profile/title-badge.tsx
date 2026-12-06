@@ -19,6 +19,14 @@ const styles = stylex.create({
     letterSpacing: "0.02em",
     lineHeight: 1.3,
     whiteSpace: "nowrap",
+    // A long title in a narrow row (a hover card, a comment header) is cut short instead of
+    // pushing the name beside it out of the row.
+    maxWidth: "100%",
+    minWidth: 0,
+  },
+  label: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
   },
   small: {
     paddingBlock: "0.0625rem",
@@ -40,8 +48,11 @@ export function TitleBadge({
     return null
   }
 
+  const label = USER_TITLE_LABELS[title]()
+
   return (
     <span
+      title={label}
       sx={[
         styles.badge,
         size === "sm" && styles.small,
@@ -49,7 +60,7 @@ export function TitleBadge({
         sx,
       ]}
     >
-      {USER_TITLE_LABELS[title]()}
+      <span sx={styles.label}>{label}</span>
     </span>
   )
 }

@@ -32,8 +32,10 @@ const styles = stylex.create({
   },
   viewport: {
     inset: 0,
+    // `svh` measures the viewport with the browser bars showing, so the palette doesn't jump when a
+    // tablet's address bar collapses or the keyboard opens.
     paddingBlock: {
-      default: "10vh",
+      default: "10svh",
       [breakpoints.maxSm]: 0,
     },
     paddingInline: {

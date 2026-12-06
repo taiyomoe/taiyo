@@ -26,6 +26,7 @@ import {
   CHEST_WIDTH,
   type ChestModel,
   createChestModel,
+  createChestTextures,
 } from "@/features/shop/scene/chest-model"
 import { createBeams } from "@/features/shop/scene/effects/beams"
 import { createParticleField } from "@/features/shop/scene/effects/particles"
@@ -86,7 +87,7 @@ export const createChestScene = ({
   const composer = new EffectComposer(renderer)
   const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.42, 0.55, 1.2)
   const stage = createStage("#060609")
-  const beams = createBeams(CHEST_HEIGHT)
+  const beams = createBeams(CHEST_HEIGHT, reducedMotion)
   const particles = createParticleField(1800, pixelRatio)
   const key = new DirectionalLight("#fff6e8", 1.7)
   const rim = new DirectionalLight("#ffffff", 2.6)
@@ -94,7 +95,8 @@ export const createChestScene = ({
   const lookTarget = new Vector3()
   const goalPosition = new Vector3()
   const goalTarget = new Vector3()
-  let model: ChestModel = createChestModel(tier)
+  const chestTextures = createChestTextures()
+  let model: ChestModel = createChestModel(tier, chestTextures)
   let currentTier = tier
   let pendingTier: LootBoxKey | null = null
   let swap = 1
@@ -196,13 +198,15 @@ export const createChestScene = ({
       return
     }
 
+    // With reduced motion a new tier's chest replaces the old one in place, without the shrink and
+    // the overshooting pop.
     if (pendingTier !== null) {
-      swap = Math.max(0, swap - delta * 6)
+      swap = reducedMotion ? 0 : Math.max(0, swap - delta * 6)
 
       if (swap === 0) {
         scene.remove(model.root)
         model.dispose()
-        model = createChestModel(pendingTier)
+        model = createChestModel(pendingTier, chestTextures)
         currentTier = pendingTier
         rim.color.set(model.palette.glow)
         stage.setTint(model.palette.stage, 0.22)
@@ -210,7 +214,7 @@ export const createChestScene = ({
         pendingTier = null
       }
     } else {
-      swap = Math.min(1, swap + delta * 4)
+      swap = reducedMotion ? 1 : Math.min(1, swap + delta * 4)
     }
 
     const pop = swap < 1 ? 1 - (1 - swap) ** 3 : 1
@@ -247,14 +251,17 @@ export const createChestScene = ({
     const rattling = phase === "charging" && Math.sin(time * 17) > 0.55
     const lidTarget = phase === "open" ? LID_OPEN : Number(rattling) * (-0.025 - charge * 0.04)
     const stiffness = phase === "open" ? 70 : 260
-    const damping = phase === "open" ? 7 : 22
+    // The lid swings open with a bounce; with reduced motion it is critically damped
+    // (2 * sqrt(70) ≈ 17) and settles open without swinging past.
+    const openDamping = reducedMotion ? 17 : 7
+    const damping = phase === "open" ? openDamping : 22
 
     lidVelocity += ((lidTarget - lidAngle) * stiffness - lidVelocity * damping) * delta
     lidAngle += lidVelocity * delta
     model.lid.rotation.x = Math.max(LID_OPEN - 0.25, Math.min(0, lidAngle))
 
-    const seamFlicker =
-      phase === "charging" ? (0.25 + charge * 0.75) * (0.8 + Math.random() * 0.2) : 0
+    const flicker = reducedMotion ? 1 : 0.8 + Math.random() * 0.2
+    const seamFlicker = phase === "charging" ? (0.25 + charge * 0.75) * flicker : 0
 
     model.seamMaterial.opacity = approach(model.seamMaterial.opacity, seamFlicker, 12, delta)
     innerGlow = approach(innerGlow, phase === "open" ? 0.7 : 0, 4, delta)
@@ -268,7 +275,9 @@ export const createChestScene = ({
       model.runeMaterial.opacity = 0.55 + Math.sin(time * 2.4) * 0.3 + charge * 0.4
     }
 
-    if (phase === "charging") {
+    // Sparks, the burst and the motes that drift up after it are all flying particles: with
+    // reduced motion the opening is told by the light alone (seam glow, inner glow, beams' fade).
+    if (phase === "charging" && !reducedMotion) {
       sparkCarry += delta * (8 + charge * 70)
 
       while (sparkCarry >= 1) {
@@ -340,14 +349,15 @@ export const createChestScene = ({
     burst: (rarity: CosmeticRarity) => {
       const palette = RARITY_COLORS[rarity]
       const colors = [palette.main, palette.light, palette.main, palette.light, "#ffffff"]
-      const count = BURST_PARTICLES[rarity] * (reducedMotion ? 0.3 : 1)
+      const count = reducedMotion ? 0 : BURST_PARTICLES[rarity]
+      const moteSeconds = rarity === "legendary" ? 6 : 3.5
 
       phase = "open"
       charge = 0
-      lidVelocity = -16
+      lidVelocity = reducedMotion ? 0 : -16
       shake = reducedMotion ? 0 : SHAKE[rarity]
       bloomBoost = rarity === "legendary" ? 0.8 : 0.4
-      moteTime = rarity === "legendary" ? 6 : 3.5
+      moteTime = reducedMotion ? 0 : moteSeconds
       moteColors = colors
       model.light.color.set(palette.main)
       model.innerMaterial.color.set(palette.light).multiplyScalar(1.4)
@@ -398,6 +408,7 @@ export const createChestScene = ({
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
       model.dispose()
+      chestTextures.dispose()
       particles.dispose()
       beams.dispose()
       stage.dispose()

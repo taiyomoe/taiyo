@@ -31,8 +31,12 @@ const styles = stylex.create({
     paddingBottom: "1.25rem",
   },
   progressHeader: {
+    gap: "0.75rem",
     alignItems: "center",
     display: "flex",
+    // The counts and the percentage tick up every few seconds; even digits keep them from
+    // shuffling sideways on each tick.
+    fontVariantNumeric: "tabular-nums",
     justifyContent: "space-between",
   },
 })

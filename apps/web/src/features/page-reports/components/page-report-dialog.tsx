@@ -29,6 +29,7 @@ import {
   REPORT_REASON_OPTIONS,
   REPORT_STATUS,
 } from "@/features/page-reports/lib/report-reasons"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -43,13 +44,18 @@ const styles = stylex.create({
       [breakpoints.md]: "minmax(0, 15rem) minmax(0, 1fr)",
     },
   },
+  // The API sends no page dimensions, so the box is held at a page's usual 2:3 before the image
+  // arrives and the image is fitted inside it, instead of the facts and the footer jumping down
+  // as it loads. svh keeps the cap steady while the mobile toolbar shows and hides.
   imageLink: {
     borderRadius: radius.lg,
     overflow: "hidden",
     alignSelf: "start",
+    aspectRatio: "2 / 3",
     backgroundColor: colors.muted,
     cursor: "zoom-in",
     display: "block",
+    maxHeight: { default: "40svh", [breakpoints.md]: "26rem" },
   },
   missing: {
     padding: "1rem",
@@ -65,12 +71,13 @@ const styles = stylex.create({
     fontSize: "0.8125rem",
     justifyContent: "center",
     textAlign: "center",
-    maxHeight: "16rem",
+    // The same cap as the image's box, so a page that fails to load keeps its place.
+    maxHeight: { default: "40svh", [breakpoints.md]: "26rem" },
   },
   image: {
     display: "block",
     objectFit: "contain",
-    maxHeight: { default: "40vh", [breakpoints.md]: "26rem" },
+    height: "100%",
     width: "100%",
   },
   facts: {
@@ -145,6 +152,10 @@ export function PageReportDialog({
   onClose: () => void
   onCloseReport: (status: "RESOLVED" | "DISMISSED") => void
 }) {
+  // The report stays on screen until the popup has faded out: dropping it as soon as `report`
+  // turns null would collapse the dialog mid-exit. It unmounts once the exit ends.
+  const [shown, releaseShown] = useHeldValue(report)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -152,56 +163,61 @@ export function PageReportDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+        }
+      }}
       open={report !== null}
     >
       <DialogPopup sx={styles.popup}>
-        {report === null ? null : (
+        {shown === null ? null : (
           <>
             <DialogHeader>
-              <DialogTitle>{reportLabel(report)}</DialogTitle>
+              <DialogTitle>{reportLabel(shown)}</DialogTitle>
               <DialogDescription>
                 {renderWithName(
                   (inputs) =>
                     m.page_reports_reported_by_on({
                       ...inputs,
-                      date: formatDateTime(new Date(report.createdAt)),
+                      date: formatDateTime(new Date(shown.createdAt)),
                     }),
-                  report.reporter,
+                  shown.reporter,
                   { link: true },
                 )}
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
               <div sx={styles.body}>
-                <PagePreview report={report} />
+                <PagePreview key={shown.id} report={shown} />
                 <div sx={styles.facts}>
                   <div sx={styles.pills}>
-                    <Pill icon={REPORT_REASON_OPTIONS.icon(report.reason)}>
-                      {REPORT_REASON_OPTIONS.label(report.reason)}
+                    <Pill icon={REPORT_REASON_OPTIONS.icon(shown.reason)}>
+                      {REPORT_REASON_OPTIONS.label(shown.reason)}
                     </Pill>
-                    <Pill variant={REPORT_STATUS[report.status].variant}>
-                      {REPORT_STATUS[report.status].label()}
+                    <Pill variant={REPORT_STATUS[shown.status].variant}>
+                      {REPORT_STATUS[shown.status].label()}
                     </Pill>
-                    {report.samePageReports > 1 ? (
+                    {shown.samePageReports > 1 ? (
                       <Pill icon={Flag} variant="secondary">
-                        {m.page_reports_same_page({ count: report.samePageReports })}
+                        {m.page_reports_same_page({ count: shown.samePageReports })}
                       </Pill>
                     ) : null}
                   </div>
                   <section>
                     <h3 sx={styles.heading}>{m.reader_report_reason()}</h3>
-                    <p sx={styles.text}>{REPORT_REASON_LABELS[report.reason]()}</p>
+                    <p sx={styles.text}>{REPORT_REASON_LABELS[shown.reason]()}</p>
                   </section>
                   <section>
                     <h3 sx={styles.heading}>{m.page_reports_details()}</h3>
-                    <p sx={[styles.text, report.comment === null && styles.muted]}>
-                      {report.comment ?? m.page_reports_no_details()}
+                    <p sx={[styles.text, shown.comment === null && styles.muted]}>
+                      {shown.comment ?? m.page_reports_no_details()}
                     </p>
                   </section>
-                  {report.resolvedAt === null ? null : (
+                  {shown.resolvedAt === null ? null : (
                     <section>
-                      <h3 sx={styles.heading}>{REPORT_STATUS[report.status].label()}</h3>
-                      <p sx={styles.text}>{formatDateTime(new Date(report.resolvedAt))}</p>
+                      <h3 sx={styles.heading}>{REPORT_STATUS[shown.status].label()}</h3>
+                      <p sx={styles.text}>{formatDateTime(new Date(shown.resolvedAt))}</p>
                     </section>
                   )}
                 </div>
@@ -211,8 +227,8 @@ export function PageReportDialog({
               <Button
                 render={
                   <Link
-                    params={{ chapterId: report.chapter.id }}
-                    search={{ page: report.page ?? undefined }}
+                    params={{ chapterId: shown.chapter.id }}
+                    search={{ page: shown.page ?? undefined }}
                     to="/chapters/$chapterId"
                   />
                 }
@@ -221,7 +237,7 @@ export function PageReportDialog({
                 <BookOpen />
                 {m.page_reports_open_reader()}
               </Button>
-              {report.status === "OPEN" ? (
+              {shown.status === "OPEN" ? (
                 <>
                   <Button
                     disabled={pending}

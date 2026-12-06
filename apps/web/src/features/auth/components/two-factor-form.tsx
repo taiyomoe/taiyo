@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as stylex from "@stylexjs/stylex"
 import { Key } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -53,7 +54,6 @@ export function TwoFactorForm({
         title={m.auth_2fa_title()}
       />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <Form
           data-auth-fields
           noValidate
@@ -89,13 +89,21 @@ export function TwoFactorForm({
               sx={[sx.link, sx.linkNoWrap, sx.textButton]}
               type="button"
             >
-              {backup ? m.auth_2fa_use_app() : m.auth_2fa_use_backup()}
+              {/* The link keeps the width of its longer label, so the row doesn't reflow. */}
+              <LabelStack
+                align="end"
+                current={backup ? "app" : "backup"}
+                labels={{ app: m.auth_2fa_use_app(), backup: m.auth_2fa_use_backup() }}
+              />
             </button>
           </div>
           <SunButton block loading={isSubmitting} sx={sx.submit} type="submit">
             {m.auth_2fa_verify()}
           </SunButton>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <p sx={sx.footer}>
         <button onClick={onBack} sx={[sx.link, sx.textButton]} type="button">

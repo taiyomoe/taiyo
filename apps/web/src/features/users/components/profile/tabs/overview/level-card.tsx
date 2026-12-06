@@ -93,6 +93,8 @@ const styles = stylex.create({
     alignItems: "baseline",
     display: "flex",
     fontSize: "0.875rem",
+    // Fixed-width digits, so a refetched XP count doesn't nudge the text around it.
+    fontVariantNumeric: "tabular-nums",
     justifyContent: "space-between",
   },
   progressText: {

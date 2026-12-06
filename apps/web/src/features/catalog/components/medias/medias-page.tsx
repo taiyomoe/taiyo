@@ -141,7 +141,7 @@ export function MediasPage() {
             label: filter.deleted === true ? m.catalog_column_deleted() : m.catalog_column_added(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -229,6 +229,7 @@ export function MediasPage() {
         fetching={isPlaceholderData}
         loading={data === undefined}
         selection={bulkActions ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

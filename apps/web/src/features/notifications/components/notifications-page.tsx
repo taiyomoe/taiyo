@@ -26,8 +26,16 @@ import {
 } from "@taiyomoe/ui/components/ui/input-group"
 import { Switch } from "@taiyomoe/ui/components/ui/switch"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
+import { stale as staleStyles } from "@taiyomoe/ui/styles/recipes"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link, Navigate } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
@@ -57,10 +65,10 @@ import {
   type NotificationsSearch,
 } from "@/features/notifications/lib/pagination"
 import { FollowListDialog } from "@/features/users/components/profile/dialogs/follow-list-dialog"
-import { useClientValue } from "@/hooks/use-client-value"
 import { getErrorMessage } from "@/lib/errors"
 import { useSession } from "@/lib/session"
 import { useSettings, useUpdateSettings } from "@/lib/settings"
+import { useRenderTime, useTimeZone, zonedParts } from "@/lib/time-zone"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -179,7 +187,12 @@ const styles = stylex.create({
     paddingInline: { default: "0.875rem", [breakpoints.lg]: "calc(0.625rem - 1px)" },
     textDecoration: "none",
     alignItems: "center",
-    backgroundColor: { default: "transparent", ":hover": colors.accent },
+    // A tap fires a hover that sticks once the finger lifts: on the phone's chip row, the chip
+    // just left would stay tinted beside the active one.
+    backgroundColor: {
+      default: "transparent",
+      [consts.hover]: { default: "transparent", ":hover": colors.accent },
+    },
     color: colors.mutedForeground,
     display: "flex",
     flexShrink: 0,
@@ -189,7 +202,7 @@ const styles = stylex.create({
     outlineOffset: -2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color, color, border-color",
     whiteSpace: "nowrap",
     height: { default: "2.25rem", [breakpoints.lg]: "2.5rem" },
@@ -332,7 +345,10 @@ const styles = stylex.create({
     paddingInline: "0.875rem",
     textDecoration: "none",
     alignItems: "center",
-    backgroundColor: { default: "transparent", ":hover": colors.accent },
+    backgroundColor: {
+      default: "transparent",
+      [consts.hover]: { default: "transparent", ":hover": colors.accent },
+    },
     color: colors.mutedForeground,
     display: "inline-flex",
     fontSize: "0.8125rem",
@@ -341,6 +357,8 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
+    transitionDuration: motion.hover,
+    transitionProperty: "background-color, color, border-color",
     height: { default: "2.25rem", [breakpoints.sm]: "2rem" },
   },
   filterActive: {
@@ -384,6 +402,9 @@ const styles = stylex.create({
     fontSize: "0.6875rem",
     fontWeight: 700,
     letterSpacing: "0.08em",
+    // Fixed, so the label's font and the count's monospaced one, or the empty placeholder, all
+    // give the header the same height.
+    lineHeight: "1rem",
     textTransform: "uppercase",
     borderBottomColor: colors.border,
     borderBottomStyle: "solid",
@@ -398,12 +419,7 @@ const styles = stylex.create({
   rows: {
     display: "flex",
     flexDirection: "column",
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
     marginBottom: "-1px",
-  },
-  stale: {
-    opacity: 0.6,
   },
 })
 
@@ -423,9 +439,14 @@ export function NotificationsPage() {
             <div sx={styles.heading}>
               <h1 sx={styles.title}>{m.notifications_inbox()}</h1>
               <p sx={styles.summary}>
+                {/* A no-break space holds the line while the counts load: a plain one collapses,
+                    and the whole page dropped by a line when they arrived. */}
                 {counts === undefined
-                  ? " "
-                  : m.notifications_summary({ unread: counts.unread, total: counts.total })}
+                  ? " "
+                  : m.notifications_summary({
+                      unread: counts.unread.toLocaleString(getLocale()),
+                      total: counts.total.toLocaleString(getLocale()),
+                    })}
               </p>
             </div>
             <div sx={styles.headerActions}>
@@ -531,48 +552,52 @@ function Preferences() {
   )
 }
 
-const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
-const dayLabel = (day: number, today: number, yesterday: number) => {
-  if (day === today) {
-    return m.notifications_day_today()
-  }
-
-  if (day === yesterday) {
-    return m.notifications_day_yesterday()
-  }
-
-  const date = new Date(day)
-
-  return new Intl.DateTimeFormat(getLocale(), {
+/** A calendar day as "YYYY-MM-DD", from its parts; month and day may overflow, as in `Date.UTC`. */
+const dayKey = (year: number, month: number, day: number) =>
+  new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10)
+const dayLabel = (instant: number, sameYear: boolean, timeZone: string) =>
+  new Intl.DateTimeFormat(getLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
-    year: date.getFullYear() === new Date(today).getFullYear() ? undefined : "numeric",
-  }).format(date)
-}
-/** Splits notifications by local day, newest first, once the client knows its time zone. */
-const groupByDay = (notifications: Notification[], today: number | null) => {
-  if (today === null) {
+    year: sameYear ? undefined : "numeric",
+    timeZone,
+  }).format(instant)
+/**
+ * Splits notifications by day in the viewer's time zone, newest first. The zone comes from the
+ * time-zone cookie, so the server draws the same headings; with no zone yet, one ungrouped list.
+ */
+const groupByDay = (notifications: Notification[], timeZone: string | null, now: number) => {
+  if (timeZone === null) {
     return [{ key: "all", label: null, items: notifications }]
   }
 
-  const days = new Map<number, Notification[]>()
+  const current = zonedParts(now, timeZone)
+  const today = dayKey(current.year, current.month, current.day)
+  const yesterday = dayKey(current.year, current.month, current.day - 1)
+  const days = new Map<string, { instant: number; year: number; items: Notification[] }>()
 
   for (const notification of notifications) {
-    const day = startOfDay(new Date(notification.lastEventAt)).getTime()
+    const instant = new Date(notification.lastEventAt).getTime()
+    const parts = zonedParts(instant, timeZone)
+    const key = dayKey(parts.year, parts.month, parts.day)
+    const group = days.get(key) ?? { instant, year: parts.year, items: [] }
 
-    days.set(day, [...(days.get(day) ?? []), notification])
+    group.items.push(notification)
+    days.set(key, group)
   }
 
-  const yesterday = new Date(today)
+  return [...days].map(([key, { instant, year, items }]) => {
+    let label = dayLabel(instant, year === current.year, timeZone)
 
-  yesterday.setDate(yesterday.getDate() - 1)
+    if (key === today) {
+      label = m.notifications_day_today()
+    } else if (key === yesterday) {
+      label = m.notifications_day_yesterday()
+    }
 
-  return [...days].map(([day, items]) => ({
-    key: String(day),
-    label: dayLabel(day, today, yesterday.getTime()),
-    items,
-  }))
+    return { key, label, items }
+  })
 }
 
 function NotificationList({ search, viewerId }: { search: Search; viewerId: string }) {
@@ -589,7 +614,8 @@ function NotificationList({ search, viewerId }: { search: Search; viewerId: stri
       q,
     }),
   )
-  const today = useClientValue(() => startOfDay(new Date()).getTime())
+  const timeZone = useTimeZone()
+  const now = useRenderTime()
   const view = `${search.category ?? ""}|${String(unread)}|${q}|${page}`
   // The selection belongs to what the list shows: changing the filters or the page drops it.
   const [selection, setSelection] = useState<{ view: string; ids: ReadonlySet<string> }>({
@@ -600,7 +626,10 @@ function NotificationList({ search, viewerId }: { search: Search; viewerId: stri
   const setSelected = (update: (current: ReadonlySet<string>) => ReadonlySet<string>) => {
     setSelection({ view, ids: update(selected) })
   }
-  const [followersOpen, setFollowersOpen] = useState(false)
+  // The people in the notification that opened the list: at least that many follow the viewer,
+  // which sizes the placeholder rows closer than a guess. Zero while the list is closed.
+  const [followerCount, setFollowerCount] = useState(0)
+  const followersOpen = followerCount > 0
   const items = query.data?.data ?? []
   const visible = items.filter((notification) => selected.has(notification.id))
   const pageCount = Math.ceil((query.data?.meta.total ?? 0) / NOTIFICATIONS_PER_PAGE)
@@ -630,7 +659,7 @@ function NotificationList({ search, viewerId }: { search: Search; viewerId: stri
           selected={visible}
         />
         <ListBody
-          groups={query.data === undefined ? undefined : groupByDay(items, today)}
+          groups={query.data === undefined ? undefined : groupByDay(items, timeZone, now)}
           onSelectedChange={(id, checked) => {
             setSelected((current) => {
               const next = new Set(current)
@@ -644,8 +673,8 @@ function NotificationList({ search, viewerId }: { search: Search; viewerId: stri
               return next
             })
           }}
-          onShowFollowers={() => {
-            setFollowersOpen(true)
+          onShowFollowers={(count) => {
+            setFollowerCount(count)
           }}
           search={search}
           selected={selected}
@@ -667,10 +696,11 @@ function NotificationList({ search, viewerId }: { search: Search; viewerId: stri
         )}
       />
       <FollowListDialog
+        counts={{ followers: followerCount, following: 0 }}
         direction={followersOpen ? "followers" : null}
         hiddenFor={null}
         onClose={() => {
-          setFollowersOpen(false)
+          setFollowerCount(0)
         }}
         userId={viewerId}
       />
@@ -861,15 +891,22 @@ function ListBody({
   stale: boolean
   viewerId: string
   onSelectedChange: (id: string, checked: boolean) => void
-  onShowFollowers: () => void
+  onShowFollowers: (count: number) => void
 }) {
+  // The list opens on a day header, so its placeholder does too: without it, every row moved
+  // down by the header's height when the notifications arrived.
   if (groups === undefined) {
     return (
-      <div sx={styles.rows}>
-        {range(0, 6).map((index) => (
-          <NotificationRowSkeleton key={index} variant="page" />
-        ))}
-      </div>
+      <>
+        <div aria-hidden sx={styles.dayHeader}>
+          {" "}
+        </div>
+        <div sx={styles.rows}>
+          {range(0, 6).map((index) => (
+            <NotificationRowSkeleton key={index} variant="page" />
+          ))}
+        </div>
+      </>
     )
   }
 
@@ -885,13 +922,20 @@ function ListBody({
 
   return groups.map((group) => (
     <div aria-label={group.label ?? undefined} key={group.key} role="group">
-      {group.label === null ? null : (
+      {/* The server doesn't know the reader's time zone, so it can't name the days: it renders
+          an empty header where the first one goes, and the label fills it in on hydration
+          instead of the whole list dropping by a header. */}
+      {group.label === null ? (
+        <div aria-hidden sx={styles.dayHeader}>
+          {" "}
+        </div>
+      ) : (
         <div sx={styles.dayHeader}>
           {group.label}
           <span sx={styles.dayCount}>{group.items.length}</span>
         </div>
       )}
-      <div sx={[styles.rows, stale && styles.stale]}>
+      <div sx={[styles.rows, staleStyles.base, stale && staleStyles.dimmed]}>
         {group.items.map((notification) => (
           <NotificationRow
             key={notification.id}

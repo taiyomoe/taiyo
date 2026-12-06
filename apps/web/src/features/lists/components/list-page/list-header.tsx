@@ -64,21 +64,23 @@ const styles = stylex.create({
     display: "flex",
     flexShrink: 0,
   },
+  // The placeholder takes the header's boxes: a full stack of four large covers (6.5rem wide, 2:3,
+  // each overlapping the previous by 4.25rem) with its end padding, text lines one line-height tall
+  // in the header's own type, the owner's large avatar and the vote button.
   skeletonCovers: {
     borderRadius: radius.lg,
     flexShrink: 0,
-    height: "9.75rem",
-    width: "12rem",
+    height: "calc(6.5rem * 3 / 2)",
+    width: "calc(6.5rem + 3 * (6.5rem - 4.25rem) + 0.5rem)",
   },
-  skeletonName: {
-    borderRadius: radius.md,
-    height: "2.25rem",
-    width: "min(24rem, 80%)",
-  },
+  // The meta row is as tall as the owner's large 1.75rem avatar, which stands taller than its text.
   skeletonMeta: {
-    borderRadius: radius.sm,
-    height: "1rem",
-    width: "14rem",
+    height: "1.75rem",
+  },
+  skeletonButton: {
+    borderRadius: radius.full,
+    height: { default: "2.25rem", [breakpoints.sm]: "2rem" },
+    width: "4rem",
   },
 })
 
@@ -133,11 +135,16 @@ export function ListHeader({
 
 export function ListHeaderSkeleton() {
   return (
-    <div sx={styles.header}>
+    <div aria-hidden sx={styles.header}>
       <Skeleton sx={styles.skeletonCovers} />
       <div sx={styles.info}>
-        <Skeleton sx={styles.skeletonName} />
-        <Skeleton sx={styles.skeletonMeta} />
+        <Skeleton style={{ width: "min(24rem, 80%)" }} sx={styles.name} text />
+        <div sx={[styles.meta, styles.skeletonMeta]}>
+          <Skeleton style={{ width: "14rem" }} text />
+        </div>
+      </div>
+      <div sx={styles.actions}>
+        <Skeleton sx={styles.skeletonButton} />
       </div>
     </div>
   )

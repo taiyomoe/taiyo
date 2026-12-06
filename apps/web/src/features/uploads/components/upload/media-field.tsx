@@ -7,7 +7,7 @@ import {
   ComboboxList,
   ComboboxPopup,
 } from "@taiyomoe/ui/components/ui/combobox"
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useState } from "react"
 import { searchMediasQueryOptions } from "@/features/media/api/medias"
@@ -38,7 +38,8 @@ export function MediaField({
     }),
     enabled: mediaQuery.length > 0,
   })
-  const mediaOptions: MediaOption[] = (mediaResults.data?.data ?? []).flatMap((hit) =>
+  const hits = mediaQuery.length === 0 ? [] : (mediaResults.data?.data ?? [])
+  const mediaOptions: MediaOption[] = hits.flatMap((hit) =>
     hit.mainTitle === null
       ? []
       : [
@@ -92,7 +93,7 @@ export function MediaField({
           <ComboboxEmpty>{mediaEmptyMessage}</ComboboxEmpty>
         </ComboboxPopup>
       </Combobox>
-      {invalid ? <FieldError match>{m.upload_media_required()}</FieldError> : null}
+      <FieldMessage error={invalid ? m.upload_media_required() : null} />
     </Field>
   )
 }

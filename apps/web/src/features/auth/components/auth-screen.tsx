@@ -27,10 +27,17 @@ const styles = stylex.create({
   },
   // Auto margins centre the form while it fits, and let it start at the top once it is taller
   // than the screen: centring with justify-content pushed its top out of the scrollable area.
+  //
+  // Centred, the column moves as a whole whenever it grows: a request error under the submit
+  // button would lift that button by half the alert's height. So the column holds the room of a
+  // one-line alert and its gap (0.75rem of padding twice, a 1.25rem line, a 1px border twice, the
+  // stack's 1.25rem gap) under its last line, and gives it back when the alert is there: the total
+  // stays the same, and nothing above the alert moves.
   column: {
     marginBlock: "auto",
     marginInline: "auto",
     maxWidth: "26.875rem",
+    paddingBottom: { default: "calc(4rem + 2px)", ":has([data-request-error])": 0 },
     width: "100%",
   },
   // The scene, and the logo in it, only show from `lg`: below that, this is the way home.

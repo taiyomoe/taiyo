@@ -10,6 +10,7 @@ import {
 } from "@taiyomoe/ui/components/ui/alert-dialog"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { ErrorAlert } from "@/components/feedback/error-alert"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type Confirmation = {
@@ -31,6 +32,10 @@ export function ConfirmDialog({
   pending: boolean
   onClose: () => void
 }) {
+  // Rendered from the last confirmation while the dialog plays its exit animation, so its title,
+  // text and button label don't empty out as it fades.
+  const [shown] = useHeldValue(confirmation)
+
   return (
     <AlertDialog
       onOpenChange={(open) => {
@@ -42,8 +47,8 @@ export function ConfirmDialog({
     >
       <AlertDialogPopup>
         <AlertDialogHeader>
-          <AlertDialogTitle>{confirmation?.title}</AlertDialogTitle>
-          <AlertDialogDescription>{confirmation?.description}</AlertDialogDescription>
+          <AlertDialogTitle>{shown?.title}</AlertDialogTitle>
+          <AlertDialogDescription>{shown?.description}</AlertDialogDescription>
           <ErrorAlert message={error} />
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -56,9 +61,9 @@ export function ConfirmDialog({
                 .then(onClose)
                 .catch(() => {})
             }}
-            variant={confirmation?.destructive === true ? "destructive" : "default"}
+            variant={shown?.destructive === true ? "destructive" : "default"}
           >
-            {confirmation?.confirmLabel}
+            {shown?.confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>

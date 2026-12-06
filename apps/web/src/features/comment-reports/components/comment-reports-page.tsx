@@ -45,6 +45,7 @@ import {
 import { DeleteCommentsDialog } from "@/features/comments/components/manage/delete-comments-dialog"
 import { COMMENT_TARGET_OPTIONS } from "@/features/comments/lib/comment-target-options"
 import { formatNumber } from "@/features/dashboard/lib/format"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
 import { useSession } from "@/lib/session"
@@ -86,6 +87,10 @@ export function CommentReportsPage() {
   const live = selected.filter((entry) => entry.comment.removal === null)
   const close = useCloseCommentReports()
   const [dialog, setDialog] = useState<ReportsDialog | null>(null)
+  const reportsEntry = dialog?.kind === "reports" ? dialog.entry : null
+  // The reports dialog stays mounted, showing the last entry, until it has faded out: it used to be
+  // unmounted the moment it closed, so it vanished with no exit while every other dialog eases out.
+  const [shownEntry, releaseShownEntry] = useHeldValue(reportsEntry)
   const search = (next: CommentReportsFilter) => ({
     status: next.status === "OPEN" ? undefined : next.status,
     reason: next.reason,
@@ -234,6 +239,7 @@ export function CommentReportsPage() {
         }
         loading={data === undefined}
         selection={data === undefined || selectable.length > 0 ? selection : undefined}
+        skeletonRows={COMMENT_REPORTS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice
@@ -277,17 +283,21 @@ export function CommentReportsPage() {
           />
         ))}
       </CatalogTable>
-      {dialog?.kind === "reports" ? (
+      {shownEntry === null ? null : (
         <CommentReportDialog
           canDelete={canDelete}
-          entry={dialog.entry}
-          onAction={act(dialog.entry)}
+          entry={shownEntry}
+          onAction={act(shownEntry)}
           onClose={() => {
             setDialog(null)
           }}
+          onClosed={() => {
+            releaseShownEntry()
+          }}
+          open={reportsEntry !== null}
           status={filter.status}
         />
-      ) : null}
+      )}
       <DeleteCommentsDialog
         comments={dialog?.kind === "delete" ? dialog.entries.map((entry) => entry.comment) : null}
         onClose={() => {

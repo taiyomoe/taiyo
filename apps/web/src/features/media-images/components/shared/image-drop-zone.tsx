@@ -70,8 +70,15 @@ export function ImageDropZone({
   return (
     <>
       <div
-        onDragLeave={() => {
-          setOver(false)
+        // Dragging over the zone's own text fires a leave on the zone; only a leave to
+        // somewhere outside it ends the hover, or the highlight flickers under the cursor.
+        onDragLeave={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setOver(false)
+          }
         }}
         onDragOver={(event) => {
           event.preventDefault()

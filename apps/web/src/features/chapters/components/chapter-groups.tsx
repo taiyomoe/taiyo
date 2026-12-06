@@ -2,7 +2,7 @@ import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
 import { Users } from "@taiyomoe/ui/components/icons"
 import { Popover, PopoverPopup, PopoverTrigger } from "@taiyomoe/ui/components/ui/popover"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { LatestChapter } from "@/features/chapters/api/chapters"
 import { useHoverPopover } from "@/hooks/use-hover-popover"
@@ -42,13 +42,17 @@ const styles = stylex.create({
   group: {
     overflow: "hidden",
     textDecoration: "none",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer dims it.
     color: {
       default: `color-mix(in srgb, ${colors.foreground} 82%, transparent)`,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 62%, transparent)`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 62%, transparent)`,
+      },
     },
     fontWeight: 500,
     textOverflow: "ellipsis",
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "color",
     whiteSpace: "nowrap",
     maxWidth: "100%",
@@ -68,12 +72,15 @@ const styles = stylex.create({
     backgroundColor: {
       "[data-popup-open]": MORE_GROUPS_ACTIVE_BACKGROUND,
       default: `color-mix(in srgb, ${colors.foreground} 8%, transparent)`,
-      ":hover": MORE_GROUPS_ACTIVE_BACKGROUND,
+      [consts.hover]: {
+        default: null,
+        ":hover": MORE_GROUPS_ACTIVE_BACKGROUND,
+      },
     },
     color: {
       "[data-popup-open]": colors.foreground,
       default: colors.mutedForeground,
-      ":hover": colors.foreground,
+      [consts.hover]: { default: null, ":hover": colors.foreground },
     },
     cursor: "default",
     flexShrink: 0,
@@ -85,7 +92,7 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color, color",
     transitionTimingFunction: motion.easeOut,
   },
@@ -97,7 +104,7 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     maxHeight: "min(16rem, 50vh)",
-    maxWidth: "min(18rem, calc(100vw - 2rem))",
+    maxWidth: "min(18rem, calc(var(--available-width) - 2 * var(--viewport-inline-padding) - 2px))",
     overflowY: "auto",
   },
   moreGroupsItem: {

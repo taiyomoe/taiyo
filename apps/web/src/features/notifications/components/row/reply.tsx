@@ -1,6 +1,7 @@
 import "@stylexjs/stylex"
 import { Comment, Reply, ThumbsUp } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { TimeAgo } from "@/components/time/time-ago"
 import { useCreateReply } from "@/features/comments/api/comments"
@@ -46,7 +47,12 @@ export function ReplyActions({
         variant="ghost"
       >
         <ThumbsUp />
-        {comment.viewerVoted ? m.notifications_upvoted() : m.comments_vote()}
+        {/* The button keeps the width of its longer label, so the actions after it don't move
+            when it's pressed. */}
+        <LabelStack
+          current={comment.viewerVoted ? "upvoted" : "vote"}
+          labels={{ upvoted: m.notifications_upvoted(), vote: m.comments_vote() }}
+        />
       </Button>
       {variant === "page" ? (
         <Button

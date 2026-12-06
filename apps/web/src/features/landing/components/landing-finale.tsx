@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Sun } from "@taiyomoe/ui/components/icons"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { colors, font, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, motion, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { SunLink } from "@/components/buttons/sun-link"
 import { sunStyles } from "@/components/buttons/sun-styles"
@@ -19,7 +19,9 @@ const styles = stylex.create({
     display: "flex",
     justifyContent: "center",
     position: "relative",
-    minHeight: "100vh",
+    // The small viewport: on a phone `vh` is the height with the toolbar hidden, so the band
+    // overflowed the screen it is meant to fill while the toolbar shows.
+    minHeight: "100svh",
   },
   wallDim: {
     inset: 0,
@@ -72,12 +74,17 @@ const styles = stylex.create({
     paddingBlock: "0.75rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 66%, transparent)`,
-      ":hover": `color-mix(in srgb, ${scene.paper} 86%, transparent)`,
+      // A tap fires a hover that sticks until the next tap elsewhere.
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${scene.paper} 86%, transparent)`,
+      },
     },
     fontWeight: font.weightBold,
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
 })
 

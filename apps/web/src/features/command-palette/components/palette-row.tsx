@@ -24,9 +24,12 @@ const styles = stylex.create({
     borderRadius: radius.md,
     borderStyle: "none",
     alignItems: "center",
+    // The button only shows under a coarse pointer, where a hover sticks after the tap: the tint
+    // follows the press instead.
     backgroundColor: {
       default: "transparent",
-      ":hover": colors.chipHover,
+      ":active": colors.chipHover,
+      [consts.hover]: { default: "transparent", ":hover": colors.chipHover },
     },
     color: colors.mutedForeground,
     cursor: "pointer",
@@ -36,8 +39,15 @@ const styles = stylex.create({
     },
     flexShrink: 0,
     justifyContent: "center",
+    position: "relative",
     height: "2rem",
     width: "2rem",
+    // A finger needs 44px: the hit area grows past the 32px circle without growing the row.
+    "::after": {
+      inset: "-0.375rem",
+      content: '""',
+      position: "absolute",
+    },
   },
 })
 

@@ -70,9 +70,14 @@ const styles = stylex.create({
     fontWeight: 500,
     marginInlineStart: "0.3125rem",
   },
-  skeleton: {
-    borderRadius: radius.lg,
-    height: "2.5rem",
+  iconSkeleton: {
+    backgroundColor: colors.skeleton,
+  },
+  labelBar: {
+    width: "4.5rem",
+  },
+  valueBar: {
+    width: "3rem",
   },
 })
 
@@ -87,12 +92,19 @@ export function GroupActivityTiles({ group }: { group: Group }) {
   const contentRatings = useDeferredValue(useSettings().contentRating)
   const stats = useQuery(groupStatsQueryOptions(group.id, contentRatings))
 
+  // The tiles while the stats load, built from the tile's own box and lines (each one line-height
+  // tall in the label's and the value's type): the 2.5rem blocks matched the icon, but the label
+  // and value beside it stand taller, so the row grew on load.
   if (stats.data === undefined) {
     return (
       <ul aria-hidden sx={styles.grid}>
         {[0, 1, 2, 3].map((index) => (
-          <li key={index}>
-            <Skeleton sx={styles.skeleton} />
+          <li key={index} sx={styles.tile}>
+            <Skeleton sx={[styles.icon, styles.iconSkeleton]} />
+            <span sx={styles.text}>
+              <Skeleton sx={[styles.label, styles.labelBar]} text />
+              <Skeleton sx={[styles.value, styles.valueBar]} text />
+            </span>
           </li>
         ))}
       </ul>

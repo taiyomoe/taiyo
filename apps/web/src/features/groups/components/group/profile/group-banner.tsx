@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import { useState } from "react"
 import type { Group } from "@/features/groups/api/groups"
 import { navbarBleed } from "@/components/shell/navbar-bleed"
 import { toneFor } from "@/features/groups/components/group-avatar"
@@ -34,9 +35,13 @@ const styles = stylex.create({
 })
 
 export function GroupBanner({ group }: { group: Group }) {
+  // A banner that fails to load shows the placeholder, instead of a broken-image frame.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const bannerUrl = group.bannerUrl === failedUrl ? null : group.bannerUrl
+
   return (
     <div sx={[styles.banner, navbarBleed.banner]}>
-      {group.bannerUrl === null ? (
+      {bannerUrl === null ? (
         <div aria-hidden sx={styles.placeholder(toneFor(group.id))} />
       ) : (
         <img
@@ -44,7 +49,15 @@ export function GroupBanner({ group }: { group: Group }) {
           decoding="async"
           draggable={false}
           fetchPriority="high"
-          src={group.bannerUrl}
+          onError={() => {
+            setFailedUrl(bannerUrl)
+          }}
+          ref={(image) => {
+            if (image?.complete === true && image.naturalWidth === 0) {
+              setFailedUrl(bannerUrl)
+            }
+          }}
+          src={bannerUrl}
           sx={styles.image}
         />
       )}

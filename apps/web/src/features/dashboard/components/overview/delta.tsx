@@ -11,6 +11,7 @@ const styles = stylex.create({
     alignItems: "center",
     display: "inline-flex",
     fontSize: "0.8125rem",
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 600,
     lineHeight: "1.25rem",
   },

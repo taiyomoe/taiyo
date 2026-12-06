@@ -1,4 +1,4 @@
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { m } from "@/paraglide/messages"
 
@@ -27,9 +27,9 @@ export function RejectNoteField({
         rows={rows}
         value={reason}
       />
-      {touched && reason.trim() === "" ? (
-        <FieldError match>{m.review_chapter_note_required()}</FieldError>
-      ) : null}
+      <FieldMessage
+        error={touched && reason.trim() === "" ? m.review_chapter_note_required() : null}
+      />
     </Field>
   )
 }

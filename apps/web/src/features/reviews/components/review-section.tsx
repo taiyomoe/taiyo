@@ -7,7 +7,8 @@ import {
 } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { colors, consts, font, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { stale } from "@taiyomoe/ui/styles/recipes"
+import { colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useEffect, useRef, useState } from "react"
 import { uniqueBy } from "remeda"
@@ -111,19 +112,14 @@ const styles = stylex.create({
   slot: {
     outline: "none",
   },
+  // The prompt card's height: its padding around the title line and the hint line.
   promptSkeleton: {
     borderRadius: radius.xl,
-    height: "5.25rem",
+    height: "4.875rem",
   },
   list: {
     display: "flex",
     flexDirection: "column",
-    transitionDuration: { default: motion.enter, [consts.reducedMotion]: "0s" },
-    transitionProperty: "opacity",
-    transitionTimingFunction: motion.easeOut,
-  },
-  stale: {
-    opacity: 0.6,
   },
   empty: {
     margin: 0,
@@ -327,7 +323,7 @@ function ReviewList({
   return (
     <div
       aria-busy={query.isPlaceholderData}
-      sx={[styles.list, query.isPlaceholderData && styles.stale]}
+      sx={[styles.list, stale.base, query.isPlaceholderData && stale.dimmed]}
     >
       {others.map((review) => (
         <ReviewCard key={review.id} review={review} />

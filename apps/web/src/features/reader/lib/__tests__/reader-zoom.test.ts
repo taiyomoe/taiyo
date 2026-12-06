@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { NO_ZOOM, clampZoom, zoomAround } from "../reader-zoom"
+import {
+  NO_ZOOM,
+  clampZoom,
+  settleZoom,
+  stretchPan,
+  stretchScale,
+  unstretchPan,
+  unstretchScale,
+  zoomAround,
+} from "../reader-zoom"
 
 const size = { width: 400, height: 800 }
 
@@ -39,5 +48,40 @@ describe("zoomAround", () => {
     const zoom = zoomAround(start, point, point, 2, size)
 
     expect(zoom).toEqual({ scale: 2, x: -200, y: -400 })
+  })
+})
+
+describe("stretching past the limits", () => {
+  it("follows the scale inside the limits and resists past them", () => {
+    expect(stretchScale(3)).toBe(3)
+    expect(stretchScale(8)).toBeGreaterThan(5)
+    expect(stretchScale(8)).toBeLessThan(5 * 1.15)
+    expect(stretchScale(100)).toBeLessThan(5 * 1.15)
+    expect(stretchScale(0.5)).toBeLessThan(1)
+    expect(stretchScale(0.5)).toBeGreaterThan(1 / 1.15)
+  })
+
+  it("undoes a stretched scale", () => {
+    expect(unstretchScale(stretchScale(7))).toBeCloseTo(7)
+    expect(unstretchScale(stretchScale(0.6))).toBeCloseTo(0.6)
+  })
+
+  it("lets a page dragged past an edge follow with resistance, and undoes it", () => {
+    const shown = stretchPan({ scale: 2, x: 120, y: -400 }, size)
+
+    expect(shown.y).toBe(-400)
+    expect(shown.x).toBeGreaterThan(0)
+    expect(shown.x).toBeLessThan(90)
+    expect(unstretchPan(shown, size).x).toBeCloseTo(120)
+  })
+
+  it("settles back inside the limits, around the zoomed point past the maximum", () => {
+    expect(settleZoom({ scale: 0.9, x: 20, y: 40 }, { x: 0, y: 0 }, size)).toEqual(NO_ZOOM)
+
+    const focal = { x: 200, y: 400 }
+    const settled = settleZoom({ scale: 5.5, x: -900, y: -1800 }, focal, size)
+
+    expect(settled.scale).toBe(5)
+    expect((focal.x - settled.x) / settled.scale).toBeCloseTo((focal.x + 900) / 5.5)
   })
 })

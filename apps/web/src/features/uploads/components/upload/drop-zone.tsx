@@ -55,6 +55,20 @@ const styles = stylex.create({
     justifyContent: "center",
     marginTop: "0.25rem",
   },
+  // The buttons and the reading indicator share one cell, so the box keeps the buttons' height
+  // while the files are read instead of shrinking to the spinner's line and growing back.
+  swap: {
+    gridTemplateAreas: '"stack"',
+    alignItems: "center",
+    display: "grid",
+    justifyItems: "center",
+  },
+  stacked: {
+    gridArea: "stack",
+  },
+  concealed: {
+    visibility: "hidden",
+  },
   hiddenInput: {
     display: "none",
   },
@@ -87,7 +101,16 @@ export function DropZone({
   return (
     <>
       <div
-        onDragLeave={() => {
+        onDragLeave={(event) => {
+          // Moving over the icon or a button inside the zone fires a dragleave on the zone too;
+          // only leaving the zone itself drops the highlight, so it does not flicker.
+          if (
+            event.relatedTarget instanceof Node &&
+            event.currentTarget.contains(event.relatedTarget)
+          ) {
+            return
+          }
+
           setOver(false)
         }}
         onDragOver={(event) => {
@@ -115,13 +138,18 @@ export function DropZone({
         <CloudUpload {...stylex.props(styles.dropIcon)} />
         <span sx={styles.dropTitle}>{m.upload_drop_title()}</span>
         <span sx={styles.dropHint}>{m.upload_drop_hint()}</span>
-        {reading ? (
-          <span sx={styles.reading}>
-            <Spinner />
+        <div sx={styles.swap}>
+          <span
+            aria-hidden={!reading}
+            sx={[styles.reading, styles.stacked, !reading && styles.concealed]}
+          >
+            {reading ? <Spinner /> : null}
             {m.upload_reading()}
           </span>
-        ) : (
-          <div sx={styles.dropActions}>
+          <div
+            inert={reading}
+            sx={[styles.dropActions, styles.stacked, reading && styles.concealed]}
+          >
             <Button disabled={reading} render={<label />} variant="outline">
               {m.upload_choose_folder()}
               <input
@@ -157,7 +185,7 @@ export function DropZone({
               {m.upload_add_link_only()}
             </Button>
           </div>
-        )}
+        </div>
       </div>
       {unsupported.length === 0 ? null : (
         <p sx={styles.note}>{m.upload_unsupported({ names: unsupported.join(", ") })}</p>

@@ -1,7 +1,14 @@
 import * as stylex from "@stylexjs/stylex"
 import { Library } from "@taiyomoe/ui/components/icons"
 import { surface } from "@taiyomoe/ui/styles/recipes"
-import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import type { LibraryCounts } from "@/features/library/api/library"
 import { layout } from "@/components/layout/layout.stylex"
@@ -32,7 +39,10 @@ const styles = stylex.create({
     gap: { default: "0.5rem", [breakpoints.md]: "0.4375rem" },
     textDecoration: "none",
     alignItems: "center",
-    backgroundColor: { default: "transparent", ":hover": colors.accent },
+    backgroundColor: {
+      default: "transparent",
+      ":hover": { default: null, [consts.hover]: colors.accent },
+    },
     color: colors.mutedForeground,
     display: "inline-flex",
     flexShrink: 0,
@@ -44,8 +54,9 @@ const styles = stylex.create({
     outlineWidth: 2,
     paddingInlineEnd: { default: "0.625rem", [breakpoints.md]: "0.5rem" },
     paddingInlineStart: { default: "0.875rem", [breakpoints.md]: "0.75rem" },
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color, color, border-color",
+    transitionTimingFunction: "ease",
     whiteSpace: "nowrap",
     height: "2.375rem",
   },

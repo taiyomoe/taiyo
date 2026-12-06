@@ -62,6 +62,7 @@ const styles = stylex.create({
     transform: { default: "scale(0.85)", ":is(:hover > *)": "scale(1)" },
     transitionDuration: motion.enter,
     transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
   },
   badge: {
     borderColor: colors.background,

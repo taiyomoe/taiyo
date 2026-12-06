@@ -3,7 +3,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
 import { focus, tap } from "../../styles/recipes"
-import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 export type ToggleVariant = "default" | "outline"
@@ -21,7 +21,7 @@ const styles = stylex.create({
     backgroundColor: {
       "[data-pressed]": colors.input,
       default: "transparent",
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
     color: {
       "[data-pressed]": colors.accentForeground,
@@ -45,7 +45,14 @@ const styles = stylex.create({
       ":disabled": "none",
     },
     position: "relative",
-    transitionProperty: "box-shadow, background-color, border-color",
+    // Same press feedback as a button: it gives under the finger the moment it is pressed.
+    scale: {
+      default: null,
+      ":active": "0.97",
+    },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.hover}, ${motion.press}`,
+    transitionProperty: "box-shadow, background-color, border-color, scale",
+    transitionTimingFunction: `ease, ease, ease, ${motion.easeOut}`,
     userSelect: "none",
     whiteSpace: "nowrap",
   },
@@ -77,7 +84,7 @@ const variantStyles = stylex.create({
     backgroundColor: {
       "[data-pressed]": colors.input,
       default: colors.chip,
-      ":hover": colors.chipHover,
+      ":hover": { default: null, [consts.hover]: colors.chipHover },
     },
     boxShadow: {
       "[data-pressed]": "none",

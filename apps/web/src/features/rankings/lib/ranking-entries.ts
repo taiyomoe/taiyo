@@ -1,13 +1,18 @@
 import type { GroupsRanking, ReadersRanking, TitlesRanking } from "@/features/rankings/api/rankings"
 import type { RankingCategory } from "@/features/rankings/lib/rankings"
 import { MEDIA_TYPE_LABELS } from "@/features/media/lib/media-labels"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
 export const formatCount = (value: number) => value.toLocaleString(getLocale())
 
-const plural = (count: number, one: () => string, many: (inputs: { count: string }) => string) =>
-  count === 1 ? one() : many({ count: formatCount(count) })
+// Picks the form by the language's plural rules: French and Portuguese put 0 in the singular.
+const plural = (
+  count: number,
+  one: (inputs: { count: string }) => string,
+  many: (inputs: { count: string }) => string,
+) => (isSingular(count) ? one : many)({ count: formatCount(count) })
 
 export type RankedThumb =
   | {
@@ -146,7 +151,7 @@ export const toReaderStanding = (
         ? m.rankings_me_first()
         : plural(
             me.above.gap,
-            () => m.rankings_me_gap_one({ name: above }),
+            ({ count }) => m.rankings_me_gap_one({ count, name: above }),
             ({ count }) => m.rankings_me_gap({ count, name: above }),
           ),
   } satisfies RankedStanding
@@ -172,7 +177,7 @@ export const toGroupStanding = (ranking: GroupsRanking) => {
         ? m.rankings_me_group_first()
         : plural(
             me.above.gap,
-            () => m.rankings_me_group_gap_one({ name: above }),
+            ({ count }) => m.rankings_me_group_gap_one({ count, name: above }),
             ({ count }) => m.rankings_me_group_gap({ count, name: above }),
           ),
   } satisfies RankedStanding

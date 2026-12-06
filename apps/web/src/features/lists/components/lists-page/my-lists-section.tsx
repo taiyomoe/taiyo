@@ -11,7 +11,6 @@ import {
   EmptyTitle,
 } from "@taiyomoe/ui/components/ui/empty"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
@@ -28,9 +27,9 @@ import { m } from "@/paraglide/messages"
 
 const PREVIEW_COUNT = 5
 const styles = stylex.create({
+  // The heading's line, a text skeleton in the heading's own type, so the cards below start where
+  // they will stay.
   skeletonTitle: {
-    borderRadius: radius.sm,
-    height: "1.25rem",
     width: "8rem",
   },
 })
@@ -88,7 +87,9 @@ export function MyListsSection({ username }: { username: string | null | undefin
 export function MyListsSkeleton() {
   return (
     <section sx={listsPageStyles.section}>
-      <Skeleton sx={styles.skeletonTitle} />
+      <div sx={listsPageStyles.sectionHeader}>
+        <Skeleton sx={[listsPageStyles.sectionTitle, styles.skeletonTitle]} text />
+      </div>
       <div sx={listCardGridStyles.grid}>
         {range(0, 4).map((index) => (
           <ListCardSkeleton key={index} />

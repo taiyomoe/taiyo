@@ -4,6 +4,73 @@
 @import "./structural.css";
 @import "./scene.css";
 
+/*
+ * Metric-matched fallbacks. The web fonts load with `font-display: swap`, so text first renders in
+ * a local font and reflows when the web font arrives. These faces resize the local font to the web
+ * font's average glyph width and override its vertical metrics, so that first render takes the same
+ * space and the swap moves nothing. The numbers come from the font files themselves (the latin
+ * subsets shipped by @fontsource, against Arial, Courier New and Georgia): size-adjust is the ratio
+ * of the frequency-weighted average character widths, and each override is the web font's hhea
+ * metric divided by its units per em and by size-adjust. Arimo and Liberation Sans are Arial's
+ * metric-compatible clones on Linux; Cousine and Liberation Mono are Courier New's. Recompute them
+ * when a font package is bumped to a new major version.
+ */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT"), local("Arimo"), local("Liberation Sans");
+  size-adjust: 107.34%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Cousine"), local("Liberation Mono");
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+/*
+ * PT Serif ships one file per weight and style, so its fallback matches each face the apps load
+ * (400, 700 and 700 italic) to the matching Georgia face. `sceneFont.display` names this family;
+ * the apps import the PT Serif files themselves.
+ */
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 101.12%;
+  ascent-override: 102.75%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 94.02%;
+  ascent-override: 110.51%;
+  descent-override: 30.42%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-style: italic;
+  font-weight: 700;
+  src: local("Georgia Bold Italic"), local("Georgia-BoldItalic");
+  size-adjust: 86.7%;
+  ascent-override: 119.84%;
+  descent-override: 32.99%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   * {
     border-color: var(--taiyo-border);

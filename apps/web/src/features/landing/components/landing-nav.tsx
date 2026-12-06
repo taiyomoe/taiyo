@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { TaiyoLogoLockup } from "@taiyomoe/ui/components/logos/taiyo-logo-lockup"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, font, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts, font, motion, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { SunLink } from "@/components/buttons/sun-link"
@@ -20,8 +20,12 @@ const styles = stylex.create({
     position: "fixed",
     transitionDuration: "200ms",
     transitionProperty: "background-color, border-color, backdrop-filter",
-    transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+    transitionTimingFunction: motion.easeOut,
     zIndex: 50,
+    // Below the status bar of a home-screen app, and clear of a notch on a phone held sideways.
+    paddingLeft: "env(safe-area-inset-left, 0px)",
+    paddingRight: "env(safe-area-inset-right, 0px)",
+    paddingTop: "env(safe-area-inset-top, 0px)",
     top: 0,
   },
   headerAtTop: {
@@ -60,14 +64,16 @@ const styles = stylex.create({
     paddingBlock: "0.75rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 72%, transparent)`,
-      ":hover": scene.paper,
+      // A tap fires a hover that sticks until the next tap elsewhere.
+      ":hover": { default: null, [consts.hover]: scene.paper },
     },
     fontFamily: font.sans,
     fontSize: text.base,
     fontWeight: font.weightBold,
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
   actions: {
     gap: "0.875rem",

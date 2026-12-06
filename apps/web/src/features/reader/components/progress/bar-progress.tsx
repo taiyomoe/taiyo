@@ -14,19 +14,22 @@ const styles = stylex.create({
     position: "relative",
     height: "0.1875rem",
   },
+  // The fill spans the track and scales from its reading edge: a transform glides on the
+  // compositor, where animating `width` would lay the bar out again on every frame.
   fill: (ratio: number) => ({
-    insetBlock: 0,
+    inset: 0,
     backgroundColor: colors.primary,
     position: "absolute",
+    transform: `scaleX(${ratio})`,
     transitionDuration: motion.enter,
-    transitionProperty: "width",
-    width: `${ratio * 100}%`,
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
   }),
   ltr: {
-    left: 0,
+    transformOrigin: "left",
   },
   rtl: {
-    right: 0,
+    transformOrigin: "right",
   },
 })
 

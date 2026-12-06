@@ -1,6 +1,6 @@
 import type { LootBoxKey } from "@taiyomoe/db/loot-boxes"
 import * as stylex from "@stylexjs/stylex"
-import { colors, font, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { ShopLootBox } from "@/features/shop/api/shop"
 import { TIER_LABELS } from "@/features/shop/lib/tier-labels"
 import { CHEST_PALETTES } from "@/features/shop/scene/chest-palettes"
@@ -20,6 +20,7 @@ const styles = stylex.create({
     display: "inline-flex",
     maxWidth: "100%",
     overflowX: "auto",
+    overscrollBehaviorX: "contain",
   },
   tier: {
     borderRadius: radius.full,
@@ -27,13 +28,15 @@ const styles = stylex.create({
     gap: "0.625rem",
     paddingBlock: "0.5rem",
     alignItems: "center",
+    // A tap fires a hover that sticks until the next tap, so the hover tint only applies to a
+    // device that can really hover.
     backgroundColor: {
       default: "transparent",
-      ":hover": media.fill,
+      [consts.hover]: { default: "transparent", ":hover": media.fill },
     },
     color: {
       default: media.mutedForeground,
-      ":hover": media.foreground,
+      [consts.hover]: { default: media.mutedForeground, ":hover": media.foreground },
     },
     cursor: "pointer",
     display: "flex",
@@ -47,11 +50,18 @@ const styles = stylex.create({
     outlineWidth: 2,
     paddingInlineEnd: "1rem",
     paddingInlineStart: "0.875rem",
-    transitionDuration: motion.enter,
-    transitionProperty: "background-color, color, box-shadow",
+    touchAction: "manipulation",
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.hover}, ${motion.press}`,
+    transitionProperty: "background-color, color, box-shadow, transform",
+    transitionTimingFunction: `ease, ease, ease, ${motion.easeOut}`,
+    userSelect: "none",
   },
   selected: {
-    backgroundColor: { default: media.fill, ":hover": media.fillHover },
+    backgroundColor: {
+      default: media.fill,
+      [consts.hover]: { default: media.fill, ":hover": media.fillHover },
+    },
     boxShadow: `inset 0 1px 0 color-mix(in srgb, ${colors.highlight} 10%, transparent), 0 6px 18px -8px color-mix(in srgb, ${colors.shadow} 80%, transparent)`,
     color: { default: colors.highlight, ":hover": colors.highlight },
   },

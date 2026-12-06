@@ -25,6 +25,8 @@ const styles = stylex.create({
     outlineStyle: "none",
     position: "relative",
     transformOrigin: "var(--transform-origin)",
+    // A long item label wraps instead of pushing the menu past the edge of the screen.
+    maxWidth: "var(--available-width)",
     minWidth: "8rem",
   },
   scroller: {
@@ -111,6 +113,7 @@ const styles = stylex.create({
       "[data-disabled]": "none",
       default: null,
     },
+    userSelect: "none",
     minHeight: {
       default: "2.5rem",
       [breakpoints.sm]: "2.25rem",
@@ -211,6 +214,7 @@ const styles = stylex.create({
       "[data-disabled]": "none",
       default: null,
     },
+    userSelect: "none",
     minHeight: {
       default: "2.5rem",
       [breakpoints.sm]: "2.25rem",

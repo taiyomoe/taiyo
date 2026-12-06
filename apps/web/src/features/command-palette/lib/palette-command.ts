@@ -62,6 +62,8 @@ export type UserEntity = {
   displayUsername: string
   image: string | null
   nameEffect: string | null
+  /** Unknown (undefined) for a user remembered before search results carried it. */
+  bannerUrl?: string | null | undefined
 }
 
 export type PaletteEntity = TitleEntity | GroupEntity | UserEntity

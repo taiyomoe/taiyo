@@ -154,6 +154,7 @@ export function GroupReportsPage() {
         }
         loading={data === undefined}
         selection={pending ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice

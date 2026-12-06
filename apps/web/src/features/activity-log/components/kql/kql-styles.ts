@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, font } from "@taiyomoe/ui/styles/tokens.stylex"
 
 export const kqlStyles = stylex.create({
   text: {
@@ -8,7 +8,12 @@ export const kqlStyles = stylex.create({
     paddingBlock: "0.5625rem",
     paddingInline: 0,
     fontFamily: font.mono,
-    fontSize: "0.875rem",
+    // iOS zooms into a field under 16px when it takes focus, and does not zoom back out. The
+    // highlight layer shares these metrics, so it stays aligned with the caret at either size.
+    fontSize: {
+      default: "1rem",
+      [breakpoints.smFine]: "0.875rem",
+    },
     fontVariantLigatures: "none",
     letterSpacing: "normal",
     lineHeight: "1.5rem",

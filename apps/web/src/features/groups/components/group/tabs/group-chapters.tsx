@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@taiyomoe/ui/components/ui/select"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tabs, TabsList, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
 import { breakpoints, colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
@@ -15,6 +16,7 @@ import { getRouteApi, Link } from "@tanstack/react-router"
 import { Suspense, useDeferredValue } from "react"
 import type { GroupChapterOrder } from "@/features/groups/lib/group-page"
 import { PagePagination } from "@/components/pagination/page-pagination"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import {
   groupMediaUpdatesQueryOptions,
   groupMediasQueryOptions,
@@ -29,6 +31,7 @@ import {
 import { LatestMediaCard } from "@/features/latest/components/latest-media-card"
 import { LatestPageContentSkeleton } from "@/features/latest/components/latest-page-content"
 import { ChapterSearchField } from "@/features/media/components/media-chapters/chapter-search-field"
+import { isSingular } from "@/lib/plural"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -70,6 +73,9 @@ const styles = stylex.create({
     gap: "1rem",
     display: "flex",
     flexDirection: "column",
+  },
+  countLine: {
+    width: "10rem",
   },
 })
 
@@ -159,7 +165,15 @@ export function GroupChapters({ groupId }: { groupId: string }) {
           </TabsList>
         </Tabs>
       </div>
-      <Suspense fallback={<LatestPageContentSkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            {/* The count line the list opens with, so the cards start where they will stay. */}
+            <Skeleton aria-hidden sx={[groupStyles.count, styles.countLine]} text />
+            <LatestPageContentSkeleton count={GROUP_MEDIAS_PER_PAGE} />
+          </>
+        }
+      >
         <GroupChapterList groupId={groupId} />
       </Suspense>
     </div>
@@ -192,9 +206,9 @@ function GroupChapterList({ groupId }: { groupId: string }) {
   return (
     <>
       <p sx={groupStyles.count}>
-        {data.meta.total === 1
-          ? m.group_chapters_count_one()
-          : m.group_chapters_count({ count: data.meta.total })}
+        {isSingular(data.meta.total)
+          ? m.group_chapters_count_one({ count: formatNumber(data.meta.total) })
+          : m.group_chapters_count({ count: formatNumber(data.meta.total) })}
         {" · "}
         {order === "latest" ? m.group_chapters_newest_first() : m.group_chapters_oldest_first()}
       </p>

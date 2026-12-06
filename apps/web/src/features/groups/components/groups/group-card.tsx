@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { Pill } from "@/components/badges/pill"
 import { GroupAvatar } from "@/features/groups/components/group-avatar"
@@ -21,12 +21,22 @@ const styles = stylex.create({
     },
     color: "inherit",
     display: "flex",
-    transitionDuration: motion.enter,
-    transitionProperty: "background-color",
+    // The card answers the press before the group page opens. Under reduced motion the hover
+    // tint alone answers it.
+    transform: {
+      default: null,
+      ":active": { default: "scale(0.98)", [consts.reducedMotion]: null },
+    },
+    transitionDuration: `${motion.hover}, ${motion.press}`,
+    transitionProperty: "background-color, transform",
+    transitionTimingFunction: `ease, ${motion.easeOut}`,
     minWidth: 0,
   },
+  // A zero basis gives the name only the room the "Owned" pill leaves, so a long name truncates
+  // instead of squeezing the pill down to "Own…".
   name: {
     overflow: "hidden",
+    flexBasis: "0%",
     flexGrow: 1,
     fontWeight: 600,
     textOverflow: "ellipsis",
@@ -39,7 +49,9 @@ export function GroupCard({ group }: { group: { id: string; name: string; owned:
   return (
     <Link params={{ groupId: group.id }} {...stylex.props(styles.card)} to="/groups/$groupId">
       <GroupAvatar id={group.id} name={group.name} />
-      <span sx={styles.name}>{group.name}</span>
+      <span sx={styles.name} title={group.name}>
+        {group.name}
+      </span>
       {group.owned ? <Pill variant="success">{m.group_owned()}</Pill> : null}
     </Link>
   )

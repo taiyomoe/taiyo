@@ -7,7 +7,7 @@ import { useDeferredValue } from "react"
 import { range } from "remeda"
 import { TimeAgo } from "@/components/time/time-ago"
 import { getChapterLabel } from "@/features/chapters/lib/chapter-label"
-import { groupChaptersQueryOptions } from "@/features/groups/api/groups"
+import { type Group, groupChaptersQueryOptions } from "@/features/groups/api/groups"
 import { groupProfileStyles } from "@/features/groups/components/group/profile/group-profile-styles"
 import { GROUP_LATEST_RELEASES } from "@/features/groups/lib/group-page"
 import { Cover } from "@/features/media/components/cover"
@@ -24,7 +24,7 @@ const styles = stylex.create({
     },
     fontSize: "0.875rem",
     fontWeight: 600,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   list: {
@@ -55,7 +55,7 @@ const styles = stylex.create({
     outlineColor: colors.ring,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
   },
   cover: {
@@ -87,19 +87,24 @@ const styles = stylex.create({
     fontFamily: font.mono,
     fontSize: "0.75rem",
   },
+  // A row's height: the 2.5rem cover at 2:3 is 3.75rem, inside the row's 0.5rem of padding on
+  // each side. The 3.75rem block left out the padding, so the list grew by a rem a row on load.
   skeleton: {
     borderRadius: radius.lg,
-    height: "3.75rem",
+    height: "4.75rem",
   },
 })
 
-export function GroupRecentReleases({ groupId }: { groupId: string }) {
+export function GroupRecentReleases({ group }: { group: Pick<Group, "id" | "chapterCount"> }) {
+  const groupId = group.id
   const contentRatings = useDeferredValue(useSettings().contentRating)
   const latest = useQuery(
     groupChaptersQueryOptions(groupId, contentRatings, 1, GROUP_LATEST_RELEASES),
   )
 
-  if (latest.data?.data.length === 0) {
+  // A group without chapters is known before the request returns: the section is left out at
+  // once, instead of showing six skeleton rows that then collapse and pull the page up.
+  if (group.chapterCount === 0 || latest.data?.data.length === 0) {
     return null
   }
 
@@ -118,7 +123,7 @@ export function GroupRecentReleases({ groupId }: { groupId: string }) {
       </div>
       <ul sx={styles.list}>
         {latest.data === undefined
-          ? range(0, GROUP_LATEST_RELEASES).map((index) => (
+          ? range(0, Math.min(group.chapterCount, GROUP_LATEST_RELEASES)).map((index) => (
               <li key={index}>
                 <Skeleton sx={styles.skeleton} />
               </li>

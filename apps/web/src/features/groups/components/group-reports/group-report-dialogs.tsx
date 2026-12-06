@@ -14,6 +14,7 @@ import {
   GROUP_REPORT_STATUS_OPTIONS,
   groupReportStatusVariant,
 } from "@/features/groups/lib/group-report-labels"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type GroupReportOutcome = "RESOLVED" | "DISMISSED"
@@ -55,7 +56,9 @@ export function GroupReportDialogs({
 }) {
   const [report] = dialog?.reports ?? []
   const outcome = dialog === null || dialog.kind === "details" ? null : dialog.kind
-  const shown = dialog?.kind === "details" ? report : undefined
+  const current = dialog?.kind === "details" ? report : undefined
+  // Still rendered from the report it showed while it fades out after closing.
+  const [shown, releaseShown] = useHeldValue(current)
 
   return (
     <>
@@ -82,7 +85,7 @@ export function GroupReportDialogs({
           ) : null
         }
         meta={
-          shown === undefined ? null : (
+          shown === null ? null : (
             <>
               {renderWithName(m.group_reports_reported_by, shown.reporter)}
               <span aria-hidden>·</span>
@@ -91,10 +94,15 @@ export function GroupReportDialogs({
           )
         }
         onClose={onClose}
-        open={shown !== undefined}
-        title={shown === undefined ? null : shown.group.name}
+        onOpenChangeComplete={(open) => {
+          if (!open) {
+            releaseShown()
+          }
+        }}
+        open={current !== undefined}
+        title={shown === null ? null : shown.group.name}
       >
-        {shown === undefined ? null : (
+        {shown === null ? null : (
           <>
             <DetailSection title={m.group_report_reason()}>
               <div>

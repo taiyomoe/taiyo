@@ -1,5 +1,4 @@
 import * as stylex from "@stylexjs/stylex"
-import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { Media } from "@/features/media/api/medias"
 import { Pill } from "@/components/badges/pill"
@@ -36,14 +35,6 @@ const styles = stylex.create({
     WebkitLineClamp: { [breakpoints.lg]: 3, default: 4 },
     color: colors.foreground,
     display: "-webkit-box",
-    fontFamily: sceneFont.display,
-    fontSize: {
-      default: "1.625rem",
-      [breakpoints.sm]: { default: "2.25rem", [breakpoints.lg]: "3.25rem" },
-    },
-    fontWeight: font.weightBold,
-    letterSpacing: "-0.02em",
-    lineHeight: 1.1,
     overflowWrap: "anywhere",
   },
   untitled: {
@@ -72,7 +63,7 @@ export function MediaHeader({ media }: { media: Media }) {
   return (
     <header sx={mediaPageStyles.header}>
       {eyebrow.length === 0 ? null : <p sx={styles.eyebrow}>{eyebrow.join(" · ")}</p>}
-      <h1 sx={styles.title} title={title ?? undefined}>
+      <h1 sx={[mediaPageStyles.title, styles.title]} title={title ?? undefined}>
         {title ?? <span sx={styles.untitled}>{m.media_untitled()}</span>}
       </h1>
       <div sx={styles.badges}>

@@ -22,6 +22,7 @@ import {
   ListCardSkeleton,
   listCardGridStyles,
 } from "@/features/lists/components/list-card"
+import { skeletonCount } from "@/features/users/lib/profile-page"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -115,10 +116,10 @@ export function ListsTab({
   )
 }
 
-export function ListsTabSkeleton() {
+export function ListsTabSkeleton({ total, page }: { total: number; page: number }) {
   return (
     <div sx={listCardGridStyles.grid}>
-      {range(0, 4).map((index) => (
+      {range(0, skeletonCount(total, page, USER_LISTS_PER_PAGE)).map((index) => (
         <ListCardSkeleton key={index} />
       ))}
     </div>

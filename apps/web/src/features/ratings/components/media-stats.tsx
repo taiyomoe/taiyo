@@ -15,6 +15,7 @@ import { BarList } from "@/features/users/components/profile/tabs/bar-list"
 import { StatsCard } from "@/features/users/components/profile/tabs/stats-card"
 import { statsStyles } from "@/features/users/components/profile/tabs/stats-styles"
 import { getErrorMessage } from "@/lib/errors"
+import { isSingular } from "@/lib/plural"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -61,7 +62,6 @@ const styles = stylex.create({
     width: "0.875rem",
   },
   skeletonAverage: {
-    height: "2.5rem",
     width: "6rem",
   },
   skeletonBars: {
@@ -74,9 +74,9 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  // A line in the type of `BarList`'s label row, so each loaded row keeps the placeholder's height.
   skeletonLabel: {
-    marginBlock: "0.1875rem",
-    height: "0.875rem",
+    fontSize: "0.875rem",
     width: "4rem",
   },
   skeletonTrack: {
@@ -85,7 +85,9 @@ const styles = stylex.create({
   },
 })
 const ratingsNote = (count: number) =>
-  count === 1 ? m.rating_count_one() : m.rating_count({ count: formatNumber(count) })
+  isSingular(count)
+    ? m.rating_count_one({ count: formatNumber(count) })
+    : m.rating_count({ count: formatNumber(count) })
 
 function Score({ rating }: { rating: Stats["rating"] }) {
   const { count, average } = rating
@@ -124,7 +126,7 @@ function BarsSkeleton({ rows }: { rows: number }) {
     <div sx={styles.skeletonBars}>
       {range(0, rows).map((index) => (
         <div key={index} sx={styles.skeletonBar}>
-          <Skeleton sx={styles.skeletonLabel} />
+          <Skeleton sx={styles.skeletonLabel} text />
           <Skeleton sx={styles.skeletonTrack} />
         </div>
       ))}
@@ -137,7 +139,7 @@ function MediaStatsSkeleton() {
     <div aria-hidden sx={statsStyles.root}>
       <div sx={styles.top}>
         <StatsCard flush title={m.media_stats_score()}>
-          <Skeleton sx={styles.skeletonAverage} />
+          <Skeleton sx={[styles.average, styles.skeletonAverage]} text />
         </StatsCard>
         <StatsCard flush title={m.media_stats_distribution()}>
           <BarsSkeleton rows={config.ratings.maxScore} />
@@ -193,8 +195,8 @@ export function MediaStats({ mediaId }: { mediaId: string }) {
       </div>
       <StatsCard
         note={
-          library.total === 1
-            ? m.media_stats_library_total_one()
+          isSingular(library.total)
+            ? m.media_stats_library_total_one({ count: formatNumber(library.total) })
             : m.media_stats_library_total({ count: formatNumber(library.total) })
         }
         title={m.media_stats_library()}

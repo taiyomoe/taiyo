@@ -4,6 +4,12 @@
 @import "@fontsource/pt-serif/700-italic.css";
 @import "@fontsource/pt-serif/400.css";
 
+/* The matched "PT Serif Fallback" faces (Georgia scaled to PT Serif's metrics) live in
+   @taiyomoe/ui's globals.css, next to the `sceneFont.display` stack that names them. */
+
+/* For in-page anchors only (the landing's scroll cue, the legal pages' table of contents). A new
+   page starts at the top instantly (`scrollRestorationBehavior` in router.tsx): the router's
+   `scrollTo` follows this rule otherwise, and every navigation would scroll up in an animation. */
 html {
   scroll-behavior: smooth;
 }
@@ -37,30 +43,6 @@ html:has([data-app-shell]) body {
   color: color-mix(in srgb, var(--taiyo-muted-foreground) 72%, transparent);
   height: 1.25rem !important;
   width: 1.25rem !important;
-}
-
-@keyframes scene-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(7px);
-  }
-}
-
-/* The rankings' metal rings and borders sweep a conic gradient: the angle has to be a registered
-   property to animate, which StyleX cannot declare. */
-@property --ranking-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes ranking-spin {
-  to {
-    --ranking-angle: 360deg;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

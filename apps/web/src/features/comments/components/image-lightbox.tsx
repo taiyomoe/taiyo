@@ -4,6 +4,7 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Dialog, DialogPopup, DialogTitle } from "@taiyomoe/ui/components/ui/dialog"
 import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { CommentImage } from "@/features/comments/api/comments"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -32,10 +33,16 @@ const styles = stylex.create({
     display: "block",
     objectFit: "contain",
     height: "auto",
-    maxHeight: "82vh",
     maxWidth: "100%",
-    width: "auto",
   },
+  // The stored size gives the picture its final box before it loads: as wide as it is, but
+  // no wider than the popup's content box or what keeps it within 82% of the small viewport's
+  // height. Without it the centered popup opens as a sliver around the button and jumps to
+  // full size when the image arrives.
+  imageSize: (width: string, ratio: string) => ({
+    aspectRatio: ratio,
+    width,
+  }),
 })
 
 export function ImageLightbox({
@@ -45,6 +52,10 @@ export function ImageLightbox({
   image: CommentImage | null
   onClose: () => void
 }) {
+  // The picture stays in the popup until it has faded out; dropping it as soon as `image`
+  // turns null would collapse the popup mid-exit.
+  const [shown, releaseShown] = useHeldValue(image)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -52,21 +63,32 @@ export function ImageLightbox({
           onClose()
         }
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+        }
+      }}
       open={image !== null}
     >
       <DialogPopup bottomStickOnMobile={false} sx={styles.popup}>
         <DialogTitle sx={styles.title}>{m.comments_image_open()}</DialogTitle>
-        {image?.url === null || image === null ? null : (
+        {shown?.url === null || shown === null ? null : (
           <>
             <img
               alt=""
-              height={image.height}
-              src={image.url}
-              sx={styles.image}
-              width={image.width}
+              height={shown.height}
+              src={shown.url}
+              sx={[
+                styles.image,
+                styles.imageSize(
+                  `min(${shown.width}px, calc(96vw - 1.5rem), calc(80rem - 1.5rem), calc(82svh * ${shown.width / shown.height}))`,
+                  `${shown.width} / ${shown.height}`,
+                ),
+              ]}
+              width={shown.width}
             />
             <Button
-              render={<a href={image.url} rel="noreferrer" target="_blank" />}
+              render={<a href={shown.url} rel="noreferrer" target="_blank" />}
               size="sm"
               variant="ghost"
             >

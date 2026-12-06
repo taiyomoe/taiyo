@@ -3,7 +3,6 @@ import "@stylexjs/stylex"
 // oxlint-disable-next-line no-unused-vars
 import { TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import type { MangaDexPlan } from "@/features/mangadex-sync/api/mangadex-sync"
-import { ErrorAlert } from "@/components/feedback/error-alert"
 import { useStartMangaDexSync } from "@/features/mangadex-sync/api/mangadex-sync"
 import { ChaptersSection } from "@/features/mangadex-sync/components/chapters-section"
 import { CoversSection } from "@/features/mangadex-sync/components/covers-section"
@@ -74,10 +73,10 @@ export function PlanSections({
           skipped={plan.skippedChapters}
         />
       )}
-      <ErrorAlert message={start.isError ? getErrorMessage(start.error) : null} />
       <SyncBar
         chapters={count("chapter:")}
         covers={count("cover:")}
+        failure={start.isError ? getErrorMessage(start.error) : null}
         onRefresh={onRefresh}
         onStart={() => {
           start.mutate({ mangaDexId, keys: picked.map((item) => item.key) })

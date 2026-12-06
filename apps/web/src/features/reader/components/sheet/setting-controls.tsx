@@ -36,8 +36,14 @@ const styles = stylex.create({
     fontWeight: 500,
     justifyContent: "space-between",
   },
+  // A long translation wraps in its own column instead of squeezing the value or the switch.
+  labelText: {
+    overflowWrap: "anywhere",
+    minWidth: 0,
+  },
   value: {
     color: colors.mutedForeground,
+    flexShrink: 0,
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",
@@ -86,7 +92,7 @@ export function SettingField({
   return (
     <div sx={styles.field}>
       <div sx={styles.labelRow}>
-        <span>{label}</span>
+        <span sx={styles.labelText}>{label}</span>
         {value === undefined ? null : <span sx={styles.value}>{value}</span>}
       </div>
       {children}
@@ -111,7 +117,7 @@ export function SettingSwitch({
   return (
     <div sx={styles.field}>
       <label sx={styles.switchRow}>
-        {label}
+        <span sx={styles.labelText}>{label}</span>
         <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} />
       </label>
       {hint === undefined ? null : <SettingHint>{hint}</SettingHint>}

@@ -17,7 +17,9 @@ const styles = stylex.create({
   },
   sparkle: {
     animationDuration: "3.2s",
-    animationIterationCount: "infinite",
+    // Twinkles once with the label's shine (see `ContentRatingLabel`), then rests hidden, instead
+    // of looping for as long as the label is on screen.
+    animationIterationCount: 1,
     animationName: twinkle,
     animationTimingFunction: "ease-out",
     color: `color-mix(in srgb, ${colors.contentNsfw} 35%, ${colors.contentNsfwShine})`,

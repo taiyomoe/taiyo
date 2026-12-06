@@ -45,7 +45,7 @@ const styles = stylex.create({
     },
     color: "inherit",
     display: "flex",
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
     minWidth: 0,
   },

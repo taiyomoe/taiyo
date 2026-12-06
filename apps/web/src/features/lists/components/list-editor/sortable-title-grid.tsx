@@ -2,6 +2,8 @@ import {
   type Announcements,
   closestCenter,
   DndContext,
+  type DropAnimation,
+  defaultDropAnimationSideEffects,
   DragOverlay,
   KeyboardSensor,
   MouseSensor,
@@ -29,6 +31,32 @@ import {
 import { listTitleCardStyles } from "@/features/lists/components/list-title-card"
 import { m } from "@/paraglide/messages"
 
+// dnd-kit takes plain values, not StyleX tokens: these mirror `motion.easeOut` and sit within
+// `motion.enterLarge` (240ms), since a card settling into its slot is a large on-screen move.
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)"
+const DROP_MS = 220
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+const TILT = "rotate(-2deg) scale(1.03)"
+/**
+ * The released card glides into its slot and straightens up on the way, while the slot itself stays
+ * empty until it lands, so the card is never seen twice.
+ */
+const DROP_ANIMATION: DropAnimation = {
+  duration: DROP_MS,
+  easing: EASE_OUT,
+  sideEffects: (parameters) => {
+    parameters.dragOverlay.node.firstElementChild?.animate(
+      [{ transform: TILT }, { transform: "none" }],
+      { duration: DROP_MS, easing: EASE_OUT, fill: "forwards" },
+    )
+
+    return defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } })(parameters)
+  },
+}
+// The overlay follows the pointer as is. For keyboard moves dnd-kit would slide it over 250ms, but a
+// card moved with the arrow keys should be where the key put it at once.
+const NO_TRANSITION = () => undefined
+
 export function SortableTitleGrid({
   items,
   disabled,
@@ -41,6 +69,9 @@ export function SortableTitleGrid({
   const dndId = useId()
   const hydrated = useHydrated()
   const [activeId, setActiveId] = useState<string | null>(null)
+  // A drag started from the keyboard, or with reduced motion, moves the cards without animating
+  // them: arrow-key moves repeat quickly, and each one must land at once.
+  const [animate, setAnimate] = useState(true)
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
@@ -81,8 +112,11 @@ export function SortableTitleGrid({
           onChange(arrayMove(items, position(active.id) - 1, position(over.id) - 1))
         }
       }}
-      onDragStart={({ active }) => {
+      onDragStart={({ active, activatorEvent }) => {
         setActiveId(String(active.id))
+        setAnimate(
+          !(activatorEvent instanceof KeyboardEvent) && !window.matchMedia(REDUCED_MOTION).matches,
+        )
       }}
       sensors={sensors}
     >
@@ -90,6 +124,7 @@ export function SortableTitleGrid({
         <ol sx={listTitleCardStyles.grid}>
           {items.map((item, index) => (
             <SortableTitleCard
+              animate={animate}
               disabled={disabled}
               key={item.mediaId}
               onRemove={() => {
@@ -103,9 +138,9 @@ export function SortableTitleGrid({
       </SortableContext>
       {hydrated
         ? createPortal(
-            <DragOverlay>
+            <DragOverlay dropAnimation={animate ? DROP_ANIMATION : null} transition={NO_TRANSITION}>
               {activeItem === undefined ? null : (
-                <DraggedTitleCard position={activeIndex + 1} title={activeItem} />
+                <DraggedTitleCard animate={animate} position={activeIndex + 1} title={activeItem} />
               )}
             </DragOverlay>,
             document.body,

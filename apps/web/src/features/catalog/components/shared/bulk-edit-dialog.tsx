@@ -39,6 +39,7 @@ export function BulkEditDialog({
   error,
   onSubmit,
   onClose,
+  onOpenChangeComplete,
   children,
 }: {
   open: boolean
@@ -51,6 +52,8 @@ export function BulkEditDialog({
   error: string | null
   onSubmit: () => void
   onClose: () => void
+  /** Runs once the open or close animation has ended: reset what should go after the exit. */
+  onOpenChangeComplete?: (open: boolean) => void
   children: ReactNode
 }) {
   return (
@@ -60,6 +63,7 @@ export function BulkEditDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
       open={open}
     >
       <DialogPopup>

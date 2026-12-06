@@ -3,7 +3,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
 import { accordionTriggerMarker } from "../../styles/markers.stylex"
-import { colors, motion, radius } from "../../styles/tokens.stylex"
+import { colors, consts, motion, radius } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { ChevronDown } from "../icons"
 
@@ -47,7 +47,6 @@ const styles = stylex.create({
       ":disabled": "none",
     },
     textAlign: "left",
-    transitionProperty: "all",
   },
   indicator: {
     flexShrink: 0,
@@ -71,9 +70,11 @@ const styles = stylex.create({
     overflow: "hidden",
     color: colors.mutedForeground,
     fontSize: "0.875rem",
+    // Reduced motion opens and closes the panel at once instead of sliding the content below it.
     transitionDuration: {
-      "[data-ending-style]": motion.exitLarge,
+      "[data-ending-style]": { default: motion.exitLarge, [consts.reducedMotion]: "0s" },
       default: motion.enterLarge,
+      [consts.reducedMotion]: "0s",
     },
     transitionProperty: "height",
     transitionTimingFunction: motion.easeOut,

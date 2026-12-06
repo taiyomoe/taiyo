@@ -230,7 +230,6 @@ export function ReviewComposer({
         <Globe aria-hidden size={14} {...stylex.props(styles.publicIcon)} />
         {m.reviews_public_notice()}
       </p>
-      <ErrorAlert message={save.isError ? getErrorMessage(save.error) : null} />
       <div sx={styles.actions}>
         <Button
           onClick={() => {
@@ -258,6 +257,9 @@ export function ReviewComposer({
           {review === null ? m.reviews_publish() : m.reviews_save()}
         </Button>
       </div>
+      {/* Below the buttons: above them, a failed save would push the button the visitor just
+          pressed down by the alert's height. */}
+      <ErrorAlert message={save.isError ? getErrorMessage(save.error) : null} />
       <ConfirmDialog
         confirmation={confirmation}
         error={null}

@@ -9,6 +9,7 @@ import { CatalogCell } from "@/features/catalog/components/shared/catalog-table"
 import { mediaCellStyles, TitleCell, Folded } from "@/features/catalog/components/shared/media-cell"
 import { RowActions } from "@/features/catalog/components/shared/row-actions"
 import { catalogStyles } from "@/features/catalog/lib/catalog-styles"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import { GroupAvatar } from "@/features/groups/components/group-avatar"
 import { PermissionPills } from "@/features/groups/components/permission-pills"
 import { RoleBadge } from "@/features/groups/components/role-badge"
@@ -40,7 +41,9 @@ export function MyGroupRow({
       <CatalogCell column="group">
         <TitleCell
           detail={
-            memberCount === 1 ? m.my_groups_member() : m.my_groups_members({ count: memberCount })
+            memberCount === 1
+              ? m.my_groups_member()
+              : m.my_groups_members({ count: formatNumber(memberCount) })
           }
           narrow={{
             from: "4xl",

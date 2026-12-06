@@ -18,7 +18,7 @@ export function PrimaryLink({
   notification: Notification
   onOpen: () => void
   onRead?: () => void
-  onShowFollowers?: (() => void) | undefined
+  onShowFollowers?: ((count: number) => void) | undefined
   children: ReactNode
   sx?: Sx
 }) {
@@ -41,7 +41,7 @@ export function PrimaryLink({
   ) {
     return button(() => {
       onOpen()
-      onShowFollowers()
+      onShowFollowers(notification.actors.count)
     })
   }
 

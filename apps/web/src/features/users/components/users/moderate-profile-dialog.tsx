@@ -12,11 +12,11 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import type { NameEffectProp } from "@/components/user-name/user-name"
@@ -37,6 +37,7 @@ import {
   toAboutPayload,
 } from "@/features/users/components/profile/about-field"
 import { ProfileImagesPreview } from "@/features/users/components/profile/profile-images-preview"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -94,14 +95,41 @@ const styles = stylex.create({
     color: colors.mutedForeground,
     fontSize: "0.875rem",
   },
+  // The skeleton repeats the form's own boxes (the banner with the avatar under its edge, the
+  // remove buttons, then label, field and hint for each field), so the dialog doesn't grow when
+  // the profile arrives.
+  field: {
+    gap: "0.5rem",
+    display: "flex",
+    flexDirection: "column",
+  },
+  imagesSkeleton: {
+    paddingBottom: { default: "2.75rem", [breakpoints.sm]: "3.5rem" },
+  },
   bannerSkeleton: {
     borderRadius: radius.xl,
     aspectRatio: "3 / 1",
     width: "100%",
   },
-  fieldSkeleton: {
+  buttonSkeleton: {
+    borderRadius: radius.full,
+    height: { default: "2rem", [breakpoints.sm]: "1.75rem" },
+    width: "9rem",
+  },
+  // The label and the hint are lines in the type of `FieldLabel` and `FieldMessage`.
+  labelSkeleton: {
+    fontSize: { default: "1rem", [breakpoints.sm]: "0.875rem" },
+    lineHeight: { default: "1.125rem", [breakpoints.sm]: "1rem" },
+    width: "7rem",
+  },
+  inputSkeleton: {
     borderRadius: radius.lg,
-    height: "2.25rem",
+    height: { default: "2.625rem", [breakpoints.sm]: "2.375rem" },
+  },
+  hintSkeleton: {
+    fontSize: "0.75rem",
+    lineHeight: "1rem",
+    width: "60%",
   },
   aboutSkeleton: {
     borderRadius: radius.xl,
@@ -118,11 +146,7 @@ export function ModerateProfileDialog({
   onClose: () => void
 }) {
   // Keeps the profile on screen while the dialog closes, then forgets it so the next opening starts afresh.
-  const [shown, setShown] = useState(user)
-
-  if (user !== null && user !== shown) {
-    setShown(user)
-  }
+  const [shown, releaseShown] = useHeldValue(user)
 
   return (
     <Dialog
@@ -133,7 +157,7 @@ export function ModerateProfileDialog({
       }}
       onOpenChangeComplete={(open) => {
         if (!open) {
-          setShown(null)
+          releaseShown()
         }
       }}
       open={user !== null}
@@ -158,11 +182,27 @@ function ModerateProfile({ user, onDone }: { user: ModeratedUser; onDone: () => 
         <>
           <DialogPanel>
             {error === null ? (
-              <div sx={styles.fields}>
-                <Skeleton sx={styles.bannerSkeleton} />
-                <Skeleton sx={styles.fieldSkeleton} />
-                <Skeleton sx={styles.aboutSkeleton} />
-                <Skeleton sx={styles.fieldSkeleton} />
+              <div aria-busy="true" sx={styles.fields}>
+                <div sx={styles.images}>
+                  <div sx={styles.imagesSkeleton}>
+                    <Skeleton sx={styles.bannerSkeleton} />
+                  </div>
+                  <Skeleton sx={styles.buttonSkeleton} />
+                </div>
+                <div sx={styles.field}>
+                  <Skeleton sx={styles.labelSkeleton} text />
+                  <Skeleton sx={styles.inputSkeleton} />
+                  <Skeleton sx={styles.hintSkeleton} text />
+                </div>
+                <div sx={styles.field}>
+                  <Skeleton sx={styles.labelSkeleton} text />
+                  <Skeleton sx={styles.aboutSkeleton} />
+                  <Skeleton sx={styles.hintSkeleton} text />
+                </div>
+                <div sx={styles.field}>
+                  <Skeleton sx={styles.labelSkeleton} text />
+                  <Skeleton sx={styles.inputSkeleton} />
+                </div>
               </div>
             ) : (
               <ErrorAlert
@@ -284,11 +324,10 @@ function ModerateProfileForm({ profile, onDone }: { profile: UserProfile; onDone
                 }}
                 value={displayName}
               />
-              {touched && nameInvalid ? (
-                <FieldError match>{m.user_settings_display_name_invalid()}</FieldError>
-              ) : (
-                <FieldDescription>{m.user_settings_display_name_hint()}</FieldDescription>
-              )}
+              <FieldMessage
+                description={m.user_settings_display_name_hint()}
+                error={touched && nameInvalid ? m.user_settings_display_name_invalid() : null}
+              />
             </Field>
             <AboutField about={about} label={m.profile_about()} onChange={setAbout} />
             <Field>

@@ -1,7 +1,10 @@
 import { noop } from "@tanstack/react-query"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { mediaEditQueryOptions } from "@/features/media-suggestions/api/media-suggestions"
-import { MediaEditPage } from "@/features/media-suggestions/components/media-edit/media-edit-page"
+import {
+  MediaEditPage,
+  MediaEditPagePending,
+} from "@/features/media-suggestions/components/media-edit/media-edit-page"
 import { mediaQueryOptions } from "@/features/media/api/medias"
 import { getMainTitle } from "@/features/media/lib/media-labels"
 import { getPermissions } from "@/lib/permissions"
@@ -38,4 +41,5 @@ export const Route = createFileRoute("/_authed/media/$mediaId_/edit")({
     ],
   }),
   component: MediaEditPage,
+  pendingComponent: MediaEditPagePending,
 })

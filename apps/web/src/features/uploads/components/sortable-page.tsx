@@ -5,6 +5,7 @@ import { Close } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { focus } from "@taiyomoe/ui/styles/recipes"
 import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { usePrefersReducedMotion } from "@/features/home/hooks/use-prefers-reduced-motion"
 import { m } from "@/paraglide/messages"
 
 export type GridPage = { key: string; url: string | null }
@@ -21,6 +22,10 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     position: "relative",
+    // The whole page is the handle and a touch drag starts on a long press, so a quick swipe
+    // still scrolls and a double tap does not zoom. The long press does not open the image
+    // callout either: dnd-kit gives the page `role="button"`, which the reset already opts out.
+    touchAction: "manipulation",
     userSelect: "none",
   },
   pageSource: {
@@ -109,9 +114,13 @@ export function SortablePage({
   disabled: boolean
   onRemove: (() => void) | undefined
 }) {
+  const reducedMotion = usePrefersReducedMotion()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: page.key,
     disabled,
+    // The pages making way slide on the strong ease-out (`motion.easeOut`, which a JS option
+    // cannot read) instead of dnd-kit's 250ms `ease`; with reduced motion they move in one step.
+    transition: reducedMotion ? null : { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
   })
 
   return (

@@ -7,15 +7,16 @@ import {
   CHAPTER_SORTS,
   mediaChapterFacetsQueryOptions,
   mediaChaptersQueryOptions,
+  upcomingChaptersQueryOptions,
 } from "@/features/chapters/api/chapters"
-import { commentsQueryOptions } from "@/features/comments/api/comments"
+import { commentCountQueryOptions, commentsQueryOptions } from "@/features/comments/api/comments"
 import {
   libraryEntryQueryOptions,
   readingProgressQueryOptions,
 } from "@/features/library/api/library"
 import { mediaQueryOptions } from "@/features/media/api/medias"
 import { MediaNotFoundPage } from "@/features/media/components/media-page/media-not-found-page"
-import { MediaPage } from "@/features/media/components/media-page/media-page"
+import { MediaPage, MediaPagePending } from "@/features/media/components/media-page/media-page"
 import { getMainTitle, getSynopsis } from "@/features/media/lib/media-labels"
 import { CHAPTERS_PER_PAGE, MEDIA_TABS } from "@/features/media/lib/media-page"
 import { pageOgMeta } from "@/features/og/lib/og-meta"
@@ -64,14 +65,25 @@ export const Route = createFileRoute("/_authed/media/$mediaId")({
     const contentRatings = getSettings(context.session).contentRating
     const filters = { contentRatings, language: deps.lang }
     const media = context.queryClient.query(mediaQueryOptions(mediaId))
+    const progress = context.queryClient.query(readingProgressQueryOptions(mediaId, contentRatings))
+    const chaptersTab = (deps.tab ?? "chapters") === "chapters"
+    // The upcoming card renders above the chapter toolbar, so letting it land after the page is
+    // shown would push the toolbar and every row down by its height.
+    const upcoming = chaptersTab
+      ? context.queryClient.query(upcomingChaptersQueryOptions({ contentRatings, mediaId }))
+      : Promise.resolve()
     const prefetch = Promise.all(
       [
         media,
         context.queryClient.query(mediaChapterFacetsQueryOptions(mediaId, filters)),
         context.queryClient.query(mediaStatsQueryOptions(mediaId, contentRatings)),
         context.queryClient.query(reviewCountQueryOptions(mediaId, contentRatings)),
-        ...((deps.tab ?? "chapters") === "chapters"
+        // The tab bar shows the comment count; without it in the first paint the Comments tab
+        // widens once the count lands and pushes the tabs after it.
+        context.queryClient.query(commentCountQueryOptions({ type: "MEDIA", id: mediaId })),
+        ...(chaptersTab
           ? [
+              upcoming,
               context.queryClient.query(
                 mediaChaptersQueryOptions(mediaId, {
                   ...filters,
@@ -101,13 +113,20 @@ export const Route = createFileRoute("/_authed/media/$mediaId")({
             ]
           : []),
         context.queryClient.query(libraryEntryQueryOptions(mediaId)),
-        context.queryClient.query(readingProgressQueryOptions(mediaId, contentRatings)),
+        progress,
       ].map((query) => query.catch(noop)),
     )
 
     if (import.meta.env.SSR) {
       await prefetch
     }
+
+    // The reading progress decides whether the sidebar shows its progress card, which sits above
+    // "Add to list", "Edit" and, on a phone, the whole page below the sidebar; the upcoming card
+    // sits above the chapter list. Both arrive with the media (the requests start together), so
+    // waiting for them keeps the pending skeleton up a moment longer instead of letting either
+    // card push everything below it down once the page is shown.
+    await Promise.all([progress, upcoming].map((query) => query.catch(noop)))
 
     return media
       .then((data) => ({
@@ -140,5 +159,6 @@ export const Route = createFileRoute("/_authed/media/$mediaId")({
     }
   },
   component: MediaPage,
+  pendingComponent: MediaPagePending,
   notFoundComponent: MediaNotFoundPage,
 })

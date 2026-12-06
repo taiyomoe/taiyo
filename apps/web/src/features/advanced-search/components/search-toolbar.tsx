@@ -29,8 +29,9 @@ const styles = stylex.create({
     justifyContent: { default: "flex-start", [breakpoints.sm]: "flex-end" },
     marginInlineStart: "auto",
   },
+  // A line of the count's own type, so the toolbar keeps its height when the count lands.
   countSkeleton: {
-    height: "1.25rem",
+    fontSize: "0.875rem",
     width: "7rem",
   },
 })
@@ -42,7 +43,7 @@ export function SearchToolbar() {
   return (
     <div sx={styles.toolbar}>
       <CatchBoundary errorComponent={() => null} getResetKey={() => "count"}>
-        <Suspense fallback={<Skeleton sx={styles.countSkeleton} />}>
+        <Suspense fallback={<Skeleton sx={styles.countSkeleton} text />}>
           <ResultsCount />
         </Suspense>
       </CatchBoundary>

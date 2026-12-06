@@ -89,8 +89,11 @@ export function LatestCompactSkeleton({ count }: { count: number }) {
       {range(0, count).map((index) => (
         <li key={index} sx={styles.compactRow}>
           <span />
-          <Skeleton sx={latestStyles.skeletonTitle} />
-          <Skeleton sx={latestStyles.skeletonTime} />
+          <Skeleton sx={latestStyles.skeletonTitle} text />
+          {/* The groups column on wide screens: without it the time placeholder falls into that
+              column instead of the last one, and jumps right when the rows arrive. */}
+          <span sx={styles.compactGroups} />
+          <Skeleton sx={latestStyles.skeletonTime} text />
         </li>
       ))}
     </ul>

@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { ExternalLink } from "@taiyomoe/ui/components/icons"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
-import { breakpoints, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { Suspense } from "react"
@@ -58,10 +58,6 @@ const styles = stylex.create({
     height: "2.5rem",
     width: "2.5rem",
   },
-  nameSkeleton: {
-    height: { default: "1.75rem", [breakpoints.md]: "2.25rem" },
-    width: "12rem",
-  },
 })
 
 export function ManageGroupPage() {
@@ -97,9 +93,10 @@ export function ManageGroupPage() {
       title={
         <Suspense
           fallback={
+            // The name line inherits the page title's type, as the group's name does.
             <span aria-hidden sx={styles.title}>
               <Skeleton sx={styles.avatarSkeleton} />
-              <Skeleton sx={styles.nameSkeleton} />
+              <Skeleton style={{ width: "12rem" }} text />
             </span>
           }
         >

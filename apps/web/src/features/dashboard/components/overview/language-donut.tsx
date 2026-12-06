@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { defineChart } from "@tanstack/charts"
 import { pie, polar, radialArc } from "@tanstack/charts/polar"
@@ -6,6 +7,7 @@ import { Chart } from "@tanstack/charts/react"
 import { tooltip } from "@tanstack/charts/tooltip"
 import { useMemo } from "react"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
+import { SkeletonText } from "@/features/catalog/components/shared/catalog-skeletons"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { ChartFrame, chartTheme } from "@/features/dashboard/components/overview/chart-frame"
 import {
@@ -42,6 +44,7 @@ const styles = stylex.create({
   },
   total: {
     fontSize: "1.75rem",
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 700,
     letterSpacing: "-0.02em",
     lineHeight: 1.1,
@@ -86,6 +89,15 @@ const styles = stylex.create({
     fontVariantNumeric: "tabular-nums",
     fontWeight: 600,
     textAlign: "end",
+  },
+  ring: {
+    borderRadius: "50%",
+    height: "100%",
+    width: "100%",
+  },
+  endSkeleton: {
+    display: "flex",
+    justifyContent: "flex-end",
   },
 })
 
@@ -186,6 +198,34 @@ export function LanguageDonut({
             <span sx={styles.name}>{label}</span>
             <span sx={styles.reads}>{formatCompact(reads)}</span>
             <span sx={styles.share}>{formatPercent(reads / total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// Five languages and the rest: the most rows the legend can have, which a busy period fills.
+const MAX_SLICES = TONES.length + 1
+
+/** The donut while it loads, at its size, with a full legend of rows as tall as real ones. */
+export function LanguageDonutSkeleton() {
+  return (
+    <div aria-busy sx={styles.body}>
+      <div sx={styles.donut}>
+        <Skeleton sx={styles.ring} />
+      </div>
+      <ul sx={styles.legend}>
+        {Array.from({ length: MAX_SLICES }, (_, index) => (
+          <li key={index} sx={styles.row}>
+            <Skeleton sx={styles.swatch} />
+            <SkeletonText width={`${64 - index * 6}%`} />
+            <span sx={styles.reads}>
+              <SkeletonText width="2rem" />
+            </span>
+            <span sx={[styles.share, styles.endSkeleton]}>
+              <SkeletonText width="2rem" />
+            </span>
           </li>
         ))}
       </ul>

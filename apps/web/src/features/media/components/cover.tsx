@@ -30,14 +30,19 @@ const styles = stylex.create({
       default: 0,
     },
     position: "absolute",
+    // A tap fires a hover that sticks once the finger lifts, which would leave a cover zoomed
+    // after the visitor scrolls past it, so only a real pointer zooms it on hover.
     transform: {
       default: "scale(1)",
       ":is(:focus-visible > * > *)": "scale(1.07)",
-      ":is(:hover > *)": "scale(1.07)",
+      [consts.hover]: { default: null, ":is(:hover > *)": "scale(1.07)" },
     },
+    // The zoom answers the pointer within the hover budget (it used to drift in over 700ms, which
+    // read as lag on a grid hovered dozens of times a visit). Reduced motion drops the zoom but
+    // keeps the fade-in: an opacity change does not move anything.
     transitionDuration: {
-      default: "700ms, 200ms",
-      [consts.reducedMotion]: "0s",
+      default: `${motion.enterLarge}, 200ms`,
+      [consts.reducedMotion]: "0s, 200ms",
     },
     transitionProperty: "transform, opacity",
     transitionTimingFunction: motion.easeOut,

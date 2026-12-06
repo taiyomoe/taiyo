@@ -13,7 +13,7 @@ import { m } from "@/paraglide/messages"
 const ACCEPT = "image/jpeg,image/png,image/gif,image/webp,image/avif"
 const styles = stylex.create({
   popup: {
-    width: "min(22rem, calc(100vw - 2rem))",
+    width: "min(22rem, var(--available-width))",
   },
   body: {
     gap: "0.75rem",

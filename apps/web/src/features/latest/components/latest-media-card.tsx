@@ -4,6 +4,7 @@ import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import {
   breakpoints,
   colors,
+  consts,
   font,
   motion,
   radius,
@@ -19,6 +20,7 @@ import {
   mediaLatestChaptersQueryOptions,
 } from "@/features/chapters/api/chapters"
 import { ChapterList, ChapterListSkeleton } from "@/features/chapters/components/chapter-list"
+import { LATEST_CHAPTERS_PER_MEDIA } from "@/features/latest/lib/pagination"
 import { Cover, CoverSkeleton } from "@/features/media/components/cover"
 import { m } from "@/paraglide/messages"
 
@@ -80,16 +82,19 @@ const styles = stylex.create({
     overflow: "hidden",
     color: {
       default: colors.foreground,
-      ":has(> a:hover)": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      [consts.hover]: {
+        default: null,
+        ":has(> a:hover)": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     fontFamily: font.heading,
     fontSize: { [breakpoints.md]: "1.125rem", default: "1rem" },
     fontWeight: font.weightBold,
     letterSpacing: "-0.01em",
     textOverflow: "ellipsis",
-    transitionDuration: "200ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
     whiteSpace: "nowrap",
     minWidth: 0,
   },
@@ -112,9 +117,15 @@ const styles = stylex.create({
     justifyContent: "center",
     paddingTop: "0.25rem",
   },
+  // The placeholder title is a line in the title's own type, and the footer keeps the button's
+  // height, so a loaded card keeps its size.
   skeletonTitle: {
-    height: "1.125rem",
     width: "min(18rem, 70%)",
+  },
+  skeletonButton: {
+    borderRadius: radius.full,
+    height: { default: "2rem", [breakpoints.sm]: "1.75rem" },
+    width: "8rem",
   },
 })
 
@@ -189,9 +200,12 @@ export function LatestMediaCardSkeleton() {
       <CoverSkeleton sx={styles.cover} />
       <div sx={styles.body}>
         <div sx={styles.header}>
-          <Skeleton sx={styles.skeletonTitle} />
+          <Skeleton sx={[styles.title, styles.skeletonTitle]} text />
         </div>
-        <ChapterListSkeleton count={3} />
+        <ChapterListSkeleton count={LATEST_CHAPTERS_PER_MEDIA} />
+        <div sx={styles.footer}>
+          <Skeleton sx={styles.skeletonButton} />
+        </div>
       </div>
     </div>
   )

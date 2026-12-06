@@ -14,6 +14,7 @@ import { backdrop, focus, switches, transitions } from "../../styles/recipes"
 import {
   breakpoints,
   colors,
+  consts,
   font,
   motion,
   radius,
@@ -331,7 +332,7 @@ const styles = stylex.create({
       default: null,
       [breakpoints.sm]: "flex-end",
     },
-    paddingBottom: "var(--safe-area-inset-bottom, 0px)",
+    paddingBottom: "env(safe-area-inset-bottom, 0px)",
   },
   footerDefault: {
     backgroundColor: `color-mix(in srgb, ${colors.muted} 72%, transparent)`,
@@ -350,11 +351,14 @@ const styles = stylex.create({
     fontSize: text.xl,
     fontWeight: 600,
     lineHeight: 1,
+    // A long unbroken name, email or URL wraps instead of widening its container.
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
   },
   panel: {
     padding: "1.5rem",
@@ -408,14 +412,18 @@ const styles = stylex.create({
     paddingBlock: "0.25rem",
     paddingInline: "0.5rem",
     alignItems: "center",
+    // The drawer is mostly used on touch screens, where a hover tint would stick after the tap: the
+    // tint shows while the finger is down instead, and on hover only for a real pointer.
     backgroundColor: {
       default: null,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
+      ":active": colors.accent,
     },
     color: {
       '[data-variant="destructive"]': colors.destructiveForeground,
       default: colors.foreground,
-      ":hover": colors.accentForeground,
+      ":hover": { default: null, [consts.hover]: colors.accentForeground },
+      ":active": colors.accentForeground,
     },
     cursor: "default",
     display: "flex",

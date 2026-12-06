@@ -6,6 +6,7 @@ import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { Pill } from "@/components/badges/pill"
 import { homeStyles } from "@/features/dashboard/components/home/home-styles"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -47,7 +48,7 @@ export function QueueCard({
     <Card render={<Link to={to} />} sx={styles.queue}>
       <span sx={homeStyles.icon}>{icon}</span>
       <span sx={styles.queueText}>
-        <span sx={homeStyles.statValue}>{count}</span>
+        <span sx={homeStyles.statValue}>{formatNumber(count)}</span>
         <span sx={styles.queueLabel}>{label}</span>
       </span>
       {count > 0 ? <Pill variant="warning">{m.home_overview_waiting()}</Pill> : null}

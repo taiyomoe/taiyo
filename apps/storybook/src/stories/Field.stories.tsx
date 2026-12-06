@@ -5,8 +5,10 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldMessage,
 } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
+import { useState } from "react"
 import preview from "@/storybook/preview"
 
 const styles = stylex.create({
@@ -64,6 +66,32 @@ export const Invalid = meta.story({
       </Field>
     </div>
   ),
+})
+
+function MessageExample() {
+  const [value, setValue] = useState("")
+  const tooShort = value !== "" && value.length < 8
+
+  return (
+    <div sx={styles.anchor}>
+      <Field invalid={tooShort}>
+        <FieldLabel>Password</FieldLabel>
+        <FieldControl
+          render={<Input placeholder="••••••••" type="password" />}
+          onValueChange={setValue}
+          value={value}
+        />
+        <FieldMessage
+          description="At least 8 characters."
+          error={tooShort ? "Too short: use at least 8 characters." : null}
+        />
+      </Field>
+    </div>
+  )
+}
+
+export const Message = meta.story({
+  render: () => <MessageExample />,
 })
 
 export const WithDescription = meta.story({

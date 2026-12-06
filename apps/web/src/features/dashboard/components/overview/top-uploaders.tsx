@@ -13,6 +13,11 @@ import { formatCompact, formatNumber } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
 
 const ROW_HEIGHT = 36
+// The overview ranks at most eight uploaders, and a busy period fills every place.
+const MAX_UPLOADERS = 8
+
+/** The height of a full ranking, which its placeholder takes so the card does not grow. */
+export const TOP_UPLOADERS_HEIGHT = MAX_UPLOADERS * ROW_HEIGHT + 8
 
 export function TopUploaders({
   overview: { topUploaders },

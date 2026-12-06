@@ -7,6 +7,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@taiyomoe/ui/components/ui/input-group"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { breakpoints, colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useEffect, useRef, useState } from "react"
 import { controlStyles } from "@/features/advanced-search/components/control-styles"
@@ -125,12 +126,24 @@ export function SearchBar({
         variant={filtersOpen ? "default" : "secondary"}
       >
         {filtersOpen ? <ChevronUp /> : <ChevronDown />}
-        {filtersOpen ? m.search_filters_hide() : m.search_filters_show()}
-        {!filtersOpen && activeFilters > 0 ? (
-          <Badge size="sm" sx={styles.count} variant="default">
-            {activeFilters}
-          </Badge>
-        ) : null}
+        {/* The button keeps the width of the longer label, so the search field beside it does
+            not move when the panel toggles. */}
+        <LabelStack
+          current={filtersOpen ? "hide" : "show"}
+          labels={{
+            hide: m.search_filters_hide(),
+            show: (
+              <>
+                {m.search_filters_show()}
+                {activeFilters > 0 ? (
+                  <Badge size="sm" sx={styles.count} variant="default">
+                    {activeFilters}
+                  </Badge>
+                ) : null}
+              </>
+            ),
+          }}
+        />
       </Button>
     </div>
   )

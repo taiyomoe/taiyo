@@ -31,7 +31,10 @@ export const SignInForm = () => {
   const [twoFactor, setTwoFactor] = useState(false)
   const form = useForm({
     resolver: zodResolver(signInSchema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { email: "", password: "", rememberMe: true },
     disabled: auth.disabled,
   })
@@ -65,7 +68,6 @@ export const SignInForm = () => {
     <>
       <AuthHeading title={m.auth_sign_in_title()} subtitle={m.auth_sign_in_subtitle()} />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <AuthSocialButtons
           label={m.auth_divider_sign_in()}
           pending={auth.socialPending}
@@ -121,6 +123,9 @@ export const SignInForm = () => {
             </SunButton>
           </LastUsed>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_no_account()}

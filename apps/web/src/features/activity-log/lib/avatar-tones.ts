@@ -36,8 +36,3 @@ export const getTone = (seed: string) => {
 
   return TONES[hash % TONES.length] ?? colors.primary
 }
-
-const graphemes = new Intl.Segmenter()
-
-export const initialOf = (name: string) =>
-  graphemes.segment(name.trim()).containing(0)?.segment.toUpperCase() ?? "?"

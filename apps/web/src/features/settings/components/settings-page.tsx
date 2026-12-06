@@ -12,19 +12,21 @@ import {
   UserCheck,
 } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { noop, useQueryClient } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
-import { Suspense } from "react"
+import { Suspense, useEffect } from "react"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
+import { myAccountsQueryOptions, mySessionsQueryOptions } from "@/features/settings/api/account"
 import { AccountSettings } from "@/features/settings/components/account/account-settings"
 import { NotificationSettings } from "@/features/settings/components/notifications/notification-settings"
 import { PreferencesSettings } from "@/features/settings/components/preferences/preferences-settings"
 import { PrivacySettings } from "@/features/settings/components/privacy/privacy-settings"
 import { ProfileSettings } from "@/features/settings/components/profile/profile-settings"
+import { SettingsTabSkeleton } from "@/features/settings/components/settings-skeleton"
 import { SETTINGS_TABS, type SettingsTab } from "@/features/settings/lib/settings-tabs"
 import { createLazyComponent } from "@/lib/lazy-component"
 import { useSession } from "@/lib/session"
@@ -90,6 +92,9 @@ const styles = stylex.create({
     justifyContent: "flex-start",
     scrollbarWidth: "none",
     overflowX: "auto",
+    // A swipe that reaches either end of the tabs stays in the strip instead of turning into the
+    // browser's back or forward gesture.
+    overscrollBehaviorX: "contain",
     paddingBottom: { '[data-orientation="horizontal"]': "1px", default: null },
     paddingTop: { '[data-orientation="horizontal"]': 0, default: null },
     width: "100%",
@@ -98,17 +103,44 @@ const styles = stylex.create({
     flexGrow: 0,
     flexShrink: 0,
   },
-  skeleton: {
-    borderRadius: radius.xxl,
-    height: "18rem",
-  },
 })
+// Each tab's loading state has one card per section the tab shows, so the page is already close to
+// its final height when the sections arrive, instead of growing from one short block.
+const PROFILE_FALLBACK = (
+  <SettingsTabSkeleton
+    sections={[{ media: true, rows: 1 }, { rows: 3, footer: true }, { rows: 1 }]}
+  />
+)
+const SECURITY_FALLBACK = (
+  <SettingsTabSkeleton
+    sections={[
+      { rows: 2, footer: true },
+      { rows: 0, footer: true },
+      { rows: 1, footer: true },
+    ]}
+  />
+)
+const READER_FALLBACK = <SettingsTabSkeleton sections={[{ rows: 6, footer: true }]} />
+
+/**
+ * Starts loading the accounts and sessions the security tab needs while its code downloads, so the
+ * tab can render every section at once instead of growing as each request lands.
+ */
+function PrefetchSecurity() {
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    void queryClient.query(myAccountsQueryOptions).catch(noop)
+    void queryClient.query(mySessionsQueryOptions).catch(noop)
+  }, [queryClient])
+
+  return null
+}
 
 export function SettingsPage() {
   const session = useSession()
   const { tab = "profile" } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const fallback = <Skeleton sx={styles.skeleton} />
 
   return (
     <AppShell>
@@ -152,7 +184,7 @@ export function SettingsPage() {
             })}
           </TabsList>
           <TabsPanel value="profile">
-            <Suspense fallback={fallback}>
+            <Suspense fallback={PROFILE_FALLBACK}>
               <ProfileSettings user={session.user} />
             </Suspense>
           </TabsPanel>
@@ -160,16 +192,17 @@ export function SettingsPage() {
             <AccountSettings key={session.user.username} user={session.user} />
           </TabsPanel>
           <TabsPanel value="security">
-            <Suspense fallback={fallback}>
-              <SecuritySettings fallback={fallback} session={session} />
+            <PrefetchSecurity />
+            <Suspense fallback={SECURITY_FALLBACK}>
+              <SecuritySettings fallback={SECURITY_FALLBACK} session={session} />
             </Suspense>
           </TabsPanel>
           <TabsPanel value="preferences">
             <PreferencesSettings />
           </TabsPanel>
           <TabsPanel value="reader">
-            <Suspense fallback={fallback}>
-              <ReaderSettings fallback={fallback} />
+            <Suspense fallback={READER_FALLBACK}>
+              <ReaderSettings fallback={READER_FALLBACK} />
             </Suspense>
           </TabsPanel>
           <TabsPanel value="notifications">

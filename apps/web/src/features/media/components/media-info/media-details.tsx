@@ -46,7 +46,11 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     fontWeight: 600,
     justifyContent: "flex-end",
+    // Staff names come from imports and can be one unbroken romanised run: they wrap anywhere
+    // instead of pushing the card wider than the sidebar.
+    overflowWrap: "anywhere",
     textAlign: "end",
+    minWidth: 0,
   },
 })
 

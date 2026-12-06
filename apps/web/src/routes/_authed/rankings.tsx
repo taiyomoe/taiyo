@@ -30,4 +30,7 @@ export const Route = createFileRoute("/_authed/rankings")({
     }
   },
   component: RankingsPage,
+  // The page shows its own placeholders while its data loads (every query it reads sits in its own
+  // `Suspense`, or does not suspend), so the page is its own pending state: it fills in, in place.
+  pendingComponent: RankingsPage,
 })

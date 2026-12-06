@@ -1,7 +1,7 @@
 import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { shopQueryOptions } from "@/features/shop/api/shop"
-import { ShopPage } from "@/features/shop/components/shop-page"
+import { ShopPage, ShopPagePending } from "@/features/shop/components/shop-page"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed/shop")({
@@ -14,4 +14,5 @@ export const Route = createFileRoute("/_authed/shop")({
     }
   },
   component: ShopPage,
+  pendingComponent: ShopPagePending,
 })

@@ -30,6 +30,7 @@ const entitySchema = z.discriminatedUnion("kind", [
     displayUsername: z.string(),
     image: z.string().nullable(),
     nameEffect: z.string().nullable().default(null),
+    bannerUrl: z.string().nullable().optional(),
   }),
 ])
 const listeners = new Set<() => void>()

@@ -4,7 +4,7 @@ import { getRichTextSummary } from "@/components/rich-text/rich-text-document"
 import { listQueryOptions } from "@/features/lists/api/lists"
 import { isListNotFoundError } from "@/features/lists/components/list-page/list-error"
 import { ListNotFoundPage } from "@/features/lists/components/list-page/list-not-found-page"
-import { ListPage } from "@/features/lists/components/list-page/list-page"
+import { ListPage, ListPagePending } from "@/features/lists/components/list-page/list-page"
 import { pageOgMeta } from "@/features/og/lib/og-meta"
 import { serveLinkPreview } from "@/features/og/lib/og-preview"
 import { getSettings } from "@/lib/settings"
@@ -55,5 +55,6 @@ export const Route = createFileRoute("/_authed/lists/$listId")({
     }
   },
   component: ListPage,
+  pendingComponent: ListPagePending,
   notFoundComponent: ListNotFoundPage,
 })

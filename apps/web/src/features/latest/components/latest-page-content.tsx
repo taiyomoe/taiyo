@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { stale } from "@taiyomoe/ui/styles/recipes"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, Navigate, useNavigate } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
@@ -15,6 +16,11 @@ import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
+  content: {
+    gap: "1.5rem",
+    display: "flex",
+    flexDirection: "column",
+  },
   cards: {
     gap: "1rem",
     display: "flex",
@@ -24,13 +30,17 @@ const styles = stylex.create({
 
 export function LatestPageContent({ page }: { page: number }) {
   const contentRatings = useDeferredValue(useSettings().contentRating)
+  // Paging keeps the current cards until the next page is ready, instead of collapsing the list to
+  // the skeleton on every click.
+  const deferredPage = useDeferredValue(page)
+  const isStale = page !== deferredPage
   const { data } = useSuspenseQuery(
-    latestMediaUpdatesQueryOptions(contentRatings, page, LATEST_MEDIAS_PER_PAGE),
+    latestMediaUpdatesQueryOptions(contentRatings, deferredPage, LATEST_MEDIAS_PER_PAGE),
   )
   const navigate = useNavigate()
   const pageCount = Math.ceil(data.meta.total / LATEST_MEDIAS_PER_PAGE)
 
-  if (page > Math.max(pageCount, 1)) {
+  if (!isStale && page > Math.max(pageCount, 1)) {
     return (
       <Navigate replace search={{ page: pageCount > 1 ? pageCount : undefined }} to="/latest" />
     )
@@ -46,7 +56,7 @@ export function LatestPageContent({ page }: { page: number }) {
   }
 
   return (
-    <>
+    <div aria-busy={isStale} sx={[styles.content, stale.base, isStale && stale.dimmed]}>
       <div sx={styles.cards}>
         {data.data.map((media) => (
           <LatestMediaCard key={media.id} contentRatings={contentRatings} media={media} />
@@ -62,14 +72,15 @@ export function LatestPageContent({ page }: { page: number }) {
         page={page}
         pageCount={pageCount}
       />
-    </>
+    </div>
   )
 }
 
-export function LatestPageContentSkeleton() {
+/** As many placeholder cards as a page holds, so the pagination below does not jump. */
+export function LatestPageContentSkeleton({ count = LATEST_MEDIAS_PER_PAGE }: { count?: number }) {
   return (
     <div sx={styles.cards}>
-      {range(0, 4).map((index) => (
+      {range(0, count).map((index) => (
         <LatestMediaCardSkeleton key={index} />
       ))}
     </div>

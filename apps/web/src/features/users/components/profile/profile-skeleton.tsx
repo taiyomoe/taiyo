@@ -4,6 +4,8 @@ import { breakpoints, colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { navbarBleed } from "@/components/shell/navbar-bleed"
 import { profileStyles } from "@/features/users/components/profile/profile-styles"
 
+// Every block mirrors the box the header renders (`profile-header.tsx`): text lines are set in
+// the header's own type, so the page doesn't grow when the profile arrives.
 const styles = stylex.create({
   banner: {
     borderRadius: 0,
@@ -16,32 +18,58 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  top: {
+    gap: "1rem",
+    alignItems: "flex-start",
+    display: "flex",
+    justifyContent: "space-between",
+  },
   avatarFrame: {
     padding: "0.25rem",
     borderRadius: radius.full,
     backgroundColor: colors.background,
     display: "inline-block",
+    flexShrink: 0,
     position: "relative",
     zIndex: 1,
     marginTop: { default: "-3rem", [breakpoints.md]: "-4.25rem" },
-    width: "fit-content",
   },
   avatar: {
     borderRadius: radius.full,
     height: { default: "5.5rem", [breakpoints.md]: "8rem" },
     width: { default: "5.5rem", [breakpoints.md]: "8rem" },
   },
+  action: {
+    borderRadius: radius.full,
+    height: { default: "2.25rem", [breakpoints.sm]: "2rem" },
+    marginTop: "0.875rem",
+    width: "6.5rem",
+  },
+  identity: {
+    gap: "0.5rem",
+    display: "flex",
+    flexDirection: "column",
+  },
   name: {
-    height: { default: "1.75rem", [breakpoints.md]: "2.25rem" },
     width: "min(18rem, 70%)",
   },
-  line: {
-    height: "1rem",
-    width: "min(24rem, 85%)",
+  // The meta row and the stats are 0.9375rem text on the line height they inherit.
+  text: {
+    fontSize: "0.9375rem",
   },
+  handle: {
+    width: "min(9rem, 40%)",
+  },
+  meta: {
+    width: "min(16rem, 70%)",
+  },
+  stats: {
+    width: "min(20rem, 85%)",
+  },
+  // The underline tab list: a tab's height plus the 1px rule under it.
   tabs: {
-    height: "2.5rem",
-    width: "min(24rem, 100%)",
+    height: { default: "calc(2.25rem + 1px)", [breakpoints.sm]: "calc(2rem + 1px)" },
+    width: "min(32rem, 100%)",
   },
 })
 
@@ -51,12 +79,18 @@ export function ProfileSkeleton() {
       <Skeleton sx={[styles.banner, navbarBleed.banner]} />
       <div sx={profileStyles.container}>
         <div sx={styles.header}>
-          <span sx={styles.avatarFrame}>
-            <Skeleton sx={styles.avatar} />
-          </span>
-          <Skeleton sx={styles.name} />
-          <Skeleton sx={styles.line} />
-          <Skeleton sx={styles.line} />
+          <div sx={styles.top}>
+            <span sx={styles.avatarFrame}>
+              <Skeleton sx={styles.avatar} />
+            </span>
+            <Skeleton sx={styles.action} />
+          </div>
+          <div sx={styles.identity}>
+            <Skeleton sx={[profileStyles.headerName, styles.name]} text />
+            <Skeleton sx={[profileStyles.headerHandle, styles.handle]} text />
+            <Skeleton sx={[styles.text, styles.meta]} text />
+            <Skeleton sx={[styles.text, styles.stats]} text />
+          </div>
         </div>
         <Skeleton sx={styles.tabs} />
       </div>

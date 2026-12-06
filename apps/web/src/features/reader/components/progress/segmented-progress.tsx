@@ -1,6 +1,6 @@
 import type { ReaderDirection } from "@taiyomoe/schemas/reader-settings"
 import * as stylex from "@stylexjs/stylex"
-import { colors, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -22,14 +22,24 @@ const styles = stylex.create({
     flexGrow: 1,
     minWidth: 0,
     paddingTop: "0.75rem",
+    // The bar is drawn at its hovered height and scaled down from the screen's edge. Growing
+    // its `height` instead made the hovered segment taller than the rest, which raised the
+    // whole bottom-anchored track and lifted every other segment by a quarter rem. Only a real
+    // pointer grows it: a tap fires a hover that sticks once the finger lifts.
     "::after": {
       borderRadius: radius.full,
       backgroundColor: media.track,
       content: '""',
       display: "block",
-      transitionDuration: motion.enter,
-      transitionProperty: "height, background-color",
-      height: { default: "0.25rem", ":hover": "0.5rem" },
+      transform: {
+        default: "scaleY(0.5)",
+        [consts.hover]: { default: null, ":hover": "scaleY(1)" },
+      },
+      transformOrigin: "bottom",
+      transitionDuration: motion.hover,
+      transitionProperty: "transform, background-color",
+      transitionTimingFunction: motion.easeOut,
+      height: "0.5rem",
     },
   },
   loaded: {

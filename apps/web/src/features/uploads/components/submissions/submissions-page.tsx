@@ -169,7 +169,7 @@ export function SubmissionsPage() {
             label: m.submissions_column_submitted(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -199,6 +199,7 @@ export function SubmissionsPage() {
         }
         loading={data === undefined}
         selection={selectable ? selection : undefined}
+        skeletonRows={SUBMISSIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

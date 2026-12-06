@@ -135,7 +135,7 @@ export function ChapterReviewsPage() {
             label: m.submissions_column_submitted(),
             width: catalogStyles.colWide,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -165,6 +165,7 @@ export function ChapterReviewsPage() {
         }
         loading={data === undefined}
         selection={selection}
+        skeletonRows={SUBMISSIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

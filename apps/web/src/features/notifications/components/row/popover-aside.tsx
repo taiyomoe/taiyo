@@ -72,7 +72,7 @@ export function PopoverAside({
 
   return (
     <>
-      <TimeAgo compact date={notification.lastEventAt} sx={styles.time} />
+      <TimeAgo compact date={notification.lastEventAt} sx={[styles.time, styles.timeSlot]} />
       <UnreadDot corner hidden={!unread} />
     </>
   )

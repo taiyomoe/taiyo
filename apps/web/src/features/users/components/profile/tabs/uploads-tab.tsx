@@ -11,7 +11,7 @@ import {
   LatestMediaCardSkeleton,
 } from "@/features/latest/components/latest-media-card"
 import { ContentFilterEmpty } from "@/features/settings/components/content-filter"
-import { PROFILE_UPLOADS_PER_PAGE } from "@/features/users/lib/profile-page"
+import { PROFILE_UPLOADS_PER_PAGE, skeletonCount } from "@/features/users/lib/profile-page"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -92,10 +92,10 @@ export function UploadsTab({ profile, page }: { profile: UserProfile; page: numb
   )
 }
 
-export function UploadsTabSkeleton() {
+export function UploadsTabSkeleton({ total, page }: { total: number; page: number }) {
   return (
     <div sx={styles.cards}>
-      {range(0, 3).map((index) => (
+      {range(0, skeletonCount(total, page, PROFILE_UPLOADS_PER_PAGE)).map((index) => (
         <LatestMediaCardSkeleton key={index} />
       ))}
     </div>

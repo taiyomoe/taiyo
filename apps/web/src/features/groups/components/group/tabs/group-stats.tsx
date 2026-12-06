@@ -69,11 +69,15 @@ const styles = stylex.create({
     gap: "1.25rem",
     minWidth: 0,
   },
+  // The hint never wraps, so on a phone it drops under the title instead of pushing past the
+  // card's edge.
   cardHeader: {
-    gap: "1rem",
     alignItems: "baseline",
+    columnGap: "1rem",
     display: "flex",
+    flexWrap: "wrap",
     justifyContent: "space-between",
+    rowGap: "0.25rem",
   },
   hint: {
     color: colors.mutedForeground,
@@ -150,19 +154,27 @@ const styles = stylex.create({
     textAlign: "end",
     minWidth: "2.5rem",
   },
-  skeleton: {
-    borderRadius: radius.xl,
-    height: "6rem",
+  valueBar: {
+    width: "4ch",
+  },
+  labelBar: {
+    width: "6rem",
   },
 })
 
 export function GroupStats({ groupId }: { groupId: string }) {
+  // The tiles' own cards and lines while the stats load, each line one line-height tall in the
+  // value's and the label's type: the 6rem blocks were shorter than a tile once its 2.25rem value
+  // showed, from the md breakpoint up.
   return (
     <Suspense
       fallback={
-        <div sx={styles.tiles}>
+        <div aria-hidden sx={styles.tiles}>
           {range(0, 4).map((index) => (
-            <Skeleton key={index} sx={styles.skeleton} />
+            <Card key={index} sx={styles.tile}>
+              <Skeleton sx={[styles.tileValue, styles.valueBar]} text />
+              <Skeleton sx={[styles.tileLabel, styles.labelBar]} text />
+            </Card>
           ))}
         </div>
       }
@@ -210,7 +222,11 @@ function GroupStatsContent({ groupId }: { groupId: string }) {
                 <PersonAvatar person={uploader} sx={styles.avatar} />
                 <Meter
                   max={stats.topUploaders[0]?.count ?? 1}
-                  name={<span sx={styles.barName}>{uploader.displayUsername}</span>}
+                  name={
+                    <span sx={styles.barName} title={uploader.displayUsername}>
+                      {uploader.displayUsername}
+                    </span>
+                  }
                   value={uploader.count}
                 />
                 <span sx={styles.value}>{formatNumber(uploader.count)}</span>
@@ -231,6 +247,7 @@ function GroupStatsContent({ groupId }: { groupId: string }) {
                   name={
                     <Link
                       params={{ mediaId: media.id }}
+                      title={media.title ?? m.media_untitled()}
                       to="/media/$mediaId"
                       {...stylex.props(styles.barName)}
                     >

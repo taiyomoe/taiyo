@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Image as ImageIcon } from "@taiyomoe/ui/components/icons"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
-import { breakpoints, colors, consts, media, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useHotkeys } from "@tanstack/react-hotkeys"
 import { useCallback, useEffect, useRef } from "react"
 import {
@@ -43,7 +43,9 @@ const styles = stylex.create({
     width: "100%",
   },
   avatar: {
-    height: { default: "min(calc(100vw - 2rem), 18rem, 44dvh)", [breakpoints.sm]: "24rem" },
+    // `svh`, not `dvh`: the stage keeps its size while the browser toolbar shows and hides, so the
+    // crop doesn't rescale under the finger.
+    height: { default: "min(calc(100vw - 2rem), 18rem, 44svh)", [breakpoints.sm]: "24rem" },
   },
   banner: {
     height: { default: "12rem", [breakpoints.sm]: "18rem" },
@@ -61,20 +63,38 @@ const styles = stylex.create({
   hidden: {
     visibility: "hidden",
   },
+  // The frame draws the lighter dimming a drag shows, and `dim` adds the rest on top at rest. A
+  // 9999px shadow repaints the whole stage on every frame of a box-shadow transition, while
+  // fading `dim` only composites a layer that is painted once.
   frame: {
-    boxShadow: `0 0 0 1.5px ${media.foreground}, 0 0 0 4px color-mix(in srgb, ${colors.shadow} 18%, transparent), 0 0 0 9999px ${media.scrim}`,
+    boxShadow: `0 0 0 1.5px ${media.foreground}, 0 0 0 4px color-mix(in srgb, ${colors.shadow} 18%, transparent), 0 0 0 9999px color-mix(in srgb, ${media.scrim} 68%, transparent)`,
     pointerEvents: "none",
     position: "absolute",
     transform: "translate(-50%, -50%)",
-    transitionDuration: { default: "200ms", [consts.reducedMotion]: "0s" },
-    transitionProperty: "box-shadow",
     left: "50%",
     top: "50%",
   },
-  frameActive: {
-    boxShadow: `0 0 0 1.5px ${media.foreground}, 0 0 0 4px color-mix(in srgb, ${colors.shadow} 18%, transparent), 0 0 0 9999px color-mix(in srgb, ${media.scrim} 68%, transparent)`,
-  },
   frameSize: (width: number, height: number) => ({ height, width }),
+  // Starts outside the 4px ring so it never darkens it. 52% of the scrim over the frame's 68%
+  // adds back up to the full scrim.
+  dim: {
+    inset: -4,
+    boxShadow: `0 0 0 9999px color-mix(in srgb, ${media.scrim} 52%, transparent)`,
+    opacity: 1,
+    position: "absolute",
+    transitionDuration: motion.enter,
+    transitionProperty: "opacity",
+    transitionTimingFunction: motion.easeOut,
+  },
+  dimRound: {
+    borderRadius: "50%",
+  },
+  dimRounded: {
+    borderRadius: `calc(${radius.md} + 4px)`,
+  },
+  dimHidden: {
+    opacity: 0,
+  },
   round: {
     borderRadius: "50%",
   },
@@ -87,8 +107,10 @@ const styles = stylex.create({
     overflow: "hidden",
     opacity: 0,
     position: "absolute",
-    transitionDuration: { default: "180ms", [consts.reducedMotion]: "0s" },
+    // Opacity only, so it stays under reduced motion too: it moves nothing.
+    transitionDuration: motion.enter,
     transitionProperty: "opacity",
+    transitionTimingFunction: motion.easeOut,
   },
   gridVisible: {
     opacity: 1,
@@ -142,6 +164,18 @@ const styles = stylex.create({
     justifyContent: "center",
     position: "absolute",
   },
+  // A file that can't be edited says why where the image would be, so nothing above or below the
+  // stage moves when the decoding fails.
+  failed: {
+    padding: "1.5rem",
+    gap: "0.75rem",
+    flexDirection: "column",
+    fontSize: "0.875rem",
+    lineHeight: 1.4,
+    overflowWrap: "anywhere",
+    textAlign: "center",
+    textWrap: "balance",
+  },
   skeleton: {
     inset: 0,
     borderRadius: 0,
@@ -173,13 +207,14 @@ export function ImageEditorStage({
   kind,
   src,
   dropActive,
-  failed,
+  error,
 }: {
   editor: ImageEditor
   kind: ImageEditorKind
   src: string | null
   dropActive: boolean
-  failed: boolean
+  /** Why the file can't be edited, shown in place of the image. */
+  error: string | null
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const ready = useEditorValue(editor, "ready")
@@ -196,6 +231,7 @@ export function ImageEditorStage({
   )
 
   useStageGestures(editor, stageRef)
+  // Nothing a shortcut does animates: pressed again and again, it would lag behind the keys.
   useHotkeys(
     [
       ...PAN_KEYS.flatMap(([key, x, y]) => [
@@ -217,42 +253,42 @@ export function ImageEditorStage({
       ...(["+", "="] as const).map((hotkey) => ({
         hotkey,
         callback: () => {
-          editor.stepZoom(1)
+          editor.stepZoom(1, false)
         },
         options: { meta: { name: "Zoom in" } },
       })),
       ...(["-", "_"] as const).map((hotkey) => ({
         hotkey,
         callback: () => {
-          editor.stepZoom(-1)
+          editor.stepZoom(-1, false)
         },
         options: { meta: { name: "Zoom out" } },
       })),
       {
         hotkey: "R",
         callback: () => {
-          editor.rotate(1)
+          editor.rotate(1, false)
         },
         options: { meta: { name: "Rotate clockwise" } },
       },
       {
         hotkey: "Shift+R",
         callback: () => {
-          editor.rotate(-1)
+          editor.rotate(-1, false)
         },
         options: { meta: { name: "Rotate counterclockwise" } },
       },
       {
         hotkey: "H",
         callback: () => {
-          editor.flip("x")
+          editor.flip("x", false)
         },
         options: { requireReset: true, meta: { name: "Flip horizontally" } },
       },
       {
         hotkey: "V",
         callback: () => {
-          editor.flip("y")
+          editor.flip("y", false)
         },
         options: { requireReset: true, meta: { name: "Flip vertically" } },
       },
@@ -266,7 +302,7 @@ export function ImageEditorStage({
       {
         hotkey: "0",
         callback: () => {
-          editor.reset()
+          editor.reset(false)
         },
         options: { meta: { name: "Reset" } },
       },
@@ -318,9 +354,15 @@ export function ImageEditorStage({
             styles.frame,
             styles.frameSize(frameWidth, frameHeight),
             kind === "avatar" ? styles.round : styles.rounded,
-            dragging && styles.frameActive,
           ]}
         >
+          <div
+            sx={[
+              styles.dim,
+              kind === "avatar" ? styles.dimRound : styles.dimRounded,
+              dragging && styles.dimHidden,
+            ]}
+          />
           <div sx={[styles.grid, (dragging || showGrid) && styles.gridVisible]}>
             <span sx={[styles.line, styles.vertical, styles.firstThird]} />
             <span sx={[styles.line, styles.vertical, styles.secondThird]} />
@@ -341,12 +383,13 @@ export function ImageEditorStage({
           ) : null}
         </div>
       ) : null}
-      {!visible && failed ? (
-        <div sx={styles.loading}>
+      {!visible && error !== null ? (
+        <div role="alert" sx={[styles.loading, styles.failed]}>
           <ImageIcon size={32} />
+          {error}
         </div>
       ) : null}
-      {!visible && !failed ? (
+      {!visible && error === null ? (
         <>
           <Skeleton sx={styles.skeleton} />
           <div sx={styles.loading}>

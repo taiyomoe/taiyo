@@ -10,12 +10,13 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { DateTimePicker } from "@/components/fields/date-time-picker"
 import { useScheduleChapter } from "@/features/uploads/api/submissions"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { useNow } from "@/hooks/use-now"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
@@ -54,7 +55,7 @@ function RescheduleForm({ chapter, onDone }: { chapter: ScheduledChapter; onDone
               onChange={setDate}
               value={date}
             />
-            {attempted && past ? <FieldError match>{m.upload_release_past()}</FieldError> : null}
+            <FieldMessage error={attempted && past ? m.upload_release_past() : null} />
           </Field>
         </div>
       </DialogPanel>
@@ -120,6 +121,11 @@ export function RescheduleDialog({
   chapter: ScheduledChapter | null
   onClose: () => void
 }) {
+  // The form stays on screen until the popup has faded out: dropping it as soon as `chapter`
+  // turns null would collapse the dialog mid-exit. It unmounts once the exit ends, so the next
+  // opening starts from a fresh form.
+  const [shown, releaseShown] = useHeldValue(chapter)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -127,10 +133,15 @@ export function RescheduleDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+        }
+      }}
       open={chapter !== null}
     >
       <DialogPopup>
-        {chapter === null ? null : <RescheduleForm chapter={chapter} onDone={onClose} />}
+        {shown === null ? null : <RescheduleForm chapter={shown} onDone={onClose} />}
       </DialogPopup>
     </Dialog>
   )

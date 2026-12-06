@@ -88,7 +88,7 @@ const additive = (
     side: DoubleSide,
   })
 
-export const createBeams = (mouthHeight: number) => {
+export const createBeams = (mouthHeight: number, reducedMotion: boolean) => {
   const group = new Group()
   const color = new Color("#ffffff")
   const pillarUniforms = { uColor: { value: color }, uIntensity: { value: 0 }, uTime: { value: 0 } }
@@ -142,7 +142,7 @@ export const createBeams = (mouthHeight: number) => {
       color.set(hex)
       target = 1
       intensity = 1.8
-      ringProgress = 0
+      ringProgress = reducedMotion ? 1 : 0
     },
     reset: () => {
       target = 0
@@ -153,15 +153,23 @@ export const createBeams = (mouthHeight: number) => {
       intensity += (target * 0.6 - intensity) * Math.min(1, delta * 2.2)
       ringProgress = Math.min(1, ringProgress + delta * 0.9)
       pillarUniforms.uIntensity.value = intensity
-      pillarUniforms.uTime.value = time
       shaftUniforms.uIntensity.value = intensity * 0.55
       ringUniforms.uProgress.value = ringProgress
-      pillar.scale.set(
-        0.35 + intensity * 0.45,
-        0.2 + Math.min(1, intensity) * 0.8,
-        0.35 + intensity * 0.45,
-      )
-      shafts.rotation.y = time * 0.12
+
+      if (reducedMotion) {
+        // The column of light still fades in and out, which is what tells the rarity, but it holds
+        // its settled size, its streaks stay put and the shafts don't turn.
+        pillar.scale.set(0.62, 0.68, 0.62)
+      } else {
+        pillarUniforms.uTime.value = time
+        pillar.scale.set(
+          0.35 + intensity * 0.45,
+          0.2 + Math.min(1, intensity) * 0.8,
+          0.35 + intensity * 0.45,
+        )
+        shafts.rotation.y = time * 0.12
+      }
+
       group.visible = intensity > 0.002 || ringProgress < 1
     },
     dispose: () => {

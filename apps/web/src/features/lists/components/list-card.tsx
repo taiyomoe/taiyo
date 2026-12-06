@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Lock, ThumbsUp } from "@taiyomoe/ui/components/icons"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { ListSummary } from "@/features/lists/api/lists"
 import { ListCoverStack } from "@/features/lists/components/list-cover-stack"
@@ -20,13 +20,17 @@ const styles = stylex.create({
     gap: "0.875rem",
     backgroundColor: {
       default: colors.card,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 4%, ${colors.card})`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.foreground} 4%, ${colors.card})`,
+      },
     },
     display: "flex",
     flexDirection: "column",
     position: "relative",
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
+    transitionTimingFunction: "ease",
     minWidth: 0,
   },
   well: {
@@ -97,19 +101,15 @@ const styles = stylex.create({
   lock: {
     flexShrink: 0,
   },
+  // The placeholder keeps the card's boxes: the well holds a medium cover (4.25rem wide, 2:3) between
+  // its paddings, and each text line is one line-height tall in the card's own type.
   skeletonWell: {
     borderRadius: radius.lg,
-    height: "8.75rem",
+    height: "calc(4.25rem * 3 / 2 + 2.125rem)",
   },
-  skeletonLine: {
-    borderRadius: radius.sm,
-    height: "1rem",
-    width: "70%",
-  },
+  // The owner row is as tall as the owner's 1.375rem avatar, which stands taller than its text.
   skeletonMeta: {
-    borderRadius: radius.sm,
-    height: "0.875rem",
-    width: "45%",
+    height: "1.375rem",
   },
 })
 
@@ -120,7 +120,12 @@ export function ListCard({ list, showOwner = true }: { list: ListSummary; showOw
         <ListCoverStack coverUrls={list.coverUrls} />
       </div>
       <div sx={styles.body}>
-        <Link params={{ listId: list.id }} to="/lists/$listId" {...stylex.props(styles.name)}>
+        <Link
+          params={{ listId: list.id }}
+          title={list.name}
+          to="/lists/$listId"
+          {...stylex.props(styles.name)}
+        >
           {list.name}
         </Link>
         <span sx={styles.facts}>
@@ -154,8 +159,11 @@ export function ListCardSkeleton() {
     <div sx={styles.card}>
       <Skeleton sx={styles.skeletonWell} />
       <div sx={styles.body}>
-        <Skeleton sx={styles.skeletonLine} />
-        <Skeleton sx={styles.skeletonMeta} />
+        <Skeleton style={{ width: "70%" }} sx={styles.name} text />
+        <Skeleton style={{ width: "45%" }} sx={styles.facts} text />
+        <div sx={[styles.meta, styles.skeletonMeta]}>
+          <Skeleton style={{ width: "35%" }} text />
+        </div>
       </div>
     </div>
   )

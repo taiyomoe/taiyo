@@ -32,6 +32,10 @@ const claimSchema = z.object({
   proofLinks: proofLinksSchema,
 })
 const styles = stylex.create({
+  // The title names the group, and a name with no spaces would run past the dialog.
+  title: {
+    overflowWrap: "anywhere",
+  },
   form: {
     display: "flex",
     flexDirection: "column",
@@ -95,7 +99,9 @@ export function ClaimGroupDialog({
             }}
           >
             <DialogHeader>
-              <DialogTitle>{m.claim_dialog_title({ name: group.name })}</DialogTitle>
+              <DialogTitle sx={styles.title}>
+                {m.claim_dialog_title({ name: group.name })}
+              </DialogTitle>
               <DialogDescription>{m.claim_dialog_description()}</DialogDescription>
             </DialogHeader>
             <DialogPanel>
@@ -115,7 +121,7 @@ export function ClaimGroupDialog({
               <DialogClose render={<Button type="button" variant="outline" />}>
                 {m.cancel()}
               </DialogClose>
-              <Button disabled={form.formState.isSubmitting} type="submit">
+              <Button loading={form.formState.isSubmitting} type="submit">
                 {m.claim_submit()}
               </Button>
             </DialogFooter>

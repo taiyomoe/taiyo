@@ -1,8 +1,9 @@
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { Star } from "@taiyomoe/ui/components/icons"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { a11y } from "@taiyomoe/ui/styles/recipes"
-import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue } from "react"
 import { Pill } from "@/components/badges/pill"
@@ -25,6 +26,14 @@ const styles = stylex.create({
     fontWeight: 500,
     marginInlineStart: "0.3125rem",
   },
+  // As tall as a pill and about as wide as a score, so the badges beside it stay put when the
+  // stats arrive after the page.
+  skeleton: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "1.5rem",
+    width: "5rem",
+  },
 })
 
 export function CommunityScore({ mediaId }: { mediaId: string }) {
@@ -32,7 +41,7 @@ export function CommunityScore({ mediaId }: { mediaId: string }) {
   const { data } = useQuery(mediaStatsQueryOptions(mediaId, contentRatings))
 
   if (data === undefined) {
-    return null
+    return <Skeleton aria-hidden sx={styles.skeleton} />
   }
 
   const { count, average } = data.rating

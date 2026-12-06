@@ -1,4 +1,4 @@
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { useState } from "react"
 import type { MediaSuggestion } from "@/features/media-suggestions/api/media-suggestions"
@@ -8,6 +8,7 @@ import {
   useAcceptSuggestions,
   useRejectSuggestions,
 } from "@/features/media-suggestions/api/media-suggestions"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -32,18 +33,15 @@ export function ReviewSuggestionsDialog({
   const reject = useRejectSuggestions()
   const [note, setNote] = useState("")
   const [noteRequired, setNoteRequired] = useState(false)
-  const rejecting = review?.decision === "reject"
+  // The title, the note and the error stay as they were until the popup has faded out: clearing
+  // them as soon as it closed retitled it "0 suggestions" and emptied the field mid-exit. They
+  // are reset once the exit has ended.
+  const [shown, releaseShown] = useHeldValue(review)
+  const rejecting = shown?.decision === "reject"
   const mutation = rejecting ? reject : accept
-  const [only] = review?.suggestions ?? []
-  const count = review?.suggestions.length ?? 0
+  const [only] = shown?.suggestions ?? []
+  const count = shown?.suggestions.length ?? 0
   const name = only?.media.title ?? m.media_untitled()
-  const close = () => {
-    accept.reset()
-    reject.reset()
-    setNote("")
-    setNoteRequired(false)
-    onClose()
-  }
   let title = m.suggestions_accept_title({ count })
   let description = m.suggestions_accept_description()
 
@@ -66,7 +64,16 @@ export function ReviewSuggestionsDialog({
       changed
       description={description}
       error={mutation.isError ? getErrorMessage(mutation.error) : null}
-      onClose={close}
+      onClose={onClose}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+          setNote("")
+          setNoteRequired(false)
+          accept.reset()
+          reject.reset()
+        }
+      }}
       onSubmit={() => {
         if (review === null) {
           return
@@ -94,7 +101,7 @@ export function ReviewSuggestionsDialog({
                 onBulkDone()
               }
 
-              close()
+              onClose()
             },
           },
         )
@@ -120,13 +127,10 @@ export function ReviewSuggestionsDialog({
           rows={3}
           value={note}
         />
-        {noteRequired && note.trim() === "" ? (
-          <FieldError match>{m.review_reject_note_required()}</FieldError>
-        ) : (
-          <FieldDescription>
-            {rejecting ? m.suggestions_note_shown() : m.suggestions_note_optional()}
-          </FieldDescription>
-        )}
+        <FieldMessage
+          description={rejecting ? m.suggestions_note_shown() : m.suggestions_note_optional()}
+          error={noteRequired && note.trim() === "" ? m.review_reject_note_required() : null}
+        />
       </Field>
     </BulkEditDialog>
   )

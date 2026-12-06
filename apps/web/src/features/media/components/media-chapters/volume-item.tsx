@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import {
   breakpoints,
   colors,
+  consts,
   font,
   motion,
   radius,
@@ -18,10 +19,12 @@ const styles = stylex.create({
     paddingBlock: "0.625rem",
     paddingInline: "0.875rem",
     alignItems: "center",
+    // A tap fires a hover that sticks once the finger lifts, which would leave the volume a
+    // reader just picked looking like a second selection, so only a real pointer tints it.
     backgroundColor: {
       default: "transparent",
       ":is([aria-current=true])": colors.wellRaised,
-      ":hover": colors.chipHover,
+      [consts.hover]: { default: null, ":hover": colors.chipHover },
     },
     boxShadow: { default: "none", ":is([aria-current=true])": shadows.raised },
     color: colors.foreground,
@@ -35,7 +38,7 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     textAlign: "start",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color, box-shadow",
     transitionTimingFunction: motion.easeOut,
     width: { [breakpoints.xl]: "100%", default: "auto" },

@@ -52,6 +52,25 @@ const styles = stylex.create({
     height: "1rem",
     width: "83.333333%",
   },
+  textColumn: {
+    gap: "0.25rem",
+    display: "grid",
+    gridTemplateColumns: "repeat(2, 12rem)",
+  },
+  title: {
+    margin: 0,
+    fontSize: "1.25rem",
+    fontWeight: 600,
+    lineHeight: "1.75rem",
+  },
+  body: {
+    margin: 0,
+    fontSize: "0.875rem",
+    lineHeight: "1.25rem",
+  },
+  short: {
+    width: "60%",
+  },
 })
 const meta = preview.meta({
   title: "UI/Skeleton",
@@ -70,6 +89,23 @@ export const Composition = meta.story({
         <Skeleton sx={styles.block2} />
         <Skeleton sx={styles.block3} />
       </div>
+    </div>
+  ),
+})
+
+/**
+ * Each placeholder line takes the text's whole line box, so the text replaces it without moving
+ * anything: left the placeholders, right the text they stand for.
+ */
+export const Text = meta.story({
+  render: () => (
+    <div sx={styles.textColumn}>
+      <Skeleton text sx={styles.title} />
+      <h3 sx={styles.title}>A title</h3>
+      <Skeleton text sx={styles.body} />
+      <p sx={styles.body}>A first line of body text</p>
+      <Skeleton text sx={[styles.body, styles.short]} />
+      <p sx={styles.body}>A last line</p>
     </div>
   ),
 })

@@ -2,7 +2,7 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { groupsQueryOptions } from "@/features/groups/api/groups"
-import { GroupsPage } from "@/features/groups/components/groups/groups-page"
+import { GroupsPage, GroupsPagePending } from "@/features/groups/components/groups/groups-page"
 import { m } from "@/paraglide/messages"
 
 const searchSchema = z.object({
@@ -22,4 +22,5 @@ export const Route = createFileRoute("/_authed/groups/")({
     }
   },
   component: GroupsPage,
+  pendingComponent: GroupsPagePending,
 })

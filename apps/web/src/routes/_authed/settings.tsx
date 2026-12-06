@@ -27,4 +27,7 @@ export const Route = createFileRoute("/_authed/settings")({
   },
   head: () => ({ meta: [{ title: m.user_settings_meta_title() }] }),
   component: SettingsPage,
+  // The page shows its own placeholders while its data loads (every query it reads sits in its own
+  // `Suspense`, or does not suspend), so the page is its own pending state: it fills in, in place.
+  pendingComponent: SettingsPage,
 })

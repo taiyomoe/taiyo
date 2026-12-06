@@ -11,7 +11,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldDescription, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useState } from "react"
@@ -94,9 +94,9 @@ export function MediaAccessDialog({
                 rows={3}
                 value={reason}
               />
-              {missingReason ? (
-                <FieldError match>{m.catalog_media_access_reason_required()}</FieldError>
-              ) : null}
+              <FieldMessage
+                error={missingReason ? m.catalog_media_access_reason_required() : null}
+              />
             </Field>
           </div>
         </DialogPanel>

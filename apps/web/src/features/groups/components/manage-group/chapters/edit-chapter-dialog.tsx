@@ -5,6 +5,7 @@ import {
   EditChapterForm,
   type EditableChapter,
 } from "@/features/groups/components/manage-group/chapters/edit-chapter-form"
+import { useHeldValue } from "@/hooks/use-held-value"
 
 const styles = stylex.create({
   popup: {
@@ -21,6 +22,9 @@ export function EditChapterDialog({
   can: Permissions
   onClose: () => void
 }) {
+  // The form stays in the popup while it fades out after closing, instead of leaving it empty.
+  const [shown] = useHeldValue(chapter)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -31,7 +35,7 @@ export function EditChapterDialog({
       open={chapter !== null}
     >
       <DialogPopup sx={styles.popup}>
-        {chapter === null ? null : <EditChapterForm can={can} chapter={chapter} onDone={onClose} />}
+        {shown === null ? null : <EditChapterForm can={can} chapter={shown} onDone={onClose} />}
       </DialogPopup>
     </Dialog>
   )

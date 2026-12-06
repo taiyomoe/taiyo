@@ -132,7 +132,7 @@ export function RequestGroupDialog() {
               <DialogClose render={<Button type="button" variant="outline" />}>
                 {m.cancel()}
               </DialogClose>
-              <Button disabled={form.formState.isSubmitting} type="submit">
+              <Button loading={form.formState.isSubmitting} type="submit">
                 {m.request_group_submit()}
               </Button>
             </DialogFooter>

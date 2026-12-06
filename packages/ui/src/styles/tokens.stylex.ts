@@ -143,10 +143,18 @@ export const consts = stylex.defineConsts({
   pointerCoarse: "@media (pointer: coarse)",
   pointerFine: "@media (pointer: fine)",
   reducedMotion: "@media (prefers-reduced-motion: reduce)",
+  // Hover styles that move or reveal something. A tap fires a hover that sticks until the next tap
+  // elsewhere, so they only apply to a device that can really hover.
+  hover: "@media (hover: hover) and (pointer: fine)",
 })
 
 export const motion = stylex.defineConsts({
   easeOut: "cubic-bezier(0.23, 1, 0.32, 1)",
+  // For something that moves or morphs while it stays on screen (a thumb, an indicator).
+  easeInOut: "cubic-bezier(0.77, 0, 0.175, 1)",
+  // Press feedback (`scale(0.97)` on `:active`), and color or background changes on hover.
+  press: "160ms",
+  hover: "150ms",
   enter: "180ms",
   exit: "120ms",
   enterLarge: "240ms",
@@ -162,10 +170,13 @@ export const motion = stylex.defineConsts({
   springDuration: "550ms",
 })
 
+// Each web font is followed by a local fallback whose metrics are adjusted to match it (see the
+// `@font-face` rules in globals.css), so the text laid out before the font arrives takes the same
+// space and the swap changes the letterforms, not the layout.
 export const font = stylex.defineVars({
-  heading: '"Inter Variable", system-ui, sans-serif',
-  mono: '"JetBrains Mono Variable", monospace',
-  sans: '"Inter Variable", system-ui, sans-serif',
+  heading: '"Inter Variable", "Inter Fallback", system-ui, sans-serif',
+  mono: '"JetBrains Mono Variable", "JetBrains Mono Fallback", monospace',
+  sans: '"Inter Variable", "Inter Fallback", system-ui, sans-serif',
   weightBold: "700",
   weightNormal: "400",
 })

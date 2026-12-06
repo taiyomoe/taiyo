@@ -29,3 +29,14 @@ export function ChapterSourcePage() {
     </AppShell>
   )
 }
+
+/** The route's pending state: the page's own skeleton, in the same shell and frame. */
+export function ChapterSourcePagePending() {
+  return (
+    <AppShell>
+      <div sx={styles.root}>
+        <ChapterSourceSkeleton />
+      </div>
+    </AppShell>
+  )
+}

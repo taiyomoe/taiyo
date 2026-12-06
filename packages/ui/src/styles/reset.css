@@ -16,7 +16,47 @@
     -webkit-text-size-adjust: 100%;
     font-family: var(--taiyo-font-sans);
     line-height: 1.5;
+    /*
+     * Keeps the scrollbar's lane reserved even when the page is too short to scroll, so a page
+     * that grows past the viewport once its data arrives doesn't shift sideways by the scrollbar's
+     * width. Base UI's scroll lock keeps the gutter too, so opening a dialog moves nothing.
+     */
+    scrollbar-gutter: stable;
     tab-size: 4;
+  }
+
+  /*
+   * Controls answer the tap at once: `manipulation` drops the double-tap-to-zoom wait some mobile
+   * browsers still add before firing `click`.
+   */
+  a,
+  button,
+  input,
+  label,
+  select,
+  summary,
+  textarea,
+  [role="button"],
+  [role="checkbox"],
+  [role="menuitem"],
+  [role="option"],
+  [role="radio"],
+  [role="slider"],
+  [role="switch"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  /*
+   * A long press on a control selects its label or opens the link callout on iOS; a native button
+   * does neither. Content text stays selectable, only controls opt out.
+   */
+  button,
+  [role="button"],
+  [role="tab"] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   hr {

@@ -1,7 +1,7 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
-import type { Sx } from "../../styles/sx"
+import type { CSSVariables, Sx } from "../../styles/sx"
 import { breakpoints, colors, consts, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
@@ -51,20 +51,23 @@ const styles = stylex.create({
       default: null,
     },
   },
+  // The indicator slides to the tab that was picked on the ease-in-out curve: it moves while it
+  // stays on screen. Picked from the keyboard (`data-instant`), it jumps there: a selection made
+  // that way is repeated key after key, and an animation would trail behind each press.
   indicator: {
     position: "absolute",
     transitionDuration: {
-      default: motion.springDuration,
+      "[data-instant]": "0s",
+      default: motion.slide,
       [consts.reducedMotion]: "0s",
     },
-    transitionProperty: "width, translate",
-    transitionTimingFunction: motion.spring,
+    transitionTimingFunction: motion.easeInOut,
     translate: "var(--active-tab-left) calc(-1 * var(--active-tab-bottom))",
     bottom: 0,
-    height: "var(--active-tab-height)",
     left: 0,
-    width: "var(--active-tab-width)",
   },
+  // The pill keeps animating its width: scaling it would stretch its rounded ends and its shadow,
+  // and it moves once per click.
   indicatorDefault: {
     borderRadius: {
       '[data-orientation="vertical"]': `calc(${radius.xl} - 0.25rem)`,
@@ -72,10 +75,21 @@ const styles = stylex.create({
     },
     backgroundColor: colors.wellRaised,
     boxShadow: shadows.raised,
+    transitionProperty: "width, translate",
     zIndex: -1,
+    height: "var(--active-tab-height)",
+    width: "var(--active-tab-width)",
   },
+  // The underline is a 1px bar scaled to the tab's length from its start, so it slides and
+  // resizes on the compositor alone (`scale` and `translate`, no layout).
   indicatorUnderline: {
     backgroundColor: colors.primary,
+    scale: {
+      '[data-orientation="vertical"]': "1 var(--active-tab-scale-y)",
+      default: "var(--active-tab-scale-x) 1",
+    },
+    transformOrigin: "left bottom",
+    transitionProperty: "scale, translate",
     translate: {
       '[data-orientation="horizontal"]':
         "var(--active-tab-left) calc(1px - var(--active-tab-bottom))",
@@ -85,12 +99,12 @@ const styles = stylex.create({
     },
     zIndex: 10,
     height: {
-      '[data-orientation="horizontal"]': "2px",
-      default: "var(--active-tab-height)",
+      '[data-orientation="vertical"]': "1px",
+      default: "2px",
     },
     width: {
       '[data-orientation="vertical"]': "2px",
-      default: "var(--active-tab-width)",
+      default: "1px",
     },
   },
   tab: {
@@ -108,7 +122,7 @@ const styles = stylex.create({
     color: {
       "[data-active]": colors.foreground,
       default: null,
-      ":hover": colors.mutedForeground,
+      ":hover": { default: null, [consts.hover]: colors.mutedForeground },
     },
     cursor: "pointer",
     display: "flex",
@@ -152,7 +166,7 @@ const styles = stylex.create({
   tabUnderline: {
     backgroundColor: {
       default: null,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
   },
   panel: {
@@ -183,11 +197,15 @@ export function TabsList({
   className,
   children,
   sx,
+  onKeyDown,
+  onPointerDown,
   ...props
 }: TabsPrimitive.List.Props & {
   variant?: TabsVariant
   sx?: Sx
 }): React.ReactElement {
+  // Whether the last selection came from the keyboard, so the indicator jumps instead of sliding.
+  const [keyboard, setKeyboard] = React.useState(false)
   const styleProps = stylex.props(
     styles.list,
     variant === "default" ? styles.listDefault : styles.listUnderline,
@@ -204,13 +222,26 @@ export function TabsList({
         className={cn(styleProps.className, className)}
         data-slot="tabs-list"
         style={styleProps.style}
+        onKeyDown={(event) => {
+          setKeyboard(true)
+          onKeyDown?.(event)
+        }}
+        onPointerDown={(event) => {
+          setKeyboard(false)
+          onPointerDown?.(event)
+        }}
         {...props}
       >
         {children}
         <TabsPrimitive.Indicator
           className={indicatorProps.className}
+          data-instant={keyboard ? "" : undefined}
           data-slot="tab-indicator"
-          style={indicatorProps.style}
+          style={(state): CSSVariables => ({
+            ...indicatorProps.style,
+            "--active-tab-scale-x": state.activeTabSize?.width ?? 0,
+            "--active-tab-scale-y": state.activeTabSize?.height ?? 0,
+          })}
         />
       </TabsPrimitive.List>
     </TabsListContext>

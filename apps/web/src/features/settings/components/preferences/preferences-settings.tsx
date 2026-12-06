@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { use } from "react"
 import { CONTENT_RATING_LABELS } from "@/features/media/lib/media-labels"
 import { SettingChoice } from "@/features/reader/components/sheet/setting-controls"
@@ -32,8 +32,18 @@ const styles = stylex.create({
     paddingBlock: "0.875rem",
     paddingInline: "1rem",
     alignItems: "flex-start",
+    // The whole row toggles the checkbox, so it answers the press (and a real hover) like a button
+    // would. Only the background changes: a scale on a card this wide would read as a jolt.
+    backgroundColor: {
+      default: null,
+      ":active:not(:has(:disabled))": colors.muted,
+      [consts.hover]: { default: null, ":hover:not(:has(:disabled))": colors.muted },
+    },
     cursor: { default: "pointer", ":has(:disabled)": "not-allowed" },
     display: "flex",
+    transitionDuration: motion.hover,
+    transitionProperty: "background-color",
+    transitionTimingFunction: "ease",
   },
   ratingText: {
     gap: "0.25rem",

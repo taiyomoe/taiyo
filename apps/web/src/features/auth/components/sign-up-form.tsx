@@ -58,7 +58,10 @@ export const SignUpForm = () => {
   const captchaSize = useCaptchaSize()
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { name: "", email: "", password: "", agree: false },
     disabled: auth.disabled,
   })
@@ -99,7 +102,6 @@ export const SignUpForm = () => {
     <>
       <AuthHeading title={m.auth_sign_up_title()} subtitle={m.auth_sign_up_subtitle()} />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <AuthSocialButtons
           label={m.auth_divider_sign_up()}
           pending={auth.socialPending}
@@ -134,24 +136,31 @@ export const SignUpForm = () => {
             placeholder="••••••••"
             autoComplete="new-password"
           />
-          <CheckboxField control={form.control} name="agree" label={<SignUpAgreeLabel />} />
+          <CheckboxField
+            control={form.control}
+            name="agree"
+            label={<SignUpAgreeLabel />}
+            reserveError
+          />
 
           <div sx={sx.captchaGroup}>
-            <Turnstile
-              key={captchaSize}
-              ref={turnstileRef}
-              siteKey={env.VITE_TURNSTILE_SITE_KEY}
-              onSuccess={(token) => {
-                setCaptchaToken(token)
-              }}
-              onExpire={() => {
-                setCaptchaToken(null)
-              }}
-              onError={() => {
-                setCaptchaToken(null)
-              }}
-              options={{ theme: "dark", size: captchaSize }}
-            />
+            <div sx={sx.captchaSlot}>
+              <Turnstile
+                key={captchaSize}
+                ref={turnstileRef}
+                siteKey={env.VITE_TURNSTILE_SITE_KEY}
+                onSuccess={(token) => {
+                  setCaptchaToken(token)
+                }}
+                onExpire={() => {
+                  setCaptchaToken(null)
+                }}
+                onError={() => {
+                  setCaptchaToken(null)
+                }}
+                options={{ theme: "dark", size: captchaSize }}
+              />
+            </div>
 
             <SunButton
               block
@@ -163,6 +172,9 @@ export const SignUpForm = () => {
             </SunButton>
           </div>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_have_account()}

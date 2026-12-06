@@ -61,14 +61,17 @@ const styles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
   },
+  // The title's type, apart from its clamp so the placeholder lines can take it too.
   cardTitle: {
+    fontSize: "0.875rem",
+    lineHeight: 1.35,
+    whiteSpace: "normal",
+  },
+  cardTitleClamp: {
     overflow: "hidden",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
     display: "-webkit-box",
-    fontSize: "0.875rem",
-    lineHeight: 1.35,
-    whiteSpace: "normal",
   },
   cardMeta: {
     gap: "0.5rem",
@@ -77,12 +80,17 @@ const styles = stylex.create({
     justifyContent: "space-between",
     minWidth: 0,
   },
+  // The placeholders are lines of the text they stand in for: two lines of the clamped title
+  // (most titles wrap in a card this narrow) and one line of the 0.8125rem chapter and time, so
+  // the grid keeps its height when the cards arrive.
   skeletonCardTitle: {
-    height: "0.875rem",
     width: "80%",
   },
+  skeletonCardTitleEnd: {
+    width: "55%",
+  },
   skeletonCardMeta: {
-    height: "0.75rem",
+    fontSize: "0.8125rem",
     width: "50%",
   },
 })
@@ -105,7 +113,7 @@ export function LatestGrid({ chapters }: { chapters: LatestChapter[] }) {
             </span>
           </Link>
           <div sx={styles.cardBody}>
-            <MediaTitleLink chapter={chapter} sx={styles.cardTitle} />
+            <MediaTitleLink chapter={chapter} sx={[styles.cardTitle, styles.cardTitleClamp]} />
             <div sx={styles.cardMeta}>
               <ChapterLink chapter={chapter}>
                 <ChapterNumber number={chapter.number} />
@@ -126,8 +134,11 @@ export function LatestGridSkeleton({ count }: { count: number }) {
         <li key={index} sx={styles.card}>
           <CoverSkeleton sx={styles.cardCover} />
           <div sx={styles.cardBody}>
-            <Skeleton sx={styles.skeletonCardTitle} />
-            <Skeleton sx={styles.skeletonCardMeta} />
+            <div>
+              <Skeleton sx={[styles.cardTitle, styles.skeletonCardTitle]} text />
+              <Skeleton sx={[styles.cardTitle, styles.skeletonCardTitleEnd]} text />
+            </div>
+            <Skeleton sx={styles.skeletonCardMeta} text />
           </div>
         </li>
       ))}

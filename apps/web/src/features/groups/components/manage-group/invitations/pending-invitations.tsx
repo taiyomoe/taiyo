@@ -36,6 +36,7 @@ import { InvitationGrants } from "@/features/groups/components/invitations/invit
 import { PendingInvitationRow } from "@/features/groups/components/manage-group/invitations/pending-invitation-row"
 import { toastGroupsResult } from "@/features/groups/lib/group-bulk-toast"
 import { groupTableStyles } from "@/features/groups/lib/group-table-styles"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -74,7 +75,9 @@ export function PendingInvitations({
   )
   const [dialog, setDialog] = useState<InvitationDialog | null>(null)
   const [first] = dialog?.invitations ?? []
-  const shown = dialog?.kind === "details" ? first : undefined
+  const current = dialog?.kind === "details" ? first : undefined
+  // Still rendered from the invitation it showed while it fades out after closing.
+  const [shown, releaseShown] = useHeldValue(current)
   const cancelling = dialog?.kind === "cancel" ? dialog.invitations : null
 
   return (
@@ -170,7 +173,7 @@ export function PendingInvitations({
       </CatalogTable>
       <DetailDialog
         footer={
-          shown !== undefined && canCancel(shown) ? (
+          shown !== null && canCancel(shown) ? (
             <Button
               onClick={() => {
                 setDialog({ kind: "cancel", invitations: [shown], bulk: false })
@@ -182,7 +185,7 @@ export function PendingInvitations({
           ) : null
         }
         meta={
-          shown === undefined ? null : (
+          shown === null ? null : (
             <>
               {renderWithName(m.invitation_invited_by, shown.inviter)}
               <span aria-hidden>·</span>
@@ -193,10 +196,15 @@ export function PendingInvitations({
         onClose={() => {
           setDialog(null)
         }}
-        open={shown !== undefined}
-        title={shown === undefined ? null : renderWithName(m.invitation_sent_title, shown.invitee)}
+        onOpenChangeComplete={(open) => {
+          if (!open) {
+            releaseShown()
+          }
+        }}
+        open={current !== undefined}
+        title={shown === null ? null : renderWithName(m.invitation_sent_title, shown.invitee)}
       >
-        {shown === undefined ? null : (
+        {shown === null ? null : (
           <>
             <InvitationGrants
               empty={m.invitation_grants_them_nothing()}

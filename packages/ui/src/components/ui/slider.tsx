@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
 import { field } from "../../styles/recipes"
-import { colors, radius, shadows } from "../../styles/tokens.stylex"
+import { colors, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
@@ -108,7 +108,10 @@ const styles = stylex.create({
       "[data-dragging]": "1.2",
       default: null,
     },
+    // Without a duration the thumb jumped to its dragging size; it grows like a press instead.
+    transitionDuration: motion.press,
     transitionProperty: "box-shadow, scale",
+    transitionTimingFunction: motion.easeOut,
     userSelect: "none",
     height: "1rem",
     width: "1rem",
@@ -123,6 +126,8 @@ const styles = stylex.create({
   value: {
     display: "flex",
     fontSize: "0.875rem",
+    // The value changes on every step of a drag; equal-width digits keep it from jittering.
+    fontVariantNumeric: "tabular-nums",
     justifyContent: "flex-end",
     lineHeight: "1.25rem",
   },

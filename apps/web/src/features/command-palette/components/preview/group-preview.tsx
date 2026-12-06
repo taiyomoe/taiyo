@@ -7,6 +7,7 @@ import { UserName } from "@/components/user-name/user-name"
 import { previewStyles } from "@/features/command-palette/components/preview/preview-styles"
 import { groupMembersQueryOptions, groupQueryOptions } from "@/features/groups/api/groups"
 import { GroupAvatar, PersonAvatar } from "@/features/groups/components/group-avatar"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
@@ -73,14 +74,20 @@ export function GroupPreview({ group }: { group: GroupEntity }) {
         />
         <div sx={previewStyles.headerText}>
           <span sx={previewStyles.heading}>{group.name}</span>
-          {members === undefined ? null : (
+          {/* The member count and the founding date arrive with the details: their lines are
+              held from the start, so the description below does not drop when they land. */}
+          {members === undefined ? (
+            <Skeleton aria-hidden sx={[previewStyles.subtle, previewStyles.lineShort]} text />
+          ) : (
             <span sx={previewStyles.subtle}>
-              {members.length === 1
-                ? m.palette_preview_member()
+              {isSingular(members.length)
+                ? m.palette_preview_member({ count: members.length })
                 : m.palette_preview_members({ count: members.length })}
             </span>
           )}
-          {created === null ? null : (
+          {created === null ? (
+            <Skeleton aria-hidden sx={[previewStyles.subtle, previewStyles.lineShort]} text />
+          ) : (
             <span sx={previewStyles.subtle}>{m.palette_preview_since({ date: created })}</span>
           )}
         </div>

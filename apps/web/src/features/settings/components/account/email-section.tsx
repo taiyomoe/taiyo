@@ -25,7 +25,8 @@ export function EmailSection({ user }: { user: Session["user"] }) {
   const [sentTo, setSentTo] = useState<string | null>(null)
   const form = useForm({
     resolver: zodResolver(schema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: { email: "" },
   })
 
@@ -52,6 +53,22 @@ export function EmailSection({ user }: { user: Session["user"] }) {
             </Button>
           </div>
         }
+        status={
+          <>
+            {sentTo === null ? null : (
+              <Alert variant="info">
+                <Mail />
+                <AlertTitle>{m.user_settings_email_sent_title()}</AlertTitle>
+                <AlertDescription sx={settingsStyles.breakable}>
+                  {user.emailVerified
+                    ? m.user_settings_email_sent_confirm({ email: user.email })
+                    : m.user_settings_email_sent_verify({ email: sentTo })}
+                </AlertDescription>
+              </Alert>
+            )}
+            <ErrorAlert message={change.isError ? getErrorMessage(change.error) : null} />
+          </>
+        }
         title={m.user_settings_email_title()}
       >
         <div sx={settingsStyles.form}>
@@ -59,7 +76,7 @@ export function EmailSection({ user }: { user: Session["user"] }) {
             <Mail size={20} sx={settingsStyles.itemIcon} />
             <div sx={settingsStyles.itemMain}>
               <span sx={settingsStyles.itemTitle}>
-                {user.email}
+                <span sx={settingsStyles.breakable}>{user.email}</span>
                 {user.emailVerified ? (
                   <Pill variant="success">{m.user_settings_email_verified()}</Pill>
                 ) : (
@@ -69,18 +86,6 @@ export function EmailSection({ user }: { user: Session["user"] }) {
               <span sx={settingsStyles.itemMeta}>{m.user_settings_email_current()}</span>
             </div>
           </div>
-          {sentTo === null ? null : (
-            <Alert variant="info">
-              <Mail />
-              <AlertTitle>{m.user_settings_email_sent_title()}</AlertTitle>
-              <AlertDescription>
-                {user.emailVerified
-                  ? m.user_settings_email_sent_confirm({ email: user.email })
-                  : m.user_settings_email_sent_verify({ email: sentTo })}
-              </AlertDescription>
-            </Alert>
-          )}
-          <ErrorAlert message={change.isError ? getErrorMessage(change.error) : null} />
           <InputField
             autoComplete="email"
             control={form.control}

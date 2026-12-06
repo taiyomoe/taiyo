@@ -129,6 +129,7 @@ export function ManagedListsPage() {
         }
         loading={data === undefined}
         selection={selection}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

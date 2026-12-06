@@ -10,4 +10,6 @@ export const Route = createFileRoute("/_authed/changelog")({
     ],
   }),
   component: ChangelogPage,
+  // A static page: it is its own pending state.
+  pendingComponent: ChangelogPage,
 })

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { type Comment, useUpdateComment } from "@/features/comments/api/comments"
@@ -20,12 +20,18 @@ const styles = stylex.create({
     textDecoration: "none",
     alignItems: "center",
     alignSelf: "flex-start",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer tints it.
     color: {
       default: colors.mutedForeground,
-      ":hover": `color-mix(in srgb, ${colors.mutedForeground} 60%, ${colors.foreground})`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.mutedForeground} 60%, ${colors.foreground})`,
+      },
     },
     display: "inline-flex",
     fontSize: "0.75rem",
+    transitionDuration: motion.hover,
+    transitionProperty: "color",
   },
 })
 
@@ -66,7 +72,12 @@ export function CommentItem({
               const target = document.getElementById(`comment-${comment.replyTo?.id ?? ""}`)
 
               event.preventDefault()
-              target?.scrollIntoView({ behavior: "smooth", block: "center" })
+              target?.scrollIntoView({
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+                block: "center",
+              })
             }}
             sx={styles.replyTo}
           >

@@ -14,6 +14,9 @@ const styles = stylex.create({
     display: "flex",
     fontSize: "0.75rem",
   },
+  buyWrap: {
+    display: "inline-flex",
+  },
 })
 
 export function ItemAction({
@@ -63,14 +66,12 @@ export function ItemAction({
   return (
     <>
       <PointsAmount points={unlock.price} />
-      <Button
-        disabled={!affordable}
-        onClick={onBuy}
-        size="sm"
-        title={affordable ? undefined : m.shop_not_enough()}
-      >
-        {m.shop_buy()}
-      </Button>
+      {/* A disabled button takes no pointer events, so the reason lives on a wrapper that does. */}
+      <span sx={styles.buyWrap} title={affordable ? undefined : m.shop_not_enough()}>
+        <Button disabled={!affordable} onClick={onBuy} size="sm">
+          {m.shop_buy()}
+        </Button>
+      </span>
     </>
   )
 }

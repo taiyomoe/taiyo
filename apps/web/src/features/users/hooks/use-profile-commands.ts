@@ -17,6 +17,7 @@ export function useProfileCommands(profile: UserProfile, viewer: Session["user"]
     displayUsername: profile.displayUsername,
     image: profile.image,
     nameEffect: profile.nameEffect,
+    bannerUrl: profile.bannerUrl,
   }
   const following = profile.viewerFollows === true
   const follow: PaletteCommand[] =

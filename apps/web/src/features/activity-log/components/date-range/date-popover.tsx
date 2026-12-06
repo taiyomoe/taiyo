@@ -25,7 +25,7 @@ const styles = stylex.create({
     gap: "0.875rem",
     display: "flex",
     flexDirection: "column",
-    width: "min(21rem, calc(100vw - 2rem))",
+    width: "min(21rem, calc(var(--available-width) - 2 * var(--viewport-inline-padding) - 2px))",
   },
 })
 

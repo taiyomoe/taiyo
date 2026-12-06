@@ -190,6 +190,7 @@ export function UsersPage() {
         }
         loading={data === undefined}
         selection={isAdmin || can("user.grant") ? selection : undefined}
+        skeletonRows={USERS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

@@ -14,7 +14,7 @@ import {
   userStatsQueryOptions,
 } from "@/features/users/api/profile"
 import { ProfileNotFoundPage } from "@/features/users/components/profile/profile-not-found-page"
-import { ProfilePage } from "@/features/users/components/profile/profile-page"
+import { ProfilePage, ProfilePagePending } from "@/features/users/components/profile/profile-page"
 import { PROFILE_TABS, PROFILE_UPLOADS_PER_PAGE } from "@/features/users/lib/profile-page"
 import { getSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
@@ -91,5 +91,6 @@ export const Route = createFileRoute("/_authed/users/$username")({
     }
   },
   component: ProfilePage,
+  pendingComponent: ProfilePagePending,
   notFoundComponent: ProfileNotFoundPage,
 })

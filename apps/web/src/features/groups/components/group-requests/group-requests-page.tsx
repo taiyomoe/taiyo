@@ -94,15 +94,10 @@ export function GroupRequestsPage() {
   const [dialog, setDialog] = useState<GroupRequestDialog | null>(null)
   const typeOptions: OptionSet<GroupRequestType> = {
     ...REQUEST_TYPE_OPTIONS,
-    label: (type) => {
+    count: (type) => {
       const count = counts[type]
 
-      return count === undefined
-        ? REQUEST_TYPE_OPTIONS.label(type)
-        : m.group_requests_type_count({
-            type: REQUEST_TYPE_OPTIONS.label(type),
-            count: formatNumber(count),
-          })
+      return count === undefined ? undefined : formatNumber(count)
     },
   }
   const search = (next: GroupRequestsFilter) => ({
@@ -213,6 +208,7 @@ export function GroupRequestsPage() {
         }
         loading={items === undefined}
         selection={pending ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice

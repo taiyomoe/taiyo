@@ -63,7 +63,8 @@ function ChangePasswordForm() {
   const change = useChangePassword()
   const form = useForm({
     resolver: zodResolver(changeSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: {
       currentPassword: "",
       newPassword: "",
@@ -98,10 +99,10 @@ function ChangePasswordForm() {
             </Button>
           </div>
         }
+        status={<ErrorAlert message={change.isError ? getErrorMessage(change.error) : null} />}
         title={m.user_settings_password_title()}
       >
         <div sx={settingsStyles.form}>
-          <ErrorAlert message={change.isError ? getErrorMessage(change.error) : null} />
           <PasswordField
             autoComplete="current-password"
             control={form.control}
@@ -137,7 +138,8 @@ function SetPasswordForm() {
   const set = useSetPassword()
   const form = useForm({
     resolver: zodResolver(setSchema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: { newPassword: "", confirmPassword: "" },
   })
 
@@ -164,10 +166,10 @@ function SetPasswordForm() {
             </Button>
           </div>
         }
+        status={<ErrorAlert message={set.isError ? getErrorMessage(set.error) : null} />}
         title={m.user_settings_password_title()}
       >
         <div sx={settingsStyles.form}>
-          <ErrorAlert message={set.isError ? getErrorMessage(set.error) : null} />
           <div sx={settingsStyles.row}>
             <PasswordField
               autoComplete="new-password"

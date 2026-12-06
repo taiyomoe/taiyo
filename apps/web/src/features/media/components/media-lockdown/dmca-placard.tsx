@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { AlertTriangle } from "@taiyomoe/ui/components/icons"
-import { breakpoints, colors, consts, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, consts, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { hazard } from "@/features/media/components/media-lockdown/lockdown.stylex"
 import { m } from "@/paraglide/messages"
@@ -135,21 +135,28 @@ const styles = stylex.create({
     display: "inline-flex",
     fontSize: "0.875rem",
     fontWeight: 700,
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color",
+    // The links answer the press like the app's buttons do.
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: `${motion.hover}, ${motion.press}`,
+    transitionProperty: "background-color, transform",
+    transitionTimingFunction: `ease, ${motion.easeOut}`,
     height: "2.5rem",
   },
+  // A tap fires a hover that sticks once the finger lifts, so only a real pointer tints them.
   primary: {
     backgroundColor: {
       default: hazard.black,
-      ":hover": hazard.blackHover,
+      [consts.hover]: { default: null, ":hover": hazard.blackHover },
     },
     color: hazard.yellow,
   },
   secondary: {
     backgroundColor: {
       default: "transparent",
-      ":hover": `color-mix(in srgb, ${hazard.black} 8%, transparent)`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${hazard.black} 8%, transparent)`,
+      },
     },
     color: hazard.black,
   },

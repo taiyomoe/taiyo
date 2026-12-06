@@ -102,6 +102,8 @@ export function UserRow({
       </span>
     ) : null
   const points = <PointsAmount points={user.points} size={13} sx={styles.points} />
+  // The detail line truncates, and a long email loses its domain first: the title shows it whole.
+  const handle = user.email === null ? `@${user.username}` : `@${user.username} · ${user.email}`
   const open = (kind: UserDialog["kind"]) => () => {
     onDialog(kind)
   }
@@ -235,7 +237,7 @@ export function UserRow({
       )}
       <CatalogCell column="user">
         <TitleCell
-          detail={user.email === null ? `@${user.username}` : `@${user.username} · ${user.email}`}
+          detail={<span title={handle}>{handle}</span>}
           narrow={{
             from: "4xl",
             content: (

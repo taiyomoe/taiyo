@@ -103,7 +103,9 @@ export function ItemCard({
       </div>
       <div sx={styles.body}>
         <div sx={styles.heading}>
-          <h3 sx={styles.name}>{getCosmeticLabel(item.kind, item.key)}</h3>
+          <h3 sx={styles.name} title={getCosmeticLabel(item.kind, item.key)}>
+            {getCosmeticLabel(item.kind, item.key)}
+          </h3>
           <span sx={[styles.rarity, RARITY_STYLES[item.rarity]]}>
             {RARITY_LABELS[item.rarity]()}
           </span>

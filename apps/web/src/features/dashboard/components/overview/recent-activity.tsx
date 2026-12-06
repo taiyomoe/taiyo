@@ -1,12 +1,15 @@
 import * as stylex from "@stylexjs/stylex"
 import { Avatar, AvatarFallback, AvatarImage } from "@taiyomoe/ui/components/ui/avatar"
-import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
+import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { UserLink } from "@/components/user-name/user-link"
+import { SkeletonText } from "@/features/catalog/components/shared/catalog-skeletons"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { formatTime } from "@/features/dashboard/lib/format"
 import { useNow } from "@/hooks/use-now"
+import { initialOf } from "@/lib/initials"
 import { m } from "@/paraglide/messages"
 
 type Activity = DashboardOverview["recentActivity"][number]
@@ -53,6 +56,11 @@ const styles = stylex.create({
     lineHeight: "1.375rem",
     whiteSpace: "nowrap",
   },
+  avatarSkeleton: {
+    borderRadius: radius.full,
+    height: "2.25rem",
+    width: "2.25rem",
+  },
 })
 const describe = ({ kind, count, media }: Activity) => {
   const title = media.title ?? m.media_untitled()
@@ -94,7 +102,7 @@ export function RecentActivity({ overview: { recentActivity } }: { overview: Das
                 style={{ backgroundColor: toneFor(activity.actor.id) }}
                 sx={styles.fallback}
               >
-                {activity.actor.displayUsername.charAt(0).toUpperCase()}
+                {initialOf(activity.actor.displayUsername)}
               </AvatarFallback>
             </Avatar>
           </AvatarBorder>
@@ -107,6 +115,29 @@ export function RecentActivity({ overview: { recentActivity } }: { overview: Das
           <time dateTime={activity.at} sx={styles.time}>
             {formatTime(activity.at, now)}
           </time>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// The overview lists the six latest events, and any active site has six.
+const MAX_ACTIVITY = 6
+
+/** The feed while it loads: full-length, each row an avatar and a sentence on two lines. */
+export function RecentActivitySkeleton() {
+  return (
+    <ol aria-busy sx={styles.list}>
+      {Array.from({ length: MAX_ACTIVITY }, (_, index) => (
+        <li key={index} sx={styles.row}>
+          <Skeleton sx={styles.avatarSkeleton} />
+          <div sx={styles.text}>
+            <SkeletonText width="92%" />
+            <SkeletonText width={`${58 - index * 4}%`} />
+          </div>
+          <span sx={styles.time}>
+            <SkeletonText width="2.5rem" />
+          </span>
         </li>
       ))}
     </ol>

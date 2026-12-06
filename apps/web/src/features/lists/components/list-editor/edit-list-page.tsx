@@ -1,8 +1,10 @@
 import { CatchBoundary, getRouteApi } from "@tanstack/react-router"
 import { Suspense } from "react"
-import { PageBodySkeleton } from "@/components/layout/page-body-skeleton"
 import { EditListForm } from "@/features/lists/components/list-editor/edit-list-form"
-import { ListEditorShell } from "@/features/lists/components/list-editor/list-editor-shell"
+import {
+  ListEditorShell,
+  ListEditorSkeleton,
+} from "@/features/lists/components/list-editor/list-editor-shell"
 import { ListError } from "@/features/lists/components/list-page/list-error"
 import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
@@ -16,10 +18,19 @@ export function EditListPage() {
   return (
     <ListEditorShell title={m.list_editor_edit_title()}>
       <CatchBoundary errorComponent={ListError} getResetKey={() => listId}>
-        <Suspense fallback={<PageBodySkeleton blocks={["24rem", "16rem"]} />}>
+        <Suspense fallback={<ListEditorSkeleton />}>
           <EditListForm listId={listId} user={session.user} />
         </Suspense>
       </CatchBoundary>
+    </ListEditorShell>
+  )
+}
+
+/** The route's pending state: the page's frame around its own skeleton, so the form fills in. */
+export function EditListPagePending() {
+  return (
+    <ListEditorShell title={m.list_editor_edit_title()}>
+      <ListEditorSkeleton />
     </ListEditorShell>
   )
 }
