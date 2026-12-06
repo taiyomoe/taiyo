@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: "postgres:18-alpine"
+    image: "postgres:19-alpine"
     restart: unless-stopped
     # Local data only: fsync=off speeds up the test database clones, at the risk of corruption on a VM crash.
     command: ["postgres", "-c", "max_connections=500", "-c", "fsync=off"]
@@ -62,7 +62,7 @@ services:
       - "127.0.0.1:$UMAMI_PORT:3000"
 
   umami-db:
-    image: "postgres:18-alpine"
+    image: "postgres:19-alpine"
     profiles: ["umami"]
     restart: unless-stopped
     environment:
