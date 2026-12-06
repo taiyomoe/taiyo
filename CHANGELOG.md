@@ -1,5 +1,73 @@
 # Changelog
 
+## [2.5.0](https://github.com/taiyomoe/taiyo/compare/v2.4.0...v2.5.0) (2026-12-06)
+
+
+### Features
+
+* default media search to the caller's content ratings ([#3585](https://github.com/taiyomoe/taiyo/issues/3585)) ([fd88ecc](https://github.com/taiyomoe/taiyo/commit/fd88ecc0a1e388bf684fa3df41d70295da7bcaf6))
+* illustrate every empty state ([#3637](https://github.com/taiyomoe/taiyo/issues/3637)) ([ab1127a](https://github.com/taiyomoe/taiyo/commit/ab1127abdf644fdcff42c5187b8f668518d76e51))
+* let readers rate medias from 1 to 10 ([#3616](https://github.com/taiyomoe/taiyo/issues/3616)) ([8b6d99d](https://github.com/taiyomoe/taiyo/commit/8b6d99d53c41561a59cfa4b065aa916142945643))
+* let readers review medias, vote on reviews and report them ([#3617](https://github.com/taiyomoe/taiyo/issues/3617)) ([faa9163](https://github.com/taiyomoe/taiyo/commit/faa91639867be61891d27a7716b40e14ca66b46c))
+* let users delete their account ([#3619](https://github.com/taiyomoe/taiyo/issues/3619)) ([c47fc9d](https://github.com/taiyomoe/taiyo/commit/c47fc9d4a2687154f3a1ba0d75a385e0215d9fc5))
+* let users download a copy of their data ([#3618](https://github.com/taiyomoe/taiyo/issues/3618)) ([26ddb51](https://github.com/taiyomoe/taiyo/commit/26ddb51ede926f6aa00a43e9369e788edf1dd5b1))
+* **web:** apply Emil Kowalski's design-engineering skills across the web app ([#3681](https://github.com/taiyomoe/taiyo/issues/3681)) ([d947342](https://github.com/taiyomoe/taiyo/commit/d9473427b823b0561554598222ba4c1900ccbb3d))
+
+
+### Bug Fixes
+
+* accept push subscriptions from known push services only ([#3567](https://github.com/taiyomoe/taiyo/issues/3567)) ([4a7bf97](https://github.com/taiyomoe/taiyo/commit/4a7bf978898011fa7b2cd0292639e497282d42fc))
+* **api:** accept invitations from inviters whose ban has expired ([#3644](https://github.com/taiyomoe/taiyo/issues/3644)) ([a08b87a](https://github.com/taiyomoe/taiyo/commit/a08b87af9f80ddc3b215c45ca4b1155f6f713d6c))
+* **api:** always send the media id with MEDIA_LOCKED ([#3652](https://github.com/taiyomoe/taiyo/issues/3652)) ([dce88a6](https://github.com/taiyomoe/taiyo/commit/dce88a69981b6d78ac20eac3aaa9fe56fbeb658d))
+* **api:** keep multipart string fields verbatim ([#3645](https://github.com/taiyomoe/taiyo/issues/3645)) ([dec4f1e](https://github.com/taiyomoe/taiyo/commit/dec4f1e4f3e9c70e8059e0058c3104f1c9e3bcc2))
+* **api:** list explicit columns in a group's ownership requests ([#3657](https://github.com/taiyomoe/taiyo/issues/3657)) ([43788fb](https://github.com/taiyomoe/taiyo/commit/43788fb3c2cd278c7a1f40879db4c77bb6651aaf))
+* **api:** rate limit signed-in searchers by account ([#3666](https://github.com/taiyomoe/taiyo/issues/3666)) ([4784eff](https://github.com/taiyomoe/taiyo/commit/4784eff3ee2e49407036b139bd5a9aea37f71aee))
+* **api:** stop hiding users whose ban has expired ([#3679](https://github.com/taiyomoe/taiyo/issues/3679)) ([e1c5211](https://github.com/taiyomoe/taiyo/commit/e1c52118ec0a85b879e97a9b20df83a8dddb4dd1))
+* ask for a recent sign-in before adding a password ([#3579](https://github.com/taiyomoe/taiyo/issues/3579)) ([9df4ab4](https://github.com/taiyomoe/taiyo/commit/9df4ab400cec98ccbd7d3fe9db0caf6cfc220cd8))
+* bound every request body and parse only json bodies as json ([#3568](https://github.com/taiyomoe/taiyo/issues/3568)) ([9fc80fd](https://github.com/taiyomoe/taiyo/commit/9fc80fdb7dcc9cb1f66d5d1b41cdecf0012f13ea))
+* cap image uploads per request and serialize main cover changes ([#3575](https://github.com/taiyomoe/taiyo/issues/3575)) ([44506c8](https://github.com/taiyomoe/taiyo/commit/44506c802b29a7e0b3c857c7f8ead7b248f4f231))
+* **comments:** open the comments tab when linking to a group comment ([#3648](https://github.com/taiyomoe/taiyo/issues/3648)) ([a3a71b8](https://github.com/taiyomoe/taiyo/commit/a3a71b8bf48567b65a0723b21c5a4fa6ddb7879b))
+* count only live published chapters in reading stats ([#3581](https://github.com/taiyomoe/taiyo/issues/3581)) ([f89d41d](https://github.com/taiyomoe/taiyo/commit/f89d41dccf2498196b38cec7ab5d91e92a02f3eb))
+* **db:** set up utc dates in every pool ([#3643](https://github.com/taiyomoe/taiyo/issues/3643)) ([80bf132](https://github.com/taiyomoe/taiyo/commit/80bf132e88e0f48eb59ce3d949f6fcea7b6d6086))
+* drop every cached query when the signed-in account changes ([#3569](https://github.com/taiyomoe/taiyo/issues/3569)) ([950d8de](https://github.com/taiyomoe/taiyo/commit/950d8de13b579951a12b5265bce976fdc84bed8e))
+* enforce case-insensitive unique display names in the database ([#3577](https://github.com/taiyomoe/taiyo/issues/3577)) ([29b4b51](https://github.com/taiyomoe/taiyo/commit/29b4b510d47c0c3d2772a3ea1b867b7c0f8847c9))
+* fail mangadex syncs whose job died and clean up their pages ([#3586](https://github.com/taiyomoe/taiyo/issues/3586)) ([c98a6a3](https://github.com/taiyomoe/taiyo/commit/c98a6a3edc3012a22f0dfa69833c4c83aceeaabc))
+* follow redirect targets only when they stay on the site ([#3574](https://github.com/taiyomoe/taiyo/issues/3574)) ([5f5fe1e](https://github.com/taiyomoe/taiyo/commit/5f5fe1ee920a4d95f14fa3722ac47c1215d3a46f))
+* **groups:** expose group logos as urls, never as storage keys ([#3651](https://github.com/taiyomoe/taiyo/issues/3651)) ([21431b3](https://github.com/taiyomoe/taiyo/commit/21431b3ba789e0884c45e4e303413a3752501a20))
+* **groups:** expose the group banner as a url ([#3671](https://github.com/taiyomoe/taiyo/issues/3671)) ([a4ef5b0](https://github.com/taiyomoe/taiyo/commit/a4ef5b00f04d1b2ffff881d3a7b9d3a10eb90856))
+* **groups:** share the last-owner rule between the api and the web ([#3655](https://github.com/taiyomoe/taiyo/issues/3655)) ([9d221a1](https://github.com/taiyomoe/taiyo/commit/9d221a12144e3f1d4acdeddd640f7343eb0b289d))
+* keep search outbox rows until meilisearch applies the push ([#3578](https://github.com/taiyomoe/taiyo/issues/3578)) ([3afafd8](https://github.com/taiyomoe/taiyo/commit/3afafd893957c1cbb07a0b5a83ff956bc1ee2c0f))
+* keep the worker alive through redis and postgres connection errors ([#3572](https://github.com/taiyomoe/taiyo/issues/3572)) ([d8d322a](https://github.com/taiyomoe/taiyo/commit/d8d322a629a4a838461515f4e7672ebb4dbab965))
+* log only the id and role of a route's target user ([#3573](https://github.com/taiyomoe/taiyo/issues/3573)) ([62fb4eb](https://github.com/taiyomoe/taiyo/commit/62fb4ebb8a7872d006777d463c105aec361d4b47))
+* **media-suggestions:** check conflicts and report skip reasons in accept suggestion ([#3654](https://github.com/taiyomoe/taiyo/issues/3654)) ([485c2ba](https://github.com/taiyomoe/taiyo/commit/485c2ba032e832c400a16cd6a65a76db078bc064))
+* **og:** call the api internally and forward the visitor's ip for cards ([#3653](https://github.com/taiyomoe/taiyo/issues/3653)) ([850f2bc](https://github.com/taiyomoe/taiyo/commit/850f2bc35a216f37e8164f769b24062860574bd1))
+* open loot boxes when webgl is unavailable ([#3614](https://github.com/taiyomoe/taiyo/issues/3614)) ([72e8e63](https://github.com/taiyomoe/taiyo/commit/72e8e636cc3c1a8b19214fb8c14430a9123589f4))
+* **oxlint:** match no-raw-colors exemptions on windows paths ([#3658](https://github.com/taiyomoe/taiyo/issues/3658)) ([5265a51](https://github.com/taiyomoe/taiyo/commit/5265a5191683aed506a34faaed411382a74f360a))
+* polish the public pages for narrow screens, touch and slow networks ([#3639](https://github.com/taiyomoe/taiyo/issues/3639)) ([246c20f](https://github.com/taiyomoe/taiyo/commit/246c20f624cb76efa8b824f1f8131df9be6ff38a))
+* **reader:** preload the page the reader opens on ([#3661](https://github.com/taiyomoe/taiyo/issues/3661)) ([bed8005](https://github.com/taiyomoe/taiyo/commit/bed800530447cff4cd70b0b1dcd397fc0c3e35e0))
+* run the delete-media cli against the current schema ([#3592](https://github.com/taiyomoe/taiyo/issues/3592)) ([90a4493](https://github.com/taiyomoe/taiyo/commit/90a449301c44cd4d0038cc559acdf08aca70e7c9))
+* **scripts:** load prod env files without dev fallbacks ([#3650](https://github.com/taiyomoe/taiyo/issues/3650)) ([a26cf33](https://github.com/taiyomoe/taiyo/commit/a26cf336a543d73d09be7a574ba10ffb62a9c7aa))
+* **search:** drain only the reindexed media's outbox rows ([#3647](https://github.com/taiyomoe/taiyo/issues/3647)) ([b750251](https://github.com/taiyomoe/taiyo/commit/b750251dac6eb3059c08e012a68e0000e7d8329c))
+* **search:** give up on meilisearch after 5 seconds ([#3620](https://github.com/taiyomoe/taiyo/issues/3620)) ([4314842](https://github.com/taiyomoe/taiyo/commit/4314842ce5e968aba9373cb8ae196e6cc30a228f))
+* **search:** rebuild the medias index through the outbox drain ([#3646](https://github.com/taiyomoe/taiyo/issues/3646)) ([12ce190](https://github.com/taiyomoe/taiyo/commit/12ce190449f4cebef51861b36ad80a431de14253))
+* send logs to hyperdx in the background ([#3640](https://github.com/taiyomoe/taiyo/issues/3640)) ([b52f000](https://github.com/taiyomoe/taiyo/commit/b52f000e3aeb7b15a2ee78ff6427580b5200b10a))
+* set a user's role and unequip its cosmetics in one transaction ([#3580](https://github.com/taiyomoe/taiyo/issues/3580)) ([58230ac](https://github.com/taiyomoe/taiyo/commit/58230aca1b959e7ca3491d3a5c4302bb072d4dfa))
+* **tooling:** make install, bootstrap and dev work on Windows ([#3687](https://github.com/taiyomoe/taiyo/issues/3687)) ([f614bb5](https://github.com/taiyomoe/taiyo/commit/f614bb5ec75f745dd54275b9a7bee5384f0b74cd))
+* **turbo:** hash vite_support_email in the build cache ([#3667](https://github.com/taiyomoe/taiyo/issues/3667)) ([f1bcab8](https://github.com/taiyomoe/taiyo/commit/f1bcab83b4cfe39a0c3cec397381ef53ff2aeb49))
+* type the push request body for the dom lib ([#3570](https://github.com/taiyomoe/taiyo/issues/3570)) ([22a3868](https://github.com/taiyomoe/taiyo/commit/22a3868cb7d69866788e1cfeb27be70bd405aef8))
+* **ui:** apply sx on registry icons ([#3665](https://github.com/taiyomoe/taiyo/issues/3665)) ([04370b5](https://github.com/taiyomoe/taiyo/commit/04370b561edfd3f8f0144b08da340f65ee998d84))
+* **users:** authorize the bulk role route without a user id ([#3670](https://github.com/taiyomoe/taiyo/issues/3670)) ([1c66bcf](https://github.com/taiyomoe/taiyo/commit/1c66bcfe7c43a936f9247c7897daaa7077eac1dc))
+* validate mangadex chapter links and cap download size ([#3571](https://github.com/taiyomoe/taiyo/issues/3571)) ([7e4aecd](https://github.com/taiyomoe/taiyo/commit/7e4aecdd08bdadd0d18b6d1a8eb5ed60d51378f7))
+* **web:** give each staff search its own query cache entry ([#3649](https://github.com/taiyomoe/taiyo/issues/3649)) ([31058a9](https://github.com/taiyomoe/taiyo/commit/31058a97d35fab705ceec62fcddd71fc87bd0ebe))
+* **web:** illustrate the empty review reports list ([#3641](https://github.com/taiyomoe/taiyo/issues/3641)) ([4f14ff0](https://github.com/taiyomoe/taiyo/commit/4f14ff0828d94342a5b0fbffb576906e19dce927))
+
+
+### Performance
+
+* **api:** look profiles up through the username index ([#3635](https://github.com/taiyomoe/taiyo/issues/3635)) ([b2b9a89](https://github.com/taiyomoe/taiyo/commit/b2b9a89dbf9abcee5441bcb9b47c4b16ebb19cb6))
+* **db:** index lookups that scanned whole tables ([#3634](https://github.com/taiyomoe/taiyo/issues/3634)) ([64f9461](https://github.com/taiyomoe/taiyo/commit/64f94615e80ea8e6266fb9dfc5f06c9779706f17))
+* **db:** serve user name searches from trigram indexes ([#3636](https://github.com/taiyomoe/taiyo/issues/3636)) ([cdaec72](https://github.com/taiyomoe/taiyo/commit/cdaec7287f63ae015bdc6b47bcbe00a4a3e31b94))
+
 ## [2.4.0](https://github.com/taiyomoe/taiyo/compare/v2.3.0...v2.4.0) (2026-11-21)
 
 
