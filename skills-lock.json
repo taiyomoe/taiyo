@@ -1,13 +1,6 @@
 {
   "version": 1,
   "skills": {
-    "review-logging-patterns": {
-      "source": "evlog.dev",
-      "sourceUrl": "https://www.evlog.dev/",
-      "sourceType": "well-known",
-      "computedHash": "ecad5d6ced2ce0a7f556a803d89c71b540dd8417dc980bb6d447fe73b5363265",
-      "wellKnownDigest": "sha256:9fefc4315be00f55db017be3670850d0e137d0d5f4679c0766620e2960d676f8"
-    },
     "writing-for-agents": {
       "source": "mattpocock/skills",
       "sourceType": "github",
