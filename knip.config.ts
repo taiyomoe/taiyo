@@ -63,7 +63,8 @@ const config: KnipConfig = {
   ignore: ["apps/web/public/**"],
   // Loaded by oxlint for its type-aware rules.
   ignoreDependencies: ["tsrs"],
-  ignoreBinaries: ["cloudflared"],
+  // `where` ships with Windows: the tooling scripts use it to look a command up on the PATH.
+  ignoreBinaries: ["where"],
   compilers: {
     css: (text: string) =>
       Array.from(text.matchAll(importMatcher), ([, specifier], index) =>

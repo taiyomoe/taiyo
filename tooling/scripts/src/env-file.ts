@@ -48,7 +48,10 @@ export const loadEnvFileAlone = (path: string, requiredKeys: readonly string[]) 
 }
 
 export const writeEnvValues = (path: string, values: EnvValues) => {
-  const lines = readFileSync(path, "utf8").split("\n")
+  const content = readFileSync(path, "utf8")
+  // A file saved by a Windows editor keeps its CRLF line endings.
+  const eol = content.includes("\r\n") ? "\r\n" : "\n"
+  const lines = content.split(/\r?\n/)
   const pending = new Map(Object.entries(values))
   const changed: string[] = []
   const next = lines.map((line) => {
@@ -82,7 +85,7 @@ export const writeEnvValues = (path: string, values: EnvValues) => {
   }
 
   if (changed.length > 0) {
-    writeFileSync(path, next.join("\n"))
+    writeFileSync(path, next.join(eol))
   }
 
   return changed

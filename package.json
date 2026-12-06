@@ -6,7 +6,7 @@
   "scripts": {
     "build": "turbo run build",
     "bootstrap": "node tooling/scripts/src/bootstrap.ts",
-    "dev": "turbo run dev --filter='!@taiyomoe/storybook' --filter='!@taiyomoe/maintenance'",
+    "dev": "turbo run dev --filter=!@taiyomoe/storybook --filter=!@taiyomoe/maintenance",
     "dev:tunnel": "node tooling/scripts/src/tunnel.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
@@ -14,7 +14,7 @@
     "format:fix": "oxfmt",
     "lint:ws": "sherif",
     "lint:messages": "node tooling/scripts/src/check-messages.ts",
-    "postinstall": "pnpm -F @taiyomoe/web -F @taiyomoe/maintenance compile:messages; lefthook install",
+    "postinstall": "pnpm -F @taiyomoe/web -F @taiyomoe/maintenance compile:messages && lefthook install",
     "knip": "knip",
     "test:unit": "vitest run --config vitest.config.unit.ts",
     "test:unit:watch": "vitest --config vitest.config.unit.ts",
