@@ -3,32 +3,36 @@ import {
   PutBucketCorsCommand,
   PutBucketPolicyCommand,
 } from "@aws-sdk/client-s3"
-import { createStorage } from "@taiyomoe/s3"
+import { createPrivateStorage, createStorage } from "@taiyomoe/s3"
 import { defineCommand } from "citty"
 
 export default defineCommand({
   meta: {
     name: "init-s3",
     description:
-      "Create the configured S3 bucket if it does not exist, let anonymous clients read its objects, and let the web app upload chapter pages to it.",
+      "Create the configured S3 buckets if they do not exist, let anonymous clients read the public one's objects, and let the web app upload chapter pages to it.",
   },
   run: async () => {
     const { client: s3, bucket } = createStorage()
+    const createBucket = async (name: string) => {
+      console.log(`Creating bucket "${name}"...`)
 
-    console.log(`Creating bucket "${bucket}"...`)
+      try {
+        await s3.send(new CreateBucketCommand({ Bucket: name }))
+        console.log("Done.")
+      } catch (error) {
+        const code = error instanceof Error ? error.name : ""
 
-    try {
-      await s3.send(new CreateBucketCommand({ Bucket: bucket }))
-      console.log("Done.")
-    } catch (error) {
-      const name = error instanceof Error ? error.name : ""
-
-      if (name === "BucketAlreadyOwnedByYou" || name === "BucketAlreadyExists") {
-        console.log("Already exists.")
-      } else {
-        throw error
+        if (code === "BucketAlreadyOwnedByYou" || code === "BucketAlreadyExists") {
+          console.log("Already exists.")
+        } else {
+          throw error
+        }
       }
     }
+
+    await createBucket(bucket)
+    await createBucket(createPrivateStorage(s3).bucket)
 
     await s3.send(
       new PutBucketPolicyCommand({
@@ -46,7 +50,7 @@ export default defineCommand({
         }),
       }),
     )
-    console.log("Objects are publicly readable.")
+    console.log(`Objects in "${bucket}" are publicly readable.`)
 
     const origins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
       .split(",")

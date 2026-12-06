@@ -2,12 +2,17 @@ import type { Auth } from "@taiyomoe/auth/server"
 import type { Cache } from "@taiyomoe/cache"
 import type { NotificationEvents } from "@taiyomoe/cache/notification-events"
 import type { DB } from "@taiyomoe/db"
+import type { GroupInvitationMail } from "@taiyomoe/emails"
 import type { MangaDexClient } from "@taiyomoe/mangadex"
-import type { ChapterUploadProducer, MangaDexSyncProducer, PushSender } from "@taiyomoe/queue"
+import type {
+  ChapterUploadProducer,
+  DataExportProducer,
+  MangaDexSyncProducer,
+  PushSender,
+} from "@taiyomoe/queue"
 import type { Storage } from "@taiyomoe/s3"
 import type { Meilisearch } from "@taiyomoe/search"
 import type { Kysely } from "kysely"
-import type { GroupInvitationMail } from "./emails/send-group-invitation-email"
 
 type Mailer = {
   sendGroupInvitation: (mail: GroupInvitationMail) => Promise<void>
@@ -17,6 +22,8 @@ type Mailer = {
 export type Services = {
   db: Kysely<DB>
   storage: Storage
+  /** The bucket nobody can read without a signed URL: data export archives live there. */
+  privateStorage: Storage
   meili: Meilisearch
   mediasIndex: string
   auth: Auth
@@ -24,6 +31,7 @@ export type Services = {
   chapterUploadQueue: ChapterUploadProducer
   mangaDex: MangaDexClient
   mangaDexSyncQueue: MangaDexSyncProducer
+  dataExportQueue: DataExportProducer
   mailer: Mailer
   notificationEvents: NotificationEvents
   pushSender: PushSender | null

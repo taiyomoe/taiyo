@@ -8,6 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1175.0",
+    "@aws-sdk/lib-storage": "^3.1175.0",
     "@t3-oss/env-core": "^0.13.11",
     "@taiyomoe/audit": "workspace:^",
     "@taiyomoe/config": "workspace:^",
@@ -18,6 +20,7 @@
     "@taiyomoe/schemas": "workspace:^",
     "bullmq": "^6.7.10",
     "evlog": "^2.37.1",
+    "fflate": "^0.8.3",
     "kysely": "^0.29.9",
     "magic-bytes.js": "^1.13.1",
     "sharp": "^0.35.5",

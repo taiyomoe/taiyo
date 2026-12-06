@@ -1,11 +1,15 @@
 import { serve } from "@hono/node-server"
 import { createAuth } from "@taiyomoe/auth/server"
 import { createCache } from "@taiyomoe/cache"
-import { chapterUploadJob, getVapidPublicKey, mangaDexSyncJob } from "@taiyomoe/queue"
+import { sendAuthEmail, sendGroupInvitationEmail } from "@taiyomoe/emails"
+import {
+  chapterUploadJob,
+  dataExportProducer,
+  getVapidPublicKey,
+  mangaDexSyncJob,
+} from "@taiyomoe/queue"
 import { createRuntime, initRuntimeLogger } from "@taiyomoe/runtime"
 import { createApp } from "./app"
-import { sendAuthEmail } from "./emails/send-auth-email"
-import { sendGroupInvitationEmail } from "./emails/send-group-invitation-email"
 import { corsAllowedOrigins, env } from "./env"
 
 // The image's smoke test imports this file with TEST set, to check that every import resolves.
@@ -26,6 +30,7 @@ if ((process.env.TEST ?? "") === "") {
       cache,
       chapterUploadQueue: chapterUploadJob,
       mangaDexSyncQueue: mangaDexSyncJob,
+      dataExportQueue: dataExportProducer,
       mailer: { sendGroupInvitation: sendGroupInvitationEmail },
       vapidPublicKey: getVapidPublicKey(),
     },

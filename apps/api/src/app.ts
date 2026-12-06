@@ -109,6 +109,7 @@ const scalarExtensions = {
         "Rankings",
         "Notifications",
         "Settings",
+        "Your data",
         "Shop",
       ],
     },
@@ -345,6 +346,10 @@ export const createApp = (services: Services, { exposeErrors = false } = {}) => 
             {
               name: "Settings",
               description: "Your preferences, saved on your account so every device shares them.",
+            },
+            {
+              name: "Your data",
+              description: "Copies of everything Taiyō holds about your account, to download.",
             },
             {
               name: "Shop",

@@ -2,7 +2,7 @@ import { createAuditLogDrain } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
 import { startJobs } from "@taiyomoe/queue"
 import { createRuntime, initRuntimeLogger } from "@taiyomoe/runtime"
-import { expireStagedUploads } from "@taiyomoe/s3"
+import { expireDataExports, expireStagedUploads } from "@taiyomoe/s3"
 import { JOBS } from "./jobs"
 
 const runtime = createRuntime()
@@ -14,6 +14,12 @@ await expireStagedUploads(runtime.storage, config.images.stagingExpiryDays).catc
   (err: unknown) => {
     // oxlint-disable-next-line no-console
     console.warn("staging lifecycle rule not applied (store may not support it):", err)
+  },
+)
+await expireDataExports(runtime.privateStorage, config.dataExports.expiryDays).catch(
+  (err: unknown) => {
+    // oxlint-disable-next-line no-console
+    console.warn("data export lifecycle rule not applied (store may not support it):", err)
   },
 )
 

@@ -11,7 +11,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 import { log } from "evlog"
 import { env } from "./env"
-import { STAGING_PREFIX } from "./keys"
+import { DATA_EXPORTS_PREFIX, STAGING_PREFIX } from "./keys"
 
 // DeleteObjects takes at most 1000 keys per call.
 const DELETE_BATCH = 1000
@@ -122,6 +122,10 @@ export const createStorage = (client = getS3Client(), bucket = env.S3_BUCKET_NAM
   },
 })
 
+/** The bucket nobody can read without a signed URL. */
+export const createPrivateStorage = (client = getS3Client()) =>
+  createStorage(client, env.S3_PRIVATE_BUCKET_NAME)
+
 const presignClient =
   env.S3_PRESIGN_ENDPOINT === undefined ? null : getS3Client(env.S3_PRESIGN_ENDPOINT)
 
@@ -157,6 +161,47 @@ export const expireStagedUploads = async ({ client, bucket }: Storage, days: num
             Status: "Enabled",
             Filter: { Prefix: STAGING_PREFIX },
             Expiration: { Days: days },
+          },
+        ],
+      },
+    }),
+  )
+}
+
+/** A link that downloads the object as `fileName` for `expiresIn` seconds. */
+export const getPresignedDownloadUrl = (
+  { client, bucket }: Storage,
+  key: string,
+  fileName: string,
+  expiresIn: number,
+) =>
+  getSignedUrl(
+    presignClient ?? client,
+    new GetObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      ResponseContentDisposition: `attachment; filename="${fileName}"`,
+      ResponseContentType: "application/zip",
+    }),
+    { expiresIn },
+  )
+
+/**
+ * Has the store expire data export archives a day after the expiry job should have deleted them,
+ * and drop uploads that never finished.
+ */
+export const expireDataExports = async ({ client, bucket }: Storage, days: number) => {
+  await client.send(
+    new PutBucketLifecycleConfigurationCommand({
+      Bucket: bucket,
+      LifecycleConfiguration: {
+        Rules: [
+          {
+            ID: "expire-data-exports",
+            Status: "Enabled",
+            Filter: { Prefix: DATA_EXPORTS_PREFIX },
+            Expiration: { Days: days + 1 },
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 },
           },
         ],
       },

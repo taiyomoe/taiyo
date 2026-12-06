@@ -1,4 +1,3 @@
-import type { Session } from "@taiyomoe/auth/server"
 import {
   ACHIEVEMENT_KEYS,
   COSMETIC_KINDS,
@@ -10,11 +9,6 @@ import {
   sql,
 } from "@taiyomoe/db"
 import z from "zod"
-
-export const isImpersonating = (session: Session["session"]) =>
-  "impersonatedBy" in session &&
-  typeof session.impersonatedBy === "string" &&
-  session.impersonatedBy !== ""
 
 export const spendPoints = async (db: Kysely<DB>, userId: string, amount: number) => {
   const row = await db
