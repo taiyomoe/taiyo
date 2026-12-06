@@ -9,8 +9,10 @@ import {
   mangaDexSyncJob,
 } from "@taiyomoe/queue"
 import { createRuntime, initRuntimeLogger } from "@taiyomoe/runtime"
+import { log } from "evlog"
 import { createApp } from "./app"
 import { corsAllowedOrigins, env } from "./env"
+import { createAccountDeletion } from "./utils/account-deletion"
 
 // The image's smoke test imports this file with TEST set, to check that every import resolves.
 if ((process.env.TEST ?? "") === "") {
@@ -18,6 +20,7 @@ if ((process.env.TEST ?? "") === "") {
 
   const runtime = createRuntime()
   const cache = createCache()
+  const webOrigin = corsAllowedOrigins[0]
   const app = createApp(
     {
       ...runtime,
@@ -26,6 +29,18 @@ if ((process.env.TEST ?? "") === "") {
         cache,
         trustedOrigins: corsAllowedOrigins,
         sendEmail: sendAuthEmail,
+        // The deletion link opens the web app: without its origin, accounts cannot be deleted.
+        ...(webOrigin === undefined
+          ? {}
+          : {
+              accountDeletion: createAccountDeletion({
+                ...runtime,
+                webOrigin,
+                onError: (err) => {
+                  log.error("account-deletion", String(err))
+                },
+              }),
+            }),
       }),
       cache,
       chapterUploadQueue: chapterUploadJob,

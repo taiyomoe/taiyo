@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteRouteImport } from './routes/_authed/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as DmcaRouteImport } from './routes/dmca'
+import { Route as GoodbyeRouteImport } from './routes/goodbye'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedSplatRouteImport } from './routes/_authed/$'
@@ -31,6 +32,7 @@ import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-passw
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
 import { Route as USplatRouteImport } from './routes/u/$'
+import { Route as AuthedAccountDeleteRouteImport } from './routes/_authed/account.delete'
 import { Route as AuthedDashboardIndexRouteImport } from './routes/_authed/dashboard/index'
 import { Route as AuthedDashboardActivityLogRouteImport } from './routes/_authed/dashboard/activity-log'
 import { Route as AuthedDashboardAllGroupsRouteImport } from './routes/_authed/dashboard/all-groups'
@@ -94,6 +96,11 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
 const DmcaRoute = DmcaRouteImport.update({
   id: '/dmca',
   path: '/dmca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoodbyeRoute = GoodbyeRouteImport.update({
+  id: '/goodbye',
+  path: '/goodbye',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -185,6 +192,11 @@ const USplatRoute = USplatRouteImport.update({
   id: '/u/$',
   path: '/u/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedAccountDeleteRoute = AuthedAccountDeleteRouteImport.update({
+  id: '/account/delete',
+  path: '/account/delete',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const AuthedDashboardIndexRoute = AuthedDashboardIndexRouteImport.update({
   id: '/',
@@ -441,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
   '/dmca': typeof DmcaRoute
+  '/goodbye': typeof GoodbyeRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthedDashboardRouteRouteWithChildren
@@ -459,6 +472,7 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/u/$': typeof USplatRoute
+  '/account/delete': typeof AuthedAccountDeleteRoute
   '/dashboard/activity-log': typeof AuthedDashboardActivityLogRoute
   '/dashboard/all-groups': typeof AuthedDashboardAllGroupsRoute
   '/dashboard/chapter-reviews': typeof AuthedDashboardChapterReviewsRoute
@@ -509,6 +523,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
   '/dmca': typeof DmcaRoute
+  '/goodbye': typeof GoodbyeRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/$': typeof AuthedSplatRoute
@@ -526,6 +541,7 @@ export interface FileRoutesByTo {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/u/$': typeof USplatRoute
+  '/account/delete': typeof AuthedAccountDeleteRoute
   '/dashboard/activity-log': typeof AuthedDashboardActivityLogRoute
   '/dashboard/all-groups': typeof AuthedDashboardAllGroupsRoute
   '/dashboard/chapter-reviews': typeof AuthedDashboardChapterReviewsRoute
@@ -578,6 +594,7 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
   '/dmca': typeof DmcaRoute
+  '/goodbye': typeof GoodbyeRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/_authed/dashboard': typeof AuthedDashboardRouteRouteWithChildren
@@ -596,6 +613,7 @@ export interface FileRoutesById {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/u/$': typeof USplatRoute
+  '/_authed/account/delete': typeof AuthedAccountDeleteRoute
   '/_authed/dashboard/activity-log': typeof AuthedDashboardActivityLogRoute
   '/_authed/dashboard/all-groups': typeof AuthedDashboardAllGroupsRoute
   '/_authed/dashboard/chapter-reviews': typeof AuthedDashboardChapterReviewsRoute
@@ -648,6 +666,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/dmca'
+    | '/goodbye'
     | '/privacy'
     | '/terms'
     | '/dashboard'
@@ -666,6 +685,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/u/$'
+    | '/account/delete'
     | '/dashboard/activity-log'
     | '/dashboard/all-groups'
     | '/dashboard/chapter-reviews'
@@ -716,6 +736,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/dmca'
+    | '/goodbye'
     | '/privacy'
     | '/terms'
     | '/$'
@@ -733,6 +754,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/u/$'
+    | '/account/delete'
     | '/dashboard/activity-log'
     | '/dashboard/all-groups'
     | '/dashboard/chapter-reviews'
@@ -784,6 +806,7 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/auth'
     | '/dmca'
+    | '/goodbye'
     | '/privacy'
     | '/terms'
     | '/_authed/dashboard'
@@ -802,6 +825,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/u/$'
+    | '/_authed/account/delete'
     | '/_authed/dashboard/activity-log'
     | '/_authed/dashboard/all-groups'
     | '/_authed/dashboard/chapter-reviews'
@@ -854,6 +878,7 @@ export interface RootRouteChildren {
   AuthedRouteRoute: typeof AuthedRouteRouteWithChildren
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DmcaRoute: typeof DmcaRoute
+  GoodbyeRoute: typeof GoodbyeRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   USplatRoute: typeof USplatRoute
@@ -888,6 +913,13 @@ declare module '@tanstack/react-router' {
       path: '/dmca'
       fullPath: '/dmca'
       preLoaderRoute: typeof DmcaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/goodbye': {
+      id: '/goodbye'
+      path: '/goodbye'
+      fullPath: '/goodbye'
+      preLoaderRoute: typeof GoodbyeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1015,6 +1047,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/u/$'
       preLoaderRoute: typeof USplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authed/account/delete': {
+      id: '/_authed/account/delete'
+      path: '/account/delete'
+      fullPath: '/account/delete'
+      preLoaderRoute: typeof AuthedAccountDeleteRouteImport
+      parentRoute: typeof AuthedRouteRoute
     }
     '/_authed/dashboard/': {
       id: '/_authed/dashboard/'
@@ -1418,6 +1457,7 @@ interface AuthedRouteRouteChildren {
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedShopRoute: typeof AuthedShopRoute
   AuthedTitlesRoute: typeof AuthedTitlesRoute
+  AuthedAccountDeleteRoute: typeof AuthedAccountDeleteRoute
   AuthedGroupsGroupIdRoute: typeof AuthedGroupsGroupIdRoute
   AuthedListsListIdRoute: typeof AuthedListsListIdRoute
   AuthedListsNewRoute: typeof AuthedListsNewRoute
@@ -1445,6 +1485,7 @@ const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedShopRoute: AuthedShopRoute,
   AuthedTitlesRoute: AuthedTitlesRoute,
+  AuthedAccountDeleteRoute: AuthedAccountDeleteRoute,
   AuthedGroupsGroupIdRoute: AuthedGroupsGroupIdRoute,
   AuthedListsListIdRoute: AuthedListsListIdRoute,
   AuthedListsNewRoute: AuthedListsNewRoute,
@@ -1487,6 +1528,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthedRouteRoute: AuthedRouteRouteWithChildren,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DmcaRoute: DmcaRoute,
+  GoodbyeRoute: GoodbyeRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   USplatRoute: USplatRoute,

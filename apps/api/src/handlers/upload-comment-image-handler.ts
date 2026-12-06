@@ -1,5 +1,6 @@
 import { commentImageAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
+import { DELETED_USER_ID } from "@taiyomoe/db"
 import { getCommentImageKey } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -135,7 +136,11 @@ export const uploadCommentImageHandler = new Hono().post(
         dhash: processed.dhash,
       })
       .onConflict((oc) =>
-        oc.columns(["uploaderId", "sha256"]).where("removedAt", "is", null).doNothing(),
+        oc
+          .columns(["uploaderId", "sha256"])
+          .where("removedAt", "is", null)
+          .where("uploaderId", "<>", DELETED_USER_ID)
+          .doNothing(),
       )
       .returning(["id", "key", "width", "height", "animated", "uploaderId"])
       .executeTakeFirst()

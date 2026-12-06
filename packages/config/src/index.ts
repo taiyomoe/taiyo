@@ -17,6 +17,7 @@ export const config = {
       maxLength: 50,
     },
     sessionFreshAgeSeconds: 24 * 60 * 60,
+    deleteAccountLinkTtlSeconds: 60 * 60,
   },
   images: {
     maxSizeBytes: 10 * 1024 * 1024,

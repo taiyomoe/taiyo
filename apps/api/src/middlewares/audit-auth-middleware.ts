@@ -1,5 +1,5 @@
 import type { DB, Kysely } from "@taiyomoe/db"
-import { anonymousActor, authAudit, userActor } from "@taiyomoe/audit"
+import { anonymousActor, authAudit, userActor, userAudit } from "@taiyomoe/audit"
 import { AUTH_BASE_PATH, authEndpoints } from "@taiyomoe/auth/server"
 import { createMiddleware } from "hono/factory"
 import { z } from "zod"
@@ -14,6 +14,7 @@ const requestBodySchema = z
     email: z.string().optional(),
     username: z.string().optional(),
     provider: z.string().optional(),
+    token: z.string().optional(),
   })
   .catch({})
 const responseBodySchema = z
@@ -147,7 +148,14 @@ export const auditAuthRequest = createMiddleware(async (c, next) => {
     endpoint.method ?? (path === "/callback/:id" ? c.req.path.split("/").at(-1) : body.provider)
   const reason =
     outcome === "success" ? undefined : (redirectError ?? response.code ?? response.message)
-  const action = isNewSocialUser ? authAudit.SIGN_UP : endpoint.audit
+  let action = endpoint.audit
+
+  if (isNewSocialUser) {
+    action = authAudit.SIGN_UP
+  } else if (path === "/delete-user" && body.token !== undefined) {
+    // With the emailed token, the request confirms the deletion and deletes the account at once.
+    action = userAudit.DELETE
+  }
 
   log.audit({
     action: action.action,
