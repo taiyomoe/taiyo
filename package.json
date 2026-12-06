@@ -23,6 +23,7 @@
     "test:e2e": "pnpm -F @taiyomoe/web test:e2e"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "^3.2.2",
     "@stylexjs/eslint-plugin": "^0.19.2",
     "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^26.6.11",

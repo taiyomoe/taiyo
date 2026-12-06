@@ -17,8 +17,6 @@ A manga reading platform — manga, manhwa, manhua, light novels. The repo ships
 - **Group ownership workflow**: scanlation groups can be claimed by their actual owners through a request/approval flow; chapter and group mutations gate on membership (additive model — uploaders/mods/admins keep unconditional access)
 - **Observability**: HyperDX (OpenTelemetry) drains via evlog
 
-What's next is tracked in [docs/roadmap.md](./docs/roadmap.md).
-
 ## 🏗️ Architecture
 
 Monorepo powered by [Turborepo](https://turbo.build/) and [pnpm workspaces](https://pnpm.io/workspaces).
@@ -47,7 +45,6 @@ taiyo/
 │   ├── schemas/           # Cross-package Zod schemas (pagination, etc.)
 │   ├── search/            # Meilisearch client + media sync + filter translator
 │   └── ui/                # Shared React components (StyleX + Base UI)
-├── docs/                  # Design proposals (group-ownership.md, …)
 ├── .github/
 │   ├── actions/setup/     # pnpm + Node + install composite action
 │   └── workflows/         # CI, image builds, release-please, Discord drafts
@@ -238,7 +235,7 @@ applied, frozen history.
 ### Testing
 
 - Unit tests live next to source under `__tests__/` (Vitest, fast)
-- Integration tests live under `apps/api/src/__integration-tests__/` and hit real Postgres / S3 / Meilisearch / Dragonfly via Docker. Each test gets a freshly-cloned Postgres database (`CREATE DATABASE … TEMPLATE …`) and a fresh S3 bucket for isolation. See `.agents/skills/create-backend-route/SKILL.md` for the conventions.
+- Integration tests live under `apps/api/src/__integration-tests__/` and hit real Postgres / S3 / Meilisearch / Dragonfly via Docker. Each test gets a freshly-cloned Postgres database (`CREATE DATABASE … TEMPLATE …`) and a fresh S3 bucket for isolation.
 - That isolation is expensive, so on a busy machine the suite can saturate the box and produce a scattering of bare `Test timed out in 5000ms` failures in suites unrelated to whatever you changed — a different handful each run. That pattern is contention, not a regression. Re-run with `npx vitest run --config vitest.config.integration.ts --maxWorkers=2` before reading anything into it.
 - Tests that wait on an external clock (Meilisearch indexes asynchronously; the rate-limit test fires 61 sequential requests) carry an explicit per-test timeout. Prefer that over raising the global `testTimeout`, so suites that should be fast still fail fast.
 

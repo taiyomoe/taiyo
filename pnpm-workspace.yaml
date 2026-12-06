@@ -1,7 +1,9 @@
 packages:
   - apps/*
   - packages/*
-  - tooling/*
+  # Not tooling/*: tooling/oxlint holds the rules oxlint.config.ts loads and is no package.
+  - tooling/bruno
+  - tooling/scripts
 
 allowBuilds:
   esbuild: false
