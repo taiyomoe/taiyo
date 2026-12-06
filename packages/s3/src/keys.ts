@@ -44,6 +44,12 @@ export const getGroupBannerKey = (groupId: string, imageId: string, extension: s
 
 export const getCommentImageKey = (imageId: string) => `comment-images/${imageId}.webp`
 
+// In the private bucket: the expiry rule sweeps this prefix.
+export const DATA_EXPORTS_PREFIX = "data-exports/"
+
+export const getDataExportKey = (userId: string, exportId: string) =>
+  `${DATA_EXPORTS_PREFIX}${userId}/${exportId}.zip`
+
 export const S3_PUBLIC_BASE = env.S3_PUBLIC_URL.replace(/\/+$/, "")
 
 export const getPublicImageUrl = (key: string) => `${S3_PUBLIC_BASE}/${key}`

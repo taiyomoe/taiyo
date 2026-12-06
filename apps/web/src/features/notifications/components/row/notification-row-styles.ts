@@ -29,6 +29,7 @@ export const KIND_COLORS = {
   LIST_MODERATED: MODERATION_COLORS,
   PROFILE_MODERATED: MODERATION_COLORS,
   REPORT_REVIEWED: MODERATION_COLORS,
+  DATA_EXPORT_READY: { text: colors.infoForeground, tint: colors.info },
 } as const satisfies Record<Notification["type"], { text: string; tint: string }>
 
 export type NotificationRowVariant = "popover" | "page"

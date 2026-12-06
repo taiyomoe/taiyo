@@ -1,4 +1,17 @@
 import { reapOrphanCommentImages } from "./comment-image-reaper"
+import {
+  buildDataExport,
+  expireDataExports,
+  failDataExport,
+  getDataExportFileName,
+} from "./data-export/archive"
+import {
+  DATA_EXPORT_BUILD_JOB,
+  type DataExportJobData,
+  type DataExportProducer,
+  dataExportProducer,
+  dataExportQueue,
+} from "./data-export/queue"
 import { defineJob, defineQueue, startJobs } from "./job"
 import {
   failStaleMangaDexSyncs,
@@ -25,14 +38,21 @@ import { reapStaleChapterUploads } from "./reaper"
 import { chapterUploadManifestSchema } from "./types"
 
 export {
+  buildDataExport,
   chapterUploadJob,
   chapterUploadManifestSchema,
   closeRankingPeriods,
   createWebPushSender,
+  DATA_EXPORT_BUILD_JOB,
+  dataExportProducer,
+  dataExportQueue,
   defineJob,
   defineQueue,
   drainNotificationOutbox,
+  expireDataExports,
+  failDataExport,
   failStaleMangaDexSyncs,
+  getDataExportFileName,
   getVapidPublicKey,
   isExpiredPushStatus,
   isPushServiceEndpoint,
@@ -46,7 +66,13 @@ export {
   startJobs,
 }
 
-export type { ChapterUploadProducer, MangaDexSyncProducer, PushSender }
+export type {
+  ChapterUploadProducer,
+  DataExportJobData,
+  DataExportProducer,
+  MangaDexSyncProducer,
+  PushSender,
+}
 
 /** @internal Exported for its tests. */
 export { processChapterUpload, RANKING_REWARD_POINTS, runMangaDexSync }

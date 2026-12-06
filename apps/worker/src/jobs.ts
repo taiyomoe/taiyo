@@ -6,13 +6,22 @@ import {
   mangaDexSyncAudit,
   rankingAudit,
   systemActor,
+  userExportAudit,
 } from "@taiyomoe/audit"
+import { config } from "@taiyomoe/config"
+import { sendDataExportReadyEmail } from "@taiyomoe/emails"
 import {
+  buildDataExport,
   chapterUploadJob,
   closeRankingPeriods,
+  DATA_EXPORT_BUILD_JOB,
+  type DataExportJobData,
+  dataExportQueue,
   defineJob,
   defineQueue,
   drainNotificationOutbox,
+  expireDataExports,
+  failDataExport,
   failStaleMangaDexSyncs,
   mangaDexSyncJob,
   publishScheduledChapters,
@@ -22,7 +31,7 @@ import {
   sendPendingPushes,
 } from "@taiyomoe/queue"
 import { drainSearchOutbox } from "@taiyomoe/search"
-import { audit } from "evlog"
+import { audit, log } from "evlog"
 
 type WorkerDeps = ReturnType<typeof createRuntime>
 
@@ -30,16 +39,100 @@ const maintenanceActor = systemActor("chapter-maintenance-worker")
 const commentMaintenanceActor = systemActor("comment-maintenance-worker")
 const mangaDexSyncActor = systemActor("mangadex-sync-worker")
 const rankingActor = systemActor("ranking-worker")
+const dataExportActor = systemActor("data-export-worker")
 const chapterMaintenance = defineQueue("chapter-maintenance")
 const searchMaintenance = defineQueue("search-maintenance")
 const commentMaintenance = defineQueue("comment-maintenance")
 const notificationMaintenance = defineQueue("notification-maintenance")
 const rankingMaintenance = defineQueue("ranking-maintenance")
+const accountMaintenance = defineQueue("account-maintenance")
 
 /** Every job the worker runs. */
 export const JOBS = [
   chapterUploadJob,
   mangaDexSyncJob,
+  defineJob({
+    queue: dataExportQueue,
+    name: DATA_EXPORT_BUILD_JOB,
+    run: async (deps: WorkerDeps, { exportId, settingsUrl }: DataExportJobData, ctx) => {
+      let ready: Awaited<ReturnType<typeof buildDataExport>>
+
+      try {
+        ready = await buildDataExport(deps, { exportId })
+      } catch (err) {
+        if (ctx.isFinalAttempt) {
+          await failDataExport(deps, exportId)
+        }
+
+        audit(
+          userExportAudit.BUILD({
+            actor: dataExportActor,
+            target: { id: exportId },
+            outcome: "failure",
+            reason: err instanceof Error ? err.message : String(err),
+          }),
+        )
+
+        throw err
+      }
+
+      if (ready === undefined) {
+        return
+      }
+
+      audit(
+        userExportAudit.BUILD({
+          actor: dataExportActor,
+          target: { id: exportId, userId: ready.userId, byteSize: ready.byteSize },
+          outcome: "success",
+        }),
+      )
+      // The export is ready for good: a retry would find it done and never send the email.
+      await deps.notificationEvents.publish([ready.userId]).catch((err: unknown) => {
+        log.error("data-export", `inbox of ${ready.userId} not refreshed: ${String(err)}`)
+      })
+
+      if (ready.email !== null && ready.email !== "") {
+        await sendDataExportReadyEmail({
+          to: ready.email,
+          name: ready.name,
+          expiresInDays: config.dataExports.expiryDays,
+          url: settingsUrl,
+        }).catch((err: unknown) => {
+          log.error("data-export", `email for ${exportId} not sent: ${String(err)}`)
+        })
+      }
+    },
+  }),
+  defineJob({
+    queue: accountMaintenance,
+    name: "expire-data-exports",
+    schedule: { every: 15 * 60_000 },
+    run: async (deps: WorkerDeps) => {
+      const { expired, failed } = await expireDataExports(deps)
+
+      for (const { id, userId } of expired) {
+        audit(
+          userExportAudit.EXPIRE({
+            actor: dataExportActor,
+            target: { id, userId },
+            outcome: "success",
+          }),
+        )
+      }
+
+      for (const { id, userId } of failed) {
+        audit(
+          userExportAudit.BUILD({
+            actor: dataExportActor,
+            target: { id, userId },
+            outcome: "failure",
+            reason: `still pending after ${config.dataExports.staleAfterHours} hours`,
+          }),
+        )
+      }
+    },
+  }),
   defineJob({
     queue: chapterMaintenance,
     name: "reap-stale-uploads",

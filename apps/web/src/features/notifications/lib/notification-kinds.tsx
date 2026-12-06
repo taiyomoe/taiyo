@@ -7,6 +7,7 @@ import {
   Flag,
   List,
   Medal,
+  Package,
   ThumbsUp,
   Trophy,
   User,
@@ -370,6 +371,24 @@ const KINDS: { [Type in Notification["type"]]: Kind<NotificationOf[Type]> } = {
         <Link {...props} params={{ username: report.user.username }} to="/users/$username" />
       )
     },
+  },
+  DATA_EXPORT_READY: {
+    icon: Package,
+    label: m.notifications_label_data_export,
+    text: ({ dataExport: { expiresAt, expired } }) => {
+      if (expired || expiresAt === null) {
+        return m.notifications_data_export_expired()
+      }
+
+      const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "long" }).format(
+        new Date(expiresAt),
+      )
+
+      return richMessage(m.notifications_data_export_ready({ date: "{date}" }), {
+        date: <Strong>{date}</Strong>,
+      })
+    },
+    link: (_, props) => <Link {...props} search={{ tab: "privacy" }} to="/settings" />,
   },
 }
 

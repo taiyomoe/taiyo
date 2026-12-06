@@ -2,7 +2,7 @@ import { createNotificationEvents } from "@taiyomoe/cache/notification-events"
 import { getDb } from "@taiyomoe/db"
 import { createMangaDexClient } from "@taiyomoe/mangadex"
 import { createWebPushSender } from "@taiyomoe/queue"
-import { createStorage } from "@taiyomoe/s3"
+import { createPrivateStorage, createStorage } from "@taiyomoe/s3"
 import { getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
 import { auditRedactPreset, type DrainContext, type DrainFn, initLogger } from "evlog"
 import { createHyperDXDrain } from "evlog/hyperdx"
@@ -13,6 +13,7 @@ import { env } from "./env"
 export const createRuntime = () => ({
   db: getDb(),
   storage: createStorage(),
+  privateStorage: createPrivateStorage(),
   meili: getMeiliClient(),
   mediasIndex: SEARCH_INDEXES.MEDIAS,
   mangaDex: createMangaDexClient(),
