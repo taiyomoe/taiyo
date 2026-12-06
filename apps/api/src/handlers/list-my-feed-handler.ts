@@ -3,15 +3,22 @@ import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import { validateQuery } from "../middlewares/validate-query-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
+import { selectVisibleChapters } from "../utils/latest-chapters"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { apiSuccessEnvelope, chapterFeedItemSchema } from "../utils/schemas"
+import {
+  apiSuccessEnvelope,
+  chapterFeedItemSchema,
+  contentRatingsQuerySchema,
+} from "../utils/schemas"
+
+const querySchema = paginationQuerySchema.extend({ contentRating: contentRatingsQuerySchema })
 
 export const listMyFeedHandler = new Hono().get(
   "/me/feed",
   describeRoute({
     summary: "List my feed",
     description:
-      "Lists the chapters released for the media in your library, newest first.\n\n**Authentication:** signed-in user.",
+      "Lists the chapters released for the media in your library, newest first, filtered by content rating.\n\n**Authentication:** signed-in user.",
     tags: ["Library"],
     responses: {
       200: {
@@ -32,19 +39,13 @@ export const listMyFeedHandler = new Hono().get(
     },
   }),
   withAuth(),
-  validateQuery(paginationQuerySchema),
+  validateQuery(querySchema),
   async (c) => {
     const { db, user } = c.var
-    const { page, perPage } = c.var.query
-    const base = db
-      .selectFrom("userLibraryEntries")
-      .innerJoin("chapters", "chapters.mediaId", "userLibraryEntries.mediaId")
-      .innerJoin("medias", "medias.id", "chapters.mediaId")
+    const { page, perPage, contentRating } = c.var.query
+    const base = selectVisibleChapters(db, { contentRatings: contentRating })
+      .innerJoin("userLibraryEntries", "userLibraryEntries.mediaId", "chapters.mediaId")
       .where("userLibraryEntries.userId", "=", user.id)
-      .where("chapters.deletedAt", "is", null)
-      .where("chapters.status", "=", "PUBLISHED")
-      .where("medias.deletedAt", "is", null)
-      .where("medias.flag", "!=", "LOCKED")
     const [items, totalRow] = await Promise.all([
       base
         .select((eb) => [
