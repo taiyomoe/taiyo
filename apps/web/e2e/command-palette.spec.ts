@@ -77,14 +77,18 @@ test.describe("command palette", () => {
     await expect(preview).toContainText("Synopsis")
   })
 
-  test("shows no preview panel for a list of commands", async ({ page }) => {
+  // The pane stays from `lg` so the palette keeps one width: it only loses the preview.
+  test("previews nothing for a list of commands", async ({ page }) => {
     await openPalette(page)
     await search(page, TITLE)
     await expect(option(page, new RegExp(TITLE))).toBeVisible()
     await page.keyboard.press("Tab")
     await expect(option(page, "Copy link")).toBeVisible()
 
-    await expect(page.locator('[data-slot="palette-preview"]')).toHaveCount(0)
+    const preview = page.locator('[data-slot="palette-preview"]')
+
+    await expect(preview).toContainText("Highlight a media, group or user to preview it")
+    await expect(preview).not.toContainText("Synopsis")
   })
 
   test("does not preview a command next to recent titles", async ({ page }) => {
