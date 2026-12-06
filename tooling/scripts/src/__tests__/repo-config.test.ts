@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -5,11 +6,36 @@ import { z } from "zod"
 
 const root = join(import.meta.dirname, "../../../..")
 const read = (path: string) => readFileSync(join(root, path), "utf8")
+const git = (...args: string[]) =>
+  execFileSync("git", args, { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
 const clientEnvSchemas = [
   "apps/web/src/env/client.ts",
   "apps/maintenance/src/env/schema.ts",
   "packages/auth/src/env/client.ts",
 ]
+const skillFiles = (dir: string) =>
+  git("ls-files", dir).map((path) => ({
+    path: path.slice(dir.length),
+    content: read(path),
+  }))
+
+describe("tracked files", () => {
+  it("include no symlinks", () => {
+    // Git for Windows checks symlinks out as text files holding the target path (core.symlinks
+    // defaults to false), so a symlinked skill or config silently disappears there.
+    expect(git("ls-files", "-s").filter((line) => line.startsWith("120000 "))).toEqual([])
+  })
+})
+
+describe("agent skills", () => {
+  it("are the same in .agents/skills and .claude/skills", () => {
+    // Codex and other agents read .agents/skills, while Claude Code reads only .claude/skills.
+    const agents = skillFiles(".agents/skills/")
+
+    expect(agents.length).toBeGreaterThan(0)
+    expect(skillFiles(".claude/skills/")).toEqual(agents)
+  })
+})
 
 describe("docker-compose.yml", () => {
   it("publishes every port on 127.0.0.1 only", () => {
