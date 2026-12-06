@@ -1,13 +1,6 @@
 {
   "version": 1,
   "skills": {
-    "build-audit-logs": {
-      "source": "evlog.dev",
-      "sourceUrl": "https://www.evlog.dev/",
-      "sourceType": "well-known",
-      "computedHash": "e25e1f96b10200cb80dd47a9785f0dbbb4c45d4e4ac5102b3c2789ce1fc9b8e3",
-      "wellKnownDigest": "sha256:6046a45bec2a825ca6fcb293a8f7f94518d3e158819be4d5876ffc78271927f7"
-    },
     "codebase-design": {
       "source": "mattpocock/skills",
       "sourceType": "github",
