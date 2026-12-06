@@ -72,7 +72,8 @@ export const config = {
     minScore: 1,
     maxScore: 10,
     // Bayesian prior: a title scores as if it already had `priorWeight` ratings of `priorMean`.
-    // See docs/engineering-notes.md#rating-score.
+    // Raise priorWeight if small titles get brigaded. The score is stored in the search documents,
+    // so changing either needs a reindex.
     priorWeight: 25,
     priorMean: 7,
     minCountForAverage: 5,

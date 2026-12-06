@@ -162,6 +162,25 @@ export default defineConfig({
       },
     },
     {
+      files: ["apps/api/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "hono-openapi",
+                importNames: ["validator"],
+                message:
+                  "Use the validate*/check* middlewares: they fail inside the API envelope and document the request.",
+              },
+            ],
+            patterns: [relativePackageImport],
+          },
+        ],
+      },
+    },
+    {
       files: ["apps/api/src/handlers/**"],
       rules: {
         "taiyo/no-raw-json-response": "error",

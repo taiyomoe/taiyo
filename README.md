@@ -47,7 +47,7 @@ taiyo/
 │   ├── schemas/           # Cross-package Zod schemas (pagination, etc.)
 │   ├── search/            # Meilisearch client + media sync + filter translator
 │   └── ui/                # Shared React components (StyleX + Base UI)
-├── docs/                  # Design proposals (group-ownership.md, …)
+├── docs/                  # Engineering notes and roadmap
 ├── .github/
 │   ├── actions/setup/     # pnpm + Node + install composite action
 │   └── workflows/         # CI, image builds, release-please, Discord drafts
