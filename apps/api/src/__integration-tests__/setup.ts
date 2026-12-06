@@ -1,3 +1,4 @@
+import type { AuthEmail } from "@taiyomoe/auth/server"
 import type { GroupInvitationMail } from "@taiyomoe/emails"
 import "./setup-env"
 import type { DataExportJobData } from "@taiyomoe/queue"
@@ -19,6 +20,7 @@ import pg from "pg"
 import { afterAll, test as baseTest } from "vitest"
 import type { Services } from "../services"
 import { createApp } from "../app"
+import { createAccountDeletion } from "../utils/account-deletion"
 import { defined } from "./helpers/assert"
 import { createFakeMangaDex, type FakeMangaDex } from "./helpers/mangadex"
 import { createMemoryNotificationEvents } from "./helpers/notification-events"
@@ -103,11 +105,13 @@ type Fixtures = {
   mails: GroupInvitationMail[]
   mangaDex: FakeMangaDex
   dataExportJobs: DataExportJobData[]
+  authMails: AuthEmail[]
 }
 
 const sentMails = new WeakMap<Services, GroupInvitationMail[]>()
 const fakeMangaDexes = new WeakMap<Services, FakeMangaDex>()
 const dataExportJobs = new WeakMap<Services, DataExportJobData[]>()
+const sentAuthMails = new WeakMap<Services, AuthEmail[]>()
 
 export const test = baseTest.extend<Fixtures>({
   // Meilisearch runs its tasks one at a time: only the files that read the index opt in.
@@ -135,17 +139,25 @@ export const test = baseTest.extend<Fixtures>({
     const mangaDex = createFakeMangaDex()
     const cache = createCache({ namespace: `${crypto.randomUUID()}:` })
     const exportJobs: DataExportJobData[] = []
+    const authMails: AuthEmail[] = []
+    const clients = { db, storage, privateStorage, meili: sharedMeili, mediasIndex }
     const services: Services = {
-      db,
-      storage,
-      privateStorage,
-      meili: sharedMeili,
-      mediasIndex,
+      ...clients,
       auth: createAuth({
         db,
         cache,
         trustedOrigins: ["http://localhost"],
-        sendEmail: () => Promise.resolve(),
+        sendEmail: (mail) => {
+          authMails.push(mail)
+
+          return Promise.resolve()
+        },
+        accountDeletion: createAccountDeletion({
+          ...clients,
+          webOrigin: "http://localhost",
+          // Its search drain fails where the file did not opt into search, as no index exists.
+          onError: () => {},
+        }),
       }),
       cache,
       chapterUploadQueue: { enqueue: async () => {} },
@@ -173,6 +185,7 @@ export const test = baseTest.extend<Fixtures>({
     sentMails.set(services, mails)
     fakeMangaDexes.set(services, mangaDex)
     dataExportJobs.set(services, exportJobs)
+    sentAuthMails.set(services, authMails)
 
     await use(services)
 
@@ -207,5 +220,8 @@ export const test = baseTest.extend<Fixtures>({
   },
   dataExportJobs: async ({ services }, use) => {
     await use(defined(dataExportJobs.get(services)))
+  },
+  authMails: async ({ services }, use) => {
+    await use(defined(sentAuthMails.get(services)))
   },
 })

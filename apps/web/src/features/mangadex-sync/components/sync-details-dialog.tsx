@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { MangaDexSyncSummary } from "@/features/mangadex-sync/api/mangadex-sync"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { TimeAgo } from "@/components/time/time-ago"
+import { getDisplayName } from "@/components/user-name/user-link"
 import {
   DetailDialog,
   DetailQuote,
@@ -84,7 +85,7 @@ export function SyncDetailsDialog({
       meta={
         shown === null ? null : (
           <>
-            {m.mangadex_history_by({ name: shown.user.displayUsername })}
+            {m.mangadex_history_by({ name: getDisplayName(shown.user) })}
             <span aria-hidden>·</span>
             <TimeAgo date={shown.createdAt} length="long" />
           </>

@@ -4,7 +4,7 @@ import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
-import { UserLink } from "@/components/user-name/user-link"
+import { getDisplayName, UserLink } from "@/components/user-name/user-link"
 import { SkeletonText } from "@/features/catalog/components/shared/catalog-skeletons"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { formatTime } from "@/features/dashboard/lib/format"
@@ -102,7 +102,7 @@ export function RecentActivity({ overview: { recentActivity } }: { overview: Das
                 style={{ backgroundColor: toneFor(activity.actor.id) }}
                 sx={styles.fallback}
               >
-                {initialOf(activity.actor.displayUsername)}
+                {initialOf(getDisplayName(activity.actor))}
               </AvatarFallback>
             </Avatar>
           </AvatarBorder>

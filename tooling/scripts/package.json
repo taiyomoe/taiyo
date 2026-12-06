@@ -14,6 +14,7 @@
     "@taiyomoe/db": "workspace:^",
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/search": "workspace:^",
+    "better-auth": "^1.7.28",
     "citty": "^0.2.2",
     "evlog": "^2.37.1",
     "kysely": "^0.29.9",
