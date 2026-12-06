@@ -4,6 +4,68 @@ const relativePackageImport = {
   regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
   message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
 }
+const webImportPaths = [
+  {
+    name: "@taiyomoe/db",
+    message:
+      "The root entry pulls the database driver into the bundle. Import a browser-safe subpath (@taiyomoe/db/constants, /cosmetics, …).",
+  },
+  {
+    name: "@takumi-rs/helpers/jsx",
+    message: "Its types add a `tw` prop to every React element and break @taiyomoe/ui.",
+  },
+]
+const webImportPatterns = [
+  relativePackageImport,
+  {
+    regex: "^@hugeicons/",
+    message:
+      "Use the icons in @taiyomoe/ui/components/icons: they take `sx`, raw Hugeicons do not.",
+  },
+  {
+    regex: "^@taiyomoe/api(/|$)",
+    allowTypeImports: true,
+    message:
+      "Only `import type` from @taiyomoe/api: a value import pulls the server, and its live `serve()`, into the client.",
+  },
+]
+const queryOptionsOutsideFeatureApi = {
+  name: "@tanstack/react-query",
+  importNames: ["queryOptions", "infiniteQueryOptions"],
+  message:
+    "Declare query options in the feature's api/ folder (src/features/<feature>/api/), one factory per endpoint, and import them from there.",
+}
+// Tables whose writes must go through one module, because that module holds an invariant.
+const gatedTables = [
+  {
+    table: "notifications",
+    methods: ["insertInto"],
+    allow: ["apps/api/src/utils/notifications/notify.ts", "packages/queue/src/"],
+    message:
+      "Write notifications through `notify` (apps/api/src/utils/notifications/notify.ts): it skips the actor and opted-out recipients, gathers likes per target and publishes after commit.",
+  },
+  {
+    table: "searchOutbox",
+    methods: ["insertInto"],
+    allow: [
+      "apps/api/src/handlers/reindex-media-handler.ts",
+      "packages/search/src/medias/init-medias-index.ts",
+    ],
+    message:
+      "Postgres triggers on the source tables fill the outbox in the writing transaction. Read a new table in the media document? Add a trigger for it instead.",
+  },
+  {
+    table: "groupMemberships",
+    methods: ["insertInto", "updateTable", "deleteFrom"],
+    allow: [
+      "apps/api/src/group-membership.ts",
+      "apps/api/src/utils/group-creation-requests.ts",
+      "apps/api/src/utils/group-invitations.ts",
+    ],
+    message:
+      "Change memberships through apps/api/src/group-membership.ts: it locks the group so an owned group never loses its last owner.",
+  },
+]
 
 export default defineConfig({
   plugins: [
@@ -56,23 +118,65 @@ export default defineConfig({
         "no-restricted-imports": [
           "error",
           {
-            paths: [
-              {
-                name: "@taiyomoe/db",
-                message:
-                  "The root entry pulls the database driver into the bundle. Import a browser-safe subpath (@taiyomoe/db/constants, /cosmetics, …).",
-              },
-            ],
-            patterns: [
-              relativePackageImport,
-              {
-                regex: "^@hugeicons/",
-                message:
-                  "Use the icons in @taiyomoe/ui/components/icons: they take `sx`, raw Hugeicons do not.",
-              },
-            ],
+            paths: [...webImportPaths, queryOptionsOutsideFeatureApi],
+            patterns: webImportPatterns,
           },
         ],
+        "taiyo/no-instanceof-api-error": "error",
+      },
+    },
+    {
+      files: [
+        "apps/web/src/features/*/api/**",
+        "apps/maintenance/src/features/*/api/**",
+        "apps/web/src/lib/session.ts",
+      ],
+      rules: {
+        "no-restricted-imports": ["error", { paths: webImportPaths, patterns: webImportPatterns }],
+      },
+    },
+    {
+      files: ["apps/storybook/src/stories/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "@storybook/react-vite",
+                importNames: ["Meta", "StoryObj"],
+                message:
+                  "Stories use CSF Next: `const meta = preview.meta({...})` and `meta.story({...})`, typed by inference.",
+              },
+              { name: "@storybook/test", message: "Import from `storybook/test`." },
+            ],
+            patterns: [relativePackageImport],
+          },
+        ],
+      },
+    },
+    {
+      files: ["apps/web/src/lib/envelope.ts"],
+      rules: {
+        "taiyo/no-instanceof-api-error": "off",
+      },
+    },
+    {
+      files: ["apps/api/src/handlers/**"],
+      rules: {
+        "taiyo/no-raw-json-response": "error",
+      },
+    },
+    {
+      files: [
+        "**/__tests__/**",
+        "**/__integration-tests__/**",
+        "packages/db/src/migrations/**",
+        "packages/db/src/seeds/**",
+        "packages/db/src/fixtures/**",
+      ],
+      rules: {
+        "taiyo/gated-writes": "off",
       },
     },
     {
@@ -251,6 +355,7 @@ export default defineConfig({
     "taiyo/sx-requires-stylex-import": "error",
     "taiyo/no-inline-queries": "error",
     "taiyo/require-audited-route": "error",
+    "taiyo/gated-writes": ["error", gatedTables],
 
     "import/first": "error",
     "import/namespace": ["error", { allowComputed: true }],

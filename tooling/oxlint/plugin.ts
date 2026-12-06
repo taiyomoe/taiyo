@@ -259,6 +259,139 @@ const requireAuditedRoute: Rule = {
     }
   },
 }
+const noInstanceofApiError: Rule = {
+  meta: {
+    type: "problem",
+    messages: {
+      instanceof:
+        "An error serialised from SSR loses its prototype, so `instanceof ApiError` is false exactly when it matters. Use `getApiErrorCode(error)` from @/lib/envelope.",
+    },
+  },
+  create(context) {
+    return {
+      BinaryExpression(node) {
+        if (
+          node.operator === "instanceof" &&
+          node.right.type === "Identifier" &&
+          node.right.name === "ApiError"
+        ) {
+          context.report({ node, messageId: "instanceof" })
+        }
+      },
+    }
+  },
+}
+const noRawJsonResponse: Rule = {
+  meta: {
+    type: "problem",
+    messages: {
+      rawJson:
+        "Return `c.ok(...)` or `c.fail(...)`: their `TypedResponse` and envelope are what type the web app's Hono RPC client.",
+    },
+  },
+  create(context) {
+    return {
+      CallExpression(node) {
+        const { callee } = node
+
+        if (
+          callee.type === "MemberExpression" &&
+          callee.object.type === "Identifier" &&
+          callee.object.name === "c" &&
+          callee.property.type === "Identifier" &&
+          callee.property.name === "json"
+        ) {
+          context.report({ node: callee.property, messageId: "rawJson" })
+        }
+      },
+    }
+  },
+}
+
+type GatedTable = {
+  table: string
+  methods: string[]
+  allow: string[]
+  message: string
+}
+
+const QUERY_METHODS = new Set(["insertInto", "updateTable", "deleteFrom"])
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string")
+const isGatedTable = (value: unknown): value is GatedTable =>
+  typeof value === "object" &&
+  value !== null &&
+  "table" in value &&
+  typeof value.table === "string" &&
+  "methods" in value &&
+  isStringArray(value.methods) &&
+  "allow" in value &&
+  isStringArray(value.allow) &&
+  "message" in value &&
+  typeof value.message === "string"
+const gatedWrites: Rule = {
+  meta: {
+    type: "problem",
+    messages: { gated: '`{{method}}("{{table}}")` here bypasses its gate. {{message}}' },
+    schema: [
+      {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            table: { type: "string" },
+            methods: { type: "array", items: { type: "string" } },
+            allow: { type: "array", items: { type: "string" } },
+            message: { type: "string" },
+          },
+          required: ["table", "methods", "allow", "message"],
+        },
+      },
+    ],
+  },
+  create(context) {
+    const filename = context.filename.replaceAll("\\", "/")
+    const [gates] = context.options
+    const active = (Array.isArray(gates) ? gates : [])
+      .filter(isGatedTable)
+      .filter((gate) => !gate.allow.some((path) => filename.includes(path)))
+
+    if (active.length === 0) {
+      return {}
+    }
+
+    return {
+      CallExpression(node) {
+        const { callee } = node
+        const table = node.arguments.at(0)
+
+        if (
+          callee.type !== "MemberExpression" ||
+          callee.property.type !== "Identifier" ||
+          !QUERY_METHODS.has(callee.property.name) ||
+          table?.type !== "Literal" ||
+          typeof table.value !== "string"
+        ) {
+          return
+        }
+
+        const method = callee.property.name
+        const tableName = table.value
+        const gate = active.find(
+          (candidate) => candidate.table === tableName && candidate.methods.includes(method),
+        )
+
+        if (gate !== undefined) {
+          context.report({
+            node: callee.property,
+            messageId: "gated",
+            data: { method, table: tableName, message: gate.message },
+          })
+        }
+      },
+    }
+  },
+}
 
 export default {
   meta: { name: "taiyo" },
@@ -268,5 +401,8 @@ export default {
     "no-inline-queries": noInlineQueries,
     "no-raw-colors": noRawColors,
     "require-audited-route": requireAuditedRoute,
+    "no-instanceof-api-error": noInstanceofApiError,
+    "no-raw-json-response": noRawJsonResponse,
+    "gated-writes": gatedWrites,
   },
 }
