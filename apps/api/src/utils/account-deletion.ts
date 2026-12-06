@@ -80,6 +80,14 @@ type Leftovers = {
  * account: the catalog entries and chapters the user created, the reviews and moderation they
  * did, and the comment images someone else reuses. Comments stay for their replies, without an
  * author or text, and read as deleted.
+ *
+ * The username, display name and emails are free for anyone right after: we keep no tombstone.
+ * Keeping the email, even hashed, would be personal data kept past a deletion request, and keeping
+ * the name would block it for ever on behalf of nobody. It is safe because a ban revokes every
+ * session and refuses new ones, so a banned user cannot delete their account to come back under
+ * the same email. Nothing left on the site points at the old username, and audit entries keep the
+ * old user ID, which no new account can get. If bans ever get evaded this way, keep the
+ * `normalizedEmail` of banned accounts in a separate table for the length of the ban.
  */
 const deleteAccountData = async (db: Kysely<DB>, userId: string) =>
   db.transaction().execute(async (trx) => {
