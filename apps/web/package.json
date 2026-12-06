@@ -8,7 +8,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "srvx serve --prod --entry ./dist/server/server.js --static ../client",
-    "compile:messages": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations",
+    "compile:messages": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations --strategy cookie preferredLanguage baseLocale",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "render:og-media": "node scripts/og-media/render.ts"

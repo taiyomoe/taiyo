@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
+import { paraglideOptions as maintenanceParaglide } from "../../../../apps/maintenance/paraglide.config"
+import { paraglideOptions as webParaglide } from "../../../../apps/web/paraglide.config"
 
 const root = join(import.meta.dirname, "../../../..")
 const read = (path: string) => readFileSync(join(root, path), "utf8")
@@ -13,6 +15,7 @@ const clientEnvSchemas = [
   "apps/maintenance/src/env/schema.ts",
   "packages/auth/src/env/client.ts",
 ]
+const manifestScripts = z.object({ scripts: z.record(z.string(), z.string()) })
 const skillFiles = (dir: string) =>
   git("ls-files", dir).map((path) => ({
     path: path.slice(dir.length),
@@ -45,6 +48,26 @@ describe("docker-compose.yml", () => {
 
     expect(published.length).toBeGreaterThan(0)
     expect(published.filter((mapping) => mapping?.startsWith("127.0.0.1:") !== true)).toEqual([])
+  })
+})
+
+describe.each([
+  ["web", webParaglide],
+  ["maintenance", maintenanceParaglide],
+])("apps/%s compile:messages", (app, { strategy }) => {
+  it("compiles with the strategy its Vite plugin uses", () => {
+    // The type-check and every tool outside Vite read the CLI output, so a different strategy there
+    // checks a runtime the app does not ship.
+    const command = manifestScripts.parse(JSON.parse(read(`apps/${app}/package.json`))).scripts[
+      "compile:messages"
+    ]
+
+    expect(
+      command
+        ?.match(/--strategy((?: [A-Za-z]+)+)/)?.[1]
+        ?.trim()
+        .split(" "),
+    ).toEqual(strategy)
   })
 })
 

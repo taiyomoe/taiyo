@@ -3,6 +3,7 @@ import stylex from "@stylexjs/unplugin"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig, loadEnv, type PluginOption } from "vite"
+import { paraglideOptions } from "./paraglide.config"
 import { createClientEnv } from "./src/env/schema"
 
 type StylexOptions = NonNullable<Parameters<typeof stylex.vite>[0]> & {
@@ -39,11 +40,7 @@ const config = defineConfig(({ mode }) => {
       tanstackRouter({ target: "react", autoCodeSplitting: false }),
       stylexPlugin,
       viteReact({ compiler: true }),
-      paraglideVitePlugin({
-        project: "./project.inlang",
-        outdir: "./src/paraglide",
-        strategy: ["cookie", "preferredLanguage", "baseLocale"],
-      }),
+      paraglideVitePlugin(paraglideOptions),
     ],
   }
 })
