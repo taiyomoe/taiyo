@@ -13,6 +13,9 @@ const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   list: {
     gap: "1rem",
+    // The list shares the row with the volume rail, so the pagination sizes itself against the
+    // list, not the viewport: with its labels it is wider than the list on a laptop.
+    containerType: "inline-size",
     display: "flex",
     flexDirection: "column",
     minWidth: 0,
@@ -124,6 +127,7 @@ export function MediaChapterList({
         />
       </div>
       <PagePagination
+        fit="container"
         onJump={(target) => {
           void navigate({
             resetScroll: false,

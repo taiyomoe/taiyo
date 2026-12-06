@@ -12,12 +12,17 @@ const styles = stylex.create({
     alignItems: { default: "flex-start", [breakpoints.md]: "flex-end" },
     display: "flex",
     flexDirection: { default: "column", [breakpoints.md]: "row" },
+    // With the sidebar open on a tablet the row is narrower than the text and the balance
+    // together, so the balance drops under the text instead of running off the page.
+    flexWrap: "wrap",
     justifyContent: "space-between",
   },
   text: {
     gap: "0.5rem",
     display: "flex",
+    flexBasis: { default: "auto", [breakpoints.md]: "20rem" },
     flexDirection: "column",
+    flexGrow: 1,
     maxWidth: "40rem",
   },
   heading: {
@@ -48,6 +53,7 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     flexShrink: 0,
+    maxWidth: "100%",
   },
   label: {
     color: colors.mutedForeground,

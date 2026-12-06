@@ -21,7 +21,10 @@ export function TitlesEditor({ draft, onChange: change }: EditorProps) {
     change({ ...draft, titles: next })
   }
   const rows = useRowKeys(value.length)
-  const error = getTitlesError(value)
+  // An empty title speaks for itself, and the footer already says it blocks the save. Flagging it
+  // here too would show an error on a form nobody has typed in yet, then pull the add button up a
+  // line on the first keystroke.
+  const error = value.some((title) => title.title.trim() === "") ? null : getTitlesError(value)
 
   return (
     <div sx={fieldEditorStyles.stack}>

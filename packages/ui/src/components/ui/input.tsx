@@ -63,6 +63,8 @@ const styles = stylex.create({
       [breakpoints.sm]: "2.375rem",
     },
     outlineStyle: "none",
+    // A placeholder longer than a phone-width field ends on an ellipsis instead of mid-word.
+    textOverflow: "ellipsis",
     height: {
       default: "2.625rem",
       [breakpoints.sm]: "2.375rem",

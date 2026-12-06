@@ -603,7 +603,7 @@
   "activity_range_this_week": "Cette semaine",
   "activity_range_this_month": "Ce mois-ci",
   "activity_range_this_year": "Cette année",
-  "activity_range_last": "{duration} derniers",
+  "activity_range_last": "Depuis {duration}",
   "activity_range_next": "{duration} prochains",
   "activity_filter_for": "Filtrer sur {value}",
   "activity_filter_out": "Exclure {value}",
