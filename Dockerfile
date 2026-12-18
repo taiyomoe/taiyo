@@ -5,7 +5,7 @@
 #   docker build --build-arg APP=web    --target web    --build-arg VITE_API_URL=... .
 # Migrations run from the api image: node --import tsx /repo/packages/db/src/migrate.ts
 
-ARG NODE_VERSION=26.3.0
+ARG NODE_VERSION=26.15.1
 
 FROM node:${NODE_VERSION}-slim AS base
 ENV PNPM_HOME=/pnpm
