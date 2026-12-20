@@ -24,13 +24,13 @@
     "kysely": "^0.29.9",
     "mangadex-full-api": "^6.2.0",
     "pg": "^8.23.1",
-    "remeda": "^2.62.2",
+    "remeda": "^2.62.4",
     "validator": "^13.15.35",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@better-auth/utils": "^0.5.1",
-    "@types/node": "^26.6.11",
+    "@better-auth/utils": "^0.5.3",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/validator": "^13.15.11",
     "kysely-ctl": "^0.22.0"

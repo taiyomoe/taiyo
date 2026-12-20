@@ -18,17 +18,17 @@
     "@taiyomoe/permissions": "workspace:^",
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/schemas": "workspace:^",
-    "bullmq": "^6.7.10",
+    "bullmq": "^6.7.14",
     "evlog": "^2.37.1",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "kysely": "^0.29.9",
     "magic-bytes.js": "^1.13.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/web-push": "^3.6.4"
   }
 }
