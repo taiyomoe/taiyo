@@ -72,7 +72,7 @@ export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
         "Taiyō est désormais disponible en anglais, en portugais du Brésil et en français, avec un thème sombre ou clair.",
       ],
       "pt-BR": [
-        "O Taiyō foi reconstruído do zero. Todas as páginas são novas, da página inicial ao leitor, e quase tudo por trás delas também. Veja o que espera por você.",
+        "A Taiyō foi reconstruída do zero. Todas as páginas são novas, da página inicial ao leitor, e quase tudo por trás delas também. Veja o que espera por você.",
         { heading: "Um leitor feito para você" },
         "Leia em página única, página dupla ou rolagem contínua. Manhwas e manhuas abrem em rolagem contínua, com um layout salvo só para eles. Dê zoom em qualquer página, ajuste brilho, contraste e cores, e continue rolando para o próximo capítulo sem sair da página. Suas configurações acompanham sua conta em todos os dispositivos.",
         [
@@ -92,9 +92,9 @@ export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
         { heading: "Encontre sua próxima leitura" },
         "A pesquisa avançada filtra por tags, autores, classificação de conteúdo, formato, demografia, ano, status e idioma, e mantém cada filtro no link para você compartilhar. Aperte Ctrl K (⌘K no Mac) em qualquer página para ir direto a uma obra, grupo, usuário ou página.",
         { heading: "Feito para grupos de scan" },
-        "Reivindique seu grupo, convide seus membros e escolha o que cada um pode fazer. Solte pastas inteiras ou arquivos ZIP e CBZ, e o Taiyō lê os números dos capítulos pelos nomes dos arquivos. Agende lançamentos, vincule capítulos ao seu próprio site e continue navegando enquanto os envios rodam em segundo plano.",
+        "Reivindique seu grupo, convide seus membros e escolha o que cada um pode fazer. Solte pastas inteiras ou arquivos ZIP e CBZ, e a Taiyō lê os números dos capítulos pelos nomes dos arquivos. Agende lançamentos, vincule capítulos ao seu próprio site e continue navegando enquanto os envios rodam em segundo plano.",
         { heading: "No seu idioma" },
-        "O Taiyō agora está disponível em inglês, português do Brasil e francês, com tema escuro ou claro.",
+        "A Taiyō agora está disponível em inglês, português do Brasil e francês, com tema escuro ou claro.",
       ],
     },
     sections: [
@@ -134,7 +134,7 @@ export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
               en: "The newest media on Taiyō get a carousel on the home page and a page of their own",
               fr: "Les dernières œuvres arrivées sur Taiyō ont un carrousel sur l’accueil et leur propre page",
               "pt-BR":
-                "As obras mais novas do Taiyō ganham um carrossel na página inicial e uma página própria",
+                "As obras mais novas da Taiyō ganham um carrossel na página inicial e uma página própria",
             },
           },
           {
@@ -185,7 +185,7 @@ export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
               en: "A warning before you leave Taiyō for a chapter hosted on a group's own site",
               fr: "Un avertissement avant de quitter Taiyō pour un chapitre hébergé sur le site d’un groupe",
               "pt-BR":
-                "Um aviso antes de você sair do Taiyō para um capítulo hospedado no site de um grupo",
+                "Um aviso antes de você sair da Taiyō para um capítulo hospedado no site de um grupo",
             },
           },
           {

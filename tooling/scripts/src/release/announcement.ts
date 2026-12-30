@@ -1,9 +1,9 @@
 import { z } from "zod"
 import { github, requireEnv } from "./github.ts"
 
-const styleExample = `# ☀️ O Taiyō 2.0 chegou!
+const styleExample = `# ☀️ A Taiyō 2.0 chegou!
 
-Reconstruímos o Taiyō do zero. Todas as páginas são novas, da página inicial ao leitor, e quase tudo por trás delas também. Olha o que mudou:
+Reconstruímos a Taiyō do zero. Todas as páginas são novas, da página inicial ao leitor, e quase tudo por trás delas também. Olha o que mudou:
 
 📖 **Um leitor feito pra você**
 Página única, página dupla ou rolagem contínua (manhwas e manhuas já abrem em rolagem). Zoom, brilho, contraste, marcadores, download pra ler offline e o próximo capítulo emendado sem sair da página.

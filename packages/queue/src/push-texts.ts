@@ -247,8 +247,8 @@ export const PUSH_TEXTS = {
     replyTitle: (name) => `${name} respondeu ao seu comentário`,
     sentAnImage: "Enviou uma imagem",
     dataExportTitle: "Seus dados estão prontos",
-    dataExportBody: "Baixe a cópia dos seus dados do Taiyō nas suas configurações de privacidade.",
+    dataExportBody: "Baixe a cópia dos seus dados da Taiyō nas suas configurações de privacidade.",
     testTitle: "As notificações estão ativadas",
-    testBody: "Este dispositivo agora vai receber novos capítulos e respostas do Taiyō.",
+    testBody: "Este dispositivo agora vai receber novos capítulos e respostas da Taiyō.",
   },
 } satisfies Record<Locale, PushTexts>
