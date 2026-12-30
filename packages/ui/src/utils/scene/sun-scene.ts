@@ -26,7 +26,8 @@ export type SunScene = ReturnType<typeof createSunScene>
 /**
  * Draws the plasma sun and its beams on `canvas`, over the box of `anchor`:
  * the page lays the sun out in CSS and this scene follows that box every frame.
- * Dragging the sun anywhere on `surface` spins it.
+ * Dragging the sun anywhere on `surface` spins it. `onFrame` runs right after each
+ * draw, the only moment the canvas can be copied: the browser then clears it.
  */
 export const createSunScene = ({
   canvas,
@@ -34,12 +35,14 @@ export const createSunScene = ({
   surface,
   reducedMotion,
   onReady,
+  onFrame,
 }: {
   canvas: HTMLCanvasElement
   anchor: HTMLElement
   surface: HTMLElement
   reducedMotion: boolean
   onReady: () => void
+  onFrame?: ((canvas: HTMLCanvasElement) => void) | undefined
 }) => {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, stencil: false })
 
@@ -260,6 +263,7 @@ export const createSunScene = ({
     }
 
     render()
+    onFrame?.(canvas)
 
     if (!ready) {
       ready = true

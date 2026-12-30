@@ -1,10 +1,16 @@
 import { DefaultPendingComponent } from "@/components/boundaries/default-pending-component"
+import { ClosureNotice } from "@/features/home/components/closure-notice/closure-notice"
 import { HomePage } from "@/features/home/components/home-page"
 import { LandingPage } from "@/features/landing/components/landing-page"
 import { useOptionalSession } from "@/lib/session"
 
 export function IndexPage() {
-  return useOptionalSession() === null ? <LandingPage /> : <HomePage />
+  return (
+    <>
+      {useOptionalSession() === null ? <LandingPage /> : <HomePage />}
+      <ClosureNotice />
+    </>
+  )
 }
 
 /**
