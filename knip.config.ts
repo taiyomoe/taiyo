@@ -40,8 +40,18 @@ const config: KnipConfig = {
     },
     "apps/web": {
       entry: ["scripts/og-media/render.ts!"],
-      // twemoji-assets.ts only serves the emoji to the dev server.
-      project: developmentOnly("**/__tests__/**", "e2e/**", "twemoji-assets.ts"),
+      // twemoji-assets.ts only serves the emoji to the dev server, and only the vite and vitest
+      // configs load paraglide.config.ts.
+      project: developmentOnly(
+        "**/__tests__/**",
+        "e2e/**",
+        "paraglide.config.ts",
+        "twemoji-assets.ts",
+      ),
+    },
+    "apps/maintenance": {
+      // Its stylesheet is the only user of the font package.
+      project: [...developmentOnly("paraglide.config.ts"), "**/*.css!"],
     },
     "packages/db": {
       entry: [
