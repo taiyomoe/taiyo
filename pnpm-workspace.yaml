@@ -30,4 +30,4 @@ minimumReleaseAgeExclude:
 
 # A second kysely copy makes Kysely<DB> unassignable to @better-auth/kysely-adapter's Kysely<any>.
 overrides:
-  kysely: ^0.29.5
+  kysely: ^0.29.10
