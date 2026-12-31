@@ -1,5 +1,12 @@
 import * as stylex from "@stylexjs/stylex"
-import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react"
 import type { Sx } from "../../styles/sx"
 import type { SunScene } from "../../utils/scene/sun-scene"
 import { scene } from "../../styles/scene.stylex"
@@ -37,19 +44,25 @@ const styles = stylex.create({
  * The 3D plasma sun with its beams. `orbit` places the sun in CSS; until the
  * WebGL scene has drawn its first frame (or if WebGL is missing), a flat disc
  * stands in at that spot. Dragging the sun anywhere on `surface` spins it.
+ * `onFrame` receives the canvas right after each draw, to copy it.
  */
 export const PlasmaSun = ({
   surfaceRef,
   orbit,
   orbitStyle,
+  onFrame,
 }: {
   surfaceRef: RefObject<HTMLElement | null>
   orbit: Sx
   orbitStyle?: CSSProperties
+  onFrame?: (canvas: HTMLCanvasElement) => void
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const emitFrame = useEffectEvent((canvas: HTMLCanvasElement) => {
+    onFrame?.(canvas)
+  })
 
   useEffect(() => {
     let disposed = false
@@ -72,6 +85,9 @@ export const PlasmaSun = ({
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onReady: () => {
             setReady(true)
+          },
+          onFrame: (drawn) => {
+            emitFrame(drawn)
           },
         })
       })
