@@ -1,4 +1,4 @@
-const NOISE = `
+export const SUN_NOISE = `
 vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
 vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
 
@@ -54,6 +54,74 @@ vec3 sunRamp(float t) {
 }
 `
 
+/** The sun's burning surface at `surface`, a point of the unit sphere. `mu` is 1 facing the viewer. */
+export const SUN_PLASMA = `
+float plasmaFbm(vec3 p) {
+  float amplitude = 0.5;
+  float sum = 0.0;
+  for (int i = 0; i < 4; i++) {
+    sum += amplitude * snoise(p);
+    p *= 2.03;
+    amplitude *= 0.5;
+  }
+  return sum;
+}
+
+vec3 sunPlasma(vec3 surface, float mu, float time) {
+  vec3 p = surface * 2.0;
+  float t = time * 0.07;
+  vec3 q = vec3(plasmaFbm(p + vec3(0.0, t, 0.0)), plasmaFbm(p + vec3(5.2, 1.3, t)), plasmaFbm(p + vec3(t, 9.2, 3.1)));
+  float n = plasmaFbm(p * 1.7 + 1.6 * q + vec3(0.0, 0.0, t * 1.4));
+  float cells = 0.5 + 0.5 * snoise(surface * 14.0 + vec3(t * 4.0));
+  float heat = (0.5 + 0.55 * n) * 0.82 + cells * 0.18;
+  vec3 c = sunRamp(clamp(1.0 - heat * 0.95 - pow(mu, 1.5) * 0.12 + 0.15, 0.0, 1.0));
+  c *= 0.62 + 0.38 * pow(mu, 0.45);
+  return c + vec3(1.0, 0.55, 0.15) * pow(1.0 - mu, 3.5) * 0.4;
+}
+`
+
+/**
+ * The sun's fixed glow plus soft beams that reach further on each breath,
+ * turn slowly around the sun and carry pulses of light outwards, with thin
+ * sparkling rays on top. `p` is in sun radii; `size` (sun radius / 235px)
+ * keeps the light around a large sun from growing as fast as the sun itself.
+ */
+export const SUN_BEAMS = `
+vec4 over(vec4 under, vec3 color, float alpha) {
+  float a = alpha + under.a * (1.0 - alpha);
+  return vec4(mix(under.rgb, color, alpha / max(a, 0.001)), a);
+}
+
+vec4 sunBeams(vec2 p, float time, float breath, float extent, float size) {
+  float f = inversesqrt(size);
+  float r = length(p);
+  float theta = atan(p.y, p.x);
+  float away = max(r - 1.0, 0.0) / f;
+
+  float inner = 0.55 * exp(-pow(max(r - 1.0 - 0.17 * f, 0.0) / (0.34 * f), 2.0));
+  float outer = 0.30 * exp(-pow(max(r - 1.0 - 0.47 * f, 0.0) / (0.62 * f), 2.0));
+  vec4 light = over(vec4(1.0, 0.55, 0.16, inner), vec3(1.0, 0.72, 0.13), outer);
+
+  vec2 direction = vec2(cos(theta + time * 0.03), sin(theta + time * 0.03));
+  float n1 = snoise(vec3(direction * 2.0, time * 0.05));
+  float n2 = snoise(vec3(direction * 5.5, time * 0.09 + 4.0));
+  float streak = pow(clamp(0.5 + 0.5 * (0.65 * n1 + 0.45 * n2), 0.0, 1.0), 2.2);
+  float pulse = snoise(vec3(direction * 3.0, away * 1.6 - time * 0.55));
+  float reach = 0.9 + 1.3 * breath;
+  float beam = streak * exp(-away * 2.1 / reach) * 0.8;
+  beam *= 0.6 + 0.6 * smoothstep(-0.25, 0.75, pulse);
+  light = over(light, mix(vec3(0.949, 0.271, 0.176), vec3(1.0, 0.79, 0.30), streak), min(beam, 1.0));
+
+  vec2 counter = vec2(cos(theta - time * 0.02), sin(theta - time * 0.02));
+  float glint = pow(clamp(0.5 + 0.5 * snoise(vec3(counter * 16.0, time * 0.3)), 0.0, 1.0), 7.0);
+  float sparkle = glint * exp(-away * 1.3 / reach) * smoothstep(0.0, 0.08, away) * 0.9;
+  light = over(light, vec3(1.0, 0.86, 0.55), min(sparkle, 1.0));
+
+  float alpha = light.a * smoothstep(0.85, 0.9, r) * (1.0 - smoothstep(extent * 0.86, extent, r));
+  return vec4(light.rgb, clamp(alpha, 0.0, 1.0));
+}
+`
+
 export const SPHERE_VERTEX = `
 varying vec3 vPosition;
 varying vec3 vNormal;
@@ -73,31 +141,11 @@ uniform float uTime;
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vView;
-${NOISE}
-
-float fbm(vec3 p) {
-  float amplitude = 0.5;
-  float sum = 0.0;
-  for (int i = 0; i < 4; i++) {
-    sum += amplitude * snoise(p);
-    p *= 2.03;
-    amplitude *= 0.5;
-  }
-  return sum;
-}
+${SUN_NOISE}${SUN_PLASMA}
 
 void main() {
-  vec3 p = normalize(vPosition) * 2.0;
-  float t = uTime * 0.07;
-  vec3 q = vec3(fbm(p + vec3(0.0, t, 0.0)), fbm(p + vec3(5.2, 1.3, t)), fbm(p + vec3(t, 9.2, 3.1)));
-  float n = fbm(p * 1.7 + 1.6 * q + vec3(0.0, 0.0, t * 1.4));
-  float cells = 0.5 + 0.5 * snoise(normalize(vPosition) * 14.0 + vec3(t * 4.0));
-  float heat = (0.5 + 0.55 * n) * 0.82 + cells * 0.18;
   float mu = clamp(dot(normalize(vNormal), normalize(vView)), 0.0, 1.0);
-  vec3 c = sunRamp(clamp(1.0 - heat * 0.95 - pow(mu, 1.5) * 0.12 + 0.15, 0.0, 1.0));
-  c *= 0.62 + 0.38 * pow(mu, 0.45);
-  c += vec3(1.0, 0.55, 0.15) * pow(1.0 - mu, 3.5) * 0.4;
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(sunPlasma(normalize(vPosition), mu, uTime), 1.0);
 }
 `
 
@@ -110,50 +158,15 @@ void main() {
 }
 `
 
-// The disc's fixed glow plus soft beams that reach further on each breath,
-// turn slowly around the sun and carry pulses of light outwards, with thin
-// sparkling rays on top. Distances are in sun radii; uSize (sun radius / 235px)
-// keeps the light around a large sun from growing as fast as the sun itself.
 export const BEAMS_FRAGMENT = `
 uniform float uTime;
 uniform float uBreath;
 uniform float uExtent;
 uniform float uSize;
 varying vec2 vUv;
-${NOISE}
-
-vec4 over(vec4 under, vec3 color, float alpha) {
-  float a = alpha + under.a * (1.0 - alpha);
-  return vec4(mix(under.rgb, color, alpha / max(a, 0.001)), a);
-}
+${SUN_NOISE}${SUN_BEAMS}
 
 void main() {
-  vec2 p = (vUv - 0.5) * 2.0 * uExtent;
-  float f = inversesqrt(uSize);
-  float r = length(p);
-  float theta = atan(p.y, p.x);
-  float away = max(r - 1.0, 0.0) / f;
-
-  float inner = 0.55 * exp(-pow(max(r - 1.0 - 0.17 * f, 0.0) / (0.34 * f), 2.0));
-  float outer = 0.30 * exp(-pow(max(r - 1.0 - 0.47 * f, 0.0) / (0.62 * f), 2.0));
-  vec4 light = over(vec4(1.0, 0.55, 0.16, inner), vec3(1.0, 0.72, 0.13), outer);
-
-  vec2 direction = vec2(cos(theta + uTime * 0.03), sin(theta + uTime * 0.03));
-  float n1 = snoise(vec3(direction * 2.0, uTime * 0.05));
-  float n2 = snoise(vec3(direction * 5.5, uTime * 0.09 + 4.0));
-  float streak = pow(clamp(0.5 + 0.5 * (0.65 * n1 + 0.45 * n2), 0.0, 1.0), 2.2);
-  float pulse = snoise(vec3(direction * 3.0, away * 1.6 - uTime * 0.55));
-  float reach = 0.9 + 1.3 * uBreath;
-  float beam = streak * exp(-away * 2.1 / reach) * 0.8;
-  beam *= 0.6 + 0.6 * smoothstep(-0.25, 0.75, pulse);
-  light = over(light, mix(vec3(0.949, 0.271, 0.176), vec3(1.0, 0.79, 0.30), streak), min(beam, 1.0));
-
-  vec2 counter = vec2(cos(theta - uTime * 0.02), sin(theta - uTime * 0.02));
-  float glint = pow(clamp(0.5 + 0.5 * snoise(vec3(counter * 16.0, uTime * 0.3)), 0.0, 1.0), 7.0);
-  float sparkle = glint * exp(-away * 1.3 / reach) * smoothstep(0.0, 0.08, away) * 0.9;
-  light = over(light, vec3(1.0, 0.86, 0.55), min(sparkle, 1.0));
-
-  float alpha = light.a * smoothstep(0.85, 0.9, r) * (1.0 - smoothstep(uExtent * 0.86, uExtent, r));
-  gl_FragColor = vec4(light.rgb, clamp(alpha, 0.0, 1.0));
+  gl_FragColor = sunBeams((vUv - 0.5) * 2.0 * uExtent, uTime, uBreath, uExtent, uSize);
 }
 `

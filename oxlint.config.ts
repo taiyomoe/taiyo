@@ -105,6 +105,7 @@ export default defineConfig({
       files: [
         "apps/web/src/**",
         "apps/maintenance/src/**",
+        "apps/sunset/src/**",
         "apps/storybook/**",
         "packages/ui/src/**",
       ],

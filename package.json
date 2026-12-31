@@ -6,7 +6,7 @@
   "scripts": {
     "build": "turbo run build",
     "bootstrap": "node tooling/scripts/src/bootstrap.ts",
-    "dev": "turbo run dev --filter=!@taiyomoe/storybook --filter=!@taiyomoe/maintenance",
+    "dev": "turbo run dev --filter=!@taiyomoe/storybook --filter=!@taiyomoe/maintenance --filter=!@taiyomoe/sunset",
     "dev:tunnel": "node tooling/scripts/src/tunnel.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

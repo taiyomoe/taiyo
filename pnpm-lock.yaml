@@ -269,6 +269,19 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
 
+  apps/sunset:
+    dependencies:
+      '@taiyomoe/ui':
+        specifier: workspace:^
+        version: link:../../packages/ui
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+
   apps/web:
     dependencies:
       '@dnd-kit/core':
