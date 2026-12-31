@@ -16,6 +16,7 @@ const PORT_KEYS = [
   "WEB_PORT",
   "API_PORT",
   "MAINTENANCE_PORT",
+  "SUNSET_PORT",
   "DATABASE_PORT",
   "DRAGONFLY_PORT",
   "HYPERDX_PORT",
@@ -253,6 +254,9 @@ try {
   syncAppEnv("maintenance", () => ({
     PORT: get("MAINTENANCE_PORT"),
   }))
+  syncAppEnv("sunset", () => ({
+    PORT: get("SUNSET_PORT"),
+  }))
 
   if (!flags["env-only"]) {
     if (!existsSync(join(repoRoot, "node_modules"))) {
@@ -334,6 +338,7 @@ try {
   Web            ${url("WEB_PORT")}
   API docs       ${url("API_PORT")}/docs
   Maintenance    ${url("MAINTENANCE_PORT")} (\`pnpm -F @taiyomoe/maintenance dev\`)
+  Sunset         ${url("SUNSET_PORT")} (\`pnpm -F @taiyomoe/sunset dev\`)
 ${isProfileEnabled(root, "hyperdx") ? `  HyperDX        ${url("HYPERDX_PORT")}\n` : ""}${isProfileEnabled(root, "umami") ? `  Umami          ${url("UMAMI_PORT")} (admin / umami)\n` : ""}  RustFS console ${url("RUSTFS_CONSOLE_PORT")}
 
   Sign in with any dev account below at <username>@gmail.com, password "password123".

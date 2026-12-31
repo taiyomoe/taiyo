@@ -2,7 +2,7 @@
 
 ![Taiyō's banner](https://cdn.taiyo.moe/assets/banner-red.png)
 
-A manga reading platform — manga, manhwa, manhua, light novels. The repo ships the backend (Hono API), a BullMQ worker (chapter processing, MangaDex imports, search and notification outboxes, rankings), a TanStack Start web app where readers browse, read and manage their library, with a moderation and admin dashboard, a maintenance page, and a Storybook component playground.
+A manga reading platform — manga, manhwa, manhua, light novels. The repo ships the backend (Hono API), a BullMQ worker (chapter processing, MangaDex imports, search and notification outboxes, rankings), a TanStack Start web app where readers browse, read and manage their library, with a moderation and admin dashboard, a maintenance page, a closing page, and a Storybook component playground.
 
 ## 🌟 Features
 
@@ -29,6 +29,7 @@ taiyo/
 │   ├── api/               # Hono + hono-openapi backend, API_PORT (3002)
 │   ├── maintenance/       # Static downtime page (Vite + TanStack Router)
 │   ├── storybook/         # @taiyomoe/ui component playground, port 6006
+│   ├── sunset/            # Static closing page: the sun setting over the sea (Vite + WebGL)
 │   ├── web/               # TanStack Start (React) web app, WEB_PORT (3000)
 │   └── worker/            # BullMQ worker: chapter processing, MangaDex sync, outboxes, rankings
 ├── packages/
