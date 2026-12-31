@@ -12,18 +12,18 @@
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1189.0",
-    "@react-email/render": "^2.3.1",
+    "@react-email/render": "^2.3.2",
     "@t3-oss/env-core": "^0.13.11",
     "@taiyomoe/auth": "workspace:^",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-email": "^6.11.17",
+    "react-email": "^6.11.21",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@react-email/ui": "^6.11.17",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@react-email/ui": "^6.11.21",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0"
   }
 }

@@ -18,9 +18,9 @@
     "@taiyomoe/s3": "workspace:^",
     "@taiyomoe/search": "workspace:^",
     "evlog": "^2.37.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.12"
   }
 }
