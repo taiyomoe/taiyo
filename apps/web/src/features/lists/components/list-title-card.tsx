@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { breakpoints, colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { EditorTitle } from "@/features/lists/lib/list-editor"
-import { Cover } from "@/features/media/components/cover"
+import { Cover, CoverSkeleton } from "@/features/media/components/cover"
 import { MEDIA_TYPE_LABELS } from "@/features/media/lib/media-labels"
 import { m } from "@/paraglide/messages"
 
@@ -30,11 +31,14 @@ const styles = stylex.create({
     left: "0.5rem",
     top: "0.5rem",
   },
-  title: {
+  // The clamp is apart from the title's type, so the placeholder lines can take the type alone.
+  clamp: {
     overflow: "hidden",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
     display: "-webkit-box",
+  },
+  title: {
     fontSize: "0.9375rem",
     fontWeight: 600,
     lineHeight: 1.3,
@@ -101,10 +105,27 @@ export function ListTitleCardBody({
         />
         {overlay}
       </span>
-      <span sx={[styles.title, title.title === null && styles.untitled]}>
+      <span sx={[styles.title, styles.clamp, title.title === null && styles.untitled]}>
         {title.title ?? m.media_untitled()}
       </span>
       <span sx={styles.type}>{MEDIA_TYPE_LABELS[title.type]()}</span>
     </>
+  )
+}
+
+/**
+ * Placeholder lines are one line-height tall in the card's own type. The title gets both of the
+ * lines it is clamped to, since a row is as tall as its longest title.
+ */
+export function ListTitleCardSkeleton() {
+  return (
+    <div aria-hidden sx={listTitleCardStyles.card}>
+      <CoverSkeleton sx={styles.cover} />
+      <div>
+        <Skeleton style={{ width: "90%" }} sx={styles.title} text />
+        <Skeleton style={{ width: "60%" }} sx={styles.title} text />
+      </div>
+      <Skeleton style={{ width: "40%" }} sx={styles.type} text />
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import { notificationAudit } from "@taiyomoe/audit"
+import { webPaths } from "@taiyomoe/config/web-paths"
 import { isExpiredPushStatus, PUSH_TEXTS } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -78,7 +79,7 @@ export const testPushSubscriptionHandler = new Hono().post(
     const status = await pushSender(subscription, {
       title: testTitle,
       body: testBody,
-      url: "/notifications",
+      url: webPaths.notifications(),
       icon: null,
       tag: `test-${subscription.id}`,
     }).catch(() => 0)

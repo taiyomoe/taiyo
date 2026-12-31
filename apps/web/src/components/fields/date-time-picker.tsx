@@ -26,6 +26,12 @@ const styles = stylex.create({
   placeholder: {
     color: colors.mutedForeground,
   },
+  // A long date in a narrow field ends in an ellipsis instead of running out of the button.
+  text: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
   popup: {
     width: "max(var(--anchor-width, 0px), 19rem)",
   },
@@ -92,9 +98,9 @@ export function DateTimePicker({
         <span sx={styles.value}>
           <CalendarClock size={16} {...stylex.props(styles.icon)} />
           {value === null ? (
-            <span sx={styles.placeholder}>{m.date_picker_placeholder()}</span>
+            <span sx={[styles.text, styles.placeholder]}>{m.date_picker_placeholder()}</span>
           ) : (
-            formatDateTime(value)
+            <span sx={styles.text}>{formatDateTime(value)}</span>
           )}
         </span>
       </PopoverTrigger>

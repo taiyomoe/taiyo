@@ -7,12 +7,18 @@ import { scaleLinear } from "@tanstack/charts/scales/linear"
 import { tooltip } from "@tanstack/charts/tooltip"
 import { useMemo } from "react"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
+import { getDisplayName } from "@/components/user-name/user-link"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { ChartFrame, chartTheme } from "@/features/dashboard/components/overview/chart-frame"
 import { formatCompact, formatNumber } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
 
 const ROW_HEIGHT = 36
+// The overview ranks at most eight uploaders, and a busy period fills every place.
+const MAX_UPLOADERS = 8
+
+/** The height of a full ranking, which its placeholder takes so the card does not grow. */
+export const TOP_UPLOADERS_HEIGHT = MAX_UPLOADERS * ROW_HEIGHT + 8
 
 export function TopUploaders({
   overview: { topUploaders },
@@ -26,7 +32,7 @@ export function TopUploaders({
   previousTone: string
 }) {
   const definition = useMemo(() => {
-    const names = new Map(topUploaders.map((uploader) => [uploader.id, uploader.displayUsername]))
+    const names = new Map(topUploaders.map((uploader) => [uploader.id, getDisplayName(uploader)]))
     const reach = (uploader: (typeof topUploaders)[number]) =>
       compare ? Math.max(uploader.chapters, uploader.previousChapters) : uploader.chapters
 
@@ -82,7 +88,7 @@ export function TopUploaders({
           point === undefined
             ? { rows: [] }
             : {
-                title: point.datum.displayUsername,
+                title: getDisplayName(point.datum),
                 rows: [
                   {
                     label: m.dashboard_this_period(),

@@ -4,10 +4,12 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@taiyomoe/ui/components/ui/segmented-control"
+import { stale } from "@taiyomoe/ui/styles/recipes"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
+import { themeRoot } from "@taiyomoe/ui/styles/themes"
 import { breakpoints, colors, containers, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { CatchBoundary, getRouteApi } from "@tanstack/react-router"
-import { Suspense } from "react"
+import { Suspense, useDeferredValue, useState } from "react"
 import type { RankingCategory, RankingPeriod } from "@/features/rankings/lib/rankings"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
@@ -18,12 +20,12 @@ import {
   RankingBoardError,
   RankingBoardSkeleton,
 } from "@/features/rankings/components/ranking-board"
-import { flame } from "@/features/rankings/lib/podium.stylex"
+import { flame, metal } from "@/features/rankings/lib/podium.stylex"
 import { RANKING_CATEGORIES, RANKING_PERIODS } from "@/features/rankings/lib/rankings"
-import { darkThemeClassName } from "@/lib/theme"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/rankings")
+const routeApi = getRouteApi("/_authed/rankings")
 const drift = stylex.keyframes({
   "0%": { transform: "translate(0, 0) scale(1)" },
   "100%": { transform: "translate(140px, 70px) scale(1.18)" },
@@ -68,7 +70,7 @@ const styles = stylex.create({
   blobAmber: {
     animationDuration: "19s",
     animationName: driftBack,
-    backgroundColor: "#f5a623",
+    backgroundColor: metal.gold3,
     opacity: 0.38,
     height: "23.75rem",
     right: "4%",
@@ -163,9 +165,11 @@ const CATEGORY_ITEMS = {
 function RankingControls({
   category,
   period,
+  onSwitch,
 }: {
   category: RankingCategory
   period: RankingPeriod
+  onSwitch: () => void
 }) {
   const navigate = routeApi.useNavigate()
 
@@ -174,6 +178,7 @@ function RankingControls({
       <SegmentedControl
         aria-label={m.rankings_category_label()}
         onValueChange={(value: RankingCategory) => {
+          onSwitch()
           void navigate({
             resetScroll: false,
             search: (previous) => ({ ...previous, category: value }),
@@ -195,6 +200,7 @@ function RankingControls({
       <SegmentedControl
         aria-label={m.rankings_period_label()}
         onValueChange={(value: RankingPeriod) => {
+          onSwitch()
           void navigate({
             resetScroll: false,
             search: (previous) => ({ ...previous, period: value }),
@@ -213,13 +219,21 @@ function RankingControls({
 }
 
 export function RankingsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { category, period } = routeApi.useLoaderDeps()
+  // The board keeps the previous ranking on screen while the next one loads, instead of collapsing
+  // to the skeleton on every switch.
+  const deferredCategory = useDeferredValue(category)
+  const deferredPeriod = useDeferredValue(period)
+  const isStale = category !== deferredCategory || period !== deferredPeriod
+  // The podium and the rows rise in once, when the page opens. Switching rankings is a frequent
+  // action on data the user is comparing, so the next board simply replaces the previous one.
+  const [entrance, setEntrance] = useState(true)
   const { user } = session
-  const scene = stylex.props(styles.scene)
+  const scene = stylex.props(themeRoot(true), styles.scene)
 
   return (
-    <AppShell overlayNavbar user={user}>
+    <AppShell overlayNavbar>
       <div data-rankings="" sx={styles.root}>
         <section sx={[styles.hero, navbarBleed.banner]}>
           <div aria-hidden sx={styles.aurora}>
@@ -234,22 +248,30 @@ export function RankingsPage() {
               <h1 sx={styles.title}>{m.rankings_title()}</h1>
               <p sx={styles.subtitle}>{m.rankings_subtitle()}</p>
             </header>
-            <RankingControls category={category} period={period} />
+            <RankingControls
+              category={category}
+              onSwitch={() => {
+                setEntrance(false)
+              }}
+              period={period}
+            />
           </div>
         </section>
         <div sx={[pageFrame.frame, styles.board]}>
-          <div className={`${darkThemeClassName} ${scene.className ?? ""}`} style={scene.style}>
+          <div {...scene}>
             <CatchBoundary
               errorComponent={RankingBoardError}
-              getResetKey={() => `${category}:${period}`}
+              getResetKey={() => `${deferredCategory}:${deferredPeriod}`}
             >
-              <Suspense fallback={<RankingBoardSkeleton />}>
-                <RankingBoard
-                  key={`${category}:${period}`}
-                  category={category}
-                  period={period}
-                  viewer={user}
-                />
+              <Suspense fallback={<RankingBoardSkeleton category={deferredCategory} />}>
+                <div aria-busy={isStale} sx={[stale.base, isStale && stale.dimmed]}>
+                  <RankingBoard
+                    category={deferredCategory}
+                    entrance={entrance}
+                    period={deferredPeriod}
+                    viewer={user}
+                  />
+                </div>
               </Suspense>
             </CatchBoundary>
           </div>

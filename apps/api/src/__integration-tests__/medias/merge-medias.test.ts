@@ -29,7 +29,9 @@ const getPageKey = (mediaId: string, chapterId: string, pageId: string) =>
   `medias/${mediaId}/chapters/${chapterId}/${pageId}.jpg`
 const hasObject = async (services: Services, key: string) => {
   try {
-    await services.s3.send(new HeadObjectCommand({ Bucket: services.s3Bucket, Key: key }))
+    await services.storage.client.send(
+      new HeadObjectCommand({ Bucket: services.storage.bucket, Key: key }),
+    )
 
     return true
   } catch {
@@ -171,9 +173,9 @@ describe("POST /medias/:id/merge", () => {
       .insertInto("comments")
       .values({ threadId: thread.id, authorId: other.userId, content: "Finally on Taiyō" })
       .execute()
-    await services.s3.send(
+    await services.storage.client.send(
       new PutObjectCommand({
-        Bucket: services.s3Bucket,
+        Bucket: services.storage.bucket,
         Key: getPageKey(duplicateId, moved, movedPage.id),
         Body: "page",
       }),
@@ -290,6 +292,94 @@ describe("POST /medias/:id/merge", () => {
     const [log] = await findAuditLogs(services, "media.MERGE")
 
     expect(log?.targetId).toBe(mediaId)
+  })
+
+  test("moves the duplicate's ratings and recounts the media's totals", async ({
+    app,
+    services,
+  }) => {
+    const { headers, userId } = await signInAs(services, { role: "ADMIN" })
+    const mediaId = await seedMedia(services, userId)
+    const duplicateId = await seedMedia(services, userId)
+    const both = await signInAs(services)
+    const duplicateOnly = await signInAs(services)
+    const mediaOnly = await signInAs(services)
+    const rate = (raterHeaders: Record<string, string>, id: string, score: number) =>
+      api(app, `/medias/${id}/rating`, { method: "PUT", headers: raterHeaders, json: { score } })
+
+    await rate(both.headers, mediaId, 3)
+    await rate(both.headers, duplicateId, 9)
+    await rate(duplicateOnly.headers, duplicateId, 6)
+    await rate(mediaOnly.headers, mediaId, 10)
+
+    expect((await merge(app, headers, mediaId, [duplicateId])).status).toBe(201)
+
+    const ratings = await services.db
+      .selectFrom("mediaRatings")
+      .select(["userId", "mediaId", "score"])
+      .where("mediaId", "in", [mediaId, duplicateId])
+      .execute()
+
+    expect(ratings).toHaveLength(3)
+    expect(ratings.every((row) => row.mediaId === mediaId)).toBe(true)
+    expect(ratings.find((row) => row.userId === both.userId)?.score).toBe(9)
+
+    const stats = await services.db
+      .selectFrom("mediaRatingStats")
+      .select(["mediaId", "ratingCount", "ratingSum", "scoreCounts"])
+      .where("mediaId", "in", [mediaId, duplicateId])
+      .execute()
+
+    expect(stats).toEqual([
+      {
+        mediaId,
+        ratingCount: 3,
+        ratingSum: 25,
+        scoreCounts: [0, 0, 0, 0, 0, 1, 0, 0, 1, 1],
+      },
+    ])
+  })
+
+  test("moves the duplicate's reviews, keeping a reviewer's latest one", async ({
+    app,
+    services,
+  }) => {
+    const { headers, userId } = await signInAs(services, { role: "ADMIN" })
+    const mediaId = await seedMedia(services, userId)
+    const duplicateId = await seedMedia(services, userId)
+    const both = await signInAs(services)
+    const duplicateOnly = await signInAs(services)
+    const review = async (reviewer: Record<string, string>, id: string, body: string) => {
+      await api(app, `/medias/${id}/rating`, {
+        method: "PUT",
+        headers: reviewer,
+        json: { score: 7 },
+      })
+      await api(app, `/medias/${id}/review`, { method: "PUT", headers: reviewer, json: { body } })
+    }
+
+    await review(both.headers, mediaId, "older ".repeat(40))
+    await review(both.headers, duplicateId, "newer ".repeat(40))
+    await review(duplicateOnly.headers, duplicateId, "only ".repeat(50))
+    await services.db
+      .updateTable("mediaReviews")
+      .set({ updatedAt: new Date(Date.now() + 60_000) })
+      .where("userId", "=", both.userId)
+      .where("mediaId", "=", duplicateId)
+      .execute()
+
+    expect((await merge(app, headers, mediaId, [duplicateId])).status).toBe(201)
+
+    const reviews = await services.db
+      .selectFrom("mediaReviews")
+      .select(["userId", "mediaId", "body", "deletedAt"])
+      .where("mediaId", "in", [mediaId, duplicateId])
+      .where("deletedAt", "is", null)
+      .execute()
+
+    expect(reviews).toHaveLength(2)
+    expect(reviews.every((row) => row.mediaId === mediaId)).toBe(true)
+    expect(reviews.find((row) => row.userId === both.userId)?.body).toMatch(/^newer/)
   })
 
   test("gives a release only the duplicates have to the media once", async ({ app, services }) => {

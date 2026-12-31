@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Minus, Plus } from "@taiyomoe/ui/components/icons"
-import { colors, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { SearchTag, TagState } from "@/features/advanced-search/lib/search-tags"
 import { m } from "@/paraglide/messages"
 
@@ -9,7 +9,10 @@ const styles = stylex.create({
     margin: 0,
     borderColor: {
       default: colors.border,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 22%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.foreground} 22%, transparent)`,
+      },
     },
     borderRadius: radius.full,
     borderStyle: "solid",
@@ -31,9 +34,11 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: "150ms",
-    transitionProperty: "border-color, background-color, color",
-    transitionTimingFunction: motion.easeOut,
+    // Press feedback: the chip gives under the finger the moment it is pressed.
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.hover}, ${motion.press}`,
+    transitionProperty: "border-color, background-color, color, transform",
+    transitionTimingFunction: `ease, ease, ease, ${motion.easeOut}`,
     userSelect: "none",
     whiteSpace: "nowrap",
   },

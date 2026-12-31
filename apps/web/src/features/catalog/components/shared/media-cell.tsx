@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { type CatalogBreakpoint, catalogHiddenFrom } from "@/features/catalog/lib/catalog-styles"
 import { Cover } from "@/features/media/components/cover"
@@ -33,7 +33,10 @@ export const mediaCellStyles = stylex.create({
   },
   title: {
     overflow: "hidden",
-    textDecoration: { default: "none", ":hover": "underline" },
+    textDecoration: {
+      default: "none",
+      ":hover": { default: null, [consts.hover]: "underline" },
+    },
     color: colors.foreground,
     fontWeight: 600,
     textOverflow: "ellipsis",
@@ -90,7 +93,13 @@ export function TitleCell({
       {thumb}
       <div sx={mediaCellStyles.text}>
         {title}
-        {detail === undefined ? null : <span sx={mediaCellStyles.detail}>{detail}</span>}
+        {/* The line is cut with an ellipsis, so a plain-text detail keeps its whole text in a
+            tooltip; callers that pass markup set their own `title`. */}
+        {detail === undefined ? null : (
+          <span sx={mediaCellStyles.detail} title={typeof detail === "string" ? detail : undefined}>
+            {detail}
+          </span>
+        )}
         {narrow === undefined ? null : (
           <div sx={[mediaCellStyles.narrow, catalogHiddenFrom[narrow.from]]}>{narrow.content}</div>
         )}
@@ -124,7 +133,12 @@ export function MediaCell({
         (coverUrl === undefined ? null : <Cover src={coverUrl} sx={mediaCellStyles.cover} />)
       }
       title={
-        <Link params={{ mediaId }} to="/media/$mediaId" {...stylex.props(mediaCellStyles.title)}>
+        <Link
+          params={{ mediaId }}
+          title={title ?? m.media_untitled()}
+          to="/media/$mediaId"
+          {...stylex.props(mediaCellStyles.title)}
+        >
           {title ?? m.media_untitled()}
         </Link>
       }

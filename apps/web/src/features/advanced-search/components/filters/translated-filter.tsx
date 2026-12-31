@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "@taiyomoe/db/constants"
 import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
-import { colors, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMemo } from "react"
 import { LanguageFlag } from "@/components/flags/flags"
 import { getLanguageName } from "@/components/flags/language-flags"
@@ -17,13 +17,13 @@ const styles = stylex.create({
     alignItems: "center",
     color: {
       default: colors.mutedForeground,
-      ":hover": colors.foreground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
     },
     cursor: "pointer",
     display: "flex",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
   },
   option: {
     gap: "0.625rem",

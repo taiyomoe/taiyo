@@ -107,7 +107,7 @@ export const FIELD_PREVIEWS: Record<MediaEditField, (draft: MediaEditDraft) => R
     ),
   synopsis: (draft) => {
     const entries = Object.entries(draft.synopsis).filter(
-      (entry): entry is [Language, string] => entry[1] !== undefined && entry[1].trim() !== "",
+      (entry): entry is [Language, string] => entry[1].trim() !== "",
     )
 
     return entries.length === 0 ? (
@@ -148,7 +148,7 @@ export const FIELD_PREVIEWS: Record<MediaEditField, (draft: MediaEditDraft) => R
       </ul>
     ),
   links: (draft) => {
-    const links = Object.entries(draft.links).filter(([, value]) => value !== undefined)
+    const links = Object.entries(draft.links)
 
     return links.length === 0 ? (
       <Empty />

@@ -4,6 +4,7 @@ import { devtools } from "@tanstack/devtools-vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig, loadEnv, type Plugin } from "vite"
+import { paraglideOptions } from "./paraglide.config"
 import { twemojiAssets } from "./twemoji-assets"
 
 type StylexOptions = NonNullable<Parameters<typeof stylex.vite>[0]> & {
@@ -82,14 +83,24 @@ const config = defineConfig(({ mode }) => {
       devtools().map(withHookFilters),
       // StyleX compiles ahead of the React transform.
       withHookFilters(stylexPlugin),
-      tanstackStart(),
+      tanstackStart({
+        router: {
+          codeSplittingOptions: {
+            // A route's pending skeleton rides in its page's chunk rather than in the first load,
+            // so it can sit next to the page and share its frame (the shell, the header) instead
+            // of copying it into a lighter module. The router downloads that chunk before it
+            // shows the skeleton, and keeps the previous page on screen meanwhile.
+            defaultBehavior: [
+              ["component", "pendingComponent"],
+              ["errorComponent"],
+              ["notFoundComponent"],
+            ],
+          },
+        },
+      }),
       viteReact({ compiler: true }),
       twemojiAssets(),
-      paraglideVitePlugin({
-        project: "./project.inlang",
-        outdir: "./src/paraglide",
-        strategy: ["cookie", "preferredLanguage", "baseLocale"],
-      }),
+      paraglideVitePlugin(paraglideOptions),
     ],
   }
 })

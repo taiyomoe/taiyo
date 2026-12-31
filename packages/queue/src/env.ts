@@ -4,6 +4,7 @@ import { z } from "zod"
 export const env = createEnv({
   shared: {},
   server: {
+    CHAPTER_PROCESSING_CONCURRENCY: z.coerce.number().int().positive().default(4),
     DRAGONFLY_URL: z.url(),
     VAPID_PUBLIC_KEY: z.string().optional(),
     VAPID_PRIVATE_KEY: z.string().optional(),

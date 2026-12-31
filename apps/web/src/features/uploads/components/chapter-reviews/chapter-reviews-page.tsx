@@ -1,4 +1,5 @@
 import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -32,7 +33,7 @@ import { ReviewDialog } from "@/features/uploads/components/chapter-reviews/revi
 import { ReviewQueueRow } from "@/features/uploads/components/chapter-reviews/review-queue-row"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/chapter-reviews")
+const routeApi = getRouteApi("/_authed/dashboard/chapter-reviews")
 
 export function ChapterReviewsPage() {
   const params = routeApi.useSearch()
@@ -64,12 +65,12 @@ export function ChapterReviewsPage() {
   const empty =
     filter.search === undefined && filter.language === undefined
       ? {
-          icon: CheckCircle,
+          illustration: TrayIllustration,
           title: m.review_empty_title(),
           description: m.review_chapters_empty(),
         }
       : {
-          icon: CheckCircle,
+          illustration: SearchIllustration,
           title: m.catalog_chapter_empty_title(),
           description: m.catalog_empty_description(),
         }
@@ -134,7 +135,7 @@ export function ChapterReviewsPage() {
             label: m.submissions_column_submitted(),
             width: catalogStyles.colWide,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -164,6 +165,7 @@ export function ChapterReviewsPage() {
         }
         loading={data === undefined}
         selection={selection}
+        skeletonRows={SUBMISSIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

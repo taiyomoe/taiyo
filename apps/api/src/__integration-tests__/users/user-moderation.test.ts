@@ -61,6 +61,33 @@ describe("roles", () => {
     expect(after.status).not.toBe(403)
   })
 
+  test("unequips the cosmetics the new role does not unlock", async ({ app, services }) => {
+    const admin = await signInAs(services, { role: "ADMIN" })
+    const moderator = await signInAs(services, { role: "MODERATOR" })
+    const equipped = await api(app, "/users/me/cosmetics", {
+      method: "PATCH",
+      headers: moderator.headers,
+      json: { title: "moderator", nameEffect: "azure" },
+    })
+
+    expect(equipped.status).toBe(200)
+
+    const res = await api(app, `/users/${moderator.userId}/role`, {
+      method: "PATCH",
+      headers: admin.headers,
+      json: { role: "UPLOADER" },
+    })
+    const row = await services.db
+      .selectFrom("users")
+      .leftJoin("userProfiles", "userProfiles.userId", "users.id")
+      .select(["users.role", "users.nameEffect", "userProfiles.title"])
+      .where("users.id", "=", moderator.userId)
+      .executeTakeFirstOrThrow()
+
+    expect(res.status).toBe(200)
+    expect(row).toEqual({ role: "UPLOADER", nameEffect: null, title: null })
+  })
+
   test("are refused to a non-admin before the user is looked up", async ({ app, services }) => {
     const moderator = await signInAs(services, { role: "MODERATOR" })
     const missing = await api(app, `/users/${crypto.randomUUID()}/role`, {
@@ -292,6 +319,37 @@ describe("GET /users", () => {
 
     expect(res.body).toMatchObject({ data: [{ id: banned.userId, banned: true }] })
   })
+
+  test("filters users who are not banned, counting a ban that ran out", async ({
+    app,
+    services,
+  }) => {
+    const admin = await signInAs(services, { role: "ADMIN" })
+    const active = await signInAs(services)
+    const banned = await signInAs(services)
+    const lapsed = await signInAs(services)
+    const listNotBanned = async (userId: string) => {
+      const search = userId.replace(/-/g, "").slice(0, 12)
+      const res = await api<ManagedUser[]>(app, `/users?banned=false&search=${search}`, {
+        headers: admin.headers,
+      })
+
+      return res.body
+    }
+
+    await ban(app, banned.userId, admin.headers)
+    await services.db
+      .updateTable("users")
+      .set({ banned: true, banExpires: new Date(Date.now() - 60_000) })
+      .where("id", "=", lapsed.userId)
+      .execute()
+
+    expect(await listNotBanned(active.userId)).toMatchObject({ data: [{ id: active.userId }] })
+    expect(await listNotBanned(lapsed.userId)).toMatchObject({
+      data: [{ id: lapsed.userId, banned: false }],
+    })
+    expect(await listNotBanned(banned.userId)).toMatchObject({ data: [] })
+  })
 })
 
 describe("GET /users/me/overview", () => {
@@ -383,16 +441,32 @@ describe("GET /users/me/overview", () => {
       .values({ groupId, reporterId: user.userId, reason: "SPAM" })
       .execute()
 
+    const review = await services.db
+      .insertInto("mediaReviews")
+      .values({ userId: user.userId, mediaId, body: "A reported review. ".repeat(12) })
+      .returning("id")
+      .executeTakeFirstOrThrow()
+
+    await services.db
+      .insertInto("mediaReviewReports")
+      .values([
+        { reviewId: review.id, reporterId: moderator.userId, reason: "SPOILER" },
+        { reviewId: review.id, reporterId: (await signInAs(services)).userId, reason: "SPAM" },
+      ])
+      .execute()
+
     const after = await getQueues(moderator.headers)
 
     expect(after).toMatchObject({
       pageReports: (before.pageReports ?? 0) + 1,
       commentReports: (before.commentReports ?? 0) + 1,
+      reviewReports: (before.reviewReports ?? 0) + 1,
       groupReports: (before.groupReports ?? 0) + 1,
     })
     expect(await getQueues(user.headers)).toMatchObject({
       pageReports: null,
       commentReports: null,
+      reviewReports: null,
       groupReports: null,
     })
   })

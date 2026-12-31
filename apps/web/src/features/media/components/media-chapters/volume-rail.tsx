@@ -15,6 +15,9 @@ const styles = stylex.create({
     borderWidth: 1,
     gap: "0.125rem",
     listStyle: "none",
+    // Reaching the end of the rail must not hand the swipe to the page (a horizontal overscroll
+    // reads as "back" on some phones) or, on wide screens, scroll the page behind it.
+    overscrollBehavior: "contain",
     backgroundColor: colors.well,
     boxShadow: shadows.sunken,
     display: "flex",

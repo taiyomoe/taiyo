@@ -1,6 +1,7 @@
 import {
   AUDIT_LOG_FIELDS,
   type AuditLogField,
+  type AuditLogFieldName,
   type AuditLogFieldType,
   getAuditLogField,
 } from "./fields"
@@ -40,6 +41,7 @@ export {
 
 export type {
   AuditLogField,
+  AuditLogFieldName,
   AuditLogFieldType,
   AuditLogHistogramInterval,
   KqlNode,

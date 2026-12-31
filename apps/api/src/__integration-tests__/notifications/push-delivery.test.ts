@@ -1,4 +1,4 @@
-import type { Locale, UserSettings } from "@taiyomoe/db"
+import type { Locale, SavedUserSettings } from "@taiyomoe/db"
 import { closeRankingPeriods, drainNotificationOutbox, sendPendingPushes } from "@taiyomoe/queue"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
@@ -28,7 +28,7 @@ const addDevice = async ({ db }: Services, userId: string, name: string, locale?
 
   return endpoint
 }
-const setSettings = async ({ db }: Services, userId: string, settings: UserSettings) => {
+const setSettings = async ({ db }: Services, userId: string, settings: SavedUserSettings) => {
   await db.updateTable("users").set({ settings }).where("id", "=", userId).execute()
 }
 const send = (services: Services) =>
@@ -147,7 +147,7 @@ describe("sendPendingPushes", () => {
     const { mediaId } = await setupMedia(services)
     const author = await signInAs(services)
     const replier = await signInAs(services)
-    const endpoint = "https://push.example/send/lost-phone"
+    const endpoint = "https://fcm.googleapis.com/fcm/send/lost-phone"
 
     await api(app, "/users/me/push-subscriptions", {
       method: "PUT",

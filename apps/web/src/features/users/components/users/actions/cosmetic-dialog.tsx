@@ -11,7 +11,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@taiyomoe/ui/components/ui/segmented-control"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useState } from "react"
 import type { ManagedUser } from "@/features/users/api/users"
 import { BulkEditDialog } from "@/features/catalog/components/shared/bulk-edit-dialog"
@@ -54,10 +54,11 @@ const styles = stylex.create({
     paddingBlock: "0.75rem",
     paddingInline: "0.5rem",
     alignItems: "center",
+    // Hover only on a real pointer (a tap would leave it stuck), and never over the picked tint.
     backgroundColor: {
       default: "transparent",
       ":is([aria-checked=true])": `color-mix(in srgb, ${colors.primary} 12%, transparent)`,
-      ":hover": colors.muted,
+      [consts.hover]: { default: null, ":is(:not([aria-checked=true]):hover)": colors.muted },
     },
     color: colors.foreground,
     cursor: "pointer",
@@ -67,6 +68,11 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
+    transform: { default: null, ":active": "scale(0.97)" },
+    transitionDuration: { default: motion.press, [consts.reducedMotion]: "0s" },
+    transitionProperty: "transform, background-color, border-color",
+    transitionTimingFunction: motion.easeOut,
+    userSelect: "none",
     minWidth: 0,
   },
   preview: {

@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { renderWithName } from "@/components/user-name/with-name"
-import { useClientValue } from "@/hooks/use-client-value"
+import { useRenderTime, useTimeZone, zonedParts } from "@/lib/time-zone"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -39,7 +39,12 @@ export function DashboardIntro({
   nameEffect: string | null | undefined
   subtitle: string
 }) {
-  const hour = useClientValue(() => new Date().getHours())
+  // The hour in the viewer's zone, which the server knows from the time-zone cookie: the greeting
+  // renders the same on both sides. Before the first cookie is set it stays neutral until
+  // hydration.
+  const timeZone = useTimeZone()
+  const now = useRenderTime()
+  const hour = timeZone === null ? null : zonedParts(now, timeZone).hour
   let greeting = m.dashboard_greeting
 
   if (hour !== null && hour >= 5 && hour < 12) {

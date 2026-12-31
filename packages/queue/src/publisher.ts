@@ -1,6 +1,5 @@
-import type { DB } from "@taiyomoe/db"
+import { awardMetricAchievements, type DB } from "@taiyomoe/db"
 import { sql, type Kysely } from "kysely"
-import { awardMetricAchievements } from "./achievements"
 
 export type PublisherDeps = { db: Kysely<DB> }
 

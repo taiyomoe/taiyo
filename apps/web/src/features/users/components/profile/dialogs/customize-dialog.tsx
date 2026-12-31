@@ -87,6 +87,13 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
+  // Holds the title badge's line even with no title equipped: picking "No title" would otherwise
+  // shrink the preview and pull the grid up under the reader's pointer.
+  previewBadge: {
+    alignItems: "center",
+    display: "flex",
+    minHeight: "calc(0.6875rem * 1.3 + 0.125rem + 2px)",
+  },
   tabs: {
     gap: "1rem",
   },
@@ -119,8 +126,13 @@ const styles = stylex.create({
     outlineWidth: 2,
     position: "relative",
     textAlign: "start",
-    transitionDuration: motion.enter,
-    transitionProperty: "background-color, border-color, box-shadow",
+    touchAction: "manipulation",
+    // A card, so a lighter press than a button's 0.97.
+    transform: { default: null, ":active:not(:disabled)": "scale(0.98)" },
+    transitionDuration: motion.press,
+    transitionProperty: "background-color, border-color, box-shadow, transform",
+    transitionTimingFunction: motion.easeOut,
+    userSelect: "none",
     minWidth: 0,
   },
   selected: {
@@ -242,7 +254,7 @@ const styles = stylex.create({
     },
     fontWeight: 600,
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   borderOption: {
@@ -260,6 +272,25 @@ const styles = stylex.create({
   skeleton: {
     borderRadius: radius.lg,
     height: "6.5rem",
+  },
+  // The loading state stacks the same blocks as the picker (preview, tab list, count line, grid),
+  // so the centred dialog doesn't grow from both edges when the cosmetics arrive.
+  skeletonPreview: {
+    borderRadius: radius.xl,
+    height: {
+      default: "calc(3.5rem + 2rem + 2px)",
+      [breakpoints.sm]: "calc(1.625rem * 1.5 + 0.375rem + 0.6875rem * 1.3 + 0.125rem + 2rem + 4px)",
+    },
+    marginBottom: "1rem",
+  },
+  skeletonTabs: {
+    borderRadius: radius.full,
+    height: { default: "2.75rem", [breakpoints.sm]: "2.5rem" },
+    marginBottom: "1rem",
+    width: "min(18rem, 100%)",
+  },
+  skeletonCount: {
+    width: "8rem",
   },
 })
 
@@ -381,7 +412,9 @@ function Picker({ profile, cosmetics }: { profile: UserProfile; cosmetics: MyCos
           <PersonAvatar person={{ ...profile, avatarBorder: border }} sx={styles.previewAvatar} />
           <div sx={styles.previewText}>
             <UserName effect={effect} name={profile.displayUsername} sx={styles.previewName} />
-            <TitleBadge size="sm" title={title} />
+            <span sx={styles.previewBadge}>
+              <TitleBadge size="sm" title={title} />
+            </span>
           </div>
         </div>
         <Tabs defaultValue="effects" sx={styles.tabs}>
@@ -577,10 +610,15 @@ export function CustomizeDialog({
         {cosmetics.data === undefined ? (
           <DialogPanel>
             <ErrorAlert message={cosmetics.isError ? getErrorMessage(cosmetics.error) : null} />
-            <div aria-hidden sx={styles.grid}>
-              {range(0, 6).map((index) => (
-                <Skeleton key={index} sx={styles.skeleton} />
-              ))}
+            <div aria-hidden>
+              <Skeleton sx={styles.skeletonPreview} />
+              <Skeleton sx={styles.skeletonTabs} />
+              <Skeleton sx={[styles.count, styles.skeletonCount]} text />
+              <div sx={styles.grid}>
+                {range(0, 6).map((index) => (
+                  <Skeleton key={index} sx={styles.skeleton} />
+                ))}
+              </div>
             </div>
           </DialogPanel>
         ) : (

@@ -14,8 +14,8 @@ export function GroupOverview({ group }: { group: Group }) {
       <GroupActivityTiles group={group} />
       <div sx={groupProfileStyles.grid}>
         <div sx={groupProfileStyles.column}>
-          <GroupRecentReleases groupId={group.id} />
-          <GroupLeadersSection groupId={group.id} />
+          <GroupRecentReleases group={group} />
+          <GroupLeadersSection group={group} />
         </div>
         <div sx={groupProfileStyles.column}>
           <GroupAbout group={group} />

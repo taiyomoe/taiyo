@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { breakpoints, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
+import { breakpoints, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { layout } from "@/components/layout/layout.stylex"
 import { mediaPageQueries } from "@/features/media/components/media-page/media-page.stylex"
 
@@ -67,5 +68,17 @@ export const mediaPageStyles = stylex.create({
     justifyContent: "flex-end",
     minHeight: { [breakpoints.lg]: "12rem", default: null },
     minWidth: 0,
+  },
+  // The title's type, shared with the page's placeholder so its line is as tall as the title's at
+  // every width.
+  title: {
+    fontFamily: sceneFont.display,
+    fontSize: {
+      default: "1.625rem",
+      [breakpoints.sm]: { default: "2.25rem", [breakpoints.lg]: "3.25rem" },
+    },
+    fontWeight: font.weightBold,
+    letterSpacing: "-0.02em",
+    lineHeight: 1.1,
   },
 })

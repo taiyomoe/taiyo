@@ -1,4 +1,5 @@
-import { Check, Close, Mail } from "@taiyomoe/ui/components/icons"
+import { Check, Close } from "@taiyomoe/ui/components/icons"
+import { EnvelopeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -144,7 +145,7 @@ export function InvitationsPage() {
         empty={
           data?.length === 0
             ? {
-                icon: Mail,
+                illustration: EnvelopeIllustration,
                 title: m.my_invitations_empty_title(),
                 description: m.my_invitations_empty_description(),
               }

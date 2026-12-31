@@ -27,6 +27,15 @@ const REMOVAL_LABELS = {
   PAGE_OWNER: m.comment_reports_removed_owner,
   MODERATOR: m.comment_reports_removed_moderator,
 } satisfies Record<NonNullable<ManagedComment["deletion"]>, () => string>
+
+/** The excerpt's type, which the placeholder rows take for their detail line. */
+export const commentExcerptStyles = stylex.create({
+  text: {
+    fontSize: "0.875rem",
+    lineHeight: 1.4,
+  },
+})
+
 const styles = stylex.create({
   author: {
     color: colors.mutedForeground,
@@ -38,8 +47,6 @@ const styles = stylex.create({
     WebkitLineClamp: 2,
     color: colors.foreground,
     display: "-webkit-box",
-    fontSize: "0.875rem",
-    lineHeight: 1.4,
     overflowWrap: "anywhere",
     whiteSpace: "pre-line",
   },
@@ -183,7 +190,10 @@ export function ManagedCommentRow({
       <CatalogCell column="comment">
         <TitleCell
           detail={
-            <span sx={[styles.excerpt, text === "" && styles.empty]} title={text}>
+            <span
+              sx={[commentExcerptStyles.text, styles.excerpt, text === "" && styles.empty]}
+              title={text}
+            >
               {text === "" ? m.comments_image_only() : text}
             </span>
           }

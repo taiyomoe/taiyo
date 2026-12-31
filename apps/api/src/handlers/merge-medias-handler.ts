@@ -1,4 +1,5 @@
 import { mediaAudit } from "@taiyomoe/audit"
+import { normalizeMediaEdit } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -13,13 +14,11 @@ import {
   checkMediaEdit,
   diffMediaEdit,
   mergeMediaEdits,
-  normalizeMediaEdit,
   pickFields,
   readMediaEdits,
 } from "../utils/media-edit"
 import {
   copyChapterPages,
-  deleteKeys,
   foldChapter,
   isMergeBusy,
   mergeReaders,
@@ -176,19 +175,13 @@ export const mergeMediasHandler = new Hono().post(
 
     const copies: PageCopy[] = []
 
-    c.var.onRollback(() =>
-      deleteKeys(
-        c.var,
-        copies.map((copy) => copy.into),
-      ),
-    )
-    await copyChapterPages(c.var, { mediaId: media.id, chapters: moved, copies })
-    c.var.afterCommit(() =>
-      deleteKeys(
-        c.var,
-        copies.map((copy) => copy.from),
-      ),
-    )
+    c.var.onRollback(async () => {
+      await c.var.storage.deleteKeys(copies.map((copy) => copy.into))
+    })
+    await copyChapterPages(c.var.storage, { mediaId: media.id, chapters: moved, copies })
+    c.var.afterCommit(async () => {
+      await c.var.storage.deleteKeys(copies.map((copy) => copy.from))
+    })
 
     const changes = auditChanges(current, edit)
 

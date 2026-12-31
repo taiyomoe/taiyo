@@ -11,7 +11,7 @@ const futureNow = () => new Date(Date.now() + 25 * 60 * 60 * 1000)
 
 describe("reapStaleChapterUploads", () => {
   test("deletes stale PENDING tasks and their staged S3 objects", async ({ services }) => {
-    const { db, s3, s3Bucket } = services
+    const { db, storage } = services
     const chapterId = crypto.randomUUID()
     const uploadId = crypto.randomUUID()
     const taskId = crypto.randomUUID()
@@ -29,9 +29,9 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    await s3.send(
+    await storage.client.send(
       new PutObjectCommand({
-        Bucket: s3Bucket,
+        Bucket: storage.bucket,
         Key: stagingKey,
         Body: Buffer.from("fake"),
         ContentType: "image/jpeg",
@@ -54,7 +54,7 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    const result = await reapStaleChapterUploads({ db, s3, s3Bucket }, futureNow())
+    const result = await reapStaleChapterUploads({ db, storage }, futureNow())
 
     expect(result.reaped).toBe(1)
 
@@ -68,7 +68,7 @@ describe("reapStaleChapterUploads", () => {
   })
 
   test("deletes stale FAILED tasks", async ({ services }) => {
-    const { db, s3, s3Bucket } = services
+    const { db, storage } = services
     const chapterId = crypto.randomUUID()
     const uploadId = crypto.randomUUID()
     const taskId = crypto.randomUUID()
@@ -95,7 +95,7 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    const result = await reapStaleChapterUploads({ db, s3, s3Bucket }, futureNow())
+    const result = await reapStaleChapterUploads({ db, storage }, futureNow())
 
     expect(result.reaped).toBe(1)
 
@@ -109,7 +109,7 @@ describe("reapStaleChapterUploads", () => {
   })
 
   test("reaps tasks stuck in DOWNLOADING", async ({ services }) => {
-    const { db, s3, s3Bucket } = services
+    const { db, storage } = services
     const chapterId = crypto.randomUUID()
     const uploadId = crypto.randomUUID()
     const taskId = crypto.randomUUID()
@@ -127,9 +127,9 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    await s3.send(
+    await storage.client.send(
       new PutObjectCommand({
-        Bucket: s3Bucket,
+        Bucket: storage.bucket,
         Key: pageKey,
         Body: Buffer.from("fake"),
         ContentType: "image/jpeg",
@@ -153,7 +153,7 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    const result = await reapStaleChapterUploads({ db, s3, s3Bucket })
+    const result = await reapStaleChapterUploads({ db, storage })
 
     expect(result.reaped).toBe(1)
 
@@ -165,13 +165,15 @@ describe("reapStaleChapterUploads", () => {
 
     expect(remaining).toBeUndefined()
 
-    const listed = await s3.send(new ListObjectsV2Command({ Bucket: s3Bucket, Prefix: pageKey }))
+    const listed = await storage.client.send(
+      new ListObjectsV2Command({ Bucket: storage.bucket, Prefix: pageKey }),
+    )
 
     expect(listed.Contents ?? []).toHaveLength(0)
   })
 
   test("keeps processed pages that the chapter references", async ({ services }) => {
-    const { db, s3, s3Bucket } = services
+    const { db, storage } = services
     const chapterId = crypto.randomUUID()
     const uploadId = crypto.randomUUID()
     const taskId = crypto.randomUUID()
@@ -190,9 +192,9 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    await s3.send(
+    await storage.client.send(
       new PutObjectCommand({
-        Bucket: s3Bucket,
+        Bucket: storage.bucket,
         Key: pageKey,
         Body: Buffer.from("fake"),
         ContentType: "image/jpeg",
@@ -216,17 +218,19 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    const result = await reapStaleChapterUploads({ db, s3, s3Bucket })
+    const result = await reapStaleChapterUploads({ db, storage })
 
     expect(result.reaped).toBe(1)
 
-    const listed = await s3.send(new ListObjectsV2Command({ Bucket: s3Bucket, Prefix: pageKey }))
+    const listed = await storage.client.send(
+      new ListObjectsV2Command({ Bucket: storage.bucket, Prefix: pageKey }),
+    )
 
     expect(listed.Contents).toHaveLength(1)
   })
 
   test("does not reap recent PENDING tasks when now is not advanced", async ({ services }) => {
-    const { db, s3, s3Bucket } = services
+    const { db, storage } = services
     const chapterId = crypto.randomUUID()
     const uploadId = crypto.randomUUID()
     const taskId = crypto.randomUUID()
@@ -253,7 +257,7 @@ describe("reapStaleChapterUploads", () => {
       })
       .execute()
 
-    const result = await reapStaleChapterUploads({ db, s3, s3Bucket }, new Date())
+    const result = await reapStaleChapterUploads({ db, storage }, new Date())
 
     expect(result.reaped).toBe(0)
 
@@ -304,8 +308,8 @@ describe("reapStaleChapterUploads", () => {
   })
 
   test("returns reaped: 0 when there is nothing to reap", async ({ services }) => {
-    const { db, s3, s3Bucket } = services
-    const result = await reapStaleChapterUploads({ db, s3, s3Bucket }, new Date())
+    const { db, storage } = services
+    const result = await reapStaleChapterUploads({ db, storage }, new Date())
 
     expect(result.reaped).toBe(0)
   })

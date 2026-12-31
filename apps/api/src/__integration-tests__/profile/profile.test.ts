@@ -124,6 +124,19 @@ describe("GET /users/by-username/:username", () => {
     })
   })
 
+  test("matches the username whatever its case", async ({ app, services }) => {
+    const owner = await signInAs(services)
+    const { username } = await services.db
+      .selectFrom("users")
+      .select("username")
+      .where("id", "=", owner.userId)
+      .executeTakeFirstOrThrow()
+    const res = await api(app, `/users/by-username/${username.toUpperCase()}`)
+
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ data: { id: owner.userId, username } })
+  })
+
   test("hides banned users, except from moderators and admins", async ({ app, services }) => {
     const banned = await signInAs(services, { banned: true })
     const viewer = await signInAs(services)
@@ -177,8 +190,11 @@ describe("PUT /users/me/avatar", () => {
 
     await api(app, "/users/me/avatar", { method: "PUT", headers, form: cropForm(await tinyPng()) })
 
-    const listing = await services.s3.send(
-      new ListObjectsV2Command({ Bucket: services.s3Bucket, Prefix: `users/${userId}/avatars/` }),
+    const listing = await services.storage.client.send(
+      new ListObjectsV2Command({
+        Bucket: services.storage.bucket,
+        Prefix: `users/${userId}/avatars/`,
+      }),
     )
     const user = await services.db
       .selectFrom("users")
@@ -205,6 +221,23 @@ describe("PUT /users/me/avatar", () => {
     }
 
     expect(res.body.code).toBe("INVALID_CROP")
+  })
+
+  test("rejects a blank crop value instead of reading it as 0", async ({ app, services }) => {
+    const { headers } = await signInAs(services)
+    const res = await api(app, "/users/me/avatar", {
+      method: "PUT",
+      headers,
+      form: cropForm(await tinyPng(), { x: "" }),
+    })
+
+    expect(res.status).toBe(422)
+
+    if (res.body.success) {
+      throw new Error("Expected failure")
+    }
+
+    expect(res.body.code).toBe("VALIDATION_ERROR")
   })
 
   test("rejects a GIF with too many frames, or too many output pixels", async ({

@@ -1,5 +1,4 @@
-import { type DB, type Kysely, type QueryCreator, sql } from "@taiyomoe/db"
-import { RANKING_SIZE } from "@taiyomoe/queue"
+import { type DB, type Kysely, type QueryCreator, RANKING_SIZE, sql } from "@taiyomoe/db"
 import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -225,12 +224,11 @@ export const getGroupsRankingHandler = new Hono().get(
   withAuth(),
   validateQuery(rankingQuerySchema),
   async (c) => {
-    const { db, user, cacheNamespace } = c.var
+    const { db, user, cache } = c.var
     const { period } = c.var.query
     const window = getRankingWindow(period)
-    const board = await getCachedBoard(
-      `${cacheNamespace}groups:${period}:${window.startsAt ?? "all"}`,
-      () => loadBoard(db, period, window),
+    const board = await getCachedBoard(cache, `groups:${period}:${window.startsAt ?? "all"}`, () =>
+      loadBoard(db, period, window),
     )
 
     return c.ok({

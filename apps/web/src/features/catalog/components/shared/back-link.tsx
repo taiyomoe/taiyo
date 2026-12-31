@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { ArrowLeft } from "@taiyomoe/ui/components/icons"
-import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 
 const styles = stylex.create({
@@ -10,9 +10,12 @@ const styles = stylex.create({
     alignItems: "center",
     color: {
       default: colors.mutedForeground,
-      ":hover": colors.foreground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
     },
     display: "inline-flex",
+    transitionDuration: motion.hover,
+    transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
   icon: {
     height: "1rem",

@@ -2,7 +2,7 @@ import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
 import { withAuth } from "../middlewares/with-auth-middleware"
-import { countNotifications } from "../utils/notifications"
+import { countNotifications } from "../utils/notifications/query"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
@@ -20,6 +20,10 @@ const countsSchema = z.object({
       moderation: count(
         "The number of unread notifications about what the moderation team did to your lists, your profile and your reports.",
         1,
+      ),
+      account: count(
+        "The number of unread notifications about your account, such as a copy of your data that is ready.",
+        0,
       ),
     })
     .meta({ description: "The number of unread notifications of each kind." }),

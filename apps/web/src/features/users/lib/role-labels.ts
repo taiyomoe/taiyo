@@ -1,4 +1,4 @@
-import { ROLES, type Role } from "@taiyomoe/permissions"
+import { ROLES, type Role } from "@taiyomoe/db/constants"
 import {
   CloudUpload,
   Crown,

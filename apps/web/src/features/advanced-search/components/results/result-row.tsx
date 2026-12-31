@@ -64,13 +64,23 @@ const styles = stylex.create({
     display: "flex",
     flexShrink: 0,
   },
-  skeletonTitle: {
-    height: "1rem",
-    width: "40%",
+  // Placeholders take the box of what they stand for: text lines one line-height tall in the type
+  // they stand for (the title and every line of the clamped synopsis), the status pill and the tag
+  // row at their own heights, so a loaded result keeps its height.
+  skeletonPill: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "1.25rem",
+    width: "4.5rem",
   },
-  skeletonLine: {
-    height: "0.875rem",
-    width: "90%",
+  skeletonTags: {
+    borderRadius: radius.full,
+    height: "1.375rem",
+    width: "min(16rem, 70%)",
+  },
+  skeletonSynopsis: {
+    fontSize: "0.9375rem",
+    lineHeight: 1.6,
   },
 })
 
@@ -108,9 +118,16 @@ export function ResultRowSkeleton() {
     <div aria-hidden sx={styles.row}>
       <CoverSkeleton sx={styles.cover} />
       <div sx={styles.body}>
-        <Skeleton sx={styles.skeletonTitle} />
-        <Skeleton sx={styles.skeletonLine} />
-        <Skeleton sx={styles.skeletonLine} />
+        <div sx={styles.header}>
+          <Skeleton style={{ width: "min(14rem, 60%)" }} text />
+          <Skeleton sx={styles.skeletonPill} />
+        </div>
+        <Skeleton sx={styles.skeletonTags} />
+        <div sx={styles.skeletonSynopsis}>
+          {["95%", "90%", "60%"].map((width) => (
+            <Skeleton key={width} style={{ width }} text />
+          ))}
+        </div>
       </div>
     </div>
   )

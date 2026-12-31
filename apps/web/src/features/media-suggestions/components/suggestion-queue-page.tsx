@@ -1,4 +1,5 @@
 import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -32,7 +33,7 @@ import { QueueSuggestionRow } from "@/features/media-suggestions/components/queu
 import { ReviewSuggestionsDialog } from "@/features/media-suggestions/components/review-suggestions-dialog"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/suggestions/")
+const routeApi = getRouteApi("/_authed/dashboard/suggestions/")
 
 export function SuggestionQueuePage() {
   const params = routeApi.useSearch()
@@ -115,7 +116,7 @@ export function SuggestionQueuePage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: CheckCircle,
+                illustration: filter.search === undefined ? TrayIllustration : SearchIllustration,
                 title:
                   filter.search === undefined
                     ? m.review_empty_title()
@@ -147,6 +148,7 @@ export function SuggestionQueuePage() {
         }
         loading={data === undefined}
         selection={selection}
+        skeletonRows={SUGGESTIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

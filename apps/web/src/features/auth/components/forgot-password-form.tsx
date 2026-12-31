@@ -19,6 +19,7 @@ import { AuthHeading } from "@/features/auth/components/auth-heading"
 import { AuthNotice } from "@/features/auth/components/auth-notice"
 import { AuthSwitchLink } from "@/features/auth/components/auth-switch-link"
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form"
+import { useCaptchaSize } from "@/features/auth/hooks/use-captcha-size"
 import { m } from "@/paraglide/messages"
 
 const schema = z.object({ email: z.email(m.global_invalid_email()) })
@@ -28,9 +29,13 @@ export const ForgotPasswordForm = () => {
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileInstance | null>(null)
+  const captchaSize = useCaptchaSize()
   const form = useForm({
     resolver: zodResolver(schema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { email: "" },
   })
   const isSubmitting = form.formState.isSubmitting
@@ -79,7 +84,6 @@ export const ForgotPasswordForm = () => {
         subtitle={m.auth_forgot_password_subtitle()}
       />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <Form data-auth-fields sx={sx.fields} onSubmit={onSubmit} noValidate>
           <InputField
             name="email"
@@ -93,20 +97,23 @@ export const ForgotPasswordForm = () => {
             placeholder={m.auth_email_placeholder()}
           />
           <div sx={sx.captchaGroup}>
-            <Turnstile
-              ref={turnstileRef}
-              siteKey={env.VITE_TURNSTILE_SITE_KEY}
-              onSuccess={(token) => {
-                setCaptchaToken(token)
-              }}
-              onExpire={() => {
-                setCaptchaToken(null)
-              }}
-              onError={() => {
-                setCaptchaToken(null)
-              }}
-              options={{ theme: "dark", size: "flexible" }}
-            />
+            <div sx={sx.captchaSlot}>
+              <Turnstile
+                key={captchaSize}
+                ref={turnstileRef}
+                siteKey={env.VITE_TURNSTILE_SITE_KEY}
+                onSuccess={(token) => {
+                  setCaptchaToken(token)
+                }}
+                onExpire={() => {
+                  setCaptchaToken(null)
+                }}
+                onError={() => {
+                  setCaptchaToken(null)
+                }}
+                options={{ theme: "dark", size: captchaSize }}
+              />
+            </div>
             <SunButton
               block
               type="submit"
@@ -117,6 +124,9 @@ export const ForgotPasswordForm = () => {
             </SunButton>
           </div>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_remembered()}

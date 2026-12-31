@@ -1,8 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { getLevelProgress } from "@taiyomoe/db/levels"
-import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
-import { useRouteContext } from "@tanstack/react-router"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { Pill } from "@/components/badges/pill"
 import { UserName } from "@/components/user-name/user-name"
@@ -13,12 +12,14 @@ import { hoverCardStyles } from "@/features/users/components/hover-card/user-hov
 import { FollowButton } from "@/features/users/components/profile/follow-button"
 import { TitleBadge } from "@/features/users/components/profile/title-badge"
 import { UserRoleBadge } from "@/features/users/components/users/user-role-badge"
+import { bannerPlaceholder } from "@/features/users/lib/banner-placeholder"
 import { READER_RANK_LABELS } from "@/features/users/lib/level-labels"
 import { pickLocalized } from "@/lib/locale"
+import { isSingular } from "@/lib/plural"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
 
-const TONES = ["#f59e0b", "#f43f5e", "#8b5cf6", "#0ea5e9", "#10b981"]
 const styles = stylex.create({
   image: {
     display: "block",
@@ -42,16 +43,6 @@ const styles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
   },
-  name: {
-    fontSize: "1.0625rem",
-    fontWeight: font.weightBold,
-    lineHeight: 1.3,
-    overflowWrap: "anywhere",
-  },
-  handle: {
-    color: colors.mutedForeground,
-    fontSize: "0.8125rem",
-  },
   badges: {
     gap: "0.375rem",
     alignItems: "center",
@@ -67,6 +58,8 @@ const styles = stylex.create({
     display: "-webkit-box",
     fontSize: "0.8125rem",
     lineHeight: 1.45,
+    // A pasted link has nowhere to wrap and would run out of the card.
+    overflowWrap: "anywhere",
     whiteSpace: "pre-line",
   },
   counts: {
@@ -91,7 +84,7 @@ const styles = stylex.create({
 
 /** The preview shown when hovering a user's name anywhere on the site. */
 export function UserHoverCard({ username }: { username: string }) {
-  const { session } = useRouteContext({ from: "__root__" })
+  const session = useSession()
   // Shares the profile page's cache: hovering a name warms the page it links to.
   const { data: profile, isError } = useQuery({
     ...userProfileQueryOptions(username),
@@ -112,15 +105,13 @@ export function UserHoverCard({ username }: { username: string }) {
   const joined = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
     new Date(profile.createdAt),
   )
-  const first = Number.parseInt(profile.id.slice(0, 2), 16) % TONES.length
-  const second = (first + 2) % TONES.length
-  const canFollow = session !== null && session.user.id !== profile.id
+  const canFollow = session.user.id !== profile.id
   const level = getLevelProgress(profile.xp)
   const counts = [
     {
       key: "followers",
       value: profile.followerCount,
-      label: profile.followerCount === 1 ? m.profile_follower() : m.profile_followers(),
+      label: isSingular(profile.followerCount) ? m.profile_follower() : m.profile_followers(),
     },
     ...(profile.followingHidden
       ? []
@@ -128,7 +119,7 @@ export function UserHoverCard({ username }: { username: string }) {
     {
       key: "uploads",
       value: profile.uploadCount,
-      label: profile.uploadCount === 1 ? m.user_card_upload() : m.user_card_uploads(),
+      label: isSingular(profile.uploadCount) ? m.user_card_upload() : m.user_card_uploads(),
     },
   ]
 
@@ -138,7 +129,7 @@ export function UserHoverCard({ username }: { username: string }) {
         {profile.bannerUrl === null ? (
           <div
             style={{
-              backgroundImage: `radial-gradient(120% 140% at 15% 0%, ${TONES[first]}55, transparent 60%), radial-gradient(120% 140% at 90% 100%, ${TONES[second]}55, transparent 60%)`,
+              backgroundImage: bannerPlaceholder(profile.id),
             }}
             sx={styles.fill}
           />
@@ -158,10 +149,10 @@ export function UserHoverCard({ username }: { username: string }) {
           {canFollow ? <FollowButton profile={profile} size="sm" sx={styles.follow} /> : null}
         </div>
         <div sx={styles.identity}>
-          <span sx={styles.name}>
+          <span sx={hoverCardStyles.name}>
             <UserName effect={profile.nameEffect} name={profile.displayUsername} />
           </span>
-          <span sx={styles.handle}>@{profile.username}</span>
+          <span sx={hoverCardStyles.handle}>@{profile.username}</span>
         </div>
         <div sx={styles.badges}>
           <Pill size="sm" variant="secondary">
@@ -186,7 +177,7 @@ export function UserHoverCard({ username }: { username: string }) {
             </span>
           ))}
         </div>
-        <span sx={styles.handle}>{m.profile_joined({ date: joined })}</span>
+        <span sx={hoverCardStyles.handle}>{m.profile_joined({ date: joined })}</span>
       </div>
     </>
   )

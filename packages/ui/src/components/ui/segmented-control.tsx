@@ -50,6 +50,7 @@ const styles = stylex.create({
     width: rect.width,
   }),
   item: {
+    "--taiyo-icon-size": "1rem",
     borderColor: "transparent",
     borderRadius: radius.full,
     borderStyle: "solid",
@@ -61,7 +62,7 @@ const styles = stylex.create({
     color: {
       "[data-checked]": colors.foreground,
       default: `color-mix(in srgb, ${colors.mutedForeground} 72%, transparent)`,
-      ":hover": colors.mutedForeground,
+      ":hover": { default: null, [consts.hover]: colors.mutedForeground },
     },
     cursor: "pointer",
     display: "inline-flex",
@@ -87,8 +88,14 @@ const styles = stylex.create({
       "[data-disabled]": "none",
       default: null,
     },
-    transitionDuration: motion.enter,
-    transitionProperty: "color",
+    // Press feedback on the label: the selection pill follows on release, the label answers on press.
+    scale: {
+      default: null,
+      ":active": "0.97",
+    },
+    transitionDuration: `${motion.enter}, ${motion.press}`,
+    transitionProperty: "color, scale",
+    transitionTimingFunction: `ease, ${motion.easeOut}`,
     userSelect: "none",
     whiteSpace: "nowrap",
     height: {

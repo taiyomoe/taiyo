@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Check, Clock, ExternalLink, Eye, EyeOff, Globe } from "@taiyomoe/ui/components/icons"
-import { breakpoints, colors, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, consts, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { LatestChapter } from "@/features/chapters/api/chapters"
 import { LanguageFlag } from "@/components/flags/flags"
@@ -26,13 +26,18 @@ const styles = stylex.create({
     gridRowStart: "label",
     minWidth: 0,
   },
+  // A tap fires a hover that sticks once the finger lifts, so only a real pointer dims the
+  // links and the toggle.
   labelLink: {
     textDecoration: "none",
     color: {
       default: colors.foreground,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 72%, transparent)`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 72%, transparent)`,
+      },
     },
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   labelRead: {
@@ -42,11 +47,14 @@ const styles = stylex.create({
     alignItems: "center",
     color: {
       default: colors.mutedForeground,
-      ":hover": `color-mix(in srgb, ${colors.mutedForeground} 60%, ${colors.foreground})`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.mutedForeground} 60%, ${colors.foreground})`,
+      },
     },
     display: "inline-flex",
     flexShrink: 0,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   labelText: {
@@ -74,7 +82,10 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: {
       default: colors.mutedForeground,
-      ":hover": `color-mix(in srgb, ${colors.mutedForeground} 60%, ${colors.foreground})`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.mutedForeground} 60%, ${colors.foreground})`,
+      },
     },
     cursor: "pointer",
     display: "inline-flex",
@@ -85,7 +96,10 @@ const styles = stylex.create({
     outlineOffset: 1,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    // Marking chapters read is a run of quick taps; without this, two taps close together on
+    // a phone zoom the page instead of toggling twice.
+    touchAction: "manipulation",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
     height: "1.5rem",
     width: "1.5rem",

@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Close, Link, Plus } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldDescription, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useFieldArray, useFormContext } from "react-hook-form"
 import { z } from "zod"
@@ -60,9 +60,12 @@ export function ProofLinksFields() {
             <div sx={styles.input}>
               <InputField
                 control={control}
+                autoCapitalize="none"
+                autoCorrect="off"
                 inputMode="url"
                 name={`proofLinks.${index}.value`}
                 placeholder="https://"
+                spellCheck={false}
                 startIcon={<Link {...stylex.props(styles.icon)} />}
               />
             </div>
@@ -97,9 +100,7 @@ export function ProofLinksFields() {
         ) : null}
       </div>
       <FieldDescription>{m.proof_links_description()}</FieldDescription>
-      {errors.proofLinks?.root?.message === undefined ? null : (
-        <FieldError match>{errors.proofLinks.root.message}</FieldError>
-      )}
+      <FieldMessage error={errors.proofLinks?.root?.message} />
     </Field>
   )
 }

@@ -1,4 +1,5 @@
 import { CloudUpload, Undo } from "@taiyomoe/ui/components/icons"
+import { ParcelIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -40,7 +41,7 @@ import { WithdrawSubmissionsDialog } from "@/features/uploads/components/submiss
 import { CHAPTER_STATUS_OPTIONS } from "@/features/uploads/lib/submission-status-options"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/submissions")
+const routeApi = getRouteApi("/_authed/dashboard/submissions")
 
 export function SubmissionsPage() {
   const params = routeApi.useSearch()
@@ -64,12 +65,12 @@ export function SubmissionsPage() {
   const filtered = filter.search !== undefined || filter.status !== undefined
   const empty = filtered
     ? {
-        icon: CloudUpload,
+        illustration: SearchIllustration,
         title: m.catalog_chapter_empty_title(),
         description: m.catalog_empty_description(),
       }
     : {
-        icon: CloudUpload,
+        illustration: ParcelIllustration,
         title: m.submissions_empty_title(),
         description: m.submissions_empty_description(),
       }
@@ -168,7 +169,7 @@ export function SubmissionsPage() {
             label: m.submissions_column_submitted(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -198,6 +199,7 @@ export function SubmissionsPage() {
         }
         loading={data === undefined}
         selection={selectable ? selection : undefined}
+        skeletonRows={SUBMISSIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

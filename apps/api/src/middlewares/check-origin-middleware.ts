@@ -1,4 +1,5 @@
 import { clientEnv } from "@taiyomoe/auth/env-client"
+import { AUTH_BASE_PATH } from "@taiyomoe/auth/server"
 import { createMiddleware } from "hono/factory"
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"])
@@ -24,7 +25,7 @@ export const checkOrigin = (allowedOrigins: readonly string[]) =>
     if (
       SAFE_METHODS.has(c.req.method) ||
       origin === undefined ||
-      c.req.path.startsWith("/api/auth/")
+      c.req.path.startsWith(`${AUTH_BASE_PATH}/`)
     ) {
       return next()
     }

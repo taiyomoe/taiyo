@@ -53,7 +53,7 @@ export const voteListHandler = new Hono()
 
       const owner = await db
         .selectFrom("users")
-        .select(isBannedSql.as("banned"))
+        .select(isBannedSql("users").as("banned"))
         .where("id", "=", list.userId)
         .executeTakeFirstOrThrow()
 

@@ -94,7 +94,7 @@ export const listUserReportsHandler = new Hono().get(
           "users.nameEffect as userNameEffect",
           "users.avatarBorder as userAvatarBorder",
           "users.role as userRole",
-          isBannedSql.as("userBanned"),
+          isBannedSql("users").as("userBanned"),
           "reporter.id as reporterId",
           "reporter.username as reporterUsername",
           "reporter.displayUsername as reporterDisplayUsername",

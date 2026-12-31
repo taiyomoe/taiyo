@@ -1,6 +1,6 @@
 import type { ReaderDirection } from "@taiyomoe/schemas/reader-settings"
 import * as stylex from "@stylexjs/stylex"
-import { colors, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, media, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -10,23 +10,26 @@ const styles = stylex.create({
     paddingTop: "0.75rem",
   },
   track: {
-    backgroundColor: "rgb(128 128 128 / 32%)",
+    backgroundColor: media.track,
     position: "relative",
     height: "0.1875rem",
   },
+  // The fill spans the track and scales from its reading edge: a transform glides on the
+  // compositor, where animating `width` would lay the bar out again on every frame.
   fill: (ratio: number) => ({
-    insetBlock: 0,
+    inset: 0,
     backgroundColor: colors.primary,
     position: "absolute",
+    transform: `scaleX(${ratio})`,
     transitionDuration: motion.enter,
-    transitionProperty: "width",
-    width: `${ratio * 100}%`,
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
   }),
   ltr: {
-    left: 0,
+    transformOrigin: "left",
   },
   rtl: {
-    right: 0,
+    transformOrigin: "right",
   },
 })
 

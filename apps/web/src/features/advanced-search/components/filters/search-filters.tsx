@@ -32,7 +32,7 @@ const styles = stylex.create({
 
 export function SearchFilters() {
   const { search, update } = useAdvancedSearch()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const ratings = search.rating.length > 0 ? search.rating : contentRatings
 
   return (

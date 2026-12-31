@@ -2,7 +2,7 @@ import type { MarkdownDocument } from "@tanstack/markdown"
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Markdown, type MarkdownComponents } from "@tanstack/markdown/react"
 import { useState } from "react"
 import { getRichTextParagraphs, SPOILER_TAG } from "@/components/rich-text/rich-text-document"
@@ -46,21 +46,29 @@ const styles = stylex.create({
     unicodeBidi: "plaintext",
     whiteSpace: "pre-line",
   },
+  // Hover tints are for a mouse: a tap would leave them on until the next tap elsewhere.
   link: {
-    color: { default: colors.foreground, ":hover": colors.mutedForeground },
+    color: {
+      default: colors.foreground,
+      [consts.hover]: { default: null, ":hover": colors.mutedForeground },
+    },
     textDecorationColor: `color-mix(in srgb, ${colors.foreground} 40%, transparent)`,
     textDecorationLine: "underline",
     textDecorationThickness: "1px",
     textUnderlineOffset: "0.2em",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
   spoiler: {
     borderRadius: radius.sm,
     paddingInline: "0.125rem",
     backgroundColor: {
       default: `color-mix(in srgb, ${colors.foreground} 24%, ${colors.background})`,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 30%, ${colors.background})`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 30%, ${colors.background})`,
+      },
     },
     boxDecorationBreak: "clone",
     cursor: "pointer",

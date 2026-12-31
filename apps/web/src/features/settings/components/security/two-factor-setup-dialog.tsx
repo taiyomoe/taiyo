@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
 import { Field, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { OTPField, OTPFieldInput } from "@taiyomoe/ui/components/ui/otp-field"
 import { PasswordInput } from "@taiyomoe/ui/components/ui/password-input"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
@@ -192,7 +193,10 @@ export function TwoFactorSetupDialog({
               loading={enable.isPending || verify.isPending}
               type="submit"
             >
-              {STEP_ACTIONS[step]()}
+              <LabelStack
+                current={STEP_ACTIONS[step]()}
+                labels={Object.values(STEP_ACTIONS).map((label) => label())}
+              />
             </Button>
           </DialogFooter>
         </form>

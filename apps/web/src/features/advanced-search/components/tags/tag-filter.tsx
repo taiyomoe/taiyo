@@ -18,7 +18,7 @@ const styles = stylex.create({
     width: "100%",
   },
   popup: {
-    width: "min(56rem, calc(100vw - 2rem))",
+    width: "min(56rem, var(--available-width))",
   },
   counts: {
     gap: "0.375rem",

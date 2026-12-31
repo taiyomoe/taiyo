@@ -1,4 +1,5 @@
-import { Library, Plus, Refresh, Trash } from "@taiyomoe/ui/components/icons"
+import { Plus, Refresh, Trash } from "@taiyomoe/ui/components/icons"
+import { ShelfIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -51,12 +52,13 @@ import { formatNumber } from "@/features/dashboard/lib/format"
 import { MEDIA_STATUS_OPTIONS, MEDIA_TYPE_OPTIONS } from "@/features/media/lib/media-options"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/medias/")
+const routeApi = getRouteApi("/_authed/dashboard/medias/")
 
 export function MediasPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)
@@ -139,7 +141,7 @@ export function MediasPage() {
             label: filter.deleted === true ? m.catalog_column_deleted() : m.catalog_column_added(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -151,7 +153,7 @@ export function MediasPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Library,
+                illustration: ShelfIllustration,
                 title: m.catalog_media_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -227,6 +229,7 @@ export function MediasPage() {
         fetching={isPlaceholderData}
         loading={data === undefined}
         selection={bulkActions ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

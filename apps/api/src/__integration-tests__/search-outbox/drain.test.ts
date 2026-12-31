@@ -16,6 +16,21 @@ const countOutbox = async ({ db }: Services) => {
 
   return Number(row.count)
 }
+const pendingMediaIds = async ({ db }: Services) => {
+  const rows = await db.selectFrom("searchOutbox").select("mediaId").distinct().execute()
+
+  return rows.map((row) => row.mediaId)
+}
+const getOtherMediaId = async ({ db }: Services) => {
+  const media = await db
+    .selectFrom("medias")
+    .select("id")
+    .where("id", "!=", SEEDED_MEDIA_ID)
+    .where("deletedAt", "is", null)
+    .executeTakeFirstOrThrow()
+
+  return media.id
+}
 const touchMedias = async ({ db }: Services, ids: string[]) => {
   await db.updateTable("medias").set({ deletedAt: null }).where("id", "in", ids).execute()
 }
@@ -88,6 +103,30 @@ describe("drainSearchOutbox", () => {
     expect(await countOutbox(services)).toBe(1)
   })
 
+  test("drains only the given medias", async ({ services }) => {
+    const other = await getOtherMediaId(services)
+
+    await touchMedias(services, [SEEDED_MEDIA_ID, other])
+
+    expect(await drainSearchOutbox(services, { mediaIds: [SEEDED_MEDIA_ID] })).toEqual({
+      synced: 1,
+      removed: 0,
+    })
+    expect(await pendingMediaIds(services)).toEqual([other])
+  })
+
+  test("reindexing a media leaves the other pending rows alone", async ({ app, services }) => {
+    const other = await getOtherMediaId(services)
+    const { headers } = await signInAs(services, { role: "ADMIN" })
+
+    await touchMedias(services, [other])
+
+    const res = await api(app, `/medias/${SEEDED_MEDIA_ID}/reindex`, { method: "POST", headers })
+
+    expect(res.status).toBe(201)
+    expect(await pendingMediaIds(services)).toEqual([other])
+  })
+
   test("keeps the rows when Meilisearch rejects the push", async ({ services }) => {
     await touchMedias(services, [SEEDED_MEDIA_ID])
 
@@ -96,6 +135,26 @@ describe("drainSearchOutbox", () => {
     ).rejects.toThrow(/not a valid index uid/)
     expect(await countOutbox(services)).toBe(1)
   })
+
+  test(
+    "keeps the rows when Meilisearch accepts the push and then fails it",
+    async ({ services }) => {
+      // An index keyed on a field media documents lack: Meilisearch enqueues the push, then fails it.
+      const mediasIndex = `${services.mediasIndex}_wrong_key`
+
+      await services.meili.createIndex(mediasIndex, { primaryKey: "missingKey" }).waitTask()
+
+      try {
+        await touchMedias(services, [SEEDED_MEDIA_ID])
+
+        await expect(drainSearchOutbox({ ...services, mediasIndex })).rejects.toThrow(/failed/)
+        expect(await countOutbox(services)).toBe(1)
+      } finally {
+        await services.meili.deleteIndex(mediasIndex).waitTask()
+      }
+    },
+    TIMEOUT,
+  )
 
   test(
     "a staff rename over HTTP reaches the documents crediting them",

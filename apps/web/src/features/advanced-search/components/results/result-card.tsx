@@ -62,17 +62,26 @@ const styles = stylex.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
   },
-  skeletonTitle: {
-    height: "1.125rem",
-    width: "70%",
+  // Placeholders take the box of what they stand for: text lines one line-height tall in the type
+  // they stand for (the title, the stats and every line of the clamped synopsis), the status pill
+  // and the tag row at their own heights, so a loaded result keeps its height.
+  skeletonStats: {
+    fontSize: "0.8125rem",
   },
-  skeletonLine: {
-    height: "0.875rem",
-    width: "100%",
+  skeletonPill: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "1.25rem",
+    width: "4.5rem",
   },
-  skeletonShort: {
-    height: "0.875rem",
-    width: "45%",
+  skeletonTags: {
+    borderRadius: radius.full,
+    height: "1.375rem",
+    width: "min(16rem, 70%)",
+  },
+  skeletonSynopsis: {
+    fontSize: "0.9375rem",
+    lineHeight: 1.6,
   },
 })
 
@@ -108,11 +117,17 @@ export function ResultCardSkeleton() {
     <div aria-hidden sx={styles.card}>
       <CoverSkeleton sx={styles.cover} />
       <div sx={styles.body}>
-        <Skeleton sx={styles.skeletonTitle} />
-        <Skeleton sx={styles.skeletonShort} />
-        <Skeleton sx={styles.skeletonLine} />
-        <Skeleton sx={styles.skeletonLine} />
-        <Skeleton sx={styles.skeletonShort} />
+        <Skeleton style={{ width: "70%" }} sx={styles.title} text />
+        <div sx={styles.meta}>
+          <Skeleton style={{ width: "6rem" }} sx={styles.skeletonStats} text />
+          <Skeleton sx={styles.skeletonPill} />
+        </div>
+        <Skeleton sx={styles.skeletonTags} />
+        <div sx={styles.skeletonSynopsis}>
+          {["100%", "96%", "99%", "92%", "98%", "45%"].map((width) => (
+            <Skeleton key={width} style={{ width }} text />
+          ))}
+        </div>
       </div>
     </div>
   )

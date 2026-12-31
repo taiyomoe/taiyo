@@ -55,6 +55,9 @@ const styles = stylex.create({
     gap: "0.375rem",
     display: { default: "none", [breakpoints.md]: "flex" },
   },
+  idle: {
+    visibility: "hidden",
+  },
   seeAll: {
     color: colors.mutedForeground,
     marginInlineEnd: "-0.75rem",
@@ -99,28 +102,30 @@ export function RecentlyAdded() {
           {m.shell_nav_recently_added()}
         </h2>
         <div sx={styles.actions}>
-          {canPrev || canNext ? (
-            <div sx={styles.arrows}>
-              <Button
-                aria-label={m.home_recently_added_previous()}
-                disabled={!canPrev}
-                onClick={() => emblaApi?.goToPrev()}
-                size="icon-sm"
-                variant="outline"
-              >
-                <ChevronLeft />
-              </Button>
-              <Button
-                aria-label={m.home_recently_added_next()}
-                disabled={!canNext}
-                onClick={() => emblaApi?.goToNext()}
-                size="icon-sm"
-                variant="outline"
-              >
-                <ChevronRight />
-              </Button>
-            </div>
-          ) : null}
+          {/* The arrows keep their space from the first paint and are only hidden until the
+              carousel has measured itself and found something to scroll to: rendered only
+              then, the row grew after hydration, enough to wrap under a long translated title
+              and push the cards down. */}
+          <div sx={[styles.arrows, !canPrev && !canNext && styles.idle]}>
+            <Button
+              aria-label={m.home_recently_added_previous()}
+              disabled={!canPrev}
+              onClick={() => emblaApi?.goToPrev()}
+              size="icon-sm"
+              variant="outline"
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              aria-label={m.home_recently_added_next()}
+              disabled={!canNext}
+              onClick={() => emblaApi?.goToNext()}
+              size="icon-sm"
+              variant="outline"
+            >
+              <ChevronRight />
+            </Button>
+          </div>
           <Button
             render={<Link to="/recently-added" />}
             size="sm"

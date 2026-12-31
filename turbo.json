@@ -24,6 +24,7 @@
     "GOOGLE_CLIENT_SECRET",
     "TURNSTILE_SECRET_KEY",
     "VITE_TURNSTILE_SITE_KEY",
+    "VITE_SUPPORT_EMAIL",
     "VITE_API_URL",
     "VITE_DISCORD_INVITE_URL",
     "VITE_UMAMI_WEBSITE_ID",
@@ -38,6 +39,7 @@
     "SES_SECRET_ACCESS_KEY",
     "S3_PUBLIC_URL",
     "S3_PRESIGN_ENDPOINT",
+    "S3_PRIVATE_BUCKET_NAME",
     "NODE_ENV"
   ],
   "globalPassThroughEnv": ["CI", "npm_lifecycle_event"]

@@ -1,4 +1,5 @@
-import { Grid, UserRemove } from "@taiyomoe/ui/components/icons"
+import { UserRemove } from "@taiyomoe/ui/components/icons"
+import { MeetingIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -27,12 +28,13 @@ import { CreateGroupDialog } from "@/features/groups/components/all-groups/creat
 import { DeleteGroupsDialog } from "@/features/groups/components/all-groups/delete-groups-dialog"
 import { ManagedGroupRow } from "@/features/groups/components/all-groups/managed-group-row"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/all-groups")
+const routeApi = getRouteApi("/_authed/dashboard/all-groups")
 
 export function AllGroupsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)
@@ -121,7 +123,7 @@ export function AllGroupsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Grid,
+                illustration: MeetingIllustration,
                 title: m.all_groups_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -154,6 +156,7 @@ export function AllGroupsPage() {
         }
         loading={data === undefined}
         selection={canDelete ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

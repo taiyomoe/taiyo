@@ -20,6 +20,7 @@ import * as stylex from "@stylexjs/stylex"
 import { useHydrated } from "@tanstack/react-router"
 import { useId, useState } from "react"
 import { createPortal } from "react-dom"
+import { usePrefersReducedMotion } from "@/features/home/hooks/use-prefers-reduced-motion"
 import {
   DraggedPage,
   type GridPage,
@@ -50,6 +51,7 @@ export function SortablePageGrid({
   onRemove?: (key: string) => void
 }) {
   const dndId = useId()
+  const reducedMotion = usePrefersReducedMotion()
   const hydrated = useHydrated()
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const sensors = useSensors(
@@ -118,7 +120,14 @@ export function SortablePageGrid({
       </SortableContext>
       {hydrated
         ? createPortal(
-            <DragOverlay>
+            <DragOverlay
+              // The dropped page settles into its slot on the same curve and length as the pages
+              // making way for it, rather than dnd-kit's 250ms `ease`, and lands in one step with
+              // reduced motion.
+              dropAnimation={
+                reducedMotion ? null : { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+              }
+            >
               {activePage === undefined ? null : (
                 <DraggedPage
                   index={activeIndex}

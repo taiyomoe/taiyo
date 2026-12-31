@@ -1,4 +1,5 @@
-import { ListNumbered, Upload } from "@taiyomoe/ui/components/icons"
+import { Upload } from "@taiyomoe/ui/components/icons"
+import { OpenBookIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -45,12 +46,13 @@ import { formatNumber } from "@/features/dashboard/lib/format"
 import { EditChapterDialog } from "@/features/groups/components/manage-group/chapters/edit-chapter-dialog"
 import { CHAPTER_STATUS_OPTIONS } from "@/features/uploads/lib/submission-status-options"
 import { usePermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/chapters")
+const routeApi = getRouteApi("/_authed/dashboard/chapters")
 
 export function ChaptersPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = usePermissions(session.user)
@@ -138,7 +140,7 @@ export function ChaptersPage() {
             label: m.catalog_column_added(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -150,7 +152,7 @@ export function ChaptersPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: ListNumbered,
+                illustration: OpenBookIllustration,
                 title: m.catalog_chapter_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -198,6 +200,7 @@ export function ChaptersPage() {
         fetching={isPlaceholderData}
         loading={data === undefined}
         selection={selection}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

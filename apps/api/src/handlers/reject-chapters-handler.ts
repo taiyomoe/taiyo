@@ -64,7 +64,7 @@ export const rejectChaptersHandler = new Hono().post(
   validateJson(rejectSchema),
   withTransaction,
   async (c) => {
-    const { db, s3, s3Bucket, user } = c.var
+    const { db, storage, user } = c.var
     const chapters = await lockReviewableChapters(db, c.var.json.chapterIds)
     const rejected = chapters.flatMap(({ row }) => (row?.status === "PENDING" ? [row] : []))
     const skipped = chapters.flatMap(({ id, row }) =>
@@ -96,7 +96,7 @@ export const rejectChaptersHandler = new Hono().post(
 
       c.var.afterCommit(async () => {
         for (const chapter of rejected) {
-          await deleteChapterPages({ s3, s3Bucket }, chapter)
+          await deleteChapterPages(storage, chapter)
         }
       })
     }

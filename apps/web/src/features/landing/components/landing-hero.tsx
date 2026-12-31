@@ -1,14 +1,21 @@
-import { ArrowDown01Icon, Sun03Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronDown, Sun } from "@taiyomoe/ui/components/icons"
 import { Embers } from "@taiyomoe/ui/components/scene/embers"
 import { LandingSun } from "@taiyomoe/ui/components/scene/landing-sun"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { consts, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useRef } from "react"
 import { SunLink } from "@/components/buttons/sun-link"
+import { sunStyles } from "@/components/buttons/sun-styles"
 import { m } from "@/paraglide/messages"
 
+// One bob, the same 2.4s down and up as before, then a long rest: an endless bounce on the one
+// thing that stays still in the hero pulls the eye away from the title, where a nudge now and
+// then is enough to say there is more below.
+const cueBob = stylex.keyframes({
+  "0%, 40%, 100%": { transform: "translateY(0)" },
+  "20%": { transform: "translateY(7px)" },
+})
 const styles = stylex.create({
   hero: {
     overflow: "hidden",
@@ -21,7 +28,9 @@ const styles = stylex.create({
     position: "relative",
     textAlign: "center",
     touchAction: "pan-y pinch-zoom",
-    minHeight: "100vh",
+    // The small viewport: on a phone `vh` is the height with the toolbar hidden, which pushed the
+    // scroll cue under the toolbar on load; `svh` never changes while scrolling, so nothing moves.
+    minHeight: "100svh",
     paddingBottom: "clamp(10rem, 28vh, 20rem)",
     paddingTop: "7.5rem",
   },
@@ -35,8 +44,7 @@ const styles = stylex.create({
     maxWidth: "55rem",
   },
   scrim: {
-    backgroundImage:
-      "radial-gradient(60% 56% at 50% 46%, rgba(14,7,4,0.62), rgba(14,7,4,0.28) 60%, transparent 78%)",
+    backgroundImage: `radial-gradient(60% 56% at 50% 46%, color-mix(in srgb, ${scene.nightDeep} 62%, transparent), color-mix(in srgb, ${scene.nightDeep} 28%, transparent) 60%, transparent 78%)`,
     filter: "blur(8px)",
     pointerEvents: "none",
     position: "absolute",
@@ -55,7 +63,7 @@ const styles = stylex.create({
     fontWeight: font.weightBold,
     letterSpacing: "-0.03em",
     lineHeight: 0.98,
-    textShadow: "0 4px 40px rgba(10,5,3,0.6)",
+    textShadow: `0 4px 40px color-mix(in srgb, ${scene.nightDeep} 60%, transparent)`,
     textWrap: "balance",
   },
   subtitle: {
@@ -73,14 +81,26 @@ const styles = stylex.create({
     justifyContent: "center",
     marginTop: "0.375rem",
   },
+  // A 46px square around the arrow: wide enough to hit, without turning the whole bottom
+  // strip of the hero into an invisible link.
   scrollCue: {
-    insetInline: 0,
+    padding: "0.75rem",
     color: `color-mix(in srgb, ${scene.paper} 40%, transparent)`,
     display: "flex",
-    justifyContent: "center",
     position: "absolute",
+    transform: "translateX(-50%)",
     zIndex: 4,
-    bottom: "1.375rem",
+    bottom: "0.625rem",
+    left: "50%",
+  },
+  // The first nudge waits until the visitor has had time to read the title.
+  cueIcon: {
+    animationDelay: "2.5s",
+    animationDuration: "6s",
+    animationFillMode: "backwards",
+    animationIterationCount: "infinite",
+    animationName: { default: cueBob, [consts.reducedMotion]: "none" },
+    animationTimingFunction: "ease-in-out",
   },
 })
 
@@ -98,18 +118,14 @@ export const LandingHero = () => {
         <p sx={styles.subtitle}>{m.landing_hero_subtitle()}</p>
         <div sx={styles.actions}>
           <SunLink to="/auth/sign-up">
-            <HugeiconsIcon icon={Sun03Icon} size={20} />
+            <Sun size={20} sx={sunStyles.icon} />
             {m.landing_hero_cta_primary()}
           </SunLink>
         </div>
       </div>
 
       <a href="#reasons" aria-label={m.landing_hero_scroll_hint()} sx={styles.scrollCue}>
-        <HugeiconsIcon
-          icon={ArrowDown01Icon}
-          size={22}
-          style={{ animation: "scene-bob 2.4s ease-in-out infinite" }}
-        />
+        <ChevronDown size={22} sx={styles.cueIcon} />
       </a>
     </section>
   )

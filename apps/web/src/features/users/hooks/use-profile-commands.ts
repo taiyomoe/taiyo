@@ -7,7 +7,7 @@ import { useRememberEntity } from "@/features/command-palette/hooks/use-remember
 import { type UserProfile, useSetFollowing } from "@/features/users/api/profile"
 import { m } from "@/paraglide/messages"
 
-export function useProfileCommands(profile: UserProfile, viewer: Session["user"] | null) {
+export function useProfileCommands(profile: UserProfile, viewer: Session["user"]) {
   const entityActions = useEntityActions()
   const setFollowing = useSetFollowing(profile)
   const entity: UserEntity = {
@@ -17,10 +17,11 @@ export function useProfileCommands(profile: UserProfile, viewer: Session["user"]
     displayUsername: profile.displayUsername,
     image: profile.image,
     nameEffect: profile.nameEffect,
+    bannerUrl: profile.bannerUrl,
   }
   const following = profile.viewerFollows === true
   const follow: PaletteCommand[] =
-    viewer === null || viewer.id === profile.id
+    viewer.id === profile.id
       ? []
       : [
           {

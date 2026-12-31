@@ -6,7 +6,6 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import type { Session } from "@/lib/session"
-import { ErrorAlert } from "@/components/feedback/error-alert"
 import { DashboardPage } from "@/components/layout/dashboard-page"
 import {
   mediaEditQueryOptions,
@@ -93,13 +92,13 @@ export function MediaEditForm({ mediaId, user }: { mediaId: string; user: Sessio
           withdrawing={withdraw.isPending}
         />
       )}
-      <ErrorAlert message={mutation.isError ? getErrorMessage(mutation.error) : null} />
       <MediaEditSections changed={changed} draft={draft} onChange={setDraft} />
       {direct ? null : <MediaEditNote onChange={setNote} value={note} />}
       <MediaEditFooter
         changedCount={changed.length}
         direct={direct}
         error={error}
+        failure={mutation.isError ? getErrorMessage(mutation.error) : null}
         mediaId={mediaId}
         onSubmit={() => {
           const changes = toChanges(draft, changed)

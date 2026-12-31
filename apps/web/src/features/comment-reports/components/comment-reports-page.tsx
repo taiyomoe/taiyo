@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { CancelCircle, CheckCircle, Flag } from "@taiyomoe/ui/components/icons"
+import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { FlagIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -44,8 +45,10 @@ import {
 import { DeleteCommentsDialog } from "@/features/comments/components/manage/delete-comments-dialog"
 import { COMMENT_TARGET_OPTIONS } from "@/features/comments/lib/comment-target-options"
 import { formatNumber } from "@/features/dashboard/lib/format"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 type CloseStatus = "RESOLVED" | "DISMISSED"
@@ -54,7 +57,7 @@ type ReportsDialog =
   | { kind: "delete"; entries: ReportedComment[]; bulk: boolean }
   | { kind: "close"; status: CloseStatus; entries: ReportedComment[] }
 
-const routeApi = getRouteApi("/dashboard/comment-reports")
+const routeApi = getRouteApi("/_authed/dashboard/comment-reports")
 // Wide enough for the longest reason, "Sexual or shocking content", in every language.
 const styles = stylex.create({
   colReports: { width: "16rem" },
@@ -65,7 +68,7 @@ const CLOSED_LABELS: Record<CloseStatus, (inputs: { count: number }) => string> 
 }
 
 export function CommentReportsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const canDelete = getPermissions(session.user)("comment.delete")
@@ -84,6 +87,10 @@ export function CommentReportsPage() {
   const live = selected.filter((entry) => entry.comment.removal === null)
   const close = useCloseCommentReports()
   const [dialog, setDialog] = useState<ReportsDialog | null>(null)
+  const reportsEntry = dialog?.kind === "reports" ? dialog.entry : null
+  // The reports dialog stays mounted, showing the last entry, until it has faded out: it used to be
+  // unmounted the moment it closed, so it vanished with no exit while every other dialog eases out.
+  const [shownEntry, releaseShownEntry] = useHeldValue(reportsEntry)
   const search = (next: CommentReportsFilter) => ({
     status: next.status === "OPEN" ? undefined : next.status,
     reason: next.reason,
@@ -197,7 +204,10 @@ export function CommentReportsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Flag,
+                illustration:
+                  filter.reason === undefined && filter.target === undefined
+                    ? FlagIllustration
+                    : SearchIllustration,
                 title:
                   filter.reason === undefined && filter.target === undefined
                     ? m.comment_reports_empty_title()
@@ -229,6 +239,7 @@ export function CommentReportsPage() {
         }
         loading={data === undefined}
         selection={data === undefined || selectable.length > 0 ? selection : undefined}
+        skeletonRows={COMMENT_REPORTS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice
@@ -272,17 +283,21 @@ export function CommentReportsPage() {
           />
         ))}
       </CatalogTable>
-      {dialog?.kind === "reports" ? (
+      {shownEntry === null ? null : (
         <CommentReportDialog
           canDelete={canDelete}
-          entry={dialog.entry}
-          onAction={act(dialog.entry)}
+          entry={shownEntry}
+          onAction={act(shownEntry)}
           onClose={() => {
             setDialog(null)
           }}
+          onClosed={() => {
+            releaseShownEntry()
+          }}
+          open={reportsEntry !== null}
           status={filter.status}
         />
-      ) : null}
+      )}
       <DeleteCommentsDialog
         comments={dialog?.kind === "delete" ? dialog.entries.map((entry) => entry.comment) : null}
         onClose={() => {

@@ -1,11 +1,10 @@
 import type { InferRequestType } from "hono/client"
 import { authClient } from "@taiyomoe/auth/client"
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
 import { unwrapAuth } from "@/features/users/api/user-admin"
 import { api } from "@/lib/api"
 import { unwrap } from "@/lib/envelope"
-import { sessionQueryOptions } from "@/lib/session"
+import { updateSession } from "@/lib/session"
 
 export const myAccountsQueryOptions = queryOptions({
   queryKey: ["settings", "accounts"],
@@ -17,15 +16,11 @@ export const mySessionsQueryOptions = queryOptions({
   queryFn: () => unwrapAuth(authClient.listSessions()),
 })
 
-// The shell reads the session from the router context, a snapshot taken when
-// the route loaded: drop it and re-run the route so every consumer sees the change.
 export function useReloadSession() {
   const queryClient = useQueryClient()
-  const router = useRouter()
 
   return async () => {
-    queryClient.removeQueries({ queryKey: sessionQueryOptions.queryKey })
-    await router.invalidate()
+    await updateSession(queryClient, "reload")
     await queryClient.invalidateQueries({ queryKey: ["settings"] })
   }
 }
@@ -118,5 +113,32 @@ export function useRevokeSessions() {
         token === null ? authClient.revokeOtherSessions() : authClient.revokeSession({ token }),
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: mySessionsQueryOptions.queryKey }),
+  })
+}
+
+export const myDeletionBlockersQueryOptions = queryOptions({
+  queryKey: ["settings", "deletion-blockers"],
+  queryFn: async () => {
+    const response = await api.users.me["deletion-blockers"].$get()
+
+    return unwrap<Awaited<ReturnType<typeof response.json>>>(response)
+  },
+})
+
+export function useRequestAccountDeletion() {
+  return useMutation({
+    mutationFn: (password: string | undefined) =>
+      unwrapAuth(authClient.deleteUser(password === undefined ? {} : { password })),
+  })
+}
+
+export function useConfirmAccountDeletion() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (token: string) => unwrapAuth(authClient.deleteUser({ token })),
+    onSuccess: () => {
+      queryClient.clear()
+    },
   })
 }

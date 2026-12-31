@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { List, Plus } from "@taiyomoe/ui/components/icons"
+import { Plus } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -10,7 +11,6 @@ import {
   EmptyTitle,
 } from "@taiyomoe/ui/components/ui/empty"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
@@ -27,15 +27,15 @@ import { m } from "@/paraglide/messages"
 
 const PREVIEW_COUNT = 5
 const styles = stylex.create({
+  // The heading's line, a text skeleton in the heading's own type, so the cards below start where
+  // they will stay.
   skeletonTitle: {
-    borderRadius: radius.sm,
-    height: "1.25rem",
     width: "8rem",
   },
 })
 
 export function MyListsSection({ username }: { username: string | null | undefined }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(myListsQueryOptions(contentRatings))
 
   return (
@@ -60,8 +60,8 @@ export function MyListsSection({ username }: { username: string | null | undefin
       {data.data.length === 0 ? (
         <Empty>
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <List />
+            <EmptyMedia>
+              <ClipboardIllustration />
             </EmptyMedia>
             <EmptyTitle>{m.lists_mine_empty_title()}</EmptyTitle>
             <EmptyDescription>{m.lists_mine_empty_description()}</EmptyDescription>
@@ -87,7 +87,9 @@ export function MyListsSection({ username }: { username: string | null | undefin
 export function MyListsSkeleton() {
   return (
     <section sx={listsPageStyles.section}>
-      <Skeleton sx={styles.skeletonTitle} />
+      <div sx={listsPageStyles.sectionHeader}>
+        <Skeleton sx={[listsPageStyles.sectionTitle, styles.skeletonTitle]} text />
+      </div>
       <div sx={listCardGridStyles.grid}>
         {range(0, 4).map((index) => (
           <ListCardSkeleton key={index} />

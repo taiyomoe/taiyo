@@ -1,16 +1,28 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, containers, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { stale as staleStyles } from "@taiyomoe/ui/styles/recipes"
+import { colors, containers } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
 import { AttentionList } from "@/features/dashboard/components/overview/attention-list"
-import { CardSkeleton } from "@/features/dashboard/components/overview/card-skeleton"
-import { CatalogMix } from "@/features/dashboard/components/overview/catalog-mix"
+import {
+  CatalogMix,
+  CatalogMixSkeleton,
+} from "@/features/dashboard/components/overview/catalog-mix"
 import { ChaptersCard } from "@/features/dashboard/components/overview/chapters-card"
 import { DashboardCard } from "@/features/dashboard/components/overview/dashboard-card"
 import { KpiTiles } from "@/features/dashboard/components/overview/kpi-tiles"
-import { LanguageDonut } from "@/features/dashboard/components/overview/language-donut"
-import { ReadingHeatmap } from "@/features/dashboard/components/overview/reading-heatmap"
-import { RecentActivity } from "@/features/dashboard/components/overview/recent-activity"
-import { TopMedias } from "@/features/dashboard/components/overview/top-medias"
+import {
+  LanguageDonut,
+  LanguageDonutSkeleton,
+} from "@/features/dashboard/components/overview/language-donut"
+import {
+  ReadingHeatmap,
+  ReadingHeatmapSkeleton,
+} from "@/features/dashboard/components/overview/reading-heatmap"
+import {
+  RecentActivity,
+  RecentActivitySkeleton,
+} from "@/features/dashboard/components/overview/recent-activity"
+import { TopMedias, TopMediasSkeleton } from "@/features/dashboard/components/overview/top-medias"
 import { TrendCard } from "@/features/dashboard/components/overview/trend-card"
 import { UploadersCard } from "@/features/dashboard/components/overview/uploaders-card"
 import { DASHBOARD_RANGE_LABELS, type DashboardRange } from "@/features/dashboard/lib/dashboard"
@@ -26,12 +38,6 @@ const styles = stylex.create({
     display: "grid",
     gridAutoFlow: "dense",
     gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
-    opacity: 1,
-    transitionDuration: motion.enter,
-    transitionProperty: "opacity",
-  },
-  stale: {
-    opacity: 0.6,
   },
   primary: {
     gridColumn: {
@@ -100,7 +106,7 @@ export function OverviewGrid({
   })
 
   return (
-    <div aria-busy={stale} sx={[styles.grid, stale && styles.stale]}>
+    <div aria-busy={stale} sx={[styles.grid, staleStyles.base, stale && staleStyles.dimmed]}>
       <KpiTiles compare={compare} overview={overview} />
       <TrendCard
         compare={compare}
@@ -115,7 +121,7 @@ export function OverviewGrid({
         tone={colors.primary}
       />
       <DashboardCard subtitle={byReads} sx={styles.secondary} title={m.dashboard_languages_title()}>
-        {overview === undefined ? <CardSkeleton /> : <LanguageDonut overview={overview} />}
+        {overview === undefined ? <LanguageDonutSkeleton /> : <LanguageDonut overview={overview} />}
       </DashboardCard>
       <ChaptersCard
         compare={compare}
@@ -134,7 +140,7 @@ export function OverviewGrid({
         tone={CHAPTERS_TONE}
       />
       <DashboardCard subtitle={byReads} sx={styles.ranking} title={m.dashboard_top_media_title()}>
-        {overview === undefined ? <CardSkeleton /> : <TopMedias overview={overview} />}
+        {overview === undefined ? <TopMediasSkeleton /> : <TopMedias overview={overview} />}
       </DashboardCard>
       <TrendCard
         compare={compare}
@@ -153,24 +159,32 @@ export function OverviewGrid({
         sx={styles.half}
         title={m.dashboard_catalog_title()}
       >
-        {overview === undefined ? <CardSkeleton /> : <CatalogMix overview={overview} />}
+        {overview === undefined ? <CatalogMixSkeleton /> : <CatalogMix overview={overview} />}
       </DashboardCard>
       <DashboardCard
         subtitle={m.dashboard_attention_subtitle()}
         sx={styles.half}
         title={m.dashboard_attention_title()}
       >
-        {overview === undefined ? <CardSkeleton /> : <AttentionList overview={overview} />}
+        <AttentionList attention={overview?.attention} />
       </DashboardCard>
       <DashboardCard subtitle={byReads} sx={styles.primary} title={m.dashboard_heatmap_title()}>
-        {overview === undefined ? <CardSkeleton /> : <ReadingHeatmap overview={overview} />}
+        {overview === undefined ? (
+          <ReadingHeatmapSkeleton />
+        ) : (
+          <ReadingHeatmap overview={overview} />
+        )}
       </DashboardCard>
       <DashboardCard
         subtitle={m.dashboard_activity_subtitle()}
         sx={styles.activity}
         title={m.dashboard_activity_title()}
       >
-        {overview === undefined ? <CardSkeleton /> : <RecentActivity overview={overview} />}
+        {overview === undefined ? (
+          <RecentActivitySkeleton />
+        ) : (
+          <RecentActivity overview={overview} />
+        )}
       </DashboardCard>
     </div>
   )

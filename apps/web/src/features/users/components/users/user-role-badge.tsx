@@ -1,4 +1,4 @@
-import type { Role } from "@taiyomoe/permissions"
+import type { Role } from "@taiyomoe/db/constants"
 import * as stylex from "@stylexjs/stylex"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Pill } from "@/components/badges/pill"

@@ -13,18 +13,31 @@ const styles = stylex.create({
   dot: {
     borderStyle: "none",
     paddingBlock: "0.5rem",
-    paddingInline: { default: "0.1875rem", [breakpoints.md]: "0.25rem" },
+    // At least 24px wide under a finger; a mouse keeps the tighter row.
+    paddingInline: {
+      default: "0.1875rem",
+      [breakpoints.md]: "0.25rem",
+      [consts.pointerCoarse]: "0.5rem",
+    },
     backgroundColor: "transparent",
     cursor: "pointer",
     display: "flex",
     outlineStyle: "none",
+    transform: { default: null, ":active": "scale(0.95)" },
+    transitionDuration: motion.press,
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
   },
+  // Hover lightens the pill under a mouse only: a tap would leave it lit until the next tap.
   pill: {
     borderRadius: "9999px",
     overflow: "hidden",
     backgroundColor: {
       default: `color-mix(in srgb, ${colors.foreground} 32%, transparent)`,
-      ":is(:hover > *)": `color-mix(in srgb, ${colors.foreground} 56%, transparent)`,
+      [consts.hover]: {
+        default: `color-mix(in srgb, ${colors.foreground} 32%, transparent)`,
+        ":is(:hover > *)": `color-mix(in srgb, ${colors.foreground} 56%, transparent)`,
+      },
     },
     outlineColor: colors.ring,
     outlineOffset: 3,
@@ -34,19 +47,25 @@ const styles = stylex.create({
     },
     outlineWidth: 2,
     transform: "translateZ(0)",
+    // The pill morphs while it stays on screen, so it moves on the in-out curve, inside the UI
+    // budget. It animates `width` on purpose: the row reflowing around the wider pill is the
+    // point, a scale would squash its round ends, and there are only a few tiny boxes to lay out.
     transitionDuration: {
-      default: "520ms",
-      [consts.reducedMotion]: "0s",
+      default: `${motion.slide}, ${motion.hover}`,
+      [consts.reducedMotion]: `0s, ${motion.hover}`,
     },
     transitionProperty: "width, background-color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: `${motion.easeInOut}, ease`,
     height: "0.5rem",
     width: "0.5rem",
   },
   pillSun: {
     backgroundColor: {
       default: `color-mix(in srgb, ${scene.paper} 22%, transparent)`,
-      ":is(:hover > *)": `color-mix(in srgb, ${scene.paper} 42%, transparent)`,
+      [consts.hover]: {
+        default: `color-mix(in srgb, ${scene.paper} 22%, transparent)`,
+        ":is(:hover > *)": `color-mix(in srgb, ${scene.paper} 42%, transparent)`,
+      },
     },
     outlineColor: scene.gold,
   },

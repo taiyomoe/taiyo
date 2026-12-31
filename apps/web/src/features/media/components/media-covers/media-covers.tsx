@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { Image } from "@taiyomoe/ui/components/icons"
+import { CoverIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { getRouteApi } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -25,7 +25,7 @@ import { ContentFilterEmpty } from "@/features/settings/components/content-filte
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/media/$mediaId")
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   root: {
     gap: "1.25rem",
@@ -39,7 +39,7 @@ type CoverSearch = ReturnType<typeof routeApi.useSearch>
 export function MediaCovers({ media, canManage }: { media: Media; canManage: boolean }) {
   const search = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const [openId, setOpenId] = useState<string | null>(null)
   const title = getMainTitle(media.titles) ?? ""
   const visible = sortCovers(
@@ -75,7 +75,7 @@ export function MediaCovers({ media, canManage }: { media: Media; canManage: boo
       <MediaImagesEmpty
         action={manage ?? undefined}
         description={m.media_covers_none_description()}
-        icon={<Image />}
+        illustration={<CoverIllustration />}
         title={m.media_covers_none_title()}
       />
     )
@@ -124,7 +124,7 @@ export function MediaCovers({ media, canManage }: { media: Media; canManage: boo
             </Button>
           }
           description={m.media_chapters_empty_description()}
-          icon={<Image />}
+          illustration={<SearchIllustration />}
           title={m.media_covers_empty_title()}
         />
       ) : null}

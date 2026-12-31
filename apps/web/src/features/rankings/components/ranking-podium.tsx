@@ -1,29 +1,39 @@
-import type { CSSVariables } from "@taiyomoe/ui/styles/sx"
+import type { CSSVariables, Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
 import { Embers } from "@taiyomoe/ui/components/scene/embers"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { colors, containers, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, containers, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { RankedEntry } from "@/features/rankings/lib/ranking-entries"
 import type { RankingCategory } from "@/features/rankings/lib/rankings"
 import { RankingTag } from "@/features/rankings/components/ranking-chips"
 import { EntryLink } from "@/features/rankings/components/ranking-entry-link"
 import { RankingThumb } from "@/features/rankings/components/ranking-thumb"
-import { metal } from "@/features/rankings/lib/podium.stylex"
+import { metal, spotlight } from "@/features/rankings/lib/podium.stylex"
 import { formatMetric } from "@/features/rankings/lib/ranking-entries"
-import { spinning } from "@/features/rankings/lib/spinning"
 import { m } from "@/paraglide/messages"
 
 type Place = "gold" | "silver" | "bronze"
 
-/** The podium reads 2–1–3: each step, by the index of its entry. */
+/**
+ * The podium reads 2–1–3: each step, by the index of its entry. The steps rise by rank, gold first,
+ * with shrinking gaps so the three read as one wave rather than a metronome.
+ */
 const STEPS = [
-  { index: 1, place: "silver", delay: 140, spin: 7 },
+  { index: 1, place: "silver", delay: 70, spin: 7 },
   { index: 0, place: "gold", delay: 0, spin: 4.5 },
-  { index: 2, place: "bronze", delay: 280, spin: 8 },
+  { index: 2, place: "bronze", delay: 120, spin: 8 },
 ] as const satisfies ReadonlyArray<{ index: number; place: Place; delay: number; spin: number }>
 const enter = stylex.keyframes({
   from: { opacity: 0, transform: "translateY(28px)" },
   to: { opacity: 1, transform: "none" },
+})
+// The rings and borders turn by rotating an oversized conic gradient behind them, clipped to their
+// shape: a transform runs on the compositor, where animating the gradient's angle repainted all six
+// of them on every frame.
+const turn = stylex.keyframes({
+  from: { transform: "translate(-50%, -50%) rotate(0deg)" },
+  to: { transform: "translate(-50%, -50%) rotate(360deg)" },
 })
 const breathe = stylex.keyframes({
   "0%, 100%": { opacity: 0.7 },
@@ -74,8 +84,7 @@ const styles = stylex.create({
     width: "min(100%, calc(560 * var(--px)))",
     "::before": {
       inset: 0,
-      backgroundImage:
-        "linear-gradient(180deg, rgb(255 236 180 / 0%) 0%, rgb(255 222 150 / 16%) 45%, rgb(255 205 110 / 22%) 80%, rgb(255 200 100 / 4%) 100%)",
+      backgroundImage: spotlight.beam,
       clipPath: "polygon(41% 0, 59% 0, 100% 100%, 0 100%)",
       content: "''",
       position: "absolute",
@@ -88,8 +97,7 @@ const styles = stylex.create({
     width: "calc(200 * var(--px))",
     "::before": {
       inset: 0,
-      backgroundImage:
-        "linear-gradient(180deg, rgb(255 245 210 / 0%), rgb(255 240 200 / 14%) 55%, rgb(255 230 170 / 0%))",
+      backgroundImage: spotlight.beamCore,
       clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)",
       content: "''",
       position: "absolute",
@@ -103,16 +111,19 @@ const styles = stylex.create({
   },
   column: {
     alignItems: "center",
-    animationDelay: "var(--delay)",
-    animationDuration: "900ms",
-    animationFillMode: "backwards",
-    animationName: enter,
-    animationTimingFunction: motion.easeOut,
     display: "flex",
     flexDirection: "column",
     position: "relative",
     zIndex: 1,
     minWidth: 0,
+  },
+  // The podium's entrance when the page opens: a first-visit moment, so it gets a hero's length.
+  columnEnter: {
+    animationDelay: "var(--delay)",
+    animationDuration: "560ms",
+    animationFillMode: "backwards",
+    animationName: enter,
+    animationTimingFunction: motion.easeOut,
   },
   crown: {
     animationDuration: "3s",
@@ -120,7 +131,7 @@ const styles = stylex.create({
     animationName: bob,
     animationTimingFunction: "ease-in-out",
     display: "flex",
-    filter: "drop-shadow(0 6px 18px rgb(245 182 42 / 60%))",
+    filter: `drop-shadow(0 6px 18px color-mix(in srgb, ${metal.goldGlow} 60%, transparent))`,
     height: "calc(36 * max(var(--px), 0.7px))",
     marginBottom: "calc(10 * var(--px))",
     width: "calc(44 * max(var(--px), 0.7px))",
@@ -150,6 +161,29 @@ const styles = stylex.create({
   ringCover: {
     borderRadius: "calc(var(--cover-h) * 0.1 + 5px)",
   },
+  // The positioned parent is a stacking context (its z-index on the ring, its mask on the border),
+  // so the track paints above the parent's own background and below its content.
+  spinTrack: {
+    inset: 0,
+    borderRadius: "inherit",
+    overflow: "hidden",
+    pointerEvents: "none",
+    position: "absolute",
+    zIndex: -1,
+  },
+  // Three times the parent's size in each direction, so the turning rectangle still covers the
+  // parent's corners at every angle, even for the widest step.
+  spinner: {
+    animationIterationCount: "infinite",
+    animationName: turn,
+    animationTimingFunction: "linear",
+    position: "absolute",
+    transform: "translate(-50%, -50%)",
+    height: "300%",
+    left: "50%",
+    top: "50%",
+    width: "300%",
+  },
   thumb: {
     boxShadow: `0 0 0 3px ${colors.background}`,
   },
@@ -176,10 +210,10 @@ const styles = stylex.create({
       animationDuration: "900ms",
       animationName: {
         default: "none",
-        [stylex.when.ancestor(":hover")]: sweep,
+        [consts.hover]: { default: "none", [stylex.when.ancestor(":hover")]: sweep },
       },
       animationTimingFunction: motion.easeOut,
-      backgroundImage: "linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent)",
+      backgroundImage: `linear-gradient(90deg, transparent, color-mix(in srgb, ${colors.highlight} 10%, transparent), transparent)`,
       content: "''",
       pointerEvents: "none",
       position: "absolute",
@@ -207,8 +241,8 @@ const styles = stylex.create({
     marginTop: "0.14em",
   },
   floor: {
-    backgroundImage: `linear-gradient(90deg, transparent, rgb(245 182 42 / 70%) 30%, ${metal.gold2} 50%, rgb(245 182 42 / 70%) 70%, transparent)`,
-    boxShadow: "0 0 28px 3px rgb(245 182 42 / 35%)",
+    backgroundImage: `linear-gradient(90deg, transparent, color-mix(in srgb, ${metal.goldGlow} 70%, transparent) 30%, ${metal.gold2} 50%, color-mix(in srgb, ${metal.goldGlow} 70%, transparent) 70%, transparent)`,
+    boxShadow: `0 0 28px 3px color-mix(in srgb, ${metal.goldGlow} 35%, transparent)`,
     gridColumnEnd: "-1",
     gridColumnStart: "1",
     position: "relative",
@@ -221,8 +255,7 @@ const styles = stylex.create({
     animationIterationCount: "infinite",
     animationName: breathe,
     animationTimingFunction: "ease-in-out",
-    backgroundImage:
-      "radial-gradient(ellipse at center, rgb(255 214 120 / 45%) 0%, rgb(245 166 35 / 18%) 40%, transparent 70%)",
+    backgroundImage: spotlight.halo,
     filter: "blur(8px)",
     pointerEvents: "none",
     position: "absolute",
@@ -254,7 +287,10 @@ const styles = stylex.create({
     },
     fontWeight: 700,
     lineHeight: 1.3,
-    textDecorationLine: { default: "none", ":hover": "underline" },
+    textDecorationLine: {
+      default: "none",
+      ":hover": { default: null, [consts.hover]: "underline" },
+    },
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     maxWidth: "100%",
@@ -334,7 +370,7 @@ const places = stylex.create({
     "--glow": metal.goldGlow,
     "--metal": `linear-gradient(180deg, ${metal.gold1} 0%, ${metal.gold2} 35%, ${metal.gold3} 70%, ${metal.gold4} 100%)`,
     "--number": "132",
-    "--ring": `conic-gradient(from var(--ranking-angle), ${metal.gold1}, ${metal.gold2}, ${metal.gold4}, ${metal.gold3}, ${metal.gold1}, ${metal.gold2}, ${metal.gold4}, ${metal.gold1})`,
+    "--ring": `conic-gradient(${metal.gold1}, ${metal.gold2}, ${metal.gold4}, ${metal.gold3}, ${metal.gold1}, ${metal.gold2}, ${metal.gold4}, ${metal.gold1})`,
   },
   silver: {
     "--chip-text": metal.silver1,
@@ -342,7 +378,7 @@ const places = stylex.create({
     "--glow": metal.silverGlow,
     "--metal": `linear-gradient(180deg, ${metal.silver1} 0%, ${metal.silver2} 35%, ${metal.silver3} 70%, ${metal.silver4} 100%)`,
     "--number": "96",
-    "--ring": `conic-gradient(from var(--ranking-angle), ${metal.silver1}, ${metal.silver2}, ${metal.silver4}, ${metal.silver3}, ${metal.silver1}, ${metal.silver2}, ${metal.silver4}, ${metal.silver1})`,
+    "--ring": `conic-gradient(${metal.silver1}, ${metal.silver2}, ${metal.silver4}, ${metal.silver3}, ${metal.silver1}, ${metal.silver2}, ${metal.silver4}, ${metal.silver1})`,
   },
   bronze: {
     "--chip-text": metal.bronze1,
@@ -350,17 +386,23 @@ const places = stylex.create({
     "--glow": metal.bronzeGlow,
     "--metal": `linear-gradient(180deg, ${metal.bronze1} 0%, ${metal.bronze2} 35%, ${metal.bronze3} 70%, ${metal.bronze4} 100%)`,
     "--number": "80",
-    "--ring": `conic-gradient(from var(--ranking-angle), ${metal.bronze1}, ${metal.bronze2}, ${metal.bronze4}, ${metal.bronze3}, ${metal.bronze1}, ${metal.bronze2}, ${metal.bronze4}, ${metal.bronze1})`,
+    "--ring": `conic-gradient(${metal.bronze1}, ${metal.bronze2}, ${metal.bronze4}, ${metal.bronze3}, ${metal.bronze1}, ${metal.bronze2}, ${metal.bronze4}, ${metal.bronze1})`,
   },
 })
 const lit = stylex.create({
   ring: {
-    backgroundImage: "var(--ring)",
     filter: "drop-shadow(0 12px 32px color-mix(in oklch, var(--glow) 55%, transparent))",
+  },
+  ringSpinner: {
+    backgroundImage: "var(--ring)",
   },
   border: {
     backgroundImage:
-      "conic-gradient(from var(--ranking-angle), transparent 0deg, var(--glow) 50deg, transparent 110deg, transparent 180deg, var(--glow) 230deg, transparent 290deg), linear-gradient(180deg, color-mix(in oklch, var(--glow) 55%, transparent), transparent 80%)",
+      "linear-gradient(180deg, color-mix(in oklch, var(--glow) 55%, transparent), transparent 80%)",
+  },
+  borderSpinner: {
+    backgroundImage:
+      "conic-gradient(transparent 0deg, var(--glow) 50deg, transparent 110deg, transparent 180deg, var(--glow) 230deg, transparent 290deg)",
   },
   borderFirst: {
     boxShadow: "0 -24px 80px -24px color-mix(in oklch, var(--glow) 70%, transparent)",
@@ -389,7 +431,7 @@ function Crown() {
         <linearGradient id="ranking-crown" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor={metal.gold1} />
           <stop offset="0.45" stopColor={metal.gold2} />
-          <stop offset="1" stopColor="#c47a0e" />
+          <stop offset="1" stopColor={metal.goldShade} />
         </linearGradient>
       </defs>
       <path
@@ -407,6 +449,14 @@ function Crown() {
   )
 }
 
+function SpinTrack({ sx, seconds }: { sx: Sx; seconds: number }) {
+  return (
+    <span aria-hidden sx={styles.spinTrack}>
+      <span style={{ animationDuration: `${seconds}s` }} sx={[styles.spinner, sx]} />
+    </span>
+  )
+}
+
 function Step({
   entry,
   rank,
@@ -414,6 +464,7 @@ function Step({
   delay,
   spin,
   category,
+  entrance,
 }: {
   entry: RankedEntry | undefined
   rank: number
@@ -421,11 +472,12 @@ function Step({
   delay: number
   spin: number
   category: RankingCategory
+  entrance: boolean
 }) {
   const shape = { readers: styles.ringRound, groups: styles.ringSquare, titles: styles.ringCover }[
     category
   ]
-  const column = stylex.props(styles.column, places[place])
+  const column = stylex.props(styles.column, entrance && styles.columnEnter, places[place])
   const columnStyle: CSSVariables = { ...column.style, "--delay": `${delay}ms` }
 
   return (
@@ -434,24 +486,23 @@ function Step({
       {entry === undefined ? (
         <span aria-hidden sx={styles.vacant} />
       ) : (
-        <div {...spinning([styles.ring, shape, lit.ring], spin - 1)}>
+        <div sx={[styles.ring, shape, lit.ring]}>
+          <SpinTrack seconds={spin - 1} sx={lit.ringSpinner} />
           <EntryLink entry={entry} sx={styles.thumbLink}>
             <RankingThumb sx={styles.thumb} thumb={entry.thumb} />
           </EntryLink>
         </div>
       )}
       <div
-        {...spinning(
-          [
-            styles.border,
-            lit.border,
-            place === "gold" && lit.borderFirst,
-            stylex.defaultMarker(),
-            entry === undefined && styles.vacantFace,
-          ],
-          spin,
-        )}
+        sx={[
+          styles.border,
+          lit.border,
+          place === "gold" && lit.borderFirst,
+          stylex.defaultMarker(),
+          entry === undefined && styles.vacantFace,
+        ]}
       >
+        <SpinTrack seconds={spin} sx={lit.borderSpinner} />
         <div sx={[styles.face, lit.face]}>
           <div aria-hidden sx={[styles.number, lit.number]}>
             <span sx={styles.hash}>#</span>
@@ -467,12 +518,10 @@ function StepInfo({
   entry,
   place,
   category,
-  progress,
 }: {
   entry: RankedEntry | undefined
   place: Place
   category: RankingCategory
-  progress: number
 }) {
   if (entry === undefined) {
     return (
@@ -490,7 +539,7 @@ function StepInfo({
         <RankingTag tag={entry.tag} />
       </div>
       <span sx={[styles.metric, lit.metric, place === "gold" && styles.metricFirst]}>
-        {formatMetric(category, Math.round(entry.value * progress))}
+        {formatMetric(category, entry.value)}
       </span>
       <span sx={styles.sub}>{entry.sub}</span>
     </div>
@@ -500,11 +549,11 @@ function StepInfo({
 export function RankingPodium({
   entries,
   category,
-  progress,
+  entrance,
 }: {
   entries: readonly RankedEntry[]
   category: RankingCategory
-  progress: number
+  entrance: boolean
 }) {
   return (
     <div sx={[styles.root, category === "titles" ? styles.cover : styles.round]}>
@@ -518,6 +567,7 @@ export function RankingPodium({
           key={step.place}
           category={category}
           delay={step.delay}
+          entrance={entrance}
           entry={entries[step.index]}
           place={step.place}
           rank={step.index + 1}
@@ -533,8 +583,94 @@ export function RankingPodium({
           category={category}
           entry={entries[step.index]}
           place={step.place}
-          progress={progress}
         />
+      ))}
+    </div>
+  )
+}
+
+// The skeleton is built from the podium's own sizes, so the loaded podium lands in the same box.
+const skeletons = stylex.create({
+  crown: {
+    height: "calc(36 * max(var(--px), 0.7px))",
+    marginBottom: "calc(10 * var(--px))",
+  },
+  thumb: {
+    boxShadow: `0 0 0 3px ${colors.background}`,
+    position: "relative",
+    zIndex: 2,
+    marginBottom: "calc((var(--thumb-h) + 10px) / -2)",
+  },
+  round: {
+    borderRadius: "9999px",
+    height: "calc(var(--thumb) + 10px)",
+    width: "calc(var(--thumb) + 10px)",
+  },
+  square: {
+    borderRadius: "calc(var(--thumb) * 0.28 + 5px)",
+    height: "calc(var(--thumb) + 10px)",
+    width: "calc(var(--thumb) + 10px)",
+  },
+  cover: {
+    borderRadius: "calc(var(--cover-h) * 0.1 + 5px)",
+    height: "calc(var(--cover-h) + 10px)",
+    width: "calc(var(--cover-w) + 10px)",
+  },
+  face: {
+    maskImage: "linear-gradient(#000 55%, transparent)",
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    borderTopLeftRadius: "calc(40 * var(--px) + 1.5px)",
+    borderTopRightRadius: "calc(40 * var(--px) + 1.5px)",
+    height: "calc(var(--face) * var(--px) + 3px)",
+    width: "100%",
+  },
+  floor: {
+    gridColumnEnd: "-1",
+    gridColumnStart: "1",
+    height: "2px",
+  },
+  // The name's own style makes it a block, which would stop the text line from centring its bar.
+  nameLine: {
+    display: "flex",
+  },
+  chip: {
+    borderRadius: "9999px",
+    height: "1.5rem",
+    width: "4.5rem",
+  },
+})
+
+export function RankingPodiumSkeleton({ category }: { category: RankingCategory }) {
+  const thumb = { readers: skeletons.round, groups: skeletons.square, titles: skeletons.cover }[
+    category
+  ]
+
+  return (
+    <div aria-hidden sx={[styles.root, category === "titles" ? styles.cover : styles.round]}>
+      {STEPS.map((step) => (
+        <div key={step.place} sx={[styles.column, places[step.place]]}>
+          {step.place === "gold" ? <span sx={skeletons.crown} /> : null}
+          <Skeleton sx={[skeletons.thumb, thumb]} />
+          <Skeleton sx={skeletons.face} />
+        </div>
+      ))}
+      <span sx={skeletons.floor} />
+      {STEPS.map((step) => (
+        <div key={step.place} sx={styles.info}>
+          <Skeleton
+            style={{ width: "min(8rem, 80%)" }}
+            sx={[styles.name, skeletons.nameLine]}
+            text
+          />
+          <Skeleton sx={skeletons.chip} />
+          <Skeleton
+            style={{ width: "min(5rem, 60%)" }}
+            sx={[styles.metric, step.place === "gold" && styles.metricFirst]}
+            text
+          />
+          <Skeleton style={{ width: "min(6rem, 70%)" }} sx={styles.sub} text />
+        </div>
       ))}
     </div>
   )

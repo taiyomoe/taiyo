@@ -55,7 +55,7 @@ const styles = stylex.create({
 })
 
 export function AddToListButton({ mediaId, mediaTitle }: { mediaId: string; mediaTitle: string }) {
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const [open, setOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const lists = useQuery({ ...myListsQueryOptions(contentRatings, mediaId), enabled: open })

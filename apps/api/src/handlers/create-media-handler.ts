@@ -9,11 +9,11 @@ import {
   type NewBanner,
   type NewCover,
   STAFF_ROLES,
-  sql,
 } from "@taiyomoe/db"
+import { compactSynopsis } from "@taiyomoe/schemas/media-edit"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
-import { pick } from "radashi"
+import { pick } from "remeda"
 import z from "zod"
 import { putImage } from "../image-store"
 import { audited } from "../middlewares/audited-middleware"
@@ -23,34 +23,35 @@ import { transcodeSlot } from "../middlewares/transcode-slot-middleware"
 import { validateFormData } from "../middlewares/validate-form-data-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { checkMediaEdit } from "../utils/media-edit"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import {
   apiSuccessEnvelope,
   contentRatingSchema,
   fileSchema,
   mediaLanguageSchema,
-  mediaLinksSchema,
+  mediaLinksFormSchema,
   mediaSynopsisSchema,
-  mediaTagsSchema,
+  mediaTagsFormSchema,
 } from "../utils/schemas"
 
 const createMediaSchema = z.object({
   titles: z
     .object({
-      title: z.coerce.string().min(1).max(config.input.maxNameLength).meta({
+      title: z.string().min(1).max(config.input.maxNameLength).meta({
         description: "The title of the media in the given language.",
         example: "One Punch Man",
       }),
       language: mediaLanguageSchema("The language of the title."),
-      main: z.boolean().default(false).meta({
+      main: z.stringbool().default(false).meta({
         description: "Whether the title is the main title of the media.",
         example: false,
       }),
-      priority: z.int().min(1).default(1).meta({
+      priority: z.coerce.number().int().min(1).default(1).meta({
         description: "The rank of the title among the titles of its language, 1 first.",
         example: 1,
       }),
-      isAcronym: z.boolean().default(false).meta({
+      isAcronym: z.stringbool().default(false).meta({
         description: "Whether the title is an acronym.",
         example: false,
       }),
@@ -98,17 +99,18 @@ const createMediaSchema = z.object({
       file: fileSchema("The image of the cover."),
       language: mediaLanguageSchema("The language of the cover."),
       contentRating: contentRatingSchema("The content rating of the cover."),
-      main: z.boolean().default(false).meta({
+      main: z.stringbool().default(false).meta({
         description: "Whether the cover is the main cover of the media.",
         example: false,
       }),
-      volume: z.number().min(1).optional().meta({
+      volume: z.coerce.number().min(1).optional().meta({
         description: "The volume the cover belongs to.",
         example: 1,
       }),
     })
     .array()
     .min(1)
+    .max(config.images.maxFilesPerRequest)
     .meta({
       description: "The covers of the media. Exactly one of them must be the main cover.",
       examples: [
@@ -144,6 +146,7 @@ const createMediaSchema = z.object({
       contentRating: contentRatingSchema("The content rating of the banner."),
     })
     .array()
+    .max(config.images.maxFilesPerRequest)
     .default([])
     .meta({
       description: "The banners of the media.",
@@ -179,8 +182,8 @@ const createMediaSchema = z.object({
     description: "The country where the media was originally created.",
     example: "JAPAN",
   }),
-  tags: mediaTagsSchema.default([]),
-  links: mediaLinksSchema.default({}),
+  tags: mediaTagsFormSchema.default([]),
+  links: mediaLinksFormSchema.default({}),
   staffs: z
     .object({
       staffId: z.uuid().meta({
@@ -202,8 +205,7 @@ export const createMediaHandler = new Hono().post(
   "/",
   describeRoute({
     summary: "Create a media",
-    description:
-      "Creates a media with its titles, synopsis, release dates, covers, banners, tags, links and staff credits.\n\n**Required roles:** uploader intern, uploader, admin.",
+    description: `Creates a media with its titles, synopsis, release dates, covers, banners, tags, links and staff credits. Covers and banners take up to ${config.images.maxFilesPerRequest} images each per request.\n\n**Required roles:** uploader intern, uploader, admin.`,
     tags: ["Medias"],
     responses: {
       201: {
@@ -241,46 +243,13 @@ export const createMediaHandler = new Hono().post(
     const { db, log } = c.var
     const body = c.var.formData
     const mediaId = crypto.randomUUID()
-    const links = Object.entries(body.links)
 
     log.set({ media: { id: mediaId } })
 
-    if (links.length > 0) {
-      const existing = await db
-        .selectFrom("medias")
-        .select("id")
-        .where((eb) =>
-          eb.or(
-            links.map(
-              ([key, value]) => sql<boolean>`links @> ${JSON.stringify({ [key]: value })}::jsonb`,
-            ),
-          ),
-        )
-        .limit(1)
-        .executeTakeFirst()
+    const error = await checkMediaEdit(db, mediaId, { links: body.links, staffs: body.staffs })
 
-      if (existing) {
-        return c.fail("MEDIA_LINK_CONFLICT", {
-          conflictingMediaId: existing.id,
-          providedLinks: Object.fromEntries(links),
-        })
-      }
-    }
-
-    if (body.staffs.length > 0) {
-      const staffIds = Array.from(new Set(body.staffs.map((s) => s.staffId)))
-      const found = await db
-        .selectFrom("staffs")
-        .select("id")
-        .where("id", "in", staffIds)
-        .where("deletedAt", "is", null)
-        .execute()
-      const foundIds = new Set(found.map((row) => row.id))
-      const missing = staffIds.filter((id) => !foundIds.has(id))
-
-      if (missing.length > 0) {
-        return c.fail("STAFF_NOT_FOUND", { missingStaffIds: missing })
-      }
+    if (error !== null) {
+      return c.fail(error.code, error.details)
     }
 
     const media = await db
@@ -288,10 +257,8 @@ export const createMediaHandler = new Hono().post(
       .values({
         id: mediaId,
         creatorId: c.var.user.id,
-        links: Object.fromEntries(links),
-        synopsis: Object.fromEntries(
-          Object.entries(body.synopsis).filter(([, text]) => text.trim() !== ""),
-        ),
+        links: body.links,
+        synopsis: compactSynopsis(body.synopsis),
         startDate: body.startDate === undefined ? null : new Date(body.startDate),
         endDate: body.endDate === undefined ? null : new Date(body.endDate),
         ...pick(body, [
@@ -329,41 +296,41 @@ export const createMediaHandler = new Hono().post(
         .execute()
     }
 
-    const coverRows = await Promise.all(
-      body.covers.map(async (cover) => {
-        const id = crypto.randomUUID()
-        const { extension } = await putImage(c.var, { kind: "cover", mediaId, id }, cover.file)
+    const coverRows: NewCover[] = []
 
-        return {
-          id,
-          mediaId,
-          extension,
-          volume: cover.volume !== undefined ? String(cover.volume) : null,
-          language: cover.language,
-          contentRating: cover.contentRating,
-          isMainCover: cover.main,
-          uploaderId: c.var.user.id,
-        } satisfies NewCover
-      }),
-    )
+    for (const cover of body.covers) {
+      const id = crypto.randomUUID()
+      const { extension } = await putImage(c.var, { kind: "cover", mediaId, id }, cover.file)
+
+      coverRows.push({
+        id,
+        mediaId,
+        extension,
+        volume: cover.volume !== undefined ? String(cover.volume) : null,
+        language: cover.language,
+        contentRating: cover.contentRating,
+        isMainCover: cover.main,
+        uploaderId: c.var.user.id,
+      })
+    }
 
     await db.insertInto("covers").values(coverRows).execute()
 
     if (body.banners.length > 0) {
-      const bannerRows = await Promise.all(
-        body.banners.map(async (banner) => {
-          const id = crypto.randomUUID()
-          const { extension } = await putImage(c.var, { kind: "banner", mediaId, id }, banner.file)
+      const bannerRows: NewBanner[] = []
 
-          return {
-            id,
-            mediaId,
-            extension,
-            contentRating: banner.contentRating,
-            uploaderId: c.var.user.id,
-          } satisfies NewBanner
-        }),
-      )
+      for (const banner of body.banners) {
+        const id = crypto.randomUUID()
+        const { extension } = await putImage(c.var, { kind: "banner", mediaId, id }, banner.file)
+
+        bannerRows.push({
+          id,
+          mediaId,
+          extension,
+          contentRating: banner.contentRating,
+          uploaderId: c.var.user.id,
+        })
+      }
 
       await db.insertInto("banners").values(bannerRows).execute()
     }

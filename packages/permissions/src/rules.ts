@@ -163,6 +163,7 @@ export const buildRules = (actor: Actor | null) => {
       create: is("UPLOADER", "ADMIN"),
       delete: is("ADMIN"),
       list: is("UPLOADER", "MODERATOR", "ADMIN"),
+      removeLastOwner: is("ADMIN"),
       update: (group) => is("UPLOADER", "MODERATOR", "ADMIN") || holds(group.id, "EDIT_GROUP"),
       uploadChapters: (group) => holds(group.id, "UPLOAD_CHAPTERS"),
       manageMembers: (group) => is("ADMIN") || holds(group.id, "MANAGE_MEMBERS"),
@@ -236,6 +237,10 @@ export const buildRules = (actor: Actor | null) => {
       review: is("MODERATOR", "ADMIN"),
       removeImage: is("MODERATOR", "ADMIN"),
     },
+    mediaReview: {
+      delete: is("MODERATOR", "ADMIN"),
+      review: is("MODERATOR", "ADMIN"),
+    },
     list: {
       moderate: moderatesLists,
       update: managesList,
@@ -244,6 +249,7 @@ export const buildRules = (actor: Actor | null) => {
     user: {
       list: is("MODERATOR", "ADMIN"),
       grant: is("ADMIN"),
+      setRoles: is("ADMIN"),
       ban: moderatesUser,
       moderateProfile: moderatesUser,
       setRole: (target) => is("ADMIN") && !isSelf(target.id),

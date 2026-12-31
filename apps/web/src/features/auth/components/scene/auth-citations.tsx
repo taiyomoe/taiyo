@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
+import { scene } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useState } from "react"
 import { CarouselDots } from "@/components/carousel-dots/carousel-dots"
@@ -30,13 +31,15 @@ const styles = stylex.create({
     maxWidth: "32.5rem",
   },
   scrim: {
-    background:
-      "radial-gradient(58% 72% at 32% 52%, rgba(8,4,2,0.82), rgba(8,4,2,0.45) 55%, transparent 78%)",
+    background: `radial-gradient(58% 72% at 32% 52%, color-mix(in srgb, ${scene.nightDeep} 82%, transparent), color-mix(in srgb, ${scene.nightDeep} 45%, transparent) 55%, transparent 78%)`,
     insetBlock: "-3rem",
     insetInline: "-4.5rem",
     filter: "blur(10px)",
     position: "absolute",
     zIndex: -1,
+  },
+  slides: {
+    display: "grid",
   },
   dots: {
     marginLeft: { default: "-0.1875rem", [breakpoints.md]: "-0.25rem" },
@@ -49,11 +52,6 @@ export const AuthCitations = () => {
   const [hovered, setHovered] = useState(false)
   const reducedMotion = usePrefersReducedMotion()
   const hidden = useDocumentHidden()
-  const citation = CITATIONS[index]
-
-  if (!citation) {
-    return null
-  }
 
   return (
     <div
@@ -66,13 +64,18 @@ export const AuthCitations = () => {
       sx={styles.root}
     >
       <div sx={styles.scrim} />
-      <AuthCitation
-        key={index}
-        quote={citation.quote()}
-        rating={citation.rating}
-        role={citation.role()}
-        who={citation.who}
-      />
+      <div sx={styles.slides}>
+        {CITATIONS.map((citation, slide) => (
+          <AuthCitation
+            key={citation.who}
+            active={slide === index}
+            quote={citation.quote()}
+            rating={citation.rating}
+            role={citation.role()}
+            who={citation.who}
+          />
+        ))}
+      </div>
       <CarouselDots
         autoplay={!reducedMotion}
         items={CITATIONS.map((item, dot) => ({

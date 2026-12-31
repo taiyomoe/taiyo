@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
@@ -10,7 +11,7 @@ import { GroupsGridSkeleton } from "@/features/groups/components/groups/groups-g
 import { GroupsSearch } from "@/features/groups/components/groups/groups-search"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/groups/")
+const routeApi = getRouteApi("/_authed/groups/")
 const styles = stylex.create({
   page: {
     gap: "1.75rem",
@@ -56,12 +57,37 @@ const styles = stylex.create({
 })
 
 export function GroupsPage() {
-  const { session } = routeApi.useRouteContext()
   const { q: search, page } = routeApi.useLoaderDeps()
-  const user = session?.user ?? null
 
   return (
-    <AppShell user={user}>
+    <GroupsPageFrame search={search}>
+      <Suspense fallback={<GroupsGridSkeleton />}>
+        <GroupsGrid page={page} search={search} />
+      </Suspense>
+    </GroupsPageFrame>
+  )
+}
+
+/** The route's pending state: the page's frame around its own skeleton, so the grid fills in. */
+export function GroupsPagePending() {
+  const { q: search } = routeApi.useLoaderDeps()
+
+  return (
+    <GroupsPageFrame search={search}>
+      <GroupsGridSkeleton />
+    </GroupsPageFrame>
+  )
+}
+
+function GroupsPageFrame({
+  search,
+  children,
+}: {
+  search: string | undefined
+  children: ReactNode
+}) {
+  return (
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
           <div sx={styles.intro}>
@@ -70,15 +96,10 @@ export function GroupsPage() {
           </div>
           <GroupsSearch search={search} />
         </div>
-        <Suspense fallback={<GroupsGridSkeleton />}>
-          <GroupsGrid page={page} search={search} />
-        </Suspense>
+        {children}
         <p sx={styles.footer}>
           {m.groups_request_cta()}{" "}
-          <Link
-            {...stylex.props(styles.footerLink)}
-            to={user === null ? "/auth/sign-in" : "/dashboard/groups"}
-          >
+          <Link {...stylex.props(styles.footerLink)} to="/dashboard/groups">
             {m.groups_request_link()}
           </Link>
         </p>

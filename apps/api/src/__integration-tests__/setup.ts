@@ -1,5 +1,7 @@
-import type { GroupInvitationMail } from "@taiyomoe/email"
+import type { AuthEmail } from "@taiyomoe/auth/server"
+import type { GroupInvitationMail } from "@taiyomoe/emails"
 import "./setup-env"
+import type { DataExportJobData } from "@taiyomoe/queue"
 import type { Hono } from "hono"
 import {
   CreateBucketCommand,
@@ -8,15 +10,17 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3"
 import { createAuth } from "@taiyomoe/auth/server"
+import { createCache } from "@taiyomoe/cache"
 import { getDb } from "@taiyomoe/db"
 import { env as dbEnv } from "@taiyomoe/db/env"
-import { getS3Client } from "@taiyomoe/s3"
+import { createStorage } from "@taiyomoe/s3"
 import { getMeiliClient, initMediasIndex } from "@taiyomoe/search"
 import { setTimeout as sleep } from "node:timers/promises"
 import pg from "pg"
 import { afterAll, test as baseTest } from "vitest"
 import type { Services } from "../services"
 import { createApp } from "../app"
+import { createAccountDeletion } from "../utils/account-deletion"
 import { defined } from "./helpers/assert"
 import { createFakeMangaDex, type FakeMangaDex } from "./helpers/mangadex"
 import { createMemoryNotificationEvents } from "./helpers/notification-events"
@@ -32,7 +36,7 @@ const getDbUrl = (name: string) => {
 }
 const sanitize = (raw: string) => raw.replace(/[^a-z0-9]/gi, "_").toLowerCase()
 const adminPool = new pg.Pool({ connectionString: getDbUrl("postgres"), max: 8 })
-const sharedS3 = getS3Client()
+const sharedS3 = createStorage().client
 const sharedMeili = getMeiliClient()
 const fileDatabases: string[] = []
 // pg-pool resolves `end()` once its clients leave the pool, before their sockets close: a
@@ -63,11 +67,11 @@ afterAll(async () => {
 })
 
 // Most tests never reach S3: the bucket is created right before the first command that needs it.
-const getTestS3 = (bucket: string) => {
-  const s3 = getS3Client()
+const getTestStorage = (bucket: string) => {
+  const storage = createStorage(undefined, bucket)
   let created: Promise<unknown> | undefined
 
-  s3.middlewareStack.add(
+  storage.client.middlewareStack.add(
     (next) => async (args) => {
       created ??= sharedS3.send(new CreateBucketCommand({ Bucket: bucket }))
       await created
@@ -77,7 +81,7 @@ const getTestS3 = (bucket: string) => {
     { step: "initialize" },
   )
 
-  return { s3, getCreated: () => created }
+  return { storage, getCreated: () => created }
 }
 const emptyBucket = async (bucket: string) => {
   const listed = await sharedS3.send(new ListObjectsV2Command({ Bucket: bucket }))
@@ -100,10 +104,14 @@ type Fixtures = {
   app: Hono
   mails: GroupInvitationMail[]
   mangaDex: FakeMangaDex
+  dataExportJobs: DataExportJobData[]
+  authMails: AuthEmail[]
 }
 
 const sentMails = new WeakMap<Services, GroupInvitationMail[]>()
 const fakeMangaDexes = new WeakMap<Services, FakeMangaDex>()
+const dataExportJobs = new WeakMap<Services, DataExportJobData[]>()
+const sentAuthMails = new WeakMap<Services, AuthEmail[]>()
 
 export const test = baseTest.extend<Fixtures>({
   // Meilisearch runs its tasks one at a time: only the files that read the index opt in.
@@ -118,7 +126,10 @@ export const test = baseTest.extend<Fixtures>({
     fileDatabases.push(dbName)
 
     const db = getDb(getDbUrl(dbName))
-    const { s3, getCreated } = getTestS3(bucketName)
+    const publicBucket = getTestStorage(bucketName)
+    const privateBucket = getTestStorage(`${bucketName}-private`)
+    const { storage } = publicBucket
+    const { storage: privateStorage } = privateBucket
 
     if (search) {
       await initMediasIndex({ db, meili: sharedMeili, mediasIndex })
@@ -126,16 +137,39 @@ export const test = baseTest.extend<Fixtures>({
 
     const mails: GroupInvitationMail[] = []
     const mangaDex = createFakeMangaDex()
+    const cache = createCache({ namespace: `${crypto.randomUUID()}:` })
+    const exportJobs: DataExportJobData[] = []
+    const authMails: AuthEmail[] = []
+    const clients = { db, storage, privateStorage, meili: sharedMeili, mediasIndex }
     const services: Services = {
-      db,
-      s3,
-      s3Bucket: bucketName,
-      meili: sharedMeili,
-      mediasIndex,
-      auth: createAuth({ db, trustedOrigins: ["http://localhost"] }),
+      ...clients,
+      auth: createAuth({
+        db,
+        cache,
+        trustedOrigins: ["http://localhost"],
+        sendEmail: (mail) => {
+          authMails.push(mail)
+
+          return Promise.resolve()
+        },
+        accountDeletion: createAccountDeletion({
+          ...clients,
+          webOrigin: "http://localhost",
+          // Its search drain fails where the file did not opt into search, as no index exists.
+          onError: () => {},
+        }),
+      }),
+      cache,
       chapterUploadQueue: { enqueue: async () => {} },
       mangaDex: mangaDex.client,
       mangaDexSyncQueue: mangaDex.queue,
+      dataExportQueue: {
+        enqueue: (data) => {
+          exportJobs.push(data)
+
+          return Promise.resolve()
+        },
+      },
       mailer: {
         sendGroupInvitation: (mail) => {
           mails.push(mail)
@@ -146,20 +180,28 @@ export const test = baseTest.extend<Fixtures>({
       notificationEvents: createMemoryNotificationEvents(),
       pushSender: createMemoryPushSender(),
       vapidPublicKey: "test-vapid-public-key",
-      cacheNamespace: `${crypto.randomUUID()}:`,
     }
 
     sentMails.set(services, mails)
     fakeMangaDexes.set(services, mangaDex)
+    dataExportJobs.set(services, exportJobs)
+    sentAuthMails.set(services, authMails)
 
     await use(services)
 
     await db.destroy()
-    s3.destroy()
+    cache.redis.disconnect()
 
-    if (getCreated() !== undefined) {
-      await getCreated()
-      await emptyBucket(bucketName)
+    for (const {
+      storage: { client, bucket },
+      getCreated,
+    } of [publicBucket, privateBucket]) {
+      client.destroy()
+
+      if (getCreated() !== undefined) {
+        await getCreated()
+        await emptyBucket(bucket)
+      }
     }
 
     // Elsewhere the index never exists: without a primary key, Meilisearch refuses to create it.
@@ -168,12 +210,18 @@ export const test = baseTest.extend<Fixtures>({
     }
   },
   app: async ({ services }, use) => {
-    await use(createApp(services))
+    await use(createApp(services, { exposeErrors: true }))
   },
   mails: async ({ services }, use) => {
     await use(sentMails.get(services) ?? [])
   },
   mangaDex: async ({ services }, use) => {
     await use(defined(fakeMangaDexes.get(services)))
+  },
+  dataExportJobs: async ({ services }, use) => {
+    await use(defined(dataExportJobs.get(services)))
+  },
+  authMails: async ({ services }, use) => {
+    await use(defined(sentAuthMails.get(services)))
   },
 })

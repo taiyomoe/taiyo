@@ -18,6 +18,7 @@ const styles = stylex.create({
     width: "100%",
   },
   startAddon: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     insetBlock: 0,
     alignItems: "center",
     color: colors.mutedForeground,
@@ -62,7 +63,7 @@ const styles = stylex.create({
     justifyContent: "center",
     opacity: {
       default: 0.8,
-      ":hover": 1,
+      ":hover": { default: null, [consts.hover]: 1 },
     },
     outlineStyle: "none",
     position: "absolute",

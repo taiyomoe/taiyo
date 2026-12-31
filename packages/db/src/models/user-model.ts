@@ -1,6 +1,6 @@
 import type { Role } from "../constants"
-import type { UserSettings } from "../json-types"
 import type { Generated, Timestamp } from "../types"
+import type { SavedUserSettings } from "../user-settings"
 
 export type User = {
   id: Generated<string>
@@ -17,7 +17,7 @@ export type User = {
   banned: boolean | null
   banReason: string | null
   banExpires: Timestamp | null
-  settings: Generated<UserSettings>
+  settings: Generated<SavedUserSettings>
   readerSettings: Record<string, unknown> | null
   nameEffect: string | null
   twoFactorEnabled: Generated<boolean>

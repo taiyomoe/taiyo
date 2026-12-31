@@ -68,11 +68,14 @@ const styles = stylex.create({
     fontSize: text.lg,
     fontWeight: 600,
     lineHeight: 1,
+    // A long unbroken name, email or URL wraps instead of widening its container.
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
   },
 })
 

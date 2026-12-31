@@ -28,13 +28,12 @@ import {
   useSidebar,
 } from "@taiyomoe/ui/components/ui/sidebar"
 import { a11y } from "@taiyomoe/ui/styles/recipes"
-import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
-import { useQuery } from "@tanstack/react-query"
+import { colors, consts, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router"
 import { SoonBadge } from "@/components/feedback/soon-badge"
 import { useRandomTitle } from "@/features/advanced-search/hooks/use-random-title"
 import { DEFAULT_ADVANCED_SEARCH } from "@/features/advanced-search/lib/advanced-search"
-import { sessionQueryOptions } from "@/lib/session"
+import { useOptionalSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 export type AppSidebarSection = {
@@ -88,17 +87,19 @@ const styles = stylex.create({
     borderRadius: radius.lg,
     gap: "0.75rem",
     paddingInline: "0.75rem",
+    // Under a mouse only: on a phone the tapped item stays hovered until the next tap.
     color: {
       default: colors.sidebarForeground,
-      ":hover": colors.sidebarAccentForeground,
+      [consts.hover]: { default: null, ":hover": colors.sidebarAccentForeground },
     },
     fontFamily: font.sans,
     fontSize: "0.9375rem",
     fontWeight: 500,
     lineHeight: "1.25rem",
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color, color",
+    transitionTimingFunction: "ease",
     height: "2.625rem",
   },
   buttonActive: {
@@ -162,7 +163,7 @@ export function AppSidebar({
   const matchRoute = useMatchRoute()
   const { setOpenMobile } = useSidebar()
   const randomTitle = useRandomTitle()
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useOptionalSession()
   const defaultSections: AppSidebarSection[] = [
     {
       label: m.shell_nav_browse,

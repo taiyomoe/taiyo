@@ -44,10 +44,10 @@ export function SessionsSection({ currentToken }: { currentToken: string }) {
           </Button>
         </div>
       }
+      status={<ErrorAlert message={error === null ? null : getErrorMessage(error)} />}
       title={m.user_settings_sessions_title()}
     >
       <div sx={settingsStyles.form}>
-        <ErrorAlert message={error === null ? null : getErrorMessage(error)} />
         {sessions.data === undefined ? (
           <Skeleton sx={settingsStyles.itemSkeleton} />
         ) : (
@@ -68,7 +68,7 @@ export function SessionsSection({ currentToken }: { currentToken: string }) {
                     </span>
                     <span sx={settingsStyles.itemMeta}>
                       {session.ipAddress === null || session.ipAddress === undefined ? null : (
-                        <span>{session.ipAddress}</span>
+                        <span sx={settingsStyles.breakable}>{session.ipAddress}</span>
                       )}
                       <span>
                         {m.sessions_signed_in()} <TimeAgo date={iso(session.createdAt)} />

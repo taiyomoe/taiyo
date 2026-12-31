@@ -4,7 +4,7 @@ import { useRender } from "@base-ui/react/use-render"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
 import { focus, tap } from "../../styles/recipes"
-import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Spinner } from "./spinner"
 
@@ -31,6 +31,7 @@ export type ButtonSize =
 
 const styles = stylex.create({
   base: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: radius.full,
     borderStyle: "solid",
     borderWidth: 1,
@@ -54,8 +55,21 @@ const styles = stylex.create({
       ":disabled": "none",
     },
     position: "relative",
+    transitionDuration: motion.hover,
     transitionProperty: "box-shadow, background-color, border-color",
+    transitionTimingFunction: "ease",
     whiteSpace: "nowrap",
+  },
+  // Press feedback: the button gives under the finger the moment it is pressed, on every input
+  // type. Not on `link`, which reads as text and underlines instead.
+  press: {
+    scale: {
+      default: null,
+      ":active": "0.97",
+    },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.hover}, ${motion.press}`,
+    transitionProperty: "box-shadow, background-color, border-color, scale",
+    transitionTimingFunction: `ease, ease, ease, ${motion.easeOut}`,
   },
   loading: {
     color: "transparent",
@@ -89,7 +103,10 @@ const variantStyles = stylex.create({
     backgroundColor: {
       "[data-pressed]": `color-mix(in srgb, ${colors.primary} 90%, transparent)`,
       default: colors.primary,
-      ":hover": `color-mix(in srgb, ${colors.primary} 90%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.primary} 90%, transparent)`,
+      },
     },
     boxShadow: {
       "[data-pressed]": shadows.pressed,
@@ -104,7 +121,10 @@ const variantStyles = stylex.create({
     backgroundColor: {
       "[data-pressed]": `color-mix(in srgb, ${colors.destructive} 90%, transparent)`,
       default: colors.destructive,
-      ":hover": `color-mix(in srgb, ${colors.destructive} 90%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.destructive} 90%, transparent)`,
+      },
     },
     boxShadow: {
       "[data-pressed]": shadows.pressed,
@@ -112,19 +132,25 @@ const variantStyles = stylex.create({
       ":disabled": "none",
       ":active": shadows.pressed,
     },
-    color: "#fff",
+    color: colors.onDestructive,
   },
   destructiveOutline: {
     borderColor: {
       "[data-pressed]": `color-mix(in srgb, ${colors.destructive} 32%, transparent)`,
       default: colors.input,
-      ":hover": `color-mix(in srgb, ${colors.destructive} 32%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.destructive} 32%, transparent)`,
+      },
     },
     backgroundClip: "padding-box",
     backgroundColor: {
       "[data-pressed]": `color-mix(in srgb, ${colors.destructive} 4%, transparent)`,
       default: colors.chip,
-      ":hover": `color-mix(in srgb, ${colors.destructive} 4%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.destructive} 4%, transparent)`,
+      },
     },
     boxShadow: {
       "[data-pressed]": "none",
@@ -139,7 +165,7 @@ const variantStyles = stylex.create({
     backgroundColor: {
       "[data-pressed]": colors.accent,
       default: "transparent",
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
     },
     color: colors.foreground,
   },
@@ -150,7 +176,7 @@ const variantStyles = stylex.create({
     textDecorationLine: {
       "[data-pressed]": "underline",
       default: "none",
-      ":hover": "underline",
+      ":hover": { default: null, [consts.hover]: "underline" },
     },
     textUnderlineOffset: 4,
   },
@@ -160,7 +186,7 @@ const variantStyles = stylex.create({
     backgroundColor: {
       "[data-pressed]": colors.chipHover,
       default: colors.chip,
-      ":hover": colors.chipHover,
+      ":hover": { default: null, [consts.hover]: colors.chipHover },
     },
     boxShadow: {
       "[data-pressed]": "none",
@@ -175,7 +201,10 @@ const variantStyles = stylex.create({
     backgroundColor: {
       "[data-pressed]": `color-mix(in srgb, ${colors.secondary} 80%, transparent)`,
       default: colors.secondary,
-      ":hover": `color-mix(in srgb, ${colors.secondary} 90%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.secondary} 90%, transparent)`,
+      },
       ":active": `color-mix(in srgb, ${colors.secondary} 80%, transparent)`,
     },
     color: colors.secondaryForeground,
@@ -220,6 +249,7 @@ const sizeStyles = stylex.create({
     },
   },
   iconXl: {
+    "--taiyo-icon-size": { default: "1.25rem", [breakpoints.sm]: "1.125rem" },
     height: {
       default: "2.75rem",
       [breakpoints.sm]: "2.5rem",
@@ -230,6 +260,7 @@ const sizeStyles = stylex.create({
     },
   },
   iconXs: {
+    "--taiyo-icon-size": { default: "1rem", [breakpoints.sm]: "0.875rem" },
     height: {
       default: "1.75rem",
       [breakpoints.sm]: "1.5rem",
@@ -255,6 +286,7 @@ const sizeStyles = stylex.create({
     },
   },
   xl: {
+    "--taiyo-icon-size": { default: "1.25rem", [breakpoints.sm]: "1.125rem" },
     paddingInline: "calc(1.25rem - 1px)",
     fontSize: {
       default: "1.125rem",
@@ -266,6 +298,7 @@ const sizeStyles = stylex.create({
     },
   },
   xs: {
+    "--taiyo-icon-size": { default: "1rem", [breakpoints.sm]: "0.875rem" },
     gap: "0.25rem",
     paddingInline: "calc(0.625rem - 1px)",
     fontSize: {
@@ -280,7 +313,7 @@ const sizeStyles = stylex.create({
 })
 const spinnerColor = stylex.create({
   default: { color: colors.primaryForeground },
-  destructive: { color: "#fff" },
+  destructive: { color: colors.onDestructive },
   foreground: { color: colors.foreground },
   secondary: { color: colors.secondaryForeground },
 })
@@ -335,6 +368,7 @@ export function buttonVariants({
     VARIANT_STYLE[resolvedVariant],
     SIZE_STYLE[size ?? "default"],
     EDGE_VARIANTS.has(resolvedVariant) && raised.before,
+    resolvedVariant !== "link" && styles.press,
   )
 
   return cn(props.className, className)
@@ -367,6 +401,7 @@ export function Button({
     VARIANT_STYLE[variant],
     SIZE_STYLE[size],
     EDGE_VARIANTS.has(variant) && raised.before,
+    variant !== "link" && styles.press,
     loading && styles.loading,
     sx,
   )

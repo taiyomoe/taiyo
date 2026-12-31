@@ -9,7 +9,8 @@ import type { Sx } from "../../styles/sx"
  * several pages share them. StyleX's `animationName`
  * only accepts a handle, so the animation has to ride the inline `style` prop —
  * which means merging it with whatever `stylex.props()` emits, every time.
- * This is that merge, written once.
+ * This is that merge, written once. `data-scene-animated` lets scene.css stop the
+ * animation for reduced motion, which the inline declaration would otherwise beat.
  */
 export const Animated = ({
   sx,
@@ -25,7 +26,11 @@ export const Animated = ({
   const props = stylex.props(sx)
 
   return (
-    <div className={props.className} style={{ ...props.style, ...style, animation }}>
+    <div
+      className={props.className}
+      data-scene-animated=""
+      style={{ ...props.style, ...style, animation }}
+    >
       {children}
     </div>
   )

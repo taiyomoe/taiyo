@@ -1,3 +1,4 @@
+import { CONTENT_RATINGS } from "@taiyomoe/db/constants"
 import {
   Combobox,
   ComboboxEmpty,
@@ -6,12 +7,14 @@ import {
   ComboboxList,
   ComboboxPopup,
 } from "@taiyomoe/ui/components/ui/combobox"
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useState } from "react"
 import { searchMediasQueryOptions } from "@/features/media/api/medias"
 import { getOptionSynopsis, MediaOptionContent } from "@/features/media/components/media-option"
 import { m } from "@/paraglide/messages"
+
+const ALL_RATINGS = [...CONTENT_RATINGS]
 
 export type MediaOption = { id: string; title: string; coverUrl: string | null; synopsis: string }
 
@@ -27,10 +30,16 @@ export function MediaField({
   const [mediaSearch, setMediaSearch] = useState(media?.title ?? "")
   const mediaQuery = useDeferredValue(mediaSearch.trim())
   const mediaResults = useQuery({
-    ...searchMediasQueryOptions({ q: mediaQuery, page: 1, perPage: 10 }),
+    ...searchMediasQueryOptions({
+      q: mediaQuery,
+      page: 1,
+      perPage: 10,
+      filter: { contentRating: { in: ALL_RATINGS } },
+    }),
     enabled: mediaQuery.length > 0,
   })
-  const mediaOptions: MediaOption[] = (mediaResults.data?.data ?? []).flatMap((hit) =>
+  const hits = mediaQuery.length === 0 ? [] : (mediaResults.data?.data ?? [])
+  const mediaOptions: MediaOption[] = hits.flatMap((hit) =>
     hit.mainTitle === null
       ? []
       : [
@@ -84,7 +93,7 @@ export function MediaField({
           <ComboboxEmpty>{mediaEmptyMessage}</ComboboxEmpty>
         </ComboboxPopup>
       </Combobox>
-      {invalid ? <FieldError match>{m.upload_media_required()}</FieldError> : null}
+      <FieldMessage error={invalid ? m.upload_media_required() : null} />
     </Field>
   )
 }

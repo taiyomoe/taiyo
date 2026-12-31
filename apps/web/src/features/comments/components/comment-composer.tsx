@@ -36,13 +36,19 @@ const styles = stylex.create({
     flexWrap: "wrap",
     justifyContent: "flex-end",
   },
+  // The status takes whatever room the buttons leave and wraps inside it, so an upload
+  // spinner or a counter appearing mid-typing never pushes the buttons onto a new line.
   status: {
     gap: "0.75rem",
     alignItems: "center",
     color: colors.mutedForeground,
     display: "flex",
+    flexBasis: 0,
+    flexGrow: 1,
+    flexWrap: "wrap",
     fontSize: "0.75rem",
-    marginInlineEnd: "auto",
+    rowGap: "0.25rem",
+    minWidth: 0,
   },
   counter: {
     fontFamily: font.mono,
@@ -180,7 +186,6 @@ export function CommentComposer({
 
   return (
     <div sx={styles.root}>
-      <ErrorAlert message={error} />
       <RichTextEditor
         ref={textarea}
         aria-label={placeholder}
@@ -264,6 +269,9 @@ export function CommentComposer({
           </Button>
         </div>
       </div>
+      {/* Below the buttons: above the editor, a failed send would push the editor and the
+          button the visitor just pressed down by the alert's height. */}
+      <ErrorAlert message={error} />
     </div>
   )
 }

@@ -46,7 +46,7 @@ export const reindexMediaHandler = new Hono().post(
     const { db, meili, mediasIndex, media } = c.var
 
     await db.insertInto("searchOutbox").values({ mediaId: media.id }).execute()
-    await drainSearchOutbox({ db, meili, mediasIndex }, { limit: Number.POSITIVE_INFINITY })
+    await drainSearchOutbox({ db, meili, mediasIndex }, { mediaIds: [media.id] })
 
     return c.ok({ id: media.id })
   },

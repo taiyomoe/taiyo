@@ -1,4 +1,5 @@
-import { Image, Plus } from "@taiyomoe/ui/components/icons"
+import { Plus } from "@taiyomoe/ui/components/icons"
+import { CoverIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -47,7 +48,7 @@ import { EditCoverDialog } from "@/features/media-images/components/covers/edit-
 import { CONTENT_RATING_OPTIONS } from "@/features/media/lib/media-options"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/covers/")
+const routeApi = getRouteApi("/_authed/dashboard/covers/")
 
 export function CoversPage() {
   const params = routeApi.useSearch()
@@ -123,7 +124,7 @@ export function CoversPage() {
             label: m.catalog_column_added(),
             width: catalogStyles.colMedium,
             from: "4xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -135,7 +136,7 @@ export function CoversPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Image,
+                illustration: CoverIllustration,
                 title: m.catalog_cover_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -183,6 +184,7 @@ export function CoversPage() {
         fetching={isPlaceholderData}
         loading={data === undefined}
         selection={selection}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

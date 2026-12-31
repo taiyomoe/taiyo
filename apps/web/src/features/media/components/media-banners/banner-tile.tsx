@@ -15,7 +15,7 @@ const styles = stylex.create({
     aspectRatio: "16 / 5",
     backgroundColor: colors.well,
     boxShadow: {
-      default: `0 0 0 1px ${colors.border}, 0 14px 32px -18px rgb(0 0 0 / 60%)`,
+      default: `0 0 0 1px ${colors.border}, 0 14px 32px -18px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
       ":focus-visible": `0 0 0 2px ${colors.ring}`,
     },
     cursor: "zoom-in",
@@ -23,8 +23,19 @@ const styles = stylex.create({
     isolation: "isolate",
     outlineStyle: "none",
     position: "relative",
-    transform: { default: "translateY(0)", ":hover": "translateY(-2px)" },
-    transitionDuration: motion.enterLarge,
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer lifts the
+    // tile. The press scales it on every device before the lightbox opens, and keeps the lift
+    // where there is one so the tile does not drop as it is pressed.
+    transform: {
+      default: null,
+      ":active": "scale(0.98)",
+      [consts.hover]: {
+        default: null,
+        ":hover": "translateY(-2px)",
+        ":active": "translateY(-2px) scale(0.98)",
+      },
+    },
+    transitionDuration: { default: motion.enterLarge, ":active": motion.press },
     transitionProperty: "transform, box-shadow",
     transitionTimingFunction: motion.easeOut,
     width: "100%",
@@ -40,8 +51,13 @@ const styles = stylex.create({
     objectFit: "cover",
     opacity: { "[data-loaded]": 1, default: 0 },
     position: "absolute",
-    transform: { default: "scale(1)", ":is(:hover > *)": "scale(1.04)" },
-    transitionDuration: { default: "700ms, 200ms", [consts.reducedMotion]: "0s" },
+    transform: {
+      default: "scale(1)",
+      [consts.hover]: { default: null, ":is(:hover > *)": "scale(1.04)" },
+    },
+    // Reduced motion drops the zoom but keeps the fade-in: an opacity change does not move
+    // anything.
+    transitionDuration: { default: "700ms, 200ms", [consts.reducedMotion]: "0s, 200ms" },
     transitionProperty: "transform, opacity",
     transitionTimingFunction: motion.easeOut,
     height: "100%",

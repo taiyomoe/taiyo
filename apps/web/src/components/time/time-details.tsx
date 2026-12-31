@@ -10,7 +10,7 @@ const styles = stylex.create({
     paddingInline: "1rem",
     display: "flex",
     flexDirection: "column",
-    maxWidth: "min(20rem, calc(100vw - 2rem))",
+    maxWidth: "min(20rem, calc(var(--available-width) - 2 * var(--viewport-inline-padding) - 2px))",
   },
   timeRelative: {
     margin: 0,

@@ -12,9 +12,12 @@ export const commentStyles = stylex.create({
     transitionProperty: "background-color, box-shadow",
     scrollMarginTop: "6rem",
   },
+  // The tint grows outward on both sides: each padding is matched by a negative margin, so the
+  // comment's text keeps its width and does not rewrap when the highlight comes and goes.
   highlighted: {
     backgroundColor: `color-mix(in srgb, ${colors.primary} 7%, transparent)`,
     boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${colors.primary} 28%, transparent)`,
+    marginInlineEnd: "-0.5rem",
     marginInlineStart: "-0.875rem",
     paddingInlineEnd: "0.5rem",
     paddingInlineStart: "0.875rem",

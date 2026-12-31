@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
+import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { barX, defineChart } from "@tanstack/charts"
 import { Chart } from "@tanstack/charts/react"
 import { scaleBand } from "@tanstack/charts/scales/band"
@@ -7,6 +8,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear"
 import { tooltip } from "@tanstack/charts/tooltip"
 import { useMemo } from "react"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
+import { SkeletonText } from "@/features/catalog/components/shared/catalog-skeletons"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { ChartFrame, chartTheme } from "@/features/dashboard/components/overview/chart-frame"
 import { formatCompact, formatNumber, formatPercent } from "@/features/dashboard/lib/format"
@@ -58,6 +60,15 @@ const styles = stylex.create({
     fontSize: "0.8125rem",
     fontVariantNumeric: "tabular-nums",
     textAlign: "end",
+  },
+  // The bar is drawn 16px tall (see the chart below).
+  barSkeleton: {
+    borderRadius: radius.sm,
+    height: 16,
+  },
+  shareSkeleton: {
+    display: "flex",
+    justifyContent: "flex-end",
   },
 })
 
@@ -129,6 +140,32 @@ export function CatalogMix({ overview: { catalogMix } }: { overview: DashboardOv
             <span>{TYPES[type].label()}</span>
             <span sx={styles.count}>{formatCompact(count)}</span>
             <span sx={styles.share}>{formatPercent(count / total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/**
+ * The mix while it loads. Every media type always has a row, and the labels do not depend on the
+ * data, so only the bar and the numbers wait: the card is already its final height.
+ */
+export function CatalogMixSkeleton() {
+  return (
+    <div aria-busy sx={styles.body}>
+      <Skeleton sx={styles.barSkeleton} />
+      <ul sx={styles.legend}>
+        {Object.entries(TYPES).map(([type, { label, tone }]) => (
+          <li key={type} sx={styles.row}>
+            <span aria-hidden style={{ backgroundColor: tone }} sx={styles.swatch} />
+            <span>{label()}</span>
+            <span sx={styles.count}>
+              <SkeletonText width="2rem" />
+            </span>
+            <span sx={[styles.share, styles.shareSkeleton]}>
+              <SkeletonText width="2rem" />
+            </span>
           </li>
         ))}
       </ul>

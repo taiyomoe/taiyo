@@ -4,11 +4,11 @@ import type { RankedThumb } from "@/features/rankings/lib/ranking-entries"
 import {
   GroupAvatar,
   glowingFallback,
-  initialsOf,
   PersonAvatar,
   toneFor,
 } from "@/features/groups/components/group-avatar"
 import { Cover } from "@/features/media/components/cover"
+import { initialsOf } from "@/lib/initials"
 
 /**
  * The thumbnails read their size from the custom properties of the spot they sit in:

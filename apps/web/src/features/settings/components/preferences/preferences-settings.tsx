@@ -1,13 +1,18 @@
 import * as stylex from "@stylexjs/stylex"
 import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { use } from "react"
 import { CONTENT_RATING_LABELS } from "@/features/media/lib/media-labels"
 import { SettingChoice } from "@/features/reader/components/sheet/setting-controls"
 import { ContentRatingLabel } from "@/features/settings/components/content-rating-label"
 import { SettingsSection } from "@/features/settings/components/settings-section"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
-import { type ContentRating, useSettings, useUpdateSettings } from "@/lib/settings"
+import {
+  type ContentRating,
+  toggleContentRating,
+  useSettings,
+  useUpdateSettings,
+} from "@/lib/settings"
 import { type ThemePreference, ThemeContext } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
 
@@ -27,8 +32,18 @@ const styles = stylex.create({
     paddingBlock: "0.875rem",
     paddingInline: "1rem",
     alignItems: "flex-start",
+    // The whole row toggles the checkbox, so it answers the press (and a real hover) like a button
+    // would. Only the background changes: a scale on a card this wide would read as a jolt.
+    backgroundColor: {
+      default: null,
+      ":active:not(:has(:disabled))": colors.muted,
+      [consts.hover]: { default: null, ":hover:not(:has(:disabled))": colors.muted },
+    },
     cursor: { default: "pointer", ":has(:disabled)": "not-allowed" },
     display: "flex",
+    transitionDuration: motion.hover,
+    transitionProperty: "background-color",
+    transitionTimingFunction: "ease",
   },
   ratingText: {
     gap: "0.25rem",
@@ -47,7 +62,7 @@ const styles = stylex.create({
 
 export function PreferencesSettings() {
   const theme = use(ThemeContext)
-  const { contentRatings, latestUpdatesLayout } = useSettings()
+  const { contentRating: contentRatings, latestUpdatesLayout } = useSettings()
   const updateSettings = useUpdateSettings()
 
   return (
@@ -99,10 +114,7 @@ export function PreferencesSettings() {
                     disabled={last}
                     onCheckedChange={(next) => {
                       updateSettings.mutate({
-                        contentRating: CONTENT_RATINGS.map((rating) => rating.value).filter(
-                          (candidate) =>
-                            candidate === value ? next : contentRatings.includes(candidate),
-                        ),
+                        contentRating: toggleContentRating(contentRatings, value, next),
                       })
                     }}
                     sx={styles.checkbox}

@@ -1,12 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
 import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { encode } from "uqr"
+import { qrColors } from "@/features/settings/components/security/qr-code.stylex"
 
 const styles = stylex.create({
   frame: {
     padding: "0.75rem",
     borderRadius: radius.xl,
-    backgroundColor: "white",
+    backgroundColor: qrColors.paper,
     display: "inline-flex",
   },
   svg: {
@@ -31,7 +32,7 @@ export function QrCode({ value, label }: { value: string; label: string }) {
         viewBox={`0 0 ${size} ${size}`}
         {...stylex.props(styles.svg)}
       >
-        <path d={path} fill="black" />
+        <path d={path} fill={qrColors.ink} />
       </svg>
     </span>
   )

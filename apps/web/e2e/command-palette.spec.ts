@@ -77,14 +77,18 @@ test.describe("command palette", () => {
     await expect(preview).toContainText("Synopsis")
   })
 
-  test("shows no preview panel for a list of commands", async ({ page }) => {
+  // The pane stays from `lg` so the palette keeps one width: it only loses the preview.
+  test("previews nothing for a list of commands", async ({ page }) => {
     await openPalette(page)
     await search(page, TITLE)
     await expect(option(page, new RegExp(TITLE))).toBeVisible()
     await page.keyboard.press("Tab")
     await expect(option(page, "Copy link")).toBeVisible()
 
-    await expect(page.locator('[data-slot="palette-preview"]')).toHaveCount(0)
+    const preview = page.locator('[data-slot="palette-preview"]')
+
+    await expect(preview).toContainText("Highlight a media, group or user to preview it")
+    await expect(preview).not.toContainText("Synopsis")
   })
 
   test("does not preview a command next to recent titles", async ({ page }) => {
@@ -145,17 +149,21 @@ test.describe("command palette", () => {
   })
 
   test("runs a command", async ({ page }) => {
+    const body = page.locator("body")
+    // Without a theme cookie the page starts in the dark theme.
+    const dark = await body.evaluate((element) => getComputedStyle(element).backgroundColor)
+
     await openPalette(page)
     await search(page, "light theme")
     await option(page, "Use light theme").click()
 
-    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/)
+    await expect(body).not.toHaveCSS("background-color", dark)
 
     await openPalette(page)
     await search(page, "dark theme")
     await option(page, "Use dark theme").click()
 
-    await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+    await expect(body).toHaveCSS("background-color", dark)
   })
 })
 

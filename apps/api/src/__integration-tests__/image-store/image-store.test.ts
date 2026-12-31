@@ -12,8 +12,7 @@ const createDeps = (services: Services) => {
 
   return {
     deps: {
-      s3: services.s3,
-      s3Bucket: services.s3Bucket,
+      storage: services.storage,
       afterCommit: (cb: () => Promise<void>) => {
         afterCommit.push(cb)
       },
@@ -25,8 +24,10 @@ const createDeps = (services: Services) => {
     rollback: () => Promise.all(onRollback.map((cb) => cb())),
   }
 }
-const listKeys = async ({ s3, s3Bucket }: Services, prefix: string) => {
-  const listed = await s3.send(new ListObjectsV2Command({ Bucket: s3Bucket, Prefix: prefix }))
+const listKeys = async ({ storage }: Services, prefix: string) => {
+  const listed = await storage.client.send(
+    new ListObjectsV2Command({ Bucket: storage.bucket, Prefix: prefix }),
+  )
 
   return (listed.Contents ?? []).map((object) => object.Key)
 }

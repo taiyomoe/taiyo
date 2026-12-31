@@ -39,9 +39,11 @@ const styles = stylex.create({
     flexDirection: "column",
     position: "fixed",
     zIndex: 40,
-    bottom: "1rem",
-    right: "1rem",
-    width: "min(26rem, calc(100vw - 2rem))",
+    // Clear of the home indicator and of a notch on a phone held sideways.
+    bottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+    right: "max(1rem, env(safe-area-inset-right, 0px))",
+    // A percentage of the viewport without its scrollbar, which `100vw` would include.
+    width: "min(26rem, calc(100% - 2 * max(1rem, env(safe-area-inset-right, 0px))))",
   },
   progress: {
     paddingInline: "1rem",
@@ -92,11 +94,11 @@ export function UploadTray() {
         open={open}
         summary={summary}
       />
-      {summary.busy ? (
-        <div sx={styles.progress}>
-          <Progress value={Math.round(progress)} />
-        </div>
-      ) : null}
+      {/* Kept once the uploads end, full: the tray is pinned to the bottom, so dropping the bar
+          would pull the header and its buttons down just as they become worth pressing. */}
+      <div sx={styles.progress}>
+        <Progress value={Math.round(progress)} />
+      </div>
       {open ? (
         <div sx={styles.body}>
           {batches.map((batch) => (

@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Library } from "@taiyomoe/ui/components/icons"
+import { OpenBookIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import {
   Select,
   SelectItem,
@@ -7,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@taiyomoe/ui/components/ui/select"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { Tabs, TabsList, TabsTab } from "@taiyomoe/ui/components/ui/tabs"
 import { breakpoints, colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
@@ -14,11 +16,13 @@ import { getRouteApi, Link } from "@tanstack/react-router"
 import { Suspense, useDeferredValue } from "react"
 import type { GroupChapterOrder } from "@/features/groups/lib/group-page"
 import { PagePagination } from "@/components/pagination/page-pagination"
+import { formatNumber } from "@/features/dashboard/lib/format"
 import {
   groupMediaUpdatesQueryOptions,
   groupMediasQueryOptions,
 } from "@/features/groups/api/groups"
 import { groupStyles } from "@/features/groups/components/group/group-styles"
+import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import {
   GROUP_CHAPTER_ORDERS,
   GROUP_MEDIAS_PER_PAGE,
@@ -27,6 +31,7 @@ import {
 import { LatestMediaCard } from "@/features/latest/components/latest-media-card"
 import { LatestPageContentSkeleton } from "@/features/latest/components/latest-page-content"
 import { ChapterSearchField } from "@/features/media/components/media-chapters/chapter-search-field"
+import { isSingular } from "@/lib/plural"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -35,7 +40,7 @@ const ORDER_LABELS: Record<GroupChapterOrder, () => string> = {
   latest: m.group_chapters_latest,
   oldest: m.group_chapters_oldest,
 }
-const routeApi = getRouteApi("/groups/$groupId")
+const routeApi = getRouteApi("/_authed/groups/$groupId")
 const styles = stylex.create({
   toolbar: {
     gap: "0.75rem",
@@ -69,12 +74,15 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  countLine: {
+    width: "10rem",
+  },
 })
 
 export function GroupChapters({ groupId }: { groupId: string }) {
   const { q, media, order = "latest" } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const titles = useQuery(
     groupMediasQueryOptions(groupId, contentRatings, {
       page: 1,
@@ -157,7 +165,15 @@ export function GroupChapters({ groupId }: { groupId: string }) {
           </TabsList>
         </Tabs>
       </div>
-      <Suspense fallback={<LatestPageContentSkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            {/* The count line the list opens with, so the cards start where they will stay. */}
+            <Skeleton aria-hidden sx={[groupStyles.count, styles.countLine]} text />
+            <LatestPageContentSkeleton count={GROUP_MEDIAS_PER_PAGE} />
+          </>
+        }
+      >
         <GroupChapterList groupId={groupId} />
       </Suspense>
     </div>
@@ -168,7 +184,7 @@ function GroupChapterList({ groupId }: { groupId: string }) {
   const search = routeApi.useSearch()
   const { q, media: mediaId, order = "latest", page = 1 } = search
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data } = useSuspenseQuery(
     groupMediaUpdatesQueryOptions(groupId, contentRatings, {
       page,
@@ -180,21 +196,19 @@ function GroupChapterList({ groupId }: { groupId: string }) {
   )
 
   if (data.data.length === 0) {
-    return (
-      <p sx={groupStyles.muted}>
-        {q === undefined && mediaId === undefined
-          ? m.group_chapters_empty()
-          : m.group_chapters_no_match()}
-      </p>
+    return q === undefined && mediaId === undefined ? (
+      <GroupTabEmpty illustration={OpenBookIllustration}>{m.group_chapters_empty()}</GroupTabEmpty>
+    ) : (
+      <GroupTabEmpty illustration={SearchIllustration}>{m.group_chapters_no_match()}</GroupTabEmpty>
     )
   }
 
   return (
     <>
       <p sx={groupStyles.count}>
-        {data.meta.total === 1
-          ? m.group_chapters_count_one()
-          : m.group_chapters_count({ count: data.meta.total })}
+        {isSingular(data.meta.total)
+          ? m.group_chapters_count_one({ count: formatNumber(data.meta.total) })
+          : m.group_chapters_count({ count: formatNumber(data.meta.total) })}
         {" · "}
         {order === "latest" ? m.group_chapters_newest_first() : m.group_chapters_oldest_first()}
       </p>

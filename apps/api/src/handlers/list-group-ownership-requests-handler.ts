@@ -6,6 +6,7 @@ import { checkGroup } from "../middlewares/check-group-middleware"
 import { validateQuery } from "../middlewares/validate-query-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { getOpenApiResponses } from "../utils/openapi-helper"
+import { ownershipRequestColumns, ownershipRequestSchema } from "../utils/ownership-requests"
 import { apiSuccessEnvelope } from "../utils/schemas"
 
 const querySchema = z.object({
@@ -14,34 +15,9 @@ const querySchema = z.object({
     example: "PENDING",
   }),
 })
-const ownershipRequestSchema = z.object({
-  id: z.uuid().meta({ description: "The ID of the ownership request." }),
+const itemSchema = ownershipRequestSchema.extend({
   userId: z.uuid().meta({ description: "The ID of the requester." }),
   groupId: z.uuid().meta({ description: "The ID of the group." }),
-  status: z
-    .enum(GROUP_OWNERSHIP_REQUEST_STATUSES)
-    .meta({ description: "The status of the ownership request.", example: "PENDING" }),
-  message: z.string().nullable().meta({
-    description: "The requester's message to the admins, if any.",
-    example: "I founded Akira Scans in 2019 and still lead the team.",
-  }),
-  proofLinks: z
-    .url()
-    .array()
-    .meta({
-      description: "The public links proving the requester's claim.",
-      example: ["https://discord.gg/akira-scans"],
-    }),
-  reviewerId: z
-    .uuid()
-    .nullable()
-    .meta({ description: "The ID of the admin who reviewed the request, if any." }),
-  reviewerNote: z.string().nullable().meta({
-    description: "The note the admin left for the requester, if any.",
-    example: "No proof of ownership.",
-  }),
-  createdAt: z.iso.datetime().meta({ description: "When the request was filed." }),
-  updatedAt: z.iso.datetime().meta({ description: "When the request was last updated." }),
 })
 
 export const listGroupOwnershipRequestsHandler = new Hono().get(
@@ -56,7 +32,7 @@ export const listGroupOwnershipRequestsHandler = new Hono().get(
         description: "The matching ownership requests.",
         content: {
           "application/json": {
-            schema: resolver(apiSuccessEnvelope(ownershipRequestSchema.array())),
+            schema: resolver(apiSuccessEnvelope(itemSchema.array())),
           },
         },
       },
@@ -74,7 +50,14 @@ export const listGroupOwnershipRequestsHandler = new Hono().get(
   async (c) => {
     const { can, db, group, user } = c.var
     const { status } = c.var.query
-    let query = db.selectFrom("groupOwnershipRequests").selectAll().where("groupId", "=", group.id)
+    let query = db
+      .selectFrom("groupOwnershipRequests")
+      .select([
+        ...ownershipRequestColumns,
+        "groupOwnershipRequests.userId",
+        "groupOwnershipRequests.groupId",
+      ])
+      .where("groupId", "=", group.id)
 
     if (!can("ownershipRequest.review")) {
       query = query.where("userId", "=", user.id)

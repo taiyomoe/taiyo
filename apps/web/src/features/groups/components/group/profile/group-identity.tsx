@@ -10,6 +10,7 @@ import { getLanguageCode } from "@/components/flags/language-flags"
 import { TimeAgo } from "@/components/time/time-ago"
 import { formatCompact } from "@/features/dashboard/lib/format"
 import { formatMonthYear } from "@/features/groups/lib/group-format"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -61,10 +62,13 @@ const styles = stylex.create({
     fontSize: "0.9375rem",
     rowGap: "0.375rem",
   },
+  // Fixed-width digits, so the last upload's "9 min" ticking over doesn't nudge the website
+  // link beside it on every update.
   metaItem: {
     gap: "0.375rem",
     alignItems: "center",
     display: "inline-flex",
+    fontVariantNumeric: "tabular-nums",
     minWidth: 0,
   },
   metaLink: {
@@ -95,7 +99,7 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   value: {
@@ -167,21 +171,23 @@ function GroupInlineStats({ group }: { group: Group }) {
   const stats: Array<{ value: number; label: string; tab?: GroupTab }> = [
     {
       value: group.followerCount,
-      label: group.followerCount === 1 ? m.group_hero_followers_one() : m.group_hero_followers(),
+      label: isSingular(group.followerCount)
+        ? m.group_hero_followers_one()
+        : m.group_hero_followers(),
     },
     {
       value: group.memberCount,
-      label: group.memberCount === 1 ? m.group_inline_member() : m.group_inline_members(),
+      label: isSingular(group.memberCount) ? m.group_inline_member() : m.group_inline_members(),
       tab: "members",
     },
     {
       value: group.chapterCount,
-      label: group.chapterCount === 1 ? m.group_hero_chapters_one() : m.group_hero_chapters(),
+      label: isSingular(group.chapterCount) ? m.group_hero_chapters_one() : m.group_hero_chapters(),
       tab: "chapters",
     },
     {
       value: group.mediaCount,
-      label: group.mediaCount === 1 ? m.group_inline_title() : m.group_inline_titles(),
+      label: isSingular(group.mediaCount) ? m.group_inline_title() : m.group_inline_titles(),
       tab: "media",
     },
   ]

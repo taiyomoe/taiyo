@@ -3,11 +3,13 @@ import {
   COSMETIC_CATALOG,
   COSMETIC_KINDS,
   COSMETIC_RARITIES,
+  getLootBoxOdds,
   isCosmeticUnlocked,
+  LOOT_BOX_KEYS,
+  LOOT_BOXES,
   NAME_EFFECT_KEYS,
   USER_TITLE_KEYS,
-} from "@taiyomoe/db/cosmetics"
-import { getLootBoxOdds, LOOT_BOX_KEYS, LOOT_BOXES } from "@taiyomoe/db/loot-boxes"
+} from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

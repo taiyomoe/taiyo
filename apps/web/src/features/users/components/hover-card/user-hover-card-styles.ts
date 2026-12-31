@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 
 const AVATAR_SIZE = "4.25rem"
 
@@ -33,5 +33,17 @@ export const hoverCardStyles = stylex.create({
     flexShrink: 0,
     height: AVATAR_SIZE,
     width: AVATAR_SIZE,
+  },
+  // The text styles the skeleton shares, so its lines are the height of the ones that replace them.
+  name: {
+    fontSize: "1.0625rem",
+    fontWeight: font.weightBold,
+    lineHeight: 1.3,
+    overflowWrap: "anywhere",
+  },
+  handle: {
+    color: colors.mutedForeground,
+    fontSize: "0.8125rem",
+    overflowWrap: "anywhere",
   },
 })

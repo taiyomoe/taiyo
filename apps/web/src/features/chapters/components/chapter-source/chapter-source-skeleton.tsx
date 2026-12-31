@@ -28,27 +28,53 @@ const styles = stylex.create({
     flexShrink: 0,
     width: "3.5rem",
   },
+  // The text placeholders are lines in the type of the text they stand for, spaced like it: the
+  // heading's 0.8125rem eyebrow and 1.375rem title, two lines of the 0.9375rem description at its
+  // 1.55 line height, and one line of the 0.8125rem warning.
   headingText: {
-    gap: "0.5rem",
+    gap: "0.25rem",
     display: "flex",
     flexDirection: "column",
     flexGrow: 1,
   },
   eyebrow: {
-    height: "0.875rem",
+    fontSize: "0.8125rem",
     width: "45%",
   },
   title: {
-    height: "1.625rem",
+    fontSize: "1.375rem",
     width: "75%",
   },
   text: {
-    height: "2.75rem",
+    fontSize: "0.9375rem",
+    lineHeight: 1.55,
+  },
+  textEnd: {
+    width: "60%",
+  },
+  // The destination card: its padding around the host and URL lines.
+  destination: {
+    borderRadius: radius.md,
+    height: "4.5rem",
+  },
+  warning: {
+    fontSize: "0.8125rem",
+    lineHeight: 1.5,
+    width: "85%",
+  },
+  actions: {
+    gap: "0.5rem",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
   },
   button: {
     borderRadius: "999px",
     height: { default: "2.25rem", [breakpoints.sm]: "2rem" },
     width: "6rem",
+  },
+  continueButton: {
+    width: "10rem",
   },
 })
 
@@ -58,12 +84,20 @@ export function ChapterSourceSkeleton() {
       <div sx={styles.heading}>
         <Skeleton sx={styles.cover} />
         <div sx={styles.headingText}>
-          <Skeleton sx={styles.eyebrow} />
-          <Skeleton sx={styles.title} />
+          <Skeleton sx={styles.eyebrow} text />
+          <Skeleton sx={styles.title} text />
         </div>
       </div>
-      <Skeleton sx={styles.text} />
-      <Skeleton sx={styles.button} />
+      <div>
+        <Skeleton sx={styles.text} text />
+        <Skeleton sx={[styles.text, styles.textEnd]} text />
+      </div>
+      <Skeleton sx={styles.destination} />
+      <Skeleton sx={styles.warning} text />
+      <div sx={styles.actions}>
+        <Skeleton sx={styles.button} />
+        <Skeleton sx={[styles.button, styles.continueButton]} />
+      </div>
     </div>
   )
 }

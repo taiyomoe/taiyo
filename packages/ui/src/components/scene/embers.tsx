@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { useMemo } from "react"
 import type { CSSVariables } from "../../styles/sx"
 import { scene } from "../../styles/scene.stylex"
+import { consts } from "../../styles/tokens.stylex"
 import { rand, round } from "../../utils/scene/deterministic"
 const build = (count: number) =>
   Array.from({ length: count }).map((_, i) => {
@@ -22,6 +23,9 @@ const styles = stylex.create({
   field: {
     inset: 0,
     overflow: "hidden",
+    // The embers exist only to drift upwards; standing still at the bottom edge they would read as
+    // stray dots, so reduced motion leaves them out.
+    display: { default: null, [consts.reducedMotion]: "none" },
     pointerEvents: "none",
     position: "absolute",
   },

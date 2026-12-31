@@ -11,9 +11,20 @@ import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useBlocker } from "@tanstack/react-router"
 import { m } from "@/paraglide/messages"
 
-export function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
+export function UnsavedChangesGuard({
+  dirty,
+  allowSamePage = false,
+  onDiscard,
+}: {
+  dirty: boolean
+  /** Lets the page change its search params, for state the page keeps across them. */
+  allowSamePage?: boolean
+  /** Drops what the page keeps of the changes elsewhere, such as a stored draft. */
+  onDiscard?: () => void
+}) {
   const blocker = useBlocker({
-    shouldBlockFn: () => dirty,
+    shouldBlockFn: ({ current, next }) =>
+      dirty && !(allowSamePage && current.pathname === next.pathname),
     enableBeforeUnload: () => dirty,
     withResolver: true,
   })
@@ -39,6 +50,7 @@ export function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
           <Button
             onClick={() => {
               if (blocker.status === "blocked") {
+                onDiscard?.()
                 blocker.proceed()
               }
             }}

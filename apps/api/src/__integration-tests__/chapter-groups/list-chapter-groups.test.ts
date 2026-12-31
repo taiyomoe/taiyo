@@ -8,7 +8,7 @@ const SEEDED_GROUP_ID = "4d8a22ba-d8a0-4a98-b4f3-1d630fbd7de1"
 type Item = {
   groupId: string
   name: string
-  logo: string | null
+  logoUrl: string | null
 }
 
 describe("GET /chapters/:id/groups", () => {

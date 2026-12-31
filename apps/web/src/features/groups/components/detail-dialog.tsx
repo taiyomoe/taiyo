@@ -12,7 +12,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useRef } from "react"
 import { m } from "@/paraglide/messages"
 
@@ -69,12 +69,17 @@ const styles = stylex.create({
     alignItems: "flex-start",
     color: {
       default: colors.foreground,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      [consts.hover]: {
+        default: colors.foreground,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     display: "inline-flex",
     fontSize: "0.875rem",
     lineHeight: 1.4,
     overflowWrap: "anywhere",
+    transitionDuration: motion.hover,
+    transitionProperty: "color",
   },
   linkIcon: {
     color: colors.mutedForeground,
@@ -90,6 +95,7 @@ export function DetailDialog({
   meta,
   footer,
   onClose,
+  onOpenChangeComplete,
   children,
 }: {
   open: boolean
@@ -97,6 +103,8 @@ export function DetailDialog({
   meta: ReactNode
   footer?: ReactNode
   onClose: () => void
+  /** Runs once the open or close animation has ended: drop the retained record after the exit. */
+  onOpenChangeComplete?: (open: boolean) => void
   children: ReactNode
 }) {
   const close = useRef<HTMLButtonElement>(null)
@@ -108,6 +116,7 @@ export function DetailDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
       open={open}
     >
       <DialogPopup initialFocus={close}>

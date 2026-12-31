@@ -10,7 +10,7 @@ import { type LatestUpdatesLayout, useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 export function LatestUpdatesContent({ layout }: { layout: LatestUpdatesLayout }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: chapters } = useSuspenseQuery(
     latestChaptersQueryOptions(contentRatings, LATEST_UPDATES_PER_PAGE),
   )

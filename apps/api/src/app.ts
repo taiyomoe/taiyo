@@ -1,29 +1,21 @@
 import { Scalar } from "@scalar/hono-api-reference"
 import { createAuditLogDrain } from "@taiyomoe/audit"
-import { config } from "@taiyomoe/config"
-import { auditRedactPreset, drainPlugin } from "evlog"
+import { AUTH_BASE_PATH } from "@taiyomoe/auth/server"
+import { drainPlugin } from "evlog"
 import { evlog } from "evlog/hono"
-import { createHyperDXDrain } from "evlog/hyperdx"
 import { Hono } from "hono"
 import { openAPIRouteHandler } from "hono-openapi"
 import { bodyLimit } from "hono/body-limit"
 import { cors } from "hono/cors"
-import { createMiddleware } from "hono/factory"
 import { NONCE, secureHeaders } from "hono/secure-headers"
 import { readFile } from "node:fs/promises"
-import type {
-  AppContext,
-  AppContextVariables,
-  JsonResponse,
-  PaginatedEnvelope,
-  SuccessEnvelope,
-} from "./middlewares/context-middleware"
 import type { Services } from "./services"
 import packageJson from "../../../package.json"
-import { corsAllowedOrigins, env } from "./env"
+import { corsAllowedOrigins } from "./env"
 import { ImageTooComplexError } from "./image-store"
 import { auditAuthRequest } from "./middlewares/audit-auth-middleware"
 import { checkOrigin } from "./middlewares/check-origin-middleware"
+import { contextMiddleware } from "./middlewares/context-middleware"
 import { auditLogsRouter } from "./routers/audit-logs-router"
 import { bannersRouter } from "./routers/banners-router"
 import { chaptersRouter } from "./routers/chapters-router"
@@ -42,25 +34,19 @@ import { mediaSuggestionsRouter } from "./routers/media-suggestions-router"
 import { mediasRouter } from "./routers/medias-router"
 import { ownershipRequestsRouter } from "./routers/ownership-requests-router"
 import { rankingsRouter } from "./routers/rankings-router"
+import { reviewReportsRouter } from "./routers/review-reports-router"
+import { reviewsRouter } from "./routers/reviews-router"
 import { searchRouter } from "./routers/search-router"
 import { shopRouter } from "./routers/shop-router"
 import { staffsRouter } from "./routers/staffs-router"
 import { userReportsRouter } from "./routers/user-reports-router"
 import { usersRouter } from "./routers/users-router"
 import { enrichAudit } from "./utils/audit"
-import { type ErrorCode, errors } from "./utils/errors"
+import { MAX_JSON_BODY_BYTES } from "./utils/body-limits"
+import { API_DESCRIPTION, API_TITLE } from "./utils/openapi-helper"
 
-declare module "hono" {
-  // oxlint-disable-next-line typescript/consistent-type-definitions
-  interface Context extends AppContext {}
-  // oxlint-disable-next-line typescript/consistent-type-definitions
-  interface ContextVariableMap extends AppContextVariables {}
-}
-
-const hyperdxEndpoint = env.HYPERDX_ENDPOINT ?? ""
-const hyperdxIngestionKey = env.HYPERDX_INGESTION_KEY ?? ""
 const jsonBodyLimit = bodyLimit({
-  maxSize: config.input.maxJsonBodyBytes,
+  maxSize: MAX_JSON_BODY_BYTES,
   onError: (c) => c.fail("PAYLOAD_TOO_LARGE"),
 })
 // The reference runs on the session origin: serve its bundle from the locked dependency rather
@@ -89,7 +75,18 @@ const scalarExtensions = {
       name: "Chapters",
       tags: ["Chapters", "Chapter review", "Chapter groups", "Page reports"],
     },
-    { name: "Reading", tags: ["Bookmarks", "Reading history", "Library", "Custom lists"] },
+    {
+      name: "Reading",
+      tags: [
+        "Bookmarks",
+        "Reading history",
+        "Library",
+        "Ratings",
+        "Reviews",
+        "Review reports",
+        "Custom lists",
+      ],
+    },
     {
       name: "Groups",
       tags: [
@@ -112,6 +109,7 @@ const scalarExtensions = {
         "Rankings",
         "Notifications",
         "Settings",
+        "Your data",
         "Shop",
       ],
     },
@@ -119,22 +117,17 @@ const scalarExtensions = {
   ],
 }
 
-export const createApp = (services: Services) => {
+/**
+ * `exposeErrors` sends the message and stack of an unexpected error back to the client, for
+ * development. The logger, with its drains and redaction, is set up by whoever runs the app.
+ */
+export const createApp = (services: Services, { exposeErrors = false } = {}) => {
   const app = new Hono()
     // Registered before the middlewares so Kubernetes probes skip logging and CORS.
     .get("/health", (c) => c.json({ status: "ok" }))
     .use(
       evlog({
-        ...((process.env.TEST ?? "") !== "" || hyperdxEndpoint === "" || hyperdxIngestionKey === ""
-          ? {}
-          : {
-              drain: createHyperDXDrain({
-                endpoint: hyperdxEndpoint,
-                apiKey: hyperdxIngestionKey,
-              }),
-            }),
         enrich: enrichAudit,
-        redact: { ...auditRedactPreset, builtins: false },
         plugins: [drainPlugin("audit-logs", createAuditLogDrain(services.db))],
       }),
     )
@@ -148,83 +141,9 @@ export const createApp = (services: Services) => {
         maxAge: 600,
       }),
     )
-    .use(
-      createMiddleware(async (c, next) => {
-        const timestamp = new Date().toISOString()
-        const logRequestId = c.get("log").getContext().requestId
-        const requestId =
-          typeof logRequestId === "string" && logRequestId !== ""
-            ? logRequestId
-            : crypto.randomUUID()
-
-        c.set("db", services.db)
-        c.set("s3", services.s3)
-        c.set("s3Bucket", services.s3Bucket)
-        c.set("meili", services.meili)
-        c.set("mediasIndex", services.mediasIndex)
-        c.set("auth", services.auth)
-        c.set("chapterUploadQueue", services.chapterUploadQueue)
-        c.set("mangaDex", services.mangaDex)
-        c.set("mangaDexSyncQueue", services.mangaDexSyncQueue)
-        c.set("mailer", services.mailer)
-        c.set("notificationEvents", services.notificationEvents)
-        c.set("pushSender", services.pushSender)
-        c.set("vapidPublicKey", services.vapidPublicKey)
-        c.set("cacheNamespace", services.cacheNamespace)
-
-        function ok<T>(data: T): JsonResponse<SuccessEnvelope<T>, 200 | 201>
-        function ok<T, M extends Record<string, unknown>>(
-          data: T,
-          meta: M,
-        ): JsonResponse<PaginatedEnvelope<T, M>, 200 | 201>
-        function ok(data: unknown, meta?: Record<string, unknown>) {
-          c.status(c.req.method === "POST" ? 201 : 200)
-
-          return c.json({
-            success: true,
-            data,
-            ...(meta !== undefined ? { meta } : {}),
-            timestamp,
-            requestId,
-          })
-        }
-
-        c.ok = ok
-
-        c.fail = (errorCode: ErrorCode, details?: unknown) => {
-          const error = errors[errorCode]
-
-          c.set("errorCode", errorCode)
-          c.status(error.code)
-
-          const response: {
-            success: false
-            message: string
-            code: ErrorCode
-            timestamp: string
-            requestId: string
-            details?: unknown
-          } = {
-            success: false,
-            code: errorCode,
-            message: error.message,
-            timestamp,
-            requestId,
-          }
-
-          if (details !== undefined) {
-            response.details = details
-          }
-
-          return c.json(response)
-        }
-
-        await next()
-      }),
-    )
+    .use(contextMiddleware(services))
     .use(checkOrigin(corsAllowedOrigins))
-    // Every body but a multipart upload is JSON, parsed whole in memory: bound it before anything
-    // reads it. Uploads keep their own per-file limits.
+    // Multipart routes bound their own body after authentication.
     .use((c, next) =>
       c.req.header("content-type")?.includes("multipart/form-data") === true
         ? next()
@@ -240,12 +159,12 @@ export const createApp = (services: Services) => {
 
       return c.fail(
         "INTERNAL_SERVER_ERROR",
-        process.env.NODE_ENV === "production"
-          ? undefined
-          : { error: err.message, stack: err.stack },
+        exposeErrors ? { error: err.message, stack: err.stack } : undefined,
       )
     })
-    .on(["GET", "POST"], "/api/auth/*", auditAuthRequest, (c) => services.auth.handler(c.req.raw))
+    .on(["GET", "POST"], `${AUTH_BASE_PATH}/*`, auditAuthRequest, (c) =>
+      services.auth.handler(c.req.raw),
+    )
     .get("/ping", (c) => c.json({ version: packageJson.version }))
     .route("/medias", mediasRouter)
     .route("/covers", coversRouter)
@@ -265,6 +184,8 @@ export const createApp = (services: Services) => {
     .route("/comments", commentsRouter)
     .route("/comment-images", commentImagesRouter)
     .route("/comment-reports", commentReportsRouter)
+    .route("/reviews", reviewsRouter)
+    .route("/review-reports", reviewReportsRouter)
     .route("/dashboard", dashboardRouter)
     .route("/search", searchRouter)
     .route("/shop", shopRouter)
@@ -278,9 +199,9 @@ export const createApp = (services: Services) => {
         defaultValidationErrorResponse: false,
         documentation: {
           info: {
-            title: config.openapi.title,
+            title: API_TITLE,
             version: packageJson.version,
-            description: config.openapi.description,
+            description: API_DESCRIPTION,
           },
           ...scalarExtensions,
           tags: [
@@ -342,6 +263,20 @@ export const createApp = (services: Services) => {
               name: "Library",
               description:
                 "The medias you track in your library, with a status such as reading or completed.",
+            },
+            {
+              name: "Ratings",
+              description:
+                "Scores from 1 to 10 that users give medias, and the community statistics they add up to.",
+            },
+            {
+              name: "Reviews",
+              description:
+                "Public reviews users write of the medias they rated, and the helpful marks readers give them.",
+            },
+            {
+              name: "Review reports",
+              description: "Reports about a review, and their review by moderators.",
             },
             {
               name: "Custom lists",
@@ -413,6 +348,11 @@ export const createApp = (services: Services) => {
               description: "Your preferences, saved on your account so every device shares them.",
             },
             {
+              name: "Your data",
+              description:
+                "Copies of everything Taiyō holds about your account, to download, and what to settle before deleting it.",
+            },
+            {
               name: "Shop",
               description:
                 "Spending reading points on cosmetics, through direct purchases or loot boxes with published odds.",
@@ -467,7 +407,7 @@ export const createApp = (services: Services) => {
         const nonce = c.get("secureHeadersNonce")
 
         return {
-          pageTitle: config.openapi.title,
+          pageTitle: API_TITLE,
           favicon: "/docs/favicon.svg",
           theme: "deepSpace",
           url: "/openapi.json",

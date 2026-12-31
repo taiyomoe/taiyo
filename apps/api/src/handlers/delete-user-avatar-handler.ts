@@ -1,4 +1,5 @@
 import { adminAudit } from "@taiyomoe/audit"
+import { getOwnedAvatarKey } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -8,12 +9,11 @@ import { authorizeUser } from "../middlewares/authorize-user-middleware"
 import { checkUser } from "../middlewares/check-user-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { updateUser } from "../user-account"
 import { auditChanges } from "../utils/audit"
-import { notifyModeration } from "../utils/notifications"
+import { notify } from "../utils/notifications/notify"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { getOwnedAvatarKey } from "./update-my-avatar-handler"
 
 export const deleteUserAvatarHandler = new Hono().delete(
   "/:id/avatar",
@@ -52,7 +52,7 @@ export const deleteUserAvatarHandler = new Hono().delete(
   checkUser({ includeBanned: true }),
   withTransaction,
   async (c) => {
-    const { auth, can, db, targetUser } = c.var
+    const { can, targetUser } = c.var
 
     if (!can("user.moderateProfile", { id: targetUser.id, role: targetUser.role })) {
       return c.fail("FORBIDDEN")
@@ -62,19 +62,17 @@ export const deleteUserAvatarHandler = new Hono().delete(
 
     c.var.audit.set({ changes: auditChanges(targetUser, { image: null }) })
 
-    await db.updateTable("users").set({ image: null }).where("id", "=", targetUser.id).execute()
+    await updateUser(c.var, targetUser.id).set({ image: null }).execute()
 
     if (key !== null) {
       removeImage(c.var, key)
     }
 
     if (targetUser.image !== null) {
-      await notifyModeration(c.var, [
+      await notify(c.var, [
         { type: "PROFILE_MODERATED", userId: targetUser.id, payload: { fields: ["avatar"] } },
       ])
     }
-
-    c.var.afterCommit(() => refreshUserSessions(auth, targetUser.id))
 
     return c.ok({ id: targetUser.id, image: null })
   },

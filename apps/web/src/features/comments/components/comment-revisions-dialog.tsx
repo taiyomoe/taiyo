@@ -12,6 +12,7 @@ import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { commentRevisionsQueryOptions } from "@/features/comments/api/comments"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
@@ -101,11 +102,20 @@ export function CommentRevisionsDialog({
   commentId: string | null
   onClose: () => void
 }) {
+  // The revisions stay on screen until the popup has faded out; dropping them as soon as
+  // `commentId` turns null would collapse the dialog mid-exit.
+  const [shown, releaseShown] = useHeldValue(commentId)
+
   return (
     <Dialog
       onOpenChange={(open) => {
         if (!open) {
           onClose()
+        }
+      }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
         }
       }}
       open={commentId !== null}
@@ -116,7 +126,7 @@ export function CommentRevisionsDialog({
           <DialogDescription>{m.comments_history_description()}</DialogDescription>
         </DialogHeader>
         <DialogPanel sx={styles.panel}>
-          {commentId === null ? null : <RevisionsBody commentId={commentId} />}
+          {shown === null ? null : <RevisionsBody commentId={shown} />}
         </DialogPanel>
       </DialogPopup>
     </Dialog>

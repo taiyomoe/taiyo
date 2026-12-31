@@ -1,5 +1,12 @@
 import * as stylex from "@stylexjs/stylex"
-import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react"
 import type { Sx } from "../../styles/sx"
 import type { SunScene } from "../../utils/scene/sun-scene"
 import { scene } from "../../styles/scene.stylex"
@@ -19,8 +26,8 @@ const styles = stylex.create({
   disc: {
     inset: 0,
     borderRadius: "50%",
-    backgroundImage: `radial-gradient(circle at 50% 40%, ${scene.goldPale} 0%, #ffd060 26%, ${scene.gold} 46%, ${scene.brand} 70%, #c8301c 100%)`,
-    boxShadow: `0 0 140px 40px color-mix(in srgb, #ff8c28 55%, transparent), 0 0 280px 110px color-mix(in srgb, ${scene.gold} 30%, transparent)`,
+    backgroundImage: `radial-gradient(circle at 50% 40%, ${scene.goldPale} 0%, ${scene.sunCore} 26%, ${scene.gold} 46%, ${scene.brand} 70%, ${scene.sunRim} 100%)`,
+    boxShadow: `0 0 140px 40px color-mix(in srgb, ${scene.sunHalo} 55%, transparent), 0 0 280px 110px color-mix(in srgb, ${scene.gold} 30%, transparent)`,
     position: "absolute",
     transitionDuration: "600ms",
     transitionProperty: "opacity",
@@ -37,19 +44,25 @@ const styles = stylex.create({
  * The 3D plasma sun with its beams. `orbit` places the sun in CSS; until the
  * WebGL scene has drawn its first frame (or if WebGL is missing), a flat disc
  * stands in at that spot. Dragging the sun anywhere on `surface` spins it.
+ * `onFrame` receives the canvas right after each draw, to copy it.
  */
 export const PlasmaSun = ({
   surfaceRef,
   orbit,
   orbitStyle,
+  onFrame,
 }: {
   surfaceRef: RefObject<HTMLElement | null>
   orbit: Sx
   orbitStyle?: CSSProperties
+  onFrame?: (canvas: HTMLCanvasElement) => void
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const emitFrame = useEffectEvent((canvas: HTMLCanvasElement) => {
+    onFrame?.(canvas)
+  })
 
   useEffect(() => {
     let disposed = false
@@ -72,6 +85,9 @@ export const PlasmaSun = ({
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onReady: () => {
             setReady(true)
+          },
+          onFrame: (drawn) => {
+            emitFrame(drawn)
           },
         })
       })

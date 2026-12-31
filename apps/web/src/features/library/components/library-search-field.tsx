@@ -11,7 +11,7 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/library")
+const routeApi = getRouteApi("/_authed/library")
 const SEARCH_DELAY_MS = 300
 const styles = stylex.create({
   search: {

@@ -2,8 +2,8 @@ import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
-import { focus } from "../../styles/recipes"
-import { colors, radius, shadows } from "../../styles/tokens.stylex"
+import { field } from "../../styles/recipes"
+import { colors, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
@@ -97,7 +97,7 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: 1,
     backgroundClip: "padding-box",
-    backgroundColor: "#fff",
+    backgroundColor: colors.thumb,
     boxShadow: {
       "[data-dragging]": "none",
       default: shadows.thumb,
@@ -108,14 +108,17 @@ const styles = stylex.create({
       "[data-dragging]": "1.2",
       default: null,
     },
+    // Without a duration the thumb jumped to its dragging size; it grows like a press instead.
+    transitionDuration: motion.press,
     transitionProperty: "box-shadow, scale",
+    transitionTimingFunction: motion.easeOut,
     userSelect: "none",
     height: "1rem",
     width: "1rem",
     "::before": {
       inset: 0,
       borderRadius: "inherit",
-      boxShadow: "0 1px rgb(0 0 0 / 4%)",
+      boxShadow: `0 1px color-mix(in srgb, ${colors.shadow} 4%, transparent)`,
       content: '""',
       position: "absolute",
     },
@@ -123,6 +126,8 @@ const styles = stylex.create({
   value: {
     display: "flex",
     fontSize: "0.875rem",
+    // The value changes on every step of a drag; equal-width digits keep it from jittering.
+    fontVariantNumeric: "tabular-nums",
     justifyContent: "flex-end",
     lineHeight: "1.25rem",
   },
@@ -153,7 +158,7 @@ export function Slider({
   const controlProps = stylex.props(styles.control)
   const trackProps = stylex.props(styles.track)
   const indicatorProps = stylex.props(styles.indicator)
-  const thumbProps = stylex.props(focus.field, styles.thumb)
+  const thumbProps = stylex.props(field.focus, styles.thumb)
 
   return (
     <SliderPrimitive.Root

@@ -24,8 +24,7 @@ const querySchema = paginationQuerySchema.extend({
       example: "false",
     }),
 })
-const managedGroupSchema = groupSummarySchema.omit({ logo: true }).extend({
-  logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
+const managedGroupSchema = groupSummarySchema.extend({
   createdAt: z.iso.datetime().meta({ description: "When the group was created." }),
   memberCount: z
     .int()

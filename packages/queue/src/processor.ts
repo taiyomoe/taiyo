@@ -1,42 +1,44 @@
+import { chapterUploadAudit, systemActor } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
-import { type ChapterStatus, type DB, IMAGE_MIME_TYPES } from "@taiyomoe/db"
 import {
-  DeleteObjectsCommand,
-  GetObjectCommand,
-  getChapterPageKey,
-  HeadObjectCommand,
-  PutObjectCommand,
-  type S3Client,
-} from "@taiyomoe/s3"
-import { sql, type Kysely } from "kysely"
+  awardMetricAchievements,
+  type ChapterStatus,
+  type DB,
+  IMAGE_MIME_TYPES,
+} from "@taiyomoe/db"
+import { createPermissions, publishesChapter } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
+import { getChapterPageKey, type Storage } from "@taiyomoe/s3"
+import { sql, type Kysely, type Transaction } from "kysely"
 import { filetypeinfo } from "magic-bytes.js"
 import sharp from "sharp"
-import { awardMetricAchievements } from "./achievements"
+import { env } from "./env"
+import { defineJob, defineQueue, type JobContext, type Producer } from "./job"
 import {
   type ChapterUploadJobData,
   type ChapterUploadManifest,
   chapterUploadManifestSchema,
 } from "./types"
 
-export type ProcessorDeps = { db: Kysely<DB>; s3: S3Client; s3Bucket: string }
+export type ProcessorDeps = { db: Kysely<DB>; storage: Storage }
 
 // create-chapter only decided `UPLOADING` at creation: the right to publish without review is
 // checked again here, since the uploader may have been removed, demoted or banned since.
-const uploaderMayPublish = sql<boolean>`exists (
-  select 1 from "users" as "u"
-  where "u"."id" = "chapters"."uploaderId"
-    and not (coalesce("u"."banned", false) and ("u"."banExpires" is null or "u"."banExpires" > (CURRENT_TIMESTAMP at time zone 'UTC')))
-    and (
-      "u"."role" in ('UPLOADER_INTERN', 'UPLOADER', 'ADMIN')
-      or exists (
-        select 1 from "chapterGroups" as "cg"
-        inner join "groups" as "g" on "g"."id" = "cg"."groupId" and "g"."deletedAt" is null
-        inner join "groupMemberships" as "gm" on "gm"."groupId" = "cg"."groupId" and "gm"."userId" = "u"."id"
-        where "cg"."chapterId" = "chapters"."id"
-          and ("gm"."role" = 'OWNER' or 'UPLOAD_CHAPTERS' = any("gm"."permissions"))
-      )
+const uploaderPublishes = async (trx: Transaction<DB>, chapterId: string) => {
+  const [chapter, groups] = await Promise.all([
+    trx.selectFrom("chapters").select("uploaderId").where("id", "=", chapterId).executeTakeFirst(),
+    trx.selectFrom("chapterGroups").select("groupId").where("chapterId", "=", chapterId).execute(),
+  ])
+  const uploader = chapter === undefined ? null : await loadActor(trx, chapter.uploaderId)
+
+  return (
+    uploader !== null &&
+    publishesChapter(
+      createPermissions(uploader),
+      groups.map(({ groupId }) => groupId),
     )
-)`
+  )
+}
 const chapterReferencesManifest = async (
   db: Kysely<DB>,
   { chapterId, pages }: ChapterUploadManifest,
@@ -51,19 +53,9 @@ const chapterReferencesManifest = async (
   return pages.some(({ pageId }) => referenced.has(pageId))
 }
 const deleteProcessedPages = (
-  { s3, s3Bucket }: ProcessorDeps,
+  { storage }: ProcessorDeps,
   { mediaId, chapterId, pages }: ChapterUploadManifest,
-) =>
-  s3.send(
-    new DeleteObjectsCommand({
-      Bucket: s3Bucket,
-      Delete: {
-        Objects: pages.map(({ pageId }) => ({
-          Key: getChapterPageKey(mediaId, chapterId, pageId),
-        })),
-      },
-    }),
-  )
+) => storage.deleteKeys(pages.map(({ pageId }) => getChapterPageKey(mediaId, chapterId, pageId)))
 
 export const transcodeChapterPage = async (pageId: string, buffer: Buffer) => {
   if (buffer.byteLength > config.images.maxChapterPageSizeBytes) {
@@ -87,9 +79,9 @@ export const transcodeChapterPage = async (pageId: string, buffer: Buffer) => {
 export const processChapterUpload = async (
   deps: ProcessorDeps,
   { taskId }: ChapterUploadJobData,
-  { isFinalAttempt = true }: { isFinalAttempt?: boolean } = {},
+  { isFinalAttempt }: JobContext,
 ) => {
-  const { db, s3, s3Bucket } = deps
+  const { db, storage } = deps
   const task = await db
     .selectFrom("tasks")
     .selectAll()
@@ -114,32 +106,21 @@ export const processChapterUpload = async (
     manifest = chapterUploadManifestSchema.parse(task.payload)
 
     for (const { pageId, stagingKey } of manifest.pages) {
-      const { ContentLength } = await s3.send(
-        new HeadObjectCommand({ Bucket: s3Bucket, Key: stagingKey }),
-      )
+      const size = await storage.getSize(stagingKey)
 
-      if (ContentLength === undefined || ContentLength > config.images.maxChapterPageSizeBytes) {
+      if (size === undefined || size > config.images.maxChapterPageSizeBytes) {
         throw new Error(`page ${pageId} exceeds max size`)
-      }
-
-      const obj = await s3.send(new GetObjectCommand({ Bucket: s3Bucket, Key: stagingKey }))
-
-      if (obj.Body === undefined) {
-        throw new Error(`page ${pageId} has no body`)
       }
 
       const processed = await transcodeChapterPage(
         pageId,
-        Buffer.from(await obj.Body.transformToByteArray()),
+        Buffer.from(await storage.get(stagingKey)),
       )
 
-      await s3.send(
-        new PutObjectCommand({
-          Bucket: s3Bucket,
-          Key: getChapterPageKey(manifest.mediaId, manifest.chapterId, pageId),
-          Body: processed,
-          ContentType: "image/jpeg",
-        }),
+      await storage.put(
+        getChapterPageKey(manifest.mediaId, manifest.chapterId, pageId),
+        processed,
+        { contentType: "image/jpeg" },
       )
     }
 
@@ -147,19 +128,20 @@ export const processChapterUpload = async (
     // Publishing moves the uploader's chapters uploaded: their achievements follow in the same
     // transaction.
     const attached = await db.transaction().execute(async (trx) => {
+      const publishes = sql.lit(await uploaderPublishes(trx, chapterId))
       const row = await trx
         .updateTable("chapters")
         .set({
           pages: pages.map(({ pageId }) => ({ id: pageId })),
           status: sql<ChapterStatus>`case
           when "status" <> 'UPLOADING' then "status"
-          when not ${uploaderMayPublish} then 'PENDING'::"ChapterStatus"
+          when not ${publishes} then 'PENDING'::"ChapterStatus"
           when "publishAt" > (CURRENT_TIMESTAMP at time zone 'UTC') then 'SCHEDULED'::"ChapterStatus"
           else 'PUBLISHED'::"ChapterStatus"
         end`,
           createdAt: sql<Date>`case
           when "status" <> 'UPLOADING' then "createdAt"
-          when not ${uploaderMayPublish} then "createdAt"
+          when not ${publishes} then "createdAt"
           when "publishAt" > (CURRENT_TIMESTAMP at time zone 'UTC') then "createdAt"
           else CURRENT_TIMESTAMP
         end`,
@@ -202,14 +184,7 @@ export const processChapterUpload = async (
       .where("id", "=", taskId)
       .execute()
 
-    await s3
-      .send(
-        new DeleteObjectsCommand({
-          Bucket: s3Bucket,
-          Delete: { Objects: manifest.pages.map(({ stagingKey }) => ({ Key: stagingKey })) },
-        }),
-      )
-      .catch(() => {})
+    await storage.deleteKeys(manifest.pages.map(({ stagingKey }) => stagingKey))
 
     return {
       chapterId: manifest.chapterId,
@@ -232,9 +207,27 @@ export const processChapterUpload = async (
       !pagesCommitted &&
       !(await chapterReferencesManifest(db, manifest))
     ) {
-      await deleteProcessedPages(deps, manifest).catch(() => {})
+      await deleteProcessedPages(deps, manifest)
     }
 
     throw err
   }
 }
+
+export const chapterUploadJob = defineJob({
+  queue: defineQueue("chapter-upload", {
+    concurrency: env.CHAPTER_PROCESSING_CONCURRENCY,
+    options: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 5_000 },
+      removeOnComplete: { age: 3_600, count: 1_000 },
+      removeOnFail: { age: 24 * 3_600 },
+    },
+  }),
+  name: "process",
+  id: ({ taskId }: ChapterUploadJobData) => taskId,
+  run: processChapterUpload,
+  audit: { actor: systemActor("chapter-upload-worker"), action: chapterUploadAudit.PROCESS },
+})
+
+export type ChapterUploadProducer = Producer<ChapterUploadJobData>

@@ -85,4 +85,10 @@ export const settingsStyles = stylex.create({
   mono: {
     fontFamily: font.mono,
   },
+  // An email, an IPv6 address or a username has no spaces to wrap at, so without this it runs past
+  // the row on a phone. `anywhere` also lowers the flex item's minimum width, so it can shrink.
+  breakable: {
+    overflowWrap: "anywhere",
+    minWidth: 0,
+  },
 })

@@ -40,8 +40,11 @@ const sweep = stylex.keyframes({
   "0%": { strokeDashoffset: 0 },
   "100%": { strokeDashoffset: -100 },
 })
+// Every loop pauses while its border is off screen: `avatar-border.tsx` sets the variable on the
+// art's root. Under reduced motion there is no animation to pause (`animationName: none`).
 const loop = {
   animationIterationCount: "infinite",
+  animationPlayState: "var(--avatar-border-play, running)",
 } as const
 
 export const borderMotion = stylex.create({

@@ -1,4 +1,4 @@
-import { sql } from "@taiyomoe/db"
+import { sql, userSettingsSchema } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -83,7 +83,10 @@ export const listUserReadingHistoryHandler = new Hono().get(
     const { db, targetUser, viewer } = c.var
     const { contentRating, timeZone, limit } = c.var.query
 
-    if (targetUser.settings.showLibrary === false && viewer?.id !== targetUser.id) {
+    if (
+      !userSettingsSchema.parse(targetUser.settings).showLibrary &&
+      viewer?.id !== targetUser.id
+    ) {
       return c.ok({ hidden: true, entries: [] })
     }
 

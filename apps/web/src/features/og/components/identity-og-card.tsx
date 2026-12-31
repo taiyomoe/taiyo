@@ -1,5 +1,4 @@
 import {
-  getInitial,
   OgBrand,
   OgCanvas,
   OgEyebrow,
@@ -9,6 +8,7 @@ import {
   OgTitle,
 } from "@/features/og/components/og-parts"
 import { OG_HEIGHT, OG_PADDING, OG_WIDTH, ogColors, ogFonts } from "@/features/og/lib/og-theme"
+import { initialOf } from "@/lib/initials"
 
 const PICTURE_SIZE = 264
 const PICTURE_CENTER = { x: OG_PADDING + PICTURE_SIZE / 2 + 8, y: 272 }
@@ -55,7 +55,7 @@ export const IdentityOgCard = (props: IdentityOgCardProps) => (
             fontWeight: 700,
           }}
         >
-          {getInitial(props.name)}
+          {initialOf(props.name)}
         </span>
       }
     />

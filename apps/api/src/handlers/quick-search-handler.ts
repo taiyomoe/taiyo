@@ -72,10 +72,18 @@ const quickSearchSchema = z.object({
       description:
         "The best matching groups: exact name matches first, then prefix matches, then by name.",
     }),
-  users: userSummarySchema.array().meta({
-    description:
-      "The best matching users: exact username matches first, then prefix matches, then by username.",
-  }),
+  users: userSummarySchema
+    .extend({
+      bannerUrl: z.url().nullable().meta({
+        description:
+          "The URL of the user's banner, if any, so a preview can hold its place before the profile loads.",
+      }),
+    })
+    .array()
+    .meta({
+      description:
+        "The best matching users: exact username matches first, then prefix matches, then by username.",
+    }),
 })
 
 export const quickSearchHandler = new Hono().get(
@@ -145,6 +153,7 @@ export const quickSearchHandler = new Hono().get(
         .execute(),
       db
         .selectFrom("users")
+        .leftJoin("userProfiles", "userProfiles.userId", "users.id")
         .select([
           "users.id",
           "users.username",
@@ -152,6 +161,7 @@ export const quickSearchHandler = new Hono().get(
           "users.image",
           "users.nameEffect",
           "users.avatarBorder",
+          "userProfiles.banner",
         ])
         .where((eb) =>
           eb.or([
@@ -159,7 +169,7 @@ export const quickSearchHandler = new Hono().get(
             eb("users.displayUsername", "ilike", pattern),
           ]),
         )
-        .where(sql<boolean>`not (${isBannedSql})`)
+        .where(sql<boolean>`not (${isBannedSql("users")})`)
         .orderBy(
           sql`case when lower("users"."username") = lower(${q}) then 0 when "users"."username" ilike ${prefix} or "users"."displayUsername" ilike ${prefix} then 1 else 2 end`,
         )
@@ -217,7 +227,10 @@ export const quickSearchHandler = new Hono().get(
         description: group.description,
         logoUrl: group.logo === null ? null : getPublicImageUrl(group.logo),
       })),
-      users,
+      users: users.map(({ banner, ...user }) => ({
+        ...user,
+        bannerUrl: banner === null ? null : getPublicImageUrl(banner),
+      })),
     })
   },
 )

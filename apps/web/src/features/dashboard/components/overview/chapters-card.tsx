@@ -1,7 +1,10 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
 import { CardSkeleton } from "@/features/dashboard/components/overview/card-skeleton"
-import { ChaptersChart } from "@/features/dashboard/components/overview/chapters-chart"
+import {
+  CHAPTERS_CHART_HEIGHT,
+  ChaptersChart,
+} from "@/features/dashboard/components/overview/chapters-chart"
 import { DashboardCard } from "@/features/dashboard/components/overview/dashboard-card"
 import { MetricChart } from "@/features/dashboard/components/overview/metric-chart"
 import { MetricFigure } from "@/features/dashboard/components/overview/metric-figure"
@@ -31,7 +34,11 @@ export function ChaptersCard({
       title={m.dashboard_chapters_title()}
     >
       {overview === undefined ? (
-        <CardSkeleton />
+        // The chart's own height (ChaptersChart), and its legend, which does not depend on the data.
+        <>
+          <CardSkeleton minHeight={CHAPTERS_CHART_HEIGHT} />
+          {compare ? <PeriodLegend previousTone={previousTone} shape="bar" tone={tone} /> : null}
+        </>
       ) : (
         <MetricChart empty={m.dashboard_empty_uploads()} metric={overview.metrics.chaptersUploaded}>
           <ChaptersChart

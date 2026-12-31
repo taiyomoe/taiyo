@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { env } from "@/env/client"
 import { Section } from "@/features/landing/components/section"
@@ -26,22 +26,29 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     maxWidth: "26rem",
   },
+  // Each link carries its own vertical padding as a hit area, and the row gives it back.
   links: {
+    marginBlock: "-0.5rem",
     columnGap: "1.75rem",
     display: "flex",
     flexWrap: "wrap",
-    rowGap: "0.75rem",
   },
   link: {
+    paddingBlock: "0.5rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 55%, transparent)`,
-      ":hover": `color-mix(in srgb, ${scene.paper} 80%, transparent)`,
+      // A tap fires a hover that sticks until the next tap elsewhere.
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${scene.paper} 80%, transparent)`,
+      },
     },
     fontFamily: font.mono,
     fontSize: "0.8125rem",
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
   mark: {
     backgroundClip: "text",

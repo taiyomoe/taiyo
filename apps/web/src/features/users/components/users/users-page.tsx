@@ -1,4 +1,5 @@
-import { Coins, Sparkles, User, UserRemove, Users } from "@taiyomoe/ui/components/icons"
+import { Coins, Sparkles, UserRemove, Users } from "@taiyomoe/ui/components/icons"
+import { BadgeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -39,12 +40,13 @@ import { UserRow } from "@/features/users/components/users/user-row"
 import { ROLE_OPTIONS } from "@/features/users/lib/role-labels"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/users")
+const routeApi = getRouteApi("/_authed/dashboard/users")
 
 export function UsersPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)
@@ -57,7 +59,7 @@ export function UsersPage() {
   const { data, isPlaceholderData } = useQuery(usersQueryOptions(useDeferredValue(filter)))
   const unban = useUnbanUser()
   const [dialog, setDialog] = useState<UserDialog | null>(null)
-  const isAdmin = can("user.setRole", { id: "" })
+  const isAdmin = can("user.setRoles")
   const selection = useSelection(data?.data.map((user) => user.id) ?? [])
   const bulk = (kind: UserDialog["kind"]) => () => {
     setDialog({
@@ -132,7 +134,7 @@ export function UsersPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: User,
+                illustration: BadgeIllustration,
                 title: m.users_empty_title(),
                 description: m.users_empty_description(),
               }
@@ -188,6 +190,7 @@ export function UsersPage() {
         }
         loading={data === undefined}
         selection={isAdmin || can("user.grant") ? selection : undefined}
+        skeletonRows={USERS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

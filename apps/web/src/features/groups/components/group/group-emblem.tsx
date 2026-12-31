@@ -2,8 +2,10 @@ import * as stylex from "@stylexjs/stylex"
 import { Check } from "@taiyomoe/ui/components/icons"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { colors, font, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { useState } from "react"
 import type { Group } from "@/features/groups/api/groups"
 import { toneFor } from "@/features/groups/components/group-avatar"
+import { initialsOf } from "@/lib/initials"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -20,9 +22,9 @@ const styles = stylex.create({
     overflow: "hidden",
     alignItems: "center",
     aspectRatio: "1",
-    backgroundImage: `radial-gradient(circle at 70% 25%, color-mix(in srgb, ${colors.warning} 75%, ${tone}) 0%, transparent 45%), linear-gradient(160deg, color-mix(in srgb, ${tone} 80%, black), ${tone} 60%, color-mix(in srgb, ${tone} 70%, ${colors.warning}))`,
+    backgroundImage: `radial-gradient(circle at 70% 25%, color-mix(in srgb, ${colors.warning} 75%, ${tone}) 0%, transparent 45%), linear-gradient(160deg, color-mix(in srgb, ${tone} 80%, ${colors.shadow}), ${tone} 60%, color-mix(in srgb, ${tone} 70%, ${colors.warning}))`,
     boxShadow: shadows.overlay,
-    color: "white",
+    color: colors.primaryForeground,
     display: "flex",
     fontFamily: sceneFont.display,
     fontSize: "34cqi",
@@ -30,7 +32,7 @@ const styles = stylex.create({
     justifyContent: "center",
     letterSpacing: "-0.03em",
     lineHeight: 1,
-    textShadow: "0 2px 12px rgb(0 0 0 / 0.25)",
+    textShadow: `0 2px 12px color-mix(in srgb, ${colors.shadow} 25%, transparent)`,
     width: "100%",
   }),
   logo: {
@@ -46,7 +48,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: colors.warning,
     boxShadow: shadows.raised,
-    color: `color-mix(in srgb, black 75%, ${colors.warning})`,
+    color: `color-mix(in srgb, ${colors.shadow} 75%, ${colors.warning})`,
     display: "flex",
     justifyContent: "center",
     position: "absolute",
@@ -62,21 +64,30 @@ const styles = stylex.create({
 })
 
 export function GroupEmblem({ group }: { group: Group }) {
-  const initials = group.name
-    .split(/\s+/)
-    .map((word) => word.replace(/[^\p{L}\p{N}]/gu, ""))
-    .filter((word) => word !== "")
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("")
+  // A logo that fails to load falls back to the initials, instead of leaving the disc blank.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const logoUrl = group.logoUrl === failedUrl ? null : group.logoUrl
 
   return (
     <div sx={styles.frame}>
       <div aria-hidden sx={styles.disc(toneFor(group.id))}>
-        {group.logoUrl === null ? (
-          initials
+        {logoUrl === null ? (
+          initialsOf(group.name, { wordsOnly: true })
         ) : (
-          <img alt="" decoding="async" src={group.logoUrl} sx={styles.logo} />
+          <img
+            alt=""
+            decoding="async"
+            onError={() => {
+              setFailedUrl(logoUrl)
+            }}
+            ref={(image) => {
+              if (image?.complete === true && image.naturalWidth === 0) {
+                setFailedUrl(logoUrl)
+              }
+            }}
+            src={logoUrl}
+            sx={styles.logo}
+          />
         )}
       </div>
       {group.owned ? (

@@ -7,7 +7,6 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { UnsavedChangesGuard } from "@/components/dialogs/unsaved-changes-guard"
-import { ErrorAlert } from "@/components/feedback/error-alert"
 import { InputField, TextareaField } from "@/components/fields/form-field"
 import { type ListDetail, useCreateList, useUpdateList } from "@/features/lists/api/lists"
 import { EditorBar } from "@/features/lists/components/list-editor/editor-bar"
@@ -55,7 +54,6 @@ export function ListEditor({
   const navigate = useNavigate()
   const create = useCreateList()
   const update = useUpdateList()
-  const mutation = list === null ? create : update
   const [initialItems] = useState<EditorTitle[]>(
     () =>
       list?.items.map((item) => ({
@@ -112,13 +110,17 @@ export function ListEditor({
     <Form
       noValidate
       onSubmit={(event) => {
-        void onSubmit(event).catch(() => {})
+        // A failed save is a toast, like a successful one. The bar's buttons are the only place
+        // near the click, and the pill has no room for a message: in the details panel, the alert
+        // pushed the whole editor, and the bar with it on a short list, down.
+        void onSubmit(event).catch((error: unknown) => {
+          toastManager.add({ title: getErrorMessage(error), type: "error" })
+        })
       }}
       sx={styles.layout}
     >
       <section sx={listEditorStyles.panel}>
         <h2 sx={listEditorStyles.panelTitle}>{m.list_editor_details()}</h2>
-        <ErrorAlert message={mutation.isError ? getErrorMessage(mutation.error) : null} />
         <div sx={styles.fields}>
           <InputField
             control={form.control}

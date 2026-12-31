@@ -65,7 +65,12 @@ export function useReaderNavigation({
         getPageElement(target)?.scrollIntoView({ block: "start" })
       }
     },
-    step: (direction: ReaderStep) => {
+    /**
+     * `smooth` glides a long strip to its next screen, so a tap or a swipe keeps the reader's
+     * place in view. Keyboard turns pass `false`: they repeat hundreds of times a chapter, and
+     * a held key would queue glides that land late.
+     */
+    step: (direction: ReaderStep, smooth = true) => {
       const element = stage.current
 
       if (strip) {
@@ -83,7 +88,8 @@ export function useReaderNavigation({
         } else {
           element.scrollBy({
             top: (direction === "next" ? 1 : -1) * element.clientHeight * 0.85,
-            behavior: "smooth",
+            behavior:
+              smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto",
           })
         }
 

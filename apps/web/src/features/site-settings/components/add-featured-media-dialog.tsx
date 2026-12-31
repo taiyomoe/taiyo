@@ -14,6 +14,8 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@taiyomoe/ui/components/ui/input-group"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
+import { stale } from "@taiyomoe/ui/styles/recipes"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useState } from "react"
@@ -30,13 +32,19 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  // A fixed height, scrolled inside: the dialog is centred, so every search that returned a
+  // different number of results resized it and moved the field being typed in up or down.
   results: {
     margin: 0,
-    padding: 0,
     listStyle: "none",
+    marginInline: "-0.25rem",
+    overscrollBehavior: "contain",
+    paddingBlock: 0,
+    paddingInline: "0.25rem",
     display: "flex",
     flexDirection: "column",
-    minHeight: "12rem",
+    height: "min(27rem, 55svh)",
+    overflowY: "auto",
   },
   result: {
     gap: "0.75rem",
@@ -77,7 +85,7 @@ export function AddFeaturedMediaDialog({
 }) {
   const [search, setSearch] = useState("")
   const query = useDeferredValue(search.trim())
-  const { data, isPending } = useQuery({
+  const { data, isPending, isPlaceholderData } = useQuery({
     ...managedMediasQueryOptions({ search: query === "" ? undefined : query, page: 1 }),
     enabled: open,
   })
@@ -116,7 +124,10 @@ export function AddFeaturedMediaDialog({
                 value={search}
               />
             </InputGroup>
-            <ul aria-busy={isPending} sx={styles.results}>
+            <ul
+              aria-busy={isPending || isPlaceholderData}
+              sx={[styles.results, stale.base, isPlaceholderData && stale.dimmed]}
+            >
               {isPending
                 ? Array.from({ length: 5 }, (_, index) => (
                     <li key={index} sx={styles.result}>
@@ -149,7 +160,15 @@ export function AddFeaturedMediaDialog({
                       variant={featured ? "ghost" : "outline"}
                     >
                       {featured ? <Check /> : <Plus />}
-                      {featured ? m.site_settings_featured() : m.site_settings_add()}
+                      {/* Add and Featured share one cell, so the button keeps its width when a
+                          media is added. */}
+                      <LabelStack
+                        current={featured ? "featured" : "add"}
+                        labels={{
+                          add: m.site_settings_add(),
+                          featured: m.site_settings_featured(),
+                        }}
+                      />
                     </Button>
                   </li>
                 )

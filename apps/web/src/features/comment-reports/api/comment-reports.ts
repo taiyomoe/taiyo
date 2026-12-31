@@ -11,6 +11,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query"
+import { removeFromOpenQueue } from "@/features/dashboard/lib/optimistic-removal"
 import { api } from "@/lib/api"
 import { unwrap, unwrapEnvelope } from "@/lib/envelope"
 
@@ -77,6 +78,20 @@ export const useCloseCommentReports = () => {
   return useMutation({
     mutationFn: async (json: { reportIds: string[]; status: "RESOLVED" | "DISMISSED" }) =>
       unwrap(await api["comment-reports"].$patch({ json })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["comment-reports"] }),
+    onMutate: async ({ reportIds }) => {
+      const ids = new Set(reportIds)
+
+      return {
+        restore: await removeFromOpenQueue<ReportedComment>({
+          queryClient,
+          queue: "comment-reports",
+          isRemoved: (entry) => ids.has(entry.reportId),
+        }),
+      }
+    },
+    onError: (_error, _variables, result) => {
+      result?.restore()
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["comment-reports"] }),
   })
 }

@@ -2,6 +2,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Shield } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useState } from "react"
 import { Pill } from "@/components/badges/pill"
@@ -107,9 +108,14 @@ export function TwoFactorSection({
       {dialog === "codes" && hasPassword !== null ? (
         <PasswordConfirmDialog
           confirmLabel={
-            regenerate.data === undefined
-              ? m.user_settings_2fa_new_codes()
-              : m.user_settings_2fa_done()
+            <LabelStack
+              current={
+                regenerate.data === undefined
+                  ? m.user_settings_2fa_new_codes()
+                  : m.user_settings_2fa_done()
+              }
+              labels={[m.user_settings_2fa_new_codes(), m.user_settings_2fa_done()]}
+            />
           }
           description={
             regenerate.data === undefined

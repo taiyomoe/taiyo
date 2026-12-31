@@ -18,7 +18,7 @@ import { ErrorAlert } from "@/components/feedback/error-alert"
 import { renderWithName } from "@/components/user-name/with-name"
 import { sessionsKey, unwrapAuth, userSessionsQueryOptions } from "@/features/users/api/user-admin"
 import { dialogStyles } from "@/features/users/components/users/dialog-styles"
-import { SessionItem } from "@/features/users/components/users/session-item"
+import { SessionItem, SessionItemSkeleton } from "@/features/users/components/users/session-item"
 import { useNow } from "@/hooks/use-now"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
@@ -78,7 +78,12 @@ export function SessionsDialog({ user, onClose }: { user: ManagedUser; onClose: 
                   : null
               }
             />
-            {sessions.data === undefined ? <p sx={styles.muted}>{m.sessions_loading()}</p> : null}
+            {/* A session row's worth of skeleton, so the dialog opens at the height it settles at. */}
+            {sessions.data === undefined && !sessions.isError ? (
+              <ul aria-busy="true" aria-label={m.sessions_loading()} sx={styles.sessions}>
+                <SessionItemSkeleton />
+              </ul>
+            ) : null}
             {sessions.data !== undefined && active.length === 0 ? (
               <p sx={styles.muted}>{m.sessions_empty()}</p>
             ) : null}
@@ -86,11 +91,12 @@ export function SessionsDialog({ user, onClose }: { user: ManagedUser; onClose: 
               <ul sx={styles.sessions}>
                 {active.map((session) => (
                   <SessionItem
+                    disabled={revoke.isPending}
                     key={session.id}
                     onRevoke={() => {
                       revoke.mutate(session.token)
                     }}
-                    revoking={revoke.isPending}
+                    revoking={revoke.isPending && revoke.variables === session.token}
                     session={session}
                   />
                 ))}
@@ -102,6 +108,7 @@ export function SessionsDialog({ user, onClose }: { user: ManagedUser; onClose: 
           <DialogClose render={<Button variant="outline" />}>{m.cancel()}</DialogClose>
           <Button
             disabled={revoke.isPending || active.length === 0}
+            loading={revoke.isPending && revoke.variables === null}
             onClick={() => {
               revoke.mutate(null)
             }}

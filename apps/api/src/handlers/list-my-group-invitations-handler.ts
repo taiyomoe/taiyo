@@ -1,4 +1,5 @@
 import { GROUP_PERMISSIONS, sql } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -71,7 +72,11 @@ export const listMyGroupInvitationsHandler = new Hono().get(
       rows.map((row) => ({
         id: row.id,
         permissions: row.permissions,
-        group: { id: row.groupId, name: row.groupName, logo: row.groupLogo },
+        group: {
+          id: row.groupId,
+          name: row.groupName,
+          logoUrl: row.groupLogo === null ? null : getPublicImageUrl(row.groupLogo),
+        },
         inviter: {
           id: row.inviterId,
           username: row.inviterUsername,

@@ -4,7 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
 import { tableRowMarker } from "../../styles/markers.stylex"
-import { colors, radius, shadows } from "../../styles/tokens.stylex"
+import { colors, consts, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 export type TableVariant = "default" | "card"
@@ -56,7 +56,10 @@ const styles = stylex.create({
     backgroundColor: {
       '[data-state="selected"]': `color-mix(in srgb, ${colors.background}, ${colors.foreground} 4%)`,
       default: null,
-      ":hover": `color-mix(in srgb, ${colors.background}, ${colors.foreground} 2%)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.background}, ${colors.foreground} 2%)`,
+      },
     },
     position: "relative",
     borderBottomColor: colors.border,

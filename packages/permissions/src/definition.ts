@@ -8,6 +8,7 @@ import type {
 } from "@taiyomoe/db/constants"
 import type { ValidateDefinition } from "permix"
 
+/** @internal Exported for its tests. */
 export type ActorMembership = {
   groupId: string
   role: GroupMembershipRole
@@ -90,6 +91,7 @@ export type PermissionsDefinition = ValidateDefinition<{
     "create",
     "delete",
     "list",
+    "removeLastOwner",
     { name: "update"; type: GroupTarget; required: true },
     { name: "uploadChapters"; type: GroupTarget; required: true },
     { name: "manageMembers"; type: GroupTarget; required: true },
@@ -106,6 +108,7 @@ export type PermissionsDefinition = ValidateDefinition<{
   groupReport: ["create", "review"]
   userReport: ["create", "review"]
   comment: ["create", "delete", "review", "removeImage"]
+  mediaReview: ["delete", "review"]
   list: [
     "moderate",
     { name: "update"; type: ListTarget; required: true },
@@ -114,6 +117,7 @@ export type PermissionsDefinition = ValidateDefinition<{
   user: [
     "list",
     "grant",
+    "setRoles",
     { name: "ban"; type: UserTarget; required: true },
     { name: "moderateProfile"; type: UserTarget; required: true },
     { name: "setRole"; type: { id: string }; required: true },

@@ -1,25 +1,25 @@
 import { config } from "@taiyomoe/config"
-import { type DB, type Kysely, sql } from "@taiyomoe/db"
+import { type DB, type ImageMimeType, type Kysely, sql } from "@taiyomoe/db"
 import { getPublicImageUrl } from "@taiyomoe/s3"
 import { filetypeinfo } from "magic-bytes.js"
 import { createHash } from "node:crypto"
-import sharp, { type Metadata } from "sharp"
+import sharp, { type FormatEnum, type Metadata } from "sharp"
 
-const ACCEPTED_FORMATS = {
+type CommentImageMimeType = ImageMimeType | "image/avif"
+
+// Comment images take the formats of the other image uploads, plus AVIF. Each maps to the format
+// sharp must report for it, so the decoded image matches what its bytes were detected as.
+const ACCEPTED_FORMATS: Record<CommentImageMimeType, keyof FormatEnum> = {
   "image/jpeg": "jpeg",
   "image/png": "png",
   "image/gif": "gif",
   "image/webp": "webp",
   "image/avif": "heif",
-} as const
+}
 
-export const COMMENT_IMAGE_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-] as const satisfies ReadonlyArray<keyof typeof ACCEPTED_FORMATS>
+export const COMMENT_IMAGE_MIME_TYPES = Object.keys(ACCEPTED_FORMATS).filter(
+  (mime): mime is CommentImageMimeType => mime in ACCEPTED_FORMATS,
+)
 
 export class CommentImageError extends Error {
   readonly code: "INVALID_IMAGE" | "COMMENT_IMAGE_TOO_COMPLEX"
@@ -56,10 +56,7 @@ const differenceHash = async (input: Buffer) => {
 export const processCommentImage = async (input: Buffer) => {
   const detected = filetypeinfo(Array.from(input.subarray(0, 100)))
     .map((type) => type.mime)
-    .find(
-      (mime): mime is keyof typeof ACCEPTED_FORMATS =>
-        mime !== undefined && mime in ACCEPTED_FORMATS,
-    )
+    .find((mime): mime is CommentImageMimeType => mime !== undefined && mime in ACCEPTED_FORMATS)
 
   if (detected === undefined) {
     throw new CommentImageError("INVALID_IMAGE")
@@ -160,8 +157,6 @@ export const isCommentImageBlocked = async (
 
   return blocked !== undefined
 }
-
-export const getCommentImageKey = (id: string) => `comment-images/${id}.webp`
 
 export const toCommentImage = (row: {
   id: string

@@ -1,11 +1,11 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 
 const styles = stylex.create({
   button: {
-    borderColor: "rgb(255 255 255 / 12%)",
+    borderColor: media.border,
     borderRadius: radius.full,
     borderStyle: "solid",
     borderWidth: 1,
@@ -13,24 +13,26 @@ const styles = stylex.create({
     paddingInline: "0.875rem",
     alignItems: "center",
     backdropFilter: "blur(12px)",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer lights it.
     backgroundColor: {
-      default: "rgb(28 28 28 / 72%)",
-      ":disabled": "rgb(28 28 28 / 40%)",
-      ":hover": "rgb(52 52 52 / 82%)",
+      default: media.glass,
+      ":disabled": `color-mix(in srgb, ${media.glass} 65%, transparent)`,
+      [consts.hover]: { default: null, ":hover:not(:disabled)": media.glassHover },
     },
-    boxShadow: "inset 0 1px rgb(255 255 255 / 8%), 0 8px 24px -8px rgb(0 0 0 / 60%)",
-    color: { default: "rgb(255 255 255 / 92%)", ":disabled": "rgb(255 255 255 / 40%)" },
+    boxShadow: `inset 0 1px color-mix(in srgb, ${colors.highlight} 8%, transparent), 0 8px 24px -8px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
+    color: { default: media.foreground, ":disabled": media.subtleForeground },
     cursor: { default: "pointer", ":disabled": "default" },
     display: "inline-flex",
     flexShrink: 0,
     fontSize: "0.875rem",
     fontWeight: 500,
     justifyContent: "center",
-    outlineColor: "rgb(255 255 255 / 80%)",
+    outlineColor: media.foreground,
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transform: { default: null, ":active:not(:disabled)": "scale(0.97)" },
+    transitionDuration: `${motion.hover}, ${motion.hover}, ${motion.press}`,
     transitionProperty: "background-color, color, transform",
     transitionTimingFunction: motion.easeOut,
     height: "2.5rem",

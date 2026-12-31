@@ -1,4 +1,5 @@
 import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { FlagIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -36,9 +37,10 @@ import { UserReportRow } from "@/features/user-reports/components/user-report-ro
 import { USER_REPORT_REASON_OPTIONS } from "@/features/user-reports/lib/user-report-labels"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/user-reports")
+const routeApi = getRouteApi("/_authed/dashboard/user-reports")
 const DONE = {
   RESOLVED: m.group_reports_bulk_resolved,
   DISMISSED: m.group_reports_bulk_dismissed,
@@ -46,7 +48,7 @@ const DONE = {
 const SKIP_REASONS = { NOT_PENDING: m.group_requests_skipped_closed }
 
 export function UserReportsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)
@@ -131,7 +133,7 @@ export function UserReportsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: CheckCircle,
+                illustration: unfiltered ? FlagIllustration : SearchIllustration,
                 title: unfiltered ? m.review_empty_title() : m.group_reports_empty_filtered(),
                 description: unfiltered
                   ? m.user_reports_empty_description()
@@ -159,6 +161,7 @@ export function UserReportsPage() {
         }
         loading={data === undefined}
         selection={pending ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice

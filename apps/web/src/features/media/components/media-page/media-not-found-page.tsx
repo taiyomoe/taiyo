@@ -1,4 +1,4 @@
-import { Book } from "@taiyomoe/ui/components/icons"
+import { SignpostIllustration } from "@taiyomoe/ui/components/illustrations"
 import { NotFoundPage } from "@/components/boundaries/not-found-page"
 import { m } from "@/paraglide/messages"
 
@@ -7,7 +7,7 @@ export function MediaNotFoundPage() {
     <NotFoundPage
       back={{ label: m.media_back(), to: "/media" }}
       description={m.media_not_found_description()}
-      icon={<Book />}
+      illustration={<SignpostIllustration />}
       title={m.media_not_found_title()}
     />
   )

@@ -13,6 +13,7 @@ export function KbdSurface({ children }: { children: React.ReactNode }): React.R
 
 const styles = stylex.create({
   surface: {
+    "--taiyo-icon-size": "0.875rem",
     borderColor: colors.keycapBorder,
     borderRadius: radius.sm,
     borderStyle: "solid",
@@ -34,6 +35,7 @@ const styles = stylex.create({
     minWidth: "1.375rem",
   },
   glyph: {
+    "--taiyo-icon-size": "0.875rem",
     backgroundColor: "transparent",
     color: "inherit",
     display: "inline-flex",

@@ -4,12 +4,11 @@ import { ChapterReader } from "@/features/reader/components/chapter-reader"
 import { ReaderSplash } from "@/features/reader/components/reader-splash"
 import { useHydrated } from "@/features/reader/hooks/use-hydrated"
 
-const routeApi = getRouteApi("/chapters/$chapterId/")
+const routeApi = getRouteApi("/_authed/chapters/$chapterId/")
 
 export function ReaderPage() {
   const { chapterId } = routeApi.useParams()
   const { page, comment } = routeApi.useSearch()
-  const { session: authSession } = routeApi.useRouteContext()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [session, setSession] = useState(() => ({
     key: 0,
@@ -44,8 +43,6 @@ export function ReaderPage() {
         onSheetOpenChange={setSheetOpen}
         requestedPage={page}
         sheetOpen={sheetOpen}
-        signedIn={authSession !== null}
-        viewer={authSession?.user ?? null}
       />
     </Suspense>
   )

@@ -1,4 +1,5 @@
 import { GROUP_MEMBERSHIP_ROLES, GROUP_PERMISSIONS } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -66,7 +67,11 @@ export const listMyGroupsHandler = new Hono().get(
 
     return c.ok(
       rows.map((row) => ({
-        group: { id: row.id, name: row.name, logo: row.logo },
+        group: {
+          id: row.id,
+          name: row.name,
+          logoUrl: row.logo === null ? null : getPublicImageUrl(row.logo),
+        },
         role: row.role,
         permissions: row.permissions,
         memberCount: Number(row.memberCount ?? 0),

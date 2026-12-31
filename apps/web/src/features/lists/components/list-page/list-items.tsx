@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { EyeOff, List, Plus } from "@taiyomoe/ui/components/icons"
+import { EyeOff, Plus } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -14,8 +15,11 @@ import { Link } from "@tanstack/react-router"
 import { range } from "remeda"
 import type { ListDetail } from "@/features/lists/api/lists"
 import { ListItemCard } from "@/features/lists/components/list-page/list-item-card"
-import { listTitleCardStyles } from "@/features/lists/components/list-title-card"
-import { CoverSkeleton } from "@/features/media/components/cover"
+import {
+  ListTitleCardSkeleton,
+  listTitleCardStyles,
+} from "@/features/lists/components/list-title-card"
+import { isSingular } from "@/lib/plural"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -32,9 +36,6 @@ const styles = stylex.create({
     display: "flex",
     fontSize: "0.875rem",
   },
-  skeletonCover: {
-    width: "100%",
-  },
 })
 
 export function ListItems({ list, isOwner }: { list: ListDetail; isOwner: boolean }) {
@@ -42,8 +43,8 @@ export function ListItems({ list, isOwner }: { list: ListDetail; isOwner: boolea
     list.hiddenItemCount === 0 ? null : (
       <p sx={styles.hidden}>
         <EyeOff aria-hidden size={16} />
-        {list.hiddenItemCount === 1
-          ? m.list_hidden_items_one()
+        {isSingular(list.hiddenItemCount)
+          ? m.list_hidden_items_one({ count: list.hiddenItemCount })
           : m.list_hidden_items({ count: list.hiddenItemCount })}
       </p>
     )
@@ -55,8 +56,8 @@ export function ListItems({ list, isOwner }: { list: ListDetail; isOwner: boolea
         {list.hiddenItemCount > 0 ? null : (
           <Empty>
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <List />
+              <EmptyMedia>
+                <ClipboardIllustration />
               </EmptyMedia>
               <EmptyTitle>{m.list_empty_title()}</EmptyTitle>
               <EmptyDescription>
@@ -97,7 +98,7 @@ export function ListItemsSkeleton() {
   return (
     <div sx={listTitleCardStyles.grid}>
       {range(0, 12).map((index) => (
-        <CoverSkeleton key={index} sx={styles.skeletonCover} />
+        <ListTitleCardSkeleton key={index} />
       ))}
     </div>
   )

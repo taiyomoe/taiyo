@@ -11,7 +11,7 @@ import { useSettings } from "@/lib/settings"
 
 export function useSearchResults() {
   const { search } = useAdvancedSearch()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const body = useMemo(() => toSearchBody(search, contentRatings), [search, contentRatings])
   const deferredBody = useDeferredValue(body)
   const { data } = useSuspenseQuery(searchMediasQueryOptions(deferredBody))

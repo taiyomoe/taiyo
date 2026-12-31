@@ -28,9 +28,10 @@ import {
 } from "@/features/media-suggestions/lib/media-edit-model"
 import { getErrorMessage } from "@/lib/errors"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/suggestions/$suggestionId")
+const routeApi = getRouteApi("/_authed/dashboard/suggestions/$suggestionId")
 const styles = stylex.create({
   back: {
     gap: "0.375rem",
@@ -55,20 +56,23 @@ const styles = stylex.create({
 
 export function SuggestionReviewPage() {
   return (
-    <Suspense
-      fallback={
-        <DashboardPage eyebrow={<PageEyebrowSkeleton />} title={<PageTitleSkeleton />}>
-          <PageBodySkeleton blocks={["4rem", "16rem", "16rem"]} />
-        </DashboardPage>
-      }
-    >
+    <Suspense fallback={<SuggestionReviewSkeleton />}>
       <SuggestionReview />
     </Suspense>
   )
 }
 
+/** The page while the suggestion loads, and the route's pending state, in the dashboard's outlet. */
+export function SuggestionReviewSkeleton() {
+  return (
+    <DashboardPage eyebrow={<PageEyebrowSkeleton />} title={<PageTitleSkeleton />}>
+      <PageBodySkeleton blocks={["4rem", "16rem", "16rem"]} />
+    </DashboardPage>
+  )
+}
+
 function SuggestionReview() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const { suggestionId } = routeApi.useParams()
   const { user } = session
   const { data: suggestion } = useSuspenseQuery(suggestionQueryOptions(suggestionId))

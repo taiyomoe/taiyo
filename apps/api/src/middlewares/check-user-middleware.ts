@@ -1,4 +1,5 @@
 import type { Selectable, User } from "@taiyomoe/db"
+import { isBannedSql } from "@taiyomoe/db"
 import { createMiddleware } from "hono/factory"
 import z from "zod"
 import { withRequestSpec } from "../utils/openapi-helper"
@@ -25,16 +26,14 @@ export const checkUser = (opts: { includeBanned?: boolean } = {}) =>
 
       const base = db.selectFrom("users").selectAll().where("id", "=", id)
       const targetUser = await (
-        opts.includeBanned === true
-          ? base
-          : base.where((eb) => eb.or([eb("banned", "is", null), eb("banned", "=", false)]))
+        opts.includeBanned === true ? base : base.where((eb) => eb.not(isBannedSql("users")))
       ).executeTakeFirst()
 
       if (!targetUser) {
         return c.fail("USER_NOT_FOUND")
       }
 
-      log.set({ targetUser })
+      log.set({ targetUser: { id: targetUser.id, role: targetUser.role } })
 
       c.set("targetUser", targetUser)
 

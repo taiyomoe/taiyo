@@ -7,6 +7,7 @@ import { TimeAgo } from "@/components/time/time-ago"
 import { renderWithName } from "@/components/user-name/with-name"
 import { DetailDialog } from "@/features/groups/components/detail-dialog"
 import { InvitationGrants } from "@/features/groups/components/invitations/invitation-grants"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type InvitationDialog = {
@@ -26,7 +27,7 @@ const styles = stylex.create({
 
 /** The invitation in full: who sent it, when it expires, and what it lets the user do. */
 function InvitationDetailsDialog({
-  invitation,
+  invitation: current,
   answering,
   onAccept,
   onDecline,
@@ -38,6 +39,9 @@ function InvitationDetailsDialog({
   onDecline: () => void
   onClose: () => void
 }) {
+  // Still rendered from the invitation it showed while it fades out after closing.
+  const [invitation, releaseInvitation] = useHeldValue(current)
+
   return (
     <DetailDialog
       footer={
@@ -60,7 +64,12 @@ function InvitationDetailsDialog({
         )
       }
       onClose={onClose}
-      open={invitation !== null}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseInvitation()
+        }
+      }}
+      open={current !== null}
       title={
         invitation === null ? null : m.invitation_details_title({ name: invitation.group.name })
       }

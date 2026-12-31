@@ -1,4 +1,4 @@
-import { List } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -26,12 +26,13 @@ import { DeleteListsDialog } from "@/features/lists/components/delete-lists-dial
 import { EditListDialog } from "@/features/lists/components/manage/edit-list-dialog"
 import { ManagedListRow } from "@/features/lists/components/manage/managed-list-row"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/lists")
+const routeApi = getRouteApi("/_authed/dashboard/lists")
 
 export function ManagedListsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)
@@ -102,7 +103,7 @@ export function ManagedListsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: List,
+                illustration: ClipboardIllustration,
                 title: m.lists_manage_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -128,6 +129,7 @@ export function ManagedListsPage() {
         }
         loading={data === undefined}
         selection={selection}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

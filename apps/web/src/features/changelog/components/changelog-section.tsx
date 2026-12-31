@@ -42,23 +42,28 @@ const styles = stylex.create({
     textAlign: "start",
     width: "calc(100% + 1.5rem)",
   },
+  // The chevron turns with the panel, on the same timings, so both read as one movement.
   chevron: {
     color: colors.mutedForeground,
     flexShrink: 0,
-    transitionDuration: motion.exit,
+    transitionDuration: { default: motion.exitLarge, [consts.reducedMotion]: "0ms" },
     transitionProperty: "transform",
     transitionTimingFunction: motion.easeOut,
   },
   chevronOpen: {
     transform: "rotate(90deg)",
+    transitionDuration: { default: motion.enterLarge, [consts.reducedMotion]: "0ms" },
   },
+  // The panel opens at the large-element timings, its items fading in a beat after the height
+  // starts, and closes faster than it opens. With reduced motion the height snaps and only the
+  // fade remains.
   panel: {
     opacity: { "[data-ending-style]": 0, "[data-starting-style]": 0, default: 1 },
-    transitionDelay: { "[data-ending-style]": "0ms", default: "0ms, 70ms" },
+    transitionDelay: { "[data-ending-style]": "0ms", default: "0ms, 60ms" },
     transitionDuration: {
-      "[data-ending-style]": "300ms, 200ms",
-      default: "350ms, 250ms",
-      [consts.reducedMotion]: "0ms",
+      "[data-ending-style]": `${motion.exitLarge}, ${motion.exit}`,
+      default: `${motion.enterLarge}, ${motion.enter}`,
+      [consts.reducedMotion]: `0ms, ${motion.enter}`,
     },
     transitionProperty: "height, opacity",
     transitionTimingFunction: motion.easeOut,

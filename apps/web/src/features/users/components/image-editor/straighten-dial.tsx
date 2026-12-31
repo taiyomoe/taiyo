@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
-import { useId, useRef } from "react"
+import { colors, consts, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { useId, useRef, useState } from "react"
 import { range } from "remeda"
 import {
   type ImageEditor,
@@ -13,6 +13,8 @@ const PX_PER_DEGREE = 8
 const SNAP_DEGREES = 1
 const RULER_WIDTH = STRAIGHTEN_LIMIT * 2 * PX_PER_DEGREE
 const RULER_HEIGHT = 44
+// The most the ruler follows a drag past ±45°, in px.
+const RUBBER_PX = 24
 const KEY_STEPS: Record<string, number | undefined> = {
   ArrowLeft: -0.5,
   ArrowDown: -0.5,
@@ -52,7 +54,9 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     position: "relative",
-    touchAction: "none",
+    // The dial only reads sideways drags, so a vertical swipe that starts on it still scrolls
+    // the dialog on a phone.
+    touchAction: "pan-y",
     userSelect: "none",
     height: RULER_HEIGHT,
   },
@@ -75,6 +79,13 @@ const styles = stylex.create({
   offset: (x: number) => ({
     transform: `translateX(${x}px)`,
   }),
+  // Only while the ruler springs back from past an end; it follows the pointer and the keys
+  // without delay otherwise.
+  settling: {
+    transitionDuration: { default: motion.slide, [consts.reducedMotion]: "0s" },
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
+  },
   needle: {
     borderRadius: radius.full,
     backgroundColor: colors.primary,
@@ -131,6 +142,9 @@ const RULER = (
     ))}
   </svg>
 )
+/** Resistance past an end: follows the pointer at first, then levels off at `RUBBER_PX`. */
+const rubber = (px: number) =>
+  Math.sign(px) * RUBBER_PX * (1 - 1 / ((Math.abs(px) * 0.55) / RUBBER_PX + 1))
 const formatDegrees = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(1)}°`
 
 /**
@@ -141,6 +155,17 @@ export function StraightenDial({ editor, disabled }: { editor: ImageEditor; disa
   const value = useEditorValue(editor, "straighten")
   const drag = useRef<{ pointerId: number; startX: number; startValue: number } | null>(null)
   const labelId = useId()
+  // How far past an end the ruler is pulled, in px, and whether it is springing back from there.
+  const [stretch, setStretch] = useState(0)
+  const [settling, setSettling] = useState(false)
+  const release = () => {
+    drag.current = null
+
+    if (stretch !== 0) {
+      setSettling(true)
+      setStretch(0)
+    }
+  }
 
   return (
     <div sx={styles.root}>
@@ -159,7 +184,8 @@ export function StraightenDial({ editor, disabled }: { editor: ImageEditor; disa
         aria-valuenow={value}
         aria-valuetext={formatDegrees(value)}
         onDoubleClick={() => {
-          editor.setStraighten(0)
+          // A jump of up to 45° in one go: animating it shows which way the image turned back.
+          editor.setStraighten(0, true)
         }}
         onKeyDown={(event) => {
           const step = KEY_STEPS[event.key]
@@ -176,9 +202,7 @@ export function StraightenDial({ editor, disabled }: { editor: ImageEditor; disa
           event.preventDefault()
           editor.setStraighten(jump ?? value + (step ?? 0) * (event.shiftKey ? 10 : 1))
         }}
-        onLostPointerCapture={() => {
-          drag.current = null
-        }}
+        onLostPointerCapture={release}
         onPointerDown={(event) => {
           if (disabled || (event.pointerType === "mouse" && event.button !== 0)) {
             return
@@ -186,6 +210,7 @@ export function StraightenDial({ editor, disabled }: { editor: ImageEditor; disa
 
           event.currentTarget.setPointerCapture(event.pointerId)
           drag.current = { pointerId: event.pointerId, startX: event.clientX, startValue: value }
+          setSettling(false)
         }}
         onPointerMove={(event) => {
           if (drag.current?.pointerId !== event.pointerId) {
@@ -195,17 +220,28 @@ export function StraightenDial({ editor, disabled }: { editor: ImageEditor; disa
           // Dragging the ruler left brings larger angles under the needle.
           const next =
             drag.current.startValue - (event.clientX - drag.current.startX) / PX_PER_DEGREE
+          const past = next - Math.max(-STRAIGHTEN_LIMIT, Math.min(STRAIGHTEN_LIMIT, next))
 
           editor.setStraighten(Math.abs(next) < SNAP_DEGREES ? 0 : next)
+          // Past ±45° the angle stays put, and the ruler gives a little under the pointer
+          // instead of stopping dead, so the end reads as an end and not as a stuck drag.
+          setStretch(rubber(past * PX_PER_DEGREE))
         }}
-        onPointerUp={() => {
-          drag.current = null
-        }}
+        onPointerUp={release}
         role="slider"
         sx={[styles.dial, disabled && styles.disabled]}
         tabIndex={disabled ? -1 : 0}
       >
-        <div sx={[styles.ruler, styles.offset(-(value + STRAIGHTEN_LIMIT) * PX_PER_DEGREE - 4)]}>
+        <div
+          onTransitionEnd={() => {
+            setSettling(false)
+          }}
+          sx={[
+            styles.ruler,
+            styles.offset(-(value + STRAIGHTEN_LIMIT) * PX_PER_DEGREE - 4 - stretch),
+            settling && styles.settling,
+          ]}
+        >
           {RULER}
         </div>
         <span sx={styles.fade} />

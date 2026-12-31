@@ -1,14 +1,12 @@
 import * as stylex from "@stylexjs/stylex"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
-import { getRouteApi } from "@tanstack/react-router"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import { ChangelogEntry } from "@/features/changelog/components/changelog-entry"
 import { CHANGELOG_ENTRIES } from "@/features/changelog/content/entries"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/changelog")
 const styles = stylex.create({
   page: {
     paddingBottom: "3rem",
@@ -45,10 +43,8 @@ const styles = stylex.create({
 })
 
 export function ChangelogPage() {
-  const { session } = routeApi.useRouteContext()
-
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <header sx={styles.header}>
           <h1 sx={styles.heading}>{m.changelog_title()}</h1>

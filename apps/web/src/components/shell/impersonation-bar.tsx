@@ -3,10 +3,10 @@ import { authClient } from "@taiyomoe/auth/client"
 import { Eye } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { renderWithName } from "@/components/user-name/with-name"
 import { unwrapAuth } from "@/features/users/api/user-admin"
-import { sessionQueryOptions } from "@/lib/session"
+import { useOptionalSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -27,9 +27,11 @@ const styles = stylex.create({
     paddingInlineStart: "0.875rem",
     position: "fixed",
     zIndex: 45,
-    bottom: "1rem",
-    left: "1rem",
-    maxWidth: "calc(100vw - 2rem)",
+    // Clear of the home indicator and of a notch on a phone held sideways.
+    bottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+    left: "max(1rem, env(safe-area-inset-left, 0px))",
+    // A percentage of the viewport without its scrollbar, which `100vw` would include.
+    maxWidth: "calc(100% - 2 * max(1rem, env(safe-area-inset-left, 0px)))",
   },
   icon: {
     color: colors.warning,
@@ -43,7 +45,7 @@ const styles = stylex.create({
 })
 
 export function ImpersonationBar() {
-  const { data: current } = useQuery(sessionQueryOptions)
+  const current = useOptionalSession()
   const stopImpersonating = useMutation({
     mutationFn: () => unwrapAuth(authClient.admin.stopImpersonating()),
     onSuccess: () => {

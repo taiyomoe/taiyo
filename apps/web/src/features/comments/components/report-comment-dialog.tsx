@@ -55,18 +55,21 @@ export function ReportCommentDialog({
   const report = useReportComment()
   const [reason, setReason] = useState<CommentReportReason>("SPAM")
   const [details, setDetails] = useState("")
-  const close = () => {
-    onClose()
-    report.reset()
-    setReason("SPAM")
-    setDetails("")
-  }
 
   return (
     <Dialog
       onOpenChange={(open) => {
         if (!open) {
-          close()
+          onClose()
+        }
+      }}
+      // The form resets once the popup has faded out; resetting as it starts to close would
+      // drop the error and jump the choice back mid-exit.
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          report.reset()
+          setReason("SPAM")
+          setDetails("")
         }
       }}
       open={commentId !== null}
@@ -126,7 +129,7 @@ export function ReportCommentDialog({
                   {
                     onSuccess: () => {
                       toastManager.add({ title: m.comments_report_sent(), type: "success" })
-                      close()
+                      onClose()
                     },
                   },
                 )

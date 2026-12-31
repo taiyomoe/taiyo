@@ -1,9 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { LockPasswordIcon, Mail01Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { LockPassword, Mail } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -32,11 +31,17 @@ export const SignInForm = () => {
   const [twoFactor, setTwoFactor] = useState(false)
   const form = useForm({
     resolver: zodResolver(signInSchema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { email: "", password: "", rememberMe: true },
     disabled: auth.disabled,
   })
   const isSubmitting = form.formState.isSubmitting
+  // Before hydration the form has no submit handler: the browser would send it itself and put the
+  // password in the address. A disabled submit button also blocks submitting with Enter.
+  const hydrated = useHydrated()
   const isBusy = isSubmitting || auth.disabled
   const onSubmit = form.handleSubmit(async (values) => {
     const result = await auth.signIn(values)
@@ -63,7 +68,6 @@ export const SignInForm = () => {
     <>
       <AuthHeading title={m.auth_sign_in_title()} subtitle={m.auth_sign_in_subtitle()} />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <AuthSocialButtons
           label={m.auth_divider_sign_in()}
           pending={auth.socialPending}
@@ -83,13 +87,13 @@ export const SignInForm = () => {
             control={form.control}
             label={m.global_email()}
             type="email"
-            startIcon={<HugeiconsIcon icon={Mail01Icon} />}
+            startIcon={<Mail />}
             size="lg"
             autoComplete="email"
             placeholder={m.auth_email_placeholder()}
           />
           <PasswordField
-            startIcon={<HugeiconsIcon icon={LockPasswordIcon} />}
+            startIcon={<LockPassword />}
             control={form.control}
             name="password"
             size="lg"
@@ -108,11 +112,20 @@ export const SignInForm = () => {
             </Link>
           </div>
           <LastUsed active={lastUsed === "email"}>
-            <SunButton block type="submit" sx={sx.submit} loading={isSubmitting} disabled={isBusy}>
+            <SunButton
+              block
+              type="submit"
+              sx={sx.submit}
+              loading={isSubmitting}
+              disabled={isBusy || !hydrated}
+            >
               {m.auth_sign_in()}
             </SunButton>
           </LastUsed>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_no_account()}

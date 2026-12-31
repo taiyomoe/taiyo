@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Info } from "@taiyomoe/ui/components/icons"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useTagHint } from "@/features/advanced-search/hooks/use-tag-hint"
 import { m } from "@/paraglide/messages"
 
@@ -27,7 +27,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: {
       default: colors.mutedForeground,
-      ":hover": colors.foreground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
     },
     cursor: "pointer",
     fontFamily: "inherit",
@@ -40,9 +40,9 @@ const styles = stylex.create({
     outlineWidth: 2,
     textDecorationLine: "underline",
     textUnderlineOffset: "0.2em",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
   },
 })
 

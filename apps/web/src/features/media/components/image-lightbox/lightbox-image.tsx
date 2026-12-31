@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { ImageMissing } from "@taiyomoe/ui/components/icons"
 import { Spinner } from "@taiyomoe/ui/components/ui/spinner"
-import { consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useImageLoaded } from "@/hooks/use-image-loaded"
 import { m } from "@/paraglide/messages"
 
@@ -15,7 +15,7 @@ const styles = stylex.create({
     inset: 0,
     margin: "auto",
     borderRadius: radius.lg,
-    boxShadow: "0 24px 80px -16px rgb(0 0 0 / 80%), 0 0 0 1px rgb(255 255 255 / 6%)",
+    boxShadow: `0 24px 80px -16px color-mix(in srgb, ${colors.shadow} 80%, transparent), 0 0 0 1px color-mix(in srgb, ${colors.highlight} 6%, transparent)`,
     display: "block",
     objectFit: "contain",
     opacity: { "[data-loaded]": 1, default: 0 },
@@ -32,7 +32,7 @@ const styles = stylex.create({
     inset: 0,
     gap: "0.5rem",
     alignItems: "center",
-    color: "rgb(255 255 255 / 60%)",
+    color: media.mutedForeground,
     display: "flex",
     flexDirection: "column",
     fontSize: "0.875rem",

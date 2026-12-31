@@ -1,9 +1,8 @@
+import "@stylexjs/stylex"
 // StyleX only compiles the `sx` props of files that import it.
 // oxlint-disable-next-line no-unused-vars
-import * as stylex from "@stylexjs/stylex"
-import { CheckCircle } from "@taiyomoe/ui/components/icons"
+import { TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import type { MangaDexPlan } from "@/features/mangadex-sync/api/mangadex-sync"
-import { ErrorAlert } from "@/components/feedback/error-alert"
 import { useStartMangaDexSync } from "@/features/mangadex-sync/api/mangadex-sync"
 import { ChaptersSection } from "@/features/mangadex-sync/components/chapters-section"
 import { CoversSection } from "@/features/mangadex-sync/components/covers-section"
@@ -42,7 +41,7 @@ export function PlanSections({
     return (
       <MediaImagesEmpty
         description={m.mangadex_up_to_date_description({ title: plan.mangaDex.title })}
-        icon={<CheckCircle />}
+        illustration={<TrayIllustration />}
         title={m.mangadex_up_to_date()}
       />
     )
@@ -74,10 +73,10 @@ export function PlanSections({
           skipped={plan.skippedChapters}
         />
       )}
-      <ErrorAlert message={start.isError ? getErrorMessage(start.error) : null} />
       <SyncBar
         chapters={count("chapter:")}
         covers={count("cover:")}
+        failure={start.isError ? getErrorMessage(start.error) : null}
         onRefresh={onRefresh}
         onStart={() => {
           start.mutate({ mangaDexId, keys: picked.map((item) => item.key) })

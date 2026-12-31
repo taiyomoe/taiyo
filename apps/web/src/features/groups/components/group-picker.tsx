@@ -16,7 +16,7 @@ import { groupsQueryOptions, myGroupsQueryOptions } from "@/features/groups/api/
 import { GroupAvatar } from "@/features/groups/components/group-avatar"
 import { m } from "@/paraglide/messages"
 
-export type GroupOption = { id: string; name: string; logo?: string | null }
+export type GroupOption = { id: string; name: string; logoUrl?: string | null }
 
 const styles = stylex.create({
   option: {
@@ -114,7 +114,7 @@ export function GroupPicker({
               <span sx={styles.option}>
                 <GroupAvatar
                   id={group.id}
-                  logoUrl={group.logo ?? null}
+                  logoUrl={group.logoUrl ?? null}
                   name={group.name}
                   size="xs"
                 />

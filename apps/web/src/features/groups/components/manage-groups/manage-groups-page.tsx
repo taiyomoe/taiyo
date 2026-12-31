@@ -1,4 +1,5 @@
-import { Search, Undo, Users } from "@taiyomoe/ui/components/icons"
+import { Search, Undo } from "@taiyomoe/ui/components/icons"
+import { MeetingIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -35,6 +36,7 @@ import { RequestGroupDialog } from "@/features/groups/components/manage-groups/r
 import { toastGroupsResult } from "@/features/groups/lib/group-bulk-toast"
 import { fromClaim, fromCreation } from "@/features/groups/lib/group-requests"
 import { groupTableStyles } from "@/features/groups/lib/group-table-styles"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -55,7 +57,9 @@ export function ManageGroupsPage() {
   )
   const cancel = useCancelMyRequests()
   const [dialog, setDialog] = useState<RequestDialog | null>(null)
-  const [shown] = dialog?.kind === "details" ? dialog.requests : []
+  const [current] = dialog?.kind === "details" ? dialog.requests : []
+  // The footer keeps its button while the dialog fades out after closing.
+  const [shown] = useHeldValue(current)
   const cancelling = dialog?.kind === "cancel" ? dialog.requests : null
   const [only] = cancelling ?? []
 
@@ -114,7 +118,7 @@ export function ManageGroupsPage() {
           empty={
             groups?.length === 0
               ? {
-                  icon: Users,
+                  illustration: MeetingIllustration,
                   title: m.my_groups_empty_title(),
                   description: m.my_groups_empty_description(),
                 }
@@ -135,7 +139,10 @@ export function ManageGroupsPage() {
           ))}
         </CatalogTable>
       </DashboardSection>
-      {requests?.length === 0 ? null : (
+      {/* Only once there are requests to show. A skeleton here would stand for a section most
+          people never have, and vanish once their empty list arrives. Nothing sits below it, so
+          when it does appear it pushes nothing. */}
+      {requests === undefined || requests.length === 0 ? null : (
         <DashboardSection title={m.my_requests_section()}>
           <CatalogTable
             bulkBar={
@@ -144,7 +151,7 @@ export function ManageGroupsPage() {
                   onClick={() => {
                     setDialog({
                       kind: "cancel",
-                      requests: requests?.filter((request) => selection.has(request.id)) ?? [],
+                      requests: requests.filter((request) => selection.has(request.id)),
                       bulk: true,
                     })
                   }}
@@ -193,17 +200,15 @@ export function ManageGroupsPage() {
             ]}
             empty={null}
             footer={
-              requests === undefined ? null : (
-                <CatalogFooter total={m.catalog_results({ count: formatNumber(requests.length) })}>
-                  {null}
-                </CatalogFooter>
-              )
+              <CatalogFooter total={m.catalog_results({ count: formatNumber(requests.length) })}>
+                {null}
+              </CatalogFooter>
             }
-            loading={requests === undefined}
+            loading={false}
             selection={selection}
             toolbar={null}
           >
-            {requests?.map((request) => (
+            {requests.map((request) => (
               <MyRequestRow
                 key={request.id}
                 onCancel={() => {
@@ -235,7 +240,7 @@ export function ManageGroupsPage() {
         onClose={() => {
           setDialog(null)
         }}
-        request={shown ?? null}
+        request={current ?? null}
       />
       <ConfirmDialog
         confirmation={

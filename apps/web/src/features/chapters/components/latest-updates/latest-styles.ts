@@ -18,13 +18,14 @@ export const latestStyles = stylex.create({
     whiteSpace: "nowrap",
     minWidth: 0,
   },
+  // Text lines in the type of the media title link and of the time they stand for.
   skeletonTitle: {
-    height: "0.875rem",
+    fontSize: "0.9375rem",
     width: "min(16rem, 60%)",
   },
   skeletonTime: {
+    fontSize: "0.8125rem",
     justifySelf: "end",
-    height: "0.75rem",
     width: "3rem",
   },
 })

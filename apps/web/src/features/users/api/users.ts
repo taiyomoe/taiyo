@@ -1,5 +1,5 @@
+import type { Role } from "@taiyomoe/db/constants"
 import type { CosmeticKind } from "@taiyomoe/db/cosmetics"
-import type { Role } from "@taiyomoe/permissions"
 import type { InferResponseType } from "hono/client"
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query"
 import type { BulkResult } from "@/features/catalog/api/catalog"

@@ -5,6 +5,9 @@ import { useHistogramChart } from "@/features/activity-log/hooks/use-histogram-c
 import { ChartFrame, fillChartStyle } from "@/features/dashboard/components/overview/chart-frame"
 import { m } from "@/paraglide/messages"
 
+/** The height of the chart, in pixels, which its placeholder takes too. */
+export const HISTOGRAM_HEIGHT = 180
+
 export function LogHistogram({
   histogram,
   to,
@@ -18,7 +21,7 @@ export function LogHistogram({
 
   return (
     <>
-      <ChartFrame fill={180}>
+      <ChartFrame fill={HISTOGRAM_HEIGHT}>
         <Chart
           ariaLabel={m.activity_histogram_title()}
           definition={definition}

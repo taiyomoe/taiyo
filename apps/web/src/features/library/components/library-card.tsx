@@ -1,7 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
+import { config } from "@taiyomoe/config"
 import { Ellipsis, Play } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { colors, consts, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { LibraryEntry } from "@/features/library/api/library"
 import { LibraryEntryMenu } from "@/features/library/components/library-entry-menu"
@@ -16,6 +17,7 @@ import {
   libraryStatusTones,
 } from "@/features/library/lib/library-statuses"
 import { Cover } from "@/features/media/components/cover"
+import { StarGlyph } from "@/features/ratings/components/star-glyph"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -44,7 +46,7 @@ const styles = stylex.create({
   },
   shade: {
     inset: "auto 0 0 0",
-    backgroundImage: "linear-gradient(to top, rgb(0 0 0 / 72%), rgb(0 0 0 / 0%))",
+    backgroundImage: `linear-gradient(to top, ${media.scrimStrong}, transparent)`,
     pointerEvents: "none",
     position: "absolute",
     zIndex: 1,
@@ -54,8 +56,8 @@ const styles = stylex.create({
     borderRadius: radius.full,
     alignItems: "center",
     backdropFilter: "blur(10px)",
-    backgroundColor: "rgb(12 12 12 / 62%)",
-    boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 10%)",
+    backgroundColor: media.glass,
+    boxShadow: `inset 0 0 0 1px ${media.border}`,
     display: "flex",
     justifyContent: "center",
     position: "absolute",
@@ -69,7 +71,7 @@ const styles = stylex.create({
     borderRadius: radius.full,
     paddingInline: "0.5rem",
     backgroundColor: colors.primary,
-    boxShadow: "0 4px 12px rgb(0 0 0 / 35%)",
+    boxShadow: `0 4px 12px color-mix(in srgb, ${colors.shadow} 35%, transparent)`,
     color: colors.primaryForeground,
     fontFamily: font.mono,
     fontSize: "0.6875rem",
@@ -82,7 +84,7 @@ const styles = stylex.create({
     top: "0.5rem",
   },
   bar: {
-    backgroundColor: "rgb(255 255 255 / 18%)",
+    backgroundColor: media.fillHover,
     position: "absolute",
     zIndex: 2,
     bottom: 0,
@@ -99,23 +101,19 @@ const styles = stylex.create({
     backgroundColor: colors.success,
     boxShadow: "none",
   },
+  // The cursor passes over many covers, so the button only fades in: no slide. Touch screens,
+  // which have no hover, always show the button.
   continue: {
     opacity: {
       default: 0,
       [stylex.when.ancestor(":focus-within")]: 1,
-      [stylex.when.ancestor(":hover")]: 1,
+      [consts.hover]: { default: null, [stylex.when.ancestor(":hover")]: 1 },
       [consts.pointerCoarse]: 1,
     },
     position: "absolute",
-    transform: {
-      default: "translateY(0.375rem)",
-      [stylex.when.ancestor(":focus-within")]: "none",
-      [stylex.when.ancestor(":hover")]: "none",
-      [consts.pointerCoarse]: "none",
-    },
-    transitionDuration: { default: "200ms", [consts.reducedMotion]: "0s" },
-    transitionProperty: "opacity, transform",
-    transitionTimingFunction: motion.easeOut,
+    transitionDuration: motion.hover,
+    transitionProperty: "opacity",
+    transitionTimingFunction: "ease",
     zIndex: 3,
     bottom: "0.625rem",
     left: { default: "0.625rem", [consts.pointerCoarse]: "auto" },
@@ -168,6 +166,18 @@ const styles = stylex.create({
     fontVariantNumeric: "tabular-nums",
     gridColumnEnd: "-1",
     gridColumnStart: "1",
+  },
+  score: {
+    gap: "0.25rem",
+    alignItems: "center",
+    color: colors.foreground,
+    display: "inline-flex",
+    marginInlineStart: "auto",
+  },
+  scoreIcon: {
+    color: colors.warning,
+    height: "0.75rem",
+    width: "0.75rem",
   },
   menuButton: {
     gridColumn: "2",
@@ -270,6 +280,23 @@ export function LibraryCard({
           {entry.totalCount === 0
             ? m.library_no_chapters()
             : m.library_progress_short({ read: entry.readCount, total: entry.totalCount })}
+          {entry.score === null ? null : (
+            <span
+              aria-label={m.rating_your_score_label({
+                score: entry.score,
+                max: config.ratings.maxScore,
+              })}
+              role="img"
+              sx={styles.score}
+              title={m.rating_your_score_label({
+                score: entry.score,
+                max: config.ratings.maxScore,
+              })}
+            >
+              <StarGlyph sx={styles.scoreIcon} />
+              {entry.score}
+            </span>
+          )}
         </span>
         <LibraryEntryMenu
           entry={entry}

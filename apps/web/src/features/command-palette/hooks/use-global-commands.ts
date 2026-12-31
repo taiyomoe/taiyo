@@ -22,20 +22,21 @@ import {
   Eye,
   Shield,
 } from "@taiyomoe/ui/components/icons"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { use } from "react"
 import type { PaletteCommand } from "@/features/command-palette/lib/palette-command"
 import { env } from "@/env/client"
 import { useRandomTitle } from "@/features/advanced-search/hooks/use-random-title"
 import { DEFAULT_ADVANCED_SEARCH } from "@/features/advanced-search/lib/advanced-search"
+import { authLink } from "@/features/auth/lib/auth-link"
 import { DASHBOARD_SECTIONS } from "@/features/dashboard/lib/dashboard-sections"
 import { CONTENT_RATING_LABELS } from "@/features/media/lib/media-labels"
 import { unwrapAuth } from "@/features/users/api/user-admin"
 import { useAuthActions } from "@/hooks/use-auth-actions"
 import { useCurrentHref } from "@/hooks/use-current-href"
 import { usePermissions } from "@/lib/permissions"
-import { sessionQueryOptions } from "@/lib/session"
-import { useSettings, useUpdateSettings } from "@/lib/settings"
+import { useOptionalSession } from "@/lib/session"
+import { toggleContentRating, useSettings, useUpdateSettings } from "@/lib/settings"
 import { ThemeContext } from "@/lib/theme"
 import { m } from "@/paraglide/messages"
 
@@ -63,11 +64,11 @@ const THEMES = [
 export function useGlobalCommands() {
   const href = useCurrentHref()
   const theme = use(ThemeContext)
-  const { data: session } = useQuery({ ...sessionQueryOptions, staleTime: "static" })
+  const session = useOptionalSession()
   const user = session?.user ?? null
   const can = usePermissions(user)
   const auth = useAuthActions()
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const updateSettings = useUpdateSettings()
   const stopImpersonating = useMutation({
     mutationFn: () => unwrapAuth(authClient.admin.stopImpersonating()),
@@ -236,9 +237,7 @@ export function useGlobalCommands() {
                 type: "perform",
                 perform: () =>
                   updateSettings.mutateAsync({
-                    contentRating: CONTENT_RATINGS.filter((candidate) =>
-                      candidate === rating ? !shown : contentRatings.includes(candidate),
-                    ),
+                    contentRating: toggleContentRating(contentRatings, rating, !shown),
                   }),
               },
             },
@@ -254,7 +253,7 @@ export function useGlobalCommands() {
             section: "account",
             icon: Login,
             keywords: ["log in", "login", "account"],
-            run: { type: "navigate", to: { to: "/auth/sign-in", search: { redirect: href } } },
+            run: { type: "navigate", to: authLink("/auth/sign-in", href) },
           },
           {
             id: "account.sign-up",
@@ -262,7 +261,7 @@ export function useGlobalCommands() {
             section: "account",
             icon: UserAdd,
             keywords: ["register", "create account", "join"],
-            run: { type: "navigate", to: { to: "/auth/sign-up", search: { redirect: href } } },
+            run: { type: "navigate", to: authLink("/auth/sign-up", href) },
           },
         ]
       : [

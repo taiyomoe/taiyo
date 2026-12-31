@@ -1,3 +1,4 @@
+import { GetObjectCommand } from "@aws-sdk/client-s3"
 import { reapOrphanCommentImages } from "@taiyomoe/queue"
 import sharp from "sharp"
 import { describe, expect } from "vitest"
@@ -36,9 +37,9 @@ describe("uploading", () => {
       .select(["key", "byteSize"])
       .where("id", "=", gif.id)
       .executeTakeFirstOrThrow()
-    const object = await services.s3.send(
-      new (await import("@taiyomoe/s3")).GetObjectCommand({
-        Bucket: services.s3Bucket,
+    const object = await services.storage.client.send(
+      new GetObjectCommand({
+        Bucket: services.storage.bucket,
         Key: stored.key,
       }),
     )

@@ -21,6 +21,7 @@ import { useState } from "react"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { REPORT_REASON_LABELS } from "@/features/page-reports/lib/report-reasons"
 import { useReportPage } from "@/features/reader/api/page-actions"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -55,18 +56,23 @@ export function ReportPageDialog({
   const report = useReportPage()
   const [reason, setReason] = useState<PageReportReason>("BROKEN")
   const [comment, setComment] = useState("")
-  const close = () => {
-    onClose()
-    report.reset()
-    setReason("BROKEN")
-    setComment("")
-  }
+  // The page and the form keep what they showed until the popup has faded out; clearing them
+  // as it starts to close would empty the description and drop the error mid-exit.
+  const [shown, releaseShown] = useHeldValue(target)
 
   return (
     <Dialog
       onOpenChange={(open) => {
         if (!open) {
-          close()
+          onClose()
+        }
+      }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+          report.reset()
+          setReason("BROKEN")
+          setComment("")
         }
       }}
       open={target !== null}
@@ -75,9 +81,9 @@ export function ReportPageDialog({
         <DialogHeader>
           <DialogTitle>{m.reader_report_title()}</DialogTitle>
           <DialogDescription>
-            {target === null
+            {shown === null
               ? null
-              : `${m.reader_report_description({ chapter: target.chapterLabel, page: target.page })} ${m.report_reward_hint({ points: config.reports.rewardPoints })}`}
+              : `${m.reader_report_description({ chapter: shown.chapterLabel, page: shown.page })} ${m.report_reward_hint({ points: config.reports.rewardPoints })}`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel sx={styles.panel}>
@@ -127,7 +133,7 @@ export function ReportPageDialog({
                   {
                     onSuccess: () => {
                       toastManager.add({ title: m.reader_report_sent(), type: "success" })
-                      close()
+                      onClose()
                     },
                   },
                 )

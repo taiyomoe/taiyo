@@ -1,7 +1,7 @@
+import "@stylexjs/stylex"
 // StyleX only compiles the `sx` props of files that import it.
 // oxlint-disable-next-line no-unused-vars
-import * as stylex from "@stylexjs/stylex"
-import { Users } from "@taiyomoe/ui/components/icons"
+import { MeetingIllustration } from "@taiyomoe/ui/components/illustrations"
 import {
   Empty,
   EmptyDescription,
@@ -26,8 +26,8 @@ export function GroupsGrid({ search, page }: { search: string | undefined; page:
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Users />
+          <EmptyMedia>
+            <MeetingIllustration />
           </EmptyMedia>
           <EmptyTitle>{m.groups_empty_title()}</EmptyTitle>
           <EmptyDescription>{m.groups_empty_description()}</EmptyDescription>

@@ -4,13 +4,10 @@ import { Alert, AlertDescription, AlertTitle } from "@taiyomoe/ui/components/ui/
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
+import { breakpoints, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { Session } from "@/lib/session"
 import { Pill } from "@/components/badges/pill"
-import {
-  NOTIFY_SETTINGS,
-  useBooleanSettings,
-} from "@/features/notifications/lib/notification-settings"
+import { NOTIFY_SETTINGS } from "@/features/notifications/lib/notification-settings"
 import {
   disablePush,
   enablePush,
@@ -21,6 +18,7 @@ import { SettingSwitch } from "@/features/reader/components/sheet/setting-contro
 import { SettingsSection } from "@/features/settings/components/settings-section"
 import { settingsStyles } from "@/features/settings/components/settings-styles"
 import { getErrorMessage } from "@/lib/errors"
+import { useSettings, useUpdateSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const PUSH_STATE_KEY = ["push", "state"] as const
@@ -28,6 +26,12 @@ const styles = stylex.create({
   badgeSkeleton: {
     height: "1.25rem",
     width: "3rem",
+  },
+  // The height of a default `Button`.
+  buttonSkeleton: {
+    borderRadius: radius.full,
+    height: { default: "2.25rem", [breakpoints.sm]: "2rem" },
+    width: "9rem",
   },
 })
 
@@ -49,6 +53,61 @@ function PushDevice() {
     },
   })
   const busy = enable.isPending || disable.isPending
+  const renderFooter = () => {
+    // The device's state is only known in the browser, after the first render. Most browsers land
+    // on "on" or "off", which show buttons here, so the footer is reserved while it loads instead
+    // of appearing afterwards and pushing the push types section down.
+    if (state.data === undefined) {
+      return (
+        <div aria-hidden sx={settingsStyles.actions}>
+          <Skeleton sx={styles.buttonSkeleton} />
+        </div>
+      )
+    }
+
+    if (state.data !== "on" && state.data !== "off") {
+      return undefined
+    }
+
+    return (
+      <div sx={settingsStyles.actions}>
+        {state.data === "on" ? (
+          <>
+            <Button
+              disabled={busy}
+              loading={test.isPending}
+              onClick={() => {
+                test.mutate()
+              }}
+              variant="outline"
+            >
+              {m.user_settings_push_test()}
+            </Button>
+            <Button
+              disabled={test.isPending}
+              loading={disable.isPending}
+              onClick={() => {
+                disable.mutate()
+              }}
+              variant="destructive-outline"
+            >
+              {m.user_settings_push_disable()}
+            </Button>
+          </>
+        ) : (
+          <Button
+            loading={enable.isPending}
+            onClick={() => {
+              enable.mutate()
+            }}
+          >
+            <Bell />
+            {m.user_settings_push_enable()}
+          </Button>
+        )}
+      </div>
+    )
+  }
 
   return (
     <SettingsSection
@@ -70,46 +129,7 @@ function PushDevice() {
         )
       }
       description={m.user_settings_push_device_description()}
-      footer={
-        state.data === "on" || state.data === "off" ? (
-          <div sx={settingsStyles.actions}>
-            {state.data === "on" ? (
-              <>
-                <Button
-                  disabled={busy}
-                  loading={test.isPending}
-                  onClick={() => {
-                    test.mutate()
-                  }}
-                  variant="outline"
-                >
-                  {m.user_settings_push_test()}
-                </Button>
-                <Button
-                  disabled={test.isPending}
-                  loading={disable.isPending}
-                  onClick={() => {
-                    disable.mutate()
-                  }}
-                  variant="destructive-outline"
-                >
-                  {m.user_settings_push_disable()}
-                </Button>
-              </>
-            ) : (
-              <Button
-                loading={enable.isPending}
-                onClick={() => {
-                  enable.mutate()
-                }}
-              >
-                <Bell />
-                {m.user_settings_push_enable()}
-              </Button>
-            )}
-          </div>
-        ) : undefined
-      }
+      footer={renderFooter()}
       title={m.user_settings_push_device_title()}
     >
       <PushDeviceState state={state.data} />
@@ -202,8 +222,9 @@ const PUSH_SETTINGS = [
   },
 ] as const
 
-export function NotificationSettings({ user }: { user: Session["user"] }) {
-  const settings = useBooleanSettings(user.settings)
+export function NotificationSettings() {
+  const settings = useSettings()
+  const updateSettings = useUpdateSettings()
 
   return (
     <div sx={settingsStyles.stack}>
@@ -214,12 +235,12 @@ export function NotificationSettings({ user }: { user: Session["user"] }) {
         <div sx={settingsStyles.form}>
           {NOTIFY_SETTINGS.map(({ key, label, hint }) => (
             <SettingSwitch
-              checked={settings.get(key)}
+              checked={settings[key]}
               hint={hint()}
               key={key}
               label={label()}
               onChange={(checked) => {
-                settings.set(key, checked)
+                updateSettings.mutate({ [key]: checked })
               }}
             />
           ))}
@@ -232,17 +253,17 @@ export function NotificationSettings({ user }: { user: Session["user"] }) {
       >
         <div sx={settingsStyles.form}>
           {PUSH_SETTINGS.map(({ key, requires, label, hint }) => {
-            const allowed = settings.get(requires)
+            const allowed = settings[requires]
 
             return (
               <SettingSwitch
-                checked={allowed && settings.get(key)}
+                checked={allowed && settings[key]}
                 disabled={!allowed}
                 hint={allowed ? hint() : m.user_settings_push_type_off()}
                 key={key}
                 label={label()}
                 onChange={(checked) => {
-                  settings.set(key, checked)
+                  updateSettings.mutate({ [key]: checked })
                 }}
               />
             )

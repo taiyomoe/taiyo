@@ -43,15 +43,11 @@ export function ProfileActions({
   viewer,
 }: {
   profile: UserProfile
-  viewer: Session["user"] | null
+  viewer: Session["user"]
 }) {
   const can = getPermissions(viewer)
   const [customizing, setCustomizing] = useState(false)
   const [moderating, setModerating] = useState(false)
-
-  if (viewer === null) {
-    return null
-  }
 
   if (viewer.id !== profile.id) {
     return (

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { consts } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { TapePlacement, TapeSide } from "@/features/media/lib/lockdown-timeline"
 import { hazard } from "@/features/media/components/media-lockdown/lockdown.stylex"
 
@@ -33,9 +33,8 @@ const styles = stylex.create({
     animationFillMode: "both",
     animationTimingFunction: "cubic-bezier(0.32, 0.6, 0.2, 1)",
     backgroundColor: hazard.yellow,
-    backgroundImage: `linear-gradient(180deg, rgb(255 255 255 / 0.34) 0%, rgb(255 255 255 / 0.08) 24%, transparent 52%, rgb(0 0 0 / 0.22) 100%), repeating-linear-gradient(90deg, transparent 0 9rem, rgb(0 0 0 / 0.09) 9.4rem, transparent 10rem), ${hazard.stripes}`,
-    boxShadow:
-      "inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.45), 0 0.85rem 1.25rem -0.25rem rgb(0 0 0 / 0.55), 0 0.15rem 0.25rem rgb(0 0 0 / 0.4)",
+    backgroundImage: `linear-gradient(180deg, color-mix(in srgb, ${colors.highlight} 34%, transparent) 0%, color-mix(in srgb, ${colors.highlight} 8%, transparent) 24%, transparent 52%, color-mix(in srgb, ${colors.shadow} 22%, transparent) 100%), repeating-linear-gradient(90deg, transparent 0 9rem, color-mix(in srgb, ${colors.shadow} 9%, transparent) 9.4rem, transparent 10rem), ${hazard.stripes}`,
+    boxShadow: `inset 0 1px 0 color-mix(in srgb, ${colors.highlight} 40%, transparent), inset 0 -1px 0 color-mix(in srgb, ${colors.shadow} 45%, transparent), 0 0.85rem 1.25rem -0.25rem color-mix(in srgb, ${colors.shadow} 55%, transparent), 0 0.15rem 0.25rem color-mix(in srgb, ${colors.shadow} 40%, transparent)`,
     height: "100%",
     width: "100%",
   },

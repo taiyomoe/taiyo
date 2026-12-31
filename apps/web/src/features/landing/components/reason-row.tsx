@@ -1,8 +1,12 @@
 import * as stylex from "@stylexjs/stylex"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, font } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { landingQueries } from "@/features/landing/components/landing.stylex"
 
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)"
+// The row answers the pointer, so it stays inside the UI budget: the number, title and body move
+// together in one 250ms beat, and only the sweep, a line drawn across the whole row, takes longer
+// so it reads as drawn rather than snapped on. Every hover is gated: a tap fires a hover that
+// sticks, and would leave a row nudged sideways after the finger lifts.
 const styles = stylex.create({
   row: {
     paddingBlock: "clamp(1.75rem,3.5vw,2.75rem)",
@@ -21,12 +25,13 @@ const styles = stylex.create({
   number: {
     color: {
       default: `color-mix(in srgb, ${scene.paper} 34%, transparent)`,
-      ":is(:hover > *)": scene.brand,
+      [consts.hover]: { default: null, ":is(:hover > *)": scene.brand },
     },
     fontFamily: font.mono,
     fontSize: "0.875rem",
-    transitionDuration: "300ms",
+    transitionDuration: "250ms",
     transitionProperty: "color",
+    transitionTimingFunction: motion.easeOut,
     paddingTop: "0.625rem",
   },
   title: {
@@ -40,37 +45,47 @@ const styles = stylex.create({
     textWrap: "balance",
     transform: {
       default: "none",
-      ":is(:hover > *)": "translateX(0.75rem)",
+      [landingQueries.hoverMotion]: { default: null, ":is(:hover > *)": "translateX(0.75rem)" },
     },
-    transitionDuration: "500ms",
+    transitionDuration: "250ms",
     transitionProperty: "transform",
-    transitionTimingFunction: EASE,
+    transitionTimingFunction: motion.easeOut,
   },
   body: {
     margin: 0,
     gridColumn: { default: "2", [breakpoints.md]: "3" },
     color: {
       default: `color-mix(in srgb, ${scene.paper} 52%, transparent)`,
-      ":is(:hover > *)": `color-mix(in srgb, ${scene.paper} 78%, transparent)`,
+      [consts.hover]: {
+        default: null,
+        ":is(:hover > *)": `color-mix(in srgb, ${scene.paper} 78%, transparent)`,
+      },
     },
     fontSize: "1rem",
     lineHeight: 1.65,
     textWrap: "pretty",
-    transitionDuration: "300ms",
+    transitionDuration: "250ms",
     transitionProperty: "color",
+    transitionTimingFunction: motion.easeOut,
     paddingTop: { default: 0, [breakpoints.md]: "0.5rem" },
   },
+  // With reduced motion the line is already full length and only fades in.
   sweep: {
     backgroundImage: `linear-gradient(90deg, ${scene.brand}, ${scene.gold} 60%, transparent)`,
+    opacity: {
+      default: 1,
+      [consts.reducedMotion]: { default: 0, ":is(:hover > *)": 1 },
+    },
     position: "absolute",
     transform: {
       default: "scaleX(0)",
-      ":is(:hover > *)": "scaleX(1)",
+      [consts.reducedMotion]: "none",
+      [landingQueries.hoverMotion]: { default: null, ":is(:hover > *)": "scaleX(1)" },
     },
     transformOrigin: "left",
-    transitionDuration: "700ms",
-    transitionProperty: "transform",
-    transitionTimingFunction: EASE,
+    transitionDuration: "500ms",
+    transitionProperty: "transform, opacity",
+    transitionTimingFunction: motion.easeOut,
     height: "1px",
     left: 0,
     right: 0,

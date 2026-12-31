@@ -9,12 +9,12 @@ import {
 } from "@taiyomoe/ui/components/ui/empty"
 
 export function MediaImagesEmpty({
-  icon,
+  illustration,
   title,
   description,
   action,
 }: {
-  icon: ReactNode
+  illustration: ReactNode
   title: string
   description: string
   action?: ReactNode
@@ -22,7 +22,7 @@ export function MediaImagesEmpty({
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon">{icon}</EmptyMedia>
+        <EmptyMedia>{illustration}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>

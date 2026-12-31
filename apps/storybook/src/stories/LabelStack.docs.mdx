@@ -1,0 +1,37 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks"
+import * as LabelStackStories from "./LabelStack.stories"
+
+<Meta title="UI/LabelStack" />
+
+# LabelStack
+
+[Source code](https://github.com/taiyomoe/taiyo/blob/develop/packages/ui/src/components/ui/label-stack.tsx)
+
+## Table of Contents
+
+- [Overview](#overview)
+  - [Steps](#steps)
+  - [Loading](#loading)
+- [Feedback](#feedback)
+
+## Overview
+
+`LabelStack` renders every label a control can switch between in one grid cell and shows only the current one. The control always takes the width of its longest label, so it never resizes and its neighbours never move when the label changes (Follow → Following, Show → Hide, Connect → Disconnect).
+
+<Canvas of={LabelStackStories.Default} />
+
+### Steps
+
+Pass an array of strings when each label is its own key.
+
+<Canvas of={LabelStackStories.Steps} />
+
+### Loading
+
+`Button`'s `loading` state already keeps the label's width: the label turns transparent and the spinner sits on top of it.
+
+<Canvas of={LabelStackStories.Loading} />
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on [Discord](https://discord.gg/RYbnyeWcM2), or updating this file directly on [GitHub](https://github.com/taiyomoe/taiyo). Your feedback helps us create better components! 🚀

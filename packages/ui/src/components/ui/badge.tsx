@@ -4,7 +4,7 @@ import { useRender } from "@base-ui/react/use-render"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
 import { focus, tap } from "../../styles/recipes"
-import { breakpoints, colors, radius } from "../../styles/tokens.stylex"
+import { breakpoints, colors, consts, radius } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 export type BadgeVariant =
@@ -21,6 +21,7 @@ export type BadgeSize = "default" | "lg" | "sm"
 
 const styles = stylex.create({
   base: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     borderColor: "transparent",
     borderRadius: radius.full,
     borderStyle: "solid",
@@ -29,6 +30,9 @@ const styles = stylex.create({
     alignItems: "center",
     display: "inline-flex",
     flexShrink: 0,
+    // Badges often hold a count that updates in place; equal-width digits keep the badge, and
+    // whatever sits after it, from shifting when the count changes.
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 500,
     justifyContent: "center",
     opacity: {
@@ -54,7 +58,7 @@ const variantStyles = stylex.create({
   },
   destructive: {
     backgroundColor: colors.destructive,
-    color: "#fff",
+    color: colors.onDestructive,
   },
   error: {
     backgroundColor: `color-mix(in srgb, ${colors.destructive} 8%, transparent)`,
@@ -87,25 +91,34 @@ const hoverStyles = stylex.create({
   default: {
     backgroundColor: {
       default: colors.primary,
-      ":hover": `color-mix(in srgb, ${colors.primary} 90%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.primary} 90%, transparent)`,
+      },
     },
   },
   destructive: {
     backgroundColor: {
       default: colors.destructive,
-      ":hover": `color-mix(in srgb, ${colors.destructive} 90%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.destructive} 90%, transparent)`,
+      },
     },
   },
   outline: {
     backgroundColor: {
       default: colors.chip,
-      ":hover": colors.chipHover,
+      ":hover": { default: null, [consts.hover]: colors.chipHover },
     },
   },
   secondary: {
     backgroundColor: {
       default: colors.secondary,
-      ":hover": `color-mix(in srgb, ${colors.secondary} 90%, transparent)`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.secondary} 90%, transparent)`,
+      },
     },
   },
 })

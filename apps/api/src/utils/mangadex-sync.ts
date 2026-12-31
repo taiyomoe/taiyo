@@ -22,6 +22,7 @@ import {
   type MangaDexClient,
   toChapterNumber,
   toContentRating,
+  toExternalUrl,
   toMangaDexLanguage,
   toMediaDemography,
   toMediaLanguage,
@@ -32,13 +33,8 @@ import {
   toTagKey,
   toVolume,
 } from "@taiyomoe/mangadex"
-import {
-  checkMediaEdit,
-  diffMediaEdit,
-  normalizeMediaEdit,
-  readMediaEdit,
-  applyMediaEdit,
-} from "./media-edit"
+import { normalizeMediaEdit } from "@taiyomoe/schemas/media-edit"
+import { checkMediaEdit, diffMediaEdit, readMediaEdit, applyMediaEdit } from "./media-edit"
 
 type PlanDeps = { db: Kysely<DB>; mangaDex: MangaDexClient }
 
@@ -313,6 +309,7 @@ export const buildMangaDexPlan = async (
         language === null ||
         number === null ||
         chapter.isUnavailable ||
+        (isExternal && toExternalUrl(chapter.externalUrl) === null) ||
         (!isExternal && (chapter.pages === 0 || chapter.pages > config.images.maxChapterPages)) ||
         new Date(chapter.publishedAt) > new Date()
       ) {

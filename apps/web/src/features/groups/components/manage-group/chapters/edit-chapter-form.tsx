@@ -17,6 +17,7 @@ import {
 } from "@taiyomoe/ui/components/ui/dialog"
 import { Field, FieldDescription, FieldLabel } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
+import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import type { LatestChapter } from "@/features/chapters/api/chapters"
@@ -39,7 +40,12 @@ import { m } from "@/paraglide/messages"
 export type EditableChapter = Pick<
   LatestChapter,
   "id" | "mediaTitle" | "number" | "volume" | "title" | "language" | "groups" | "uploader"
-> & { status: ChapterStatus }
+> & {
+  status: ChapterStatus
+  /** Lays the pages out before they load, and tells a link-only chapter apart from the start. */
+  pageCount: number
+  isExternal: boolean
+}
 
 const styles = stylex.create({
   form: {
@@ -47,10 +53,18 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  // Number and volume share a row on a phone, with the language under them: three columns
+  // there leave the language picker too narrow for its own name.
   row: {
     gap: "0.75rem",
     display: "grid",
-    gridTemplateColumns: "1fr 1fr 2fr",
+    gridTemplateColumns: {
+      default: "repeat(2, minmax(0, 1fr))",
+      [breakpoints.sm]: "minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr)",
+    },
+  },
+  language: {
+    gridColumn: { default: "1 / -1", [breakpoints.sm]: "auto" },
   },
 })
 
@@ -127,6 +141,8 @@ export function EditChapterForm({
   const linkInvalid =
     (linkValue.trim() !== "" && !isWebUrl(linkValue.trim())) ||
     (details.data?.isExternal === true && linkValue.trim() === "")
+  // Known from the row before the details load, so the pages field never shows up or goes away.
+  const external = details.data?.isExternal ?? chapter.isExternal
   const pages = details.data?.pages ?? []
   const pageIds = order ?? pages.map((page) => page.id)
   const urls = new Map(pages.map((page) => [page.id, page.url]))
@@ -167,7 +183,7 @@ export function EditChapterForm({
                 value={volume}
               />
             </Field>
-            <Field>
+            <Field sx={styles.language}>
               <FieldLabel>{m.upload_language()}</FieldLabel>
               <LanguagePicker
                 languages={SUPPORTED_LANGUAGES}
@@ -195,12 +211,16 @@ export function EditChapterForm({
             </Field>
           ) : null}
           <ChapterLinkField invalid={linkInvalid} onChange={setLink} value={linkValue} />
-          {details.data?.isExternal === true ? null : (
+          {external ? null : (
             <ChapterPagesField
+              loading={details.data === undefined}
               onReorder={setOrder}
               pages={
                 details.data === undefined
-                  ? undefined
+                  ? Array.from({ length: chapter.pageCount }, (_, index) => ({
+                      key: `loading-${index}`,
+                      url: null,
+                    }))
                   : pageIds.map((id) => ({ key: id, url: urls.get(id) ?? null }))
               }
             />
@@ -210,7 +230,8 @@ export function EditChapterForm({
       <DialogFooter>
         <DialogClose render={<Button variant="outline" />}>{m.cancel()}</DialogClose>
         <Button
-          disabled={edit.isPending || numberInvalid || linkInvalid}
+          disabled={numberInvalid || linkInvalid}
+          loading={edit.isPending}
           onClick={() => {
             edit.mutate(
               {

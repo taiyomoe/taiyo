@@ -8,14 +8,16 @@ import {
   mangaDexSyncsQueryOptions,
 } from "@/features/mangadex-sync/api/mangadex-sync"
 import { ActiveSync } from "@/features/mangadex-sync/components/active-sync"
-import { SyncPlan } from "@/features/mangadex-sync/components/sync-plan"
+import { SyncPlan, SyncPlanSkeleton } from "@/features/mangadex-sync/components/sync-plan"
 import { syncStyles } from "@/features/mangadex-sync/components/sync-styles"
 
 export function MangaDexSyncPanel({ mediaId }: { mediaId: string }) {
   const [mangaDexId, setMangaDexId] = useState<string | null>(null)
   const syncs = useQuery(mangaDexSyncsQueryOptions(mediaId))
   const active = syncs.data?.find((sync) => isActiveMangaDexSync(sync.status))
-  let current = null
+  // While the syncs load, the plan's skeleton holds the space the plan will most often take,
+  // instead of an empty column that the plan then pushed the history down from.
+  let current = <SyncPlanSkeleton />
 
   if (active !== undefined) {
     current = <ActiveSync mediaId={mediaId} syncId={active.id} />

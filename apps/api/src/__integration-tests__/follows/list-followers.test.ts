@@ -77,6 +77,39 @@ describe("GET /users/:id/followers", () => {
     expect(res.status).toBe(404)
   })
 
+  test("treats a ban that has expired as no ban", async ({ app, services }) => {
+    const { userId: targetId } = await signInAs(services)
+    const { userId: expired } = await signInAs(services)
+    const { userId: active } = await signInAs(services)
+    const ban = (id: string, banExpires: Date) =>
+      services.db
+        .updateTable("users")
+        .set({ banned: true, banExpires })
+        .where("id", "=", id)
+        .execute()
+
+    await services.db
+      .insertInto("userFollows")
+      .values([
+        { followerId: expired, followingId: targetId },
+        { followerId: active, followingId: targetId },
+      ])
+      .execute()
+    await ban(expired, new Date(Date.now() - 60_000))
+    await ban(active, new Date(Date.now() + 60_000))
+    await ban(targetId, new Date(Date.now() - 60_000))
+
+    const res = await api<Array<{ id: string }>>(app, `/users/${targetId}/followers`)
+
+    expect(res.status).toBe(200)
+
+    if (!res.body.success) {
+      throw new Error(`Expected success: ${JSON.stringify(res.body)}`)
+    }
+
+    expect(res.body.data.map((follower) => follower.id)).toStrictEqual([expired])
+  })
+
   test("returns VALIDATION_ERROR for a non-UUID id", async ({ app }) => {
     const res = await api(app, `/users/not-a-uuid/followers`)
 

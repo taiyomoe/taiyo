@@ -126,7 +126,7 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: 1.5,
     backgroundColor: colors.muted,
-    boxShadow: `0 1px 3px rgb(0 0 0 / 30%)`,
+    boxShadow: `0 1px 3px color-mix(in srgb, ${colors.shadow} 30%, transparent)`,
     position: "absolute",
   },
   avatarSpotBox: (size: number, left: number, bottom: number) => ({

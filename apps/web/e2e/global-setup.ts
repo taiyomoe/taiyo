@@ -1,14 +1,14 @@
 import { type FullConfig, chromium } from "@playwright/test"
-import { execFileSync } from "node:child_process"
+import { execSync } from "node:child_process"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 export default async (config: FullConfig) => {
-  const output = execFileSync(
-    "pnpm",
-    ["--silent", "-F", "@taiyomoe/scripts", "cli", "dev-sessions"],
-    { cwd: resolve(import.meta.dirname, "../../.."), encoding: "utf8" },
-  )
+  // Through a shell: on Windows pnpm is a .cmd shim, which only a shell can start.
+  const output = execSync("pnpm --silent -F @taiyomoe/scripts cli dev-sessions", {
+    cwd: resolve(import.meta.dirname, "../../.."),
+    encoding: "utf8",
+  })
   const sessions = output
     .split("\n")
     .map((line): unknown => (line.startsWith("{") ? JSON.parse(line) : null))

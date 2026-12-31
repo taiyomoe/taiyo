@@ -1,5 +1,6 @@
 import type { Permissions } from "@taiyomoe/permissions"
-import { Key, UserRemove, Users } from "@taiyomoe/ui/components/icons"
+import { Key, UserRemove } from "@taiyomoe/ui/components/icons"
+import { BadgeIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
@@ -121,7 +122,7 @@ export function GroupMembersPanel({
         empty={
           members?.length === 0
             ? {
-                icon: Users,
+                illustration: BadgeIllustration,
                 title: m.group_members_empty_title(),
                 description: m.group_members_empty(),
               }

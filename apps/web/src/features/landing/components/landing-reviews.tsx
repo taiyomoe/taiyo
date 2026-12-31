@@ -13,6 +13,9 @@ const styles = stylex.create({
     overflow: "hidden",
     backgroundColor: scene.night,
     paddingBottom: "clamp(5rem,11vw,9rem)",
+    // The nav's "Reviews" link lands here, and the band has no top padding: without the margin
+    // the fixed nav, 5rem tall, would sit on the title.
+    scrollMarginTop: "5rem",
   },
   head: {
     gap: "1.25rem",

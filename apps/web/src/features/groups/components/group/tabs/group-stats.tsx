@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
+import { ChartIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Card } from "@taiyomoe/ui/components/ui/card"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
@@ -12,6 +13,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { Suspense, useDeferredValue, useMemo } from "react"
 import { range } from "remeda"
+import { getDisplayName } from "@/components/user-name/user-link"
 import {
   ChartFrame,
   chartTheme,
@@ -22,6 +24,7 @@ import { formatCompact, formatNumber } from "@/features/dashboard/lib/format"
 import { type GroupStats as Stats, groupStatsQueryOptions } from "@/features/groups/api/groups"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
 import { groupStyles } from "@/features/groups/components/group/group-styles"
+import { GroupTabEmpty } from "@/features/groups/components/group/tabs/group-tab-empty"
 import { Cover } from "@/features/media/components/cover"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
@@ -67,11 +70,15 @@ const styles = stylex.create({
     gap: "1.25rem",
     minWidth: 0,
   },
+  // The hint never wraps, so on a phone it drops under the title instead of pushing past the
+  // card's edge.
   cardHeader: {
-    gap: "1rem",
     alignItems: "baseline",
+    columnGap: "1rem",
     display: "flex",
+    flexWrap: "wrap",
     justifyContent: "space-between",
+    rowGap: "0.25rem",
   },
   hint: {
     color: colors.mutedForeground,
@@ -148,19 +155,27 @@ const styles = stylex.create({
     textAlign: "end",
     minWidth: "2.5rem",
   },
-  skeleton: {
-    borderRadius: radius.xl,
-    height: "6rem",
+  valueBar: {
+    width: "4ch",
+  },
+  labelBar: {
+    width: "6rem",
   },
 })
 
 export function GroupStats({ groupId }: { groupId: string }) {
+  // The tiles' own cards and lines while the stats load, each line one line-height tall in the
+  // value's and the label's type: the 6rem blocks were shorter than a tile once its 2.25rem value
+  // showed, from the md breakpoint up.
   return (
     <Suspense
       fallback={
-        <div sx={styles.tiles}>
+        <div aria-hidden sx={styles.tiles}>
           {range(0, 4).map((index) => (
-            <Skeleton key={index} sx={styles.skeleton} />
+            <Card key={index} sx={styles.tile}>
+              <Skeleton sx={[styles.tileValue, styles.valueBar]} text />
+              <Skeleton sx={[styles.tileLabel, styles.labelBar]} text />
+            </Card>
           ))}
         </div>
       }
@@ -171,11 +186,11 @@ export function GroupStats({ groupId }: { groupId: string }) {
 }
 
 function GroupStatsContent({ groupId }: { groupId: string }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const { data: stats } = useSuspenseQuery(groupStatsQueryOptions(groupId, contentRatings))
 
   if (stats.chapterCount === 0) {
-    return <p sx={groupStyles.muted}>{m.group_stats_empty()}</p>
+    return <GroupTabEmpty illustration={ChartIllustration}>{m.group_stats_empty()}</GroupTabEmpty>
   }
 
   return (
@@ -208,7 +223,11 @@ function GroupStatsContent({ groupId }: { groupId: string }) {
                 <PersonAvatar person={uploader} sx={styles.avatar} />
                 <Meter
                   max={stats.topUploaders[0]?.count ?? 1}
-                  name={<span sx={styles.barName}>{uploader.displayUsername}</span>}
+                  name={
+                    <span sx={styles.barName} title={getDisplayName(uploader)}>
+                      {getDisplayName(uploader)}
+                    </span>
+                  }
                   value={uploader.count}
                 />
                 <span sx={styles.value}>{formatNumber(uploader.count)}</span>
@@ -229,6 +248,7 @@ function GroupStatsContent({ groupId }: { groupId: string }) {
                   name={
                     <Link
                       params={{ mediaId: media.id }}
+                      title={media.title ?? m.media_untitled()}
                       to="/media/$mediaId"
                       {...stylex.props(styles.barName)}
                     >

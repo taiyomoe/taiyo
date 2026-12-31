@@ -1,4 +1,4 @@
-import type { GroupPermission } from "@taiyomoe/permissions"
+import type { GroupPermission } from "@taiyomoe/db/constants"
 import { m } from "@/paraglide/messages"
 
 export const GROUP_PERMISSION_LABELS: Record<

@@ -280,6 +280,26 @@ const userErrors = {
     message: "Your account already has a password. Change it instead.",
     code: 409,
   },
+  SESSION_NOT_FRESH: {
+    message: "Sign in again to do this: it needs a sign-in from the last day.",
+    code: 403,
+  },
+  NOT_WHILE_IMPERSONATING: {
+    message: "This cannot be done while impersonating a user.",
+    code: 403,
+  },
+  DATA_EXPORT_COOLDOWN: {
+    message: "You can only ask for one copy of your data a day.",
+    code: 409,
+  },
+  DATA_EXPORT_NOT_FOUND: {
+    message: "The requested data export was not found.",
+    code: 404,
+  },
+  DATA_EXPORT_NOT_READY: {
+    message: "This data export is not ready to download, or it has expired.",
+    code: 409,
+  },
   USER_REPORT_SELF: {
     message: "You cannot report yourself.",
     code: 403,
@@ -452,6 +472,42 @@ const libraryErrors = {
     code: 404,
   },
 } as const
+const reviewErrors = {
+  REVIEW_NOT_FOUND: {
+    message: "The requested review was not found.",
+    code: 404,
+  },
+  REVIEW_RATING_REQUIRED: {
+    message: "Rate the media before reviewing it.",
+    code: 409,
+  },
+  REVIEW_SELF_VOTE: {
+    message: "You cannot mark your own review as helpful.",
+    code: 403,
+  },
+  REVIEW_REPORT_EXISTS: {
+    message: "You already reported this review, and the report is still open.",
+    code: 409,
+  },
+  REVIEW_REPORT_NOT_FOUND: {
+    message: "The requested review report was not found.",
+    code: 404,
+  },
+  REVIEW_REPORT_CLOSED: {
+    message: "This review report is already closed.",
+    code: 409,
+  },
+} as const
+const ratingErrors = {
+  RATING_NOT_FOUND: {
+    message: "You have not rated this media.",
+    code: 404,
+  },
+  RATING_HAS_REVIEW: {
+    message: "Your review needs your score: remove the review along with it, or keep the score.",
+    code: 409,
+  },
+} as const
 const listErrors = {
   LIST_NOT_FOUND: {
     message: "The requested list was not found.",
@@ -559,6 +615,8 @@ export const errors = {
   ...historyErrors,
   ...pageErrors,
   ...libraryErrors,
+  ...ratingErrors,
+  ...reviewErrors,
   ...listErrors,
   ...imageErrors,
   ...chapterUploadErrors,
@@ -567,3 +625,10 @@ export const errors = {
 } as const
 
 export type ErrorCode = keyof typeof errors
+
+// c.fail requires these details for these codes, because the web reads them.
+export type ErrorDetails = {
+  MEDIA_LOCKED: { mediaId: string }
+}
+
+export type ErrorCodeWithoutDetails = Exclude<ErrorCode, keyof ErrorDetails>

@@ -1,5 +1,5 @@
 import { shopAudit } from "@taiyomoe/audit"
-import { LOOT_BOX_KEYS, LOOT_BOX_POOL, LOOT_BOXES, rollLootBox } from "@taiyomoe/db/loot-boxes"
+import { LOOT_BOX_KEYS, LOOT_BOX_POOL, LOOT_BOXES, rollLootBox } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import { randomInt } from "node:crypto"
@@ -11,13 +11,8 @@ import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import {
-  cosmeticRefSchema,
-  creditPoints,
-  grantCosmetic,
-  isImpersonating,
-  spendPoints,
-} from "../utils/shop"
+import { isImpersonating } from "../utils/session-freshness"
+import { cosmeticRefSchema, creditPoints, grantCosmetic, spendPoints } from "../utils/shop"
 
 const paramSchema = z.object({
   box: z

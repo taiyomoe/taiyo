@@ -3,7 +3,7 @@ import { ArrowLeft } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { breakpoints, colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
-import { getRouteApi, Link } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
@@ -15,7 +15,6 @@ import { useAdvancedSearch } from "@/features/advanced-search/hooks/use-advanced
 import { countActiveFilters } from "@/features/advanced-search/lib/advanced-search"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/media/")
 const styles = stylex.create({
   page: {
     gap: "1.25rem",
@@ -49,12 +48,11 @@ const styles = stylex.create({
 })
 
 export function AdvancedSearchPage() {
-  const { session } = routeApi.useRouteContext()
   const { search } = useAdvancedSearch()
   const [filtersOpen, setFiltersOpen] = useState(() => countActiveFilters(search) > 0)
 
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <div sx={styles.header}>
           <Button

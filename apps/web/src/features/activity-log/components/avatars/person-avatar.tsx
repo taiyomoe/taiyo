@@ -2,7 +2,8 @@ import * as stylex from "@stylexjs/stylex"
 import { Avatar, AvatarFallback, AvatarImage } from "@taiyomoe/ui/components/ui/avatar"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
-import { getTone, initialOf } from "@/features/activity-log/lib/avatar-tones"
+import { getTone } from "@/features/activity-log/lib/avatar-tones"
+import { initialOf } from "@/lib/initials"
 
 const styles = stylex.create({
   avatar: (size: string) => ({

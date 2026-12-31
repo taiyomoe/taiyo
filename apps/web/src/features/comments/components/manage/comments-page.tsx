@@ -1,4 +1,5 @@
-import { Comment, Trash, User } from "@taiyomoe/ui/components/icons"
+import { Trash, User } from "@taiyomoe/ui/components/icons"
+import { BubblesIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -31,12 +32,15 @@ import { useSelection } from "@/features/catalog/hooks/use-selection"
 import { catalogStyles } from "@/features/catalog/lib/catalog-styles"
 import { managedCommentsQueryOptions } from "@/features/comments/api/managed-comments"
 import { DeleteCommentsDialog } from "@/features/comments/components/manage/delete-comments-dialog"
-import { ManagedCommentRow } from "@/features/comments/components/manage/managed-comment-row"
+import {
+  commentExcerptStyles,
+  ManagedCommentRow,
+} from "@/features/comments/components/manage/managed-comment-row"
 import { COMMENT_TARGET_OPTIONS } from "@/features/comments/lib/comment-target-options"
 import { formatNumber } from "@/features/dashboard/lib/format"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/comments")
+const routeApi = getRouteApi("/_authed/dashboard/comments")
 
 export function CommentsPage() {
   const params = routeApi.useSearch()
@@ -91,7 +95,11 @@ export function CommentsPage() {
             key: "comment",
             label: m.comments_column_comment(),
             skeleton: (
-              <SkeletonMediaCell narrow={{ from: "4xl", content: "pills" }} thumb="avatar" />
+              <SkeletonMediaCell
+                detail={commentExcerptStyles.text}
+                narrow={{ from: "4xl", content: "pills" }}
+                thumb="avatar"
+              />
             ),
           },
           {
@@ -113,7 +121,7 @@ export function CommentsPage() {
             label: live ? m.comments_column_posted() : m.catalog_column_deleted(),
             width: catalogStyles.colMedium,
             from: "3xl",
-            skeleton: <SkeletonText width="5.5rem" />,
+            skeleton: <SkeletonText sx={catalogStyles.muted} width="5.5rem" />,
           },
           {
             key: "actions",
@@ -125,7 +133,7 @@ export function CommentsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Comment,
+                illustration: BubblesIllustration,
                 title: m.comments_manage_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -151,6 +159,7 @@ export function CommentsPage() {
         }
         loading={data === undefined}
         selection={live ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

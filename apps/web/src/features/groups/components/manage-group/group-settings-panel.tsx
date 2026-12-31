@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import type { Group, GroupUpdateInput } from "@/features/groups/api/groups"
-import { ErrorAlert } from "@/components/feedback/error-alert"
+import { ErrorStatus } from "@/components/feedback/error-alert"
 import { InputField, RichTextField } from "@/components/fields/form-field"
 import { api } from "@/lib/api"
 import { ensureSuccess } from "@/lib/envelope"
@@ -68,15 +68,20 @@ const styles = stylex.create({
     display: "grid",
     gridTemplateColumns: { default: "1fr", [breakpoints.md]: "1fr 1fr" },
   },
+  // The confirmation, or the request's error in its place, shares the row of the button, so it
+  // pushes nothing down. Baselines line them up, and a message that wraps grows the row
+  // downward without moving the button.
   footer: {
     gap: "0.75rem",
-    alignItems: "center",
+    alignItems: "baseline",
     display: "flex",
     justifyContent: "flex-end",
   },
-  saved: {
+  status: {
     color: colors.mutedForeground,
+    flexGrow: 1,
     fontSize: "0.875rem",
+    textAlign: "end",
   },
 })
 
@@ -136,7 +141,6 @@ export function GroupSettingsPanel({ group }: { group: Group }) {
         <h2 sx={styles.heading}>{m.settings_title()}</h2>
         <p sx={styles.description}>{m.settings_description()}</p>
       </div>
-      <ErrorAlert message={update.isError ? getErrorMessage(update.error) : null} />
       <InputField control={form.control} label={m.settings_name()} name="name" />
       <RichTextField
         control={form.control}
@@ -156,10 +160,17 @@ export function GroupSettingsPanel({ group }: { group: Group }) {
         ))}
       </div>
       <div sx={styles.footer}>
-        {update.isSuccess && !form.formState.isDirty ? (
-          <span sx={styles.saved}>{m.saved()}</span>
-        ) : null}
-        <Button disabled={form.formState.isSubmitting || !form.formState.isDirty} type="submit">
+        <ErrorStatus
+          error={update.isError ? getErrorMessage(update.error) : null}
+          sx={styles.status}
+        >
+          {update.isSuccess && !form.formState.isDirty ? m.saved() : null}
+        </ErrorStatus>
+        <Button
+          disabled={!form.formState.isDirty}
+          loading={form.formState.isSubmitting}
+          type="submit"
+        >
           {m.save()}
         </Button>
       </div>

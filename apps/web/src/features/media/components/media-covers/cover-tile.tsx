@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Crown } from "@taiyomoe/ui/components/icons"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, media, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { MediaCover } from "@/features/media/lib/media-images"
 import { Cover } from "@/features/media/components/cover"
 import { m } from "@/paraglide/messages"
@@ -20,15 +20,28 @@ const styles = stylex.create({
     outlineStyle: "none",
     position: "relative",
     textAlign: "start",
+    // The tile answers the press before the lightbox opens. Under reduced motion the lightbox
+    // opening is the answer.
+    transform: {
+      default: null,
+      ":active": { default: "scale(0.98)", [consts.reducedMotion]: null },
+    },
+    transitionDuration: motion.press,
+    transitionProperty: "transform",
+    transitionTimingFunction: motion.easeOut,
     minWidth: 0,
     width: "100%",
   },
   cover: {
     boxShadow: {
-      default: `0 0 0 1px ${colors.border}, 0 10px 24px -14px rgb(0 0 0 / 50%)`,
+      default: `0 0 0 1px ${colors.border}, 0 10px 24px -14px color-mix(in srgb, ${colors.shadow} 50%, transparent)`,
       ":is(:focus-visible > *)": `0 0 0 2px ${colors.ring}`,
     },
-    transform: { default: "translateY(0)", ":is(:hover > *)": "translateY(-2px)" },
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer lifts it.
+    transform: {
+      default: "translateY(0)",
+      [consts.hover]: { default: null, ":is(:hover > *)": "translateY(-2px)" },
+    },
     transitionDuration: motion.enterLarge,
     transitionProperty: "transform, box-shadow",
     transitionTimingFunction: motion.easeOut,
@@ -41,8 +54,8 @@ const styles = stylex.create({
     paddingInline: "0.375rem",
     alignItems: "center",
     backdropFilter: "blur(8px)",
-    backgroundColor: "rgb(10 10 10 / 62%)",
-    color: "rgb(255 255 255 / 92%)",
+    backgroundColor: media.glass,
+    color: media.foreground,
     display: "inline-flex",
     pointerEvents: "none",
     position: "absolute",

@@ -6,8 +6,8 @@ import {
   type Permissions,
   type StaticPermissionPath,
 } from "@taiyomoe/permissions"
+import { loadActor } from "@taiyomoe/permissions/actor"
 import { createMiddleware } from "hono/factory"
-import { loadActor } from "../utils/actor"
 
 export const withAuth = (path?: StaticPermissionPath) =>
   createMiddleware<{
@@ -43,6 +43,10 @@ export const withOptionalAuth = createMiddleware<{
 }>(async (c, next) => {
   const result = await c.var.auth.api.getSession({ headers: c.req.raw.headers })
   const viewer = result ? await loadActor(c.var.db, result.user.id) : null
+
+  if (viewer !== null) {
+    c.set("actor", viewer)
+  }
 
   c.set("viewer", viewer)
   c.set("can", createPermissions(viewer))

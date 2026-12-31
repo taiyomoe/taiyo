@@ -41,12 +41,18 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     fontWeight: 600,
     lineHeight: "1.25rem",
+    // A grid item won't shrink below its longest word by default, so a long unbroken name or URL
+    // would push the action out of the card; it wraps instead.
+    overflowWrap: "anywhere",
+    minWidth: 0,
   },
   frameDescription: {
     alignSelf: "center",
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
+    minWidth: 0,
   },
   frameFooter: {
     paddingBlock: "1rem",
@@ -64,11 +70,15 @@ const styles = stylex.create({
     fontSize: text.lg,
     fontWeight: 600,
     lineHeight: 1,
+    overflowWrap: "anywhere",
+    minWidth: 0,
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
+    minWidth: 0,
   },
   action: {
     alignSelf: "start",

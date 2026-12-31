@@ -12,7 +12,7 @@ import { MediaImagesSettings } from "@/features/media-images/components/shared/m
 import { PickTitleEmpty } from "@/features/media-images/components/shared/pick-title-empty"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/mangadex-sync")
+const routeApi = getRouteApi("/_authed/dashboard/mangadex-sync")
 
 export function MangaDexSyncPage() {
   const prefill = routeApi.useLoaderData()

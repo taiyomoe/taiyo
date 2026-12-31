@@ -40,7 +40,7 @@ export function TitleSearch({
   disabled: boolean
   onAdd: (title: EditorTitle) => void
 }) {
-  const { contentRatings } = useSettings()
+  const contentRatings = useSettings().contentRating
   const [search, setSearch] = useState("")
   const query = useDeferredValue(search.trim())
   const results = useQuery({

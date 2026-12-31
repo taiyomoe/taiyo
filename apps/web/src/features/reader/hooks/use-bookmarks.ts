@@ -5,14 +5,12 @@ export function useBookmarks({
   mediaId,
   chapterId,
   pageId,
-  signedIn,
 }: {
   mediaId: string
   chapterId: string
   pageId: string | undefined
-  signedIn: boolean
 }) {
-  const query = useQuery({ ...mediaBookmarksQueryOptions(mediaId), enabled: signedIn })
+  const query = useQuery(mediaBookmarksQueryOptions(mediaId))
   const toggle = useToggleBookmark(mediaId)
   const bookmarks = query.data ?? []
   const pending = toggle.isPending ? toggle.variables : undefined
@@ -25,7 +23,7 @@ export function useBookmarks({
     bookmarks,
     bookmarked,
     toggle: () => {
-      if (signedIn && pageId !== undefined) {
+      if (pageId !== undefined) {
         toggle.mutate({ chapterId, pageId, bookmarked: !bookmarked })
       }
     },

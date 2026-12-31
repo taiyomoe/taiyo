@@ -1,14 +1,16 @@
-import {
-  FlipHorizontalIcon,
-  FlipVerticalIcon,
-  Grid3x3Icon,
-  KeyboardIcon,
-  RotateLeft01Icon,
-  RotateRight01Icon,
-} from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
-import { Info, Minus, Plus, Refresh } from "@taiyomoe/ui/components/icons"
+import {
+  FlipHorizontal,
+  FlipVertical,
+  Grid3x3,
+  Info,
+  Keyboard,
+  Minus,
+  Plus,
+  Refresh,
+  RotateLeft,
+  RotateRight,
+} from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Kbd } from "@taiyomoe/ui/components/ui/kbd"
 import { Slider } from "@taiyomoe/ui/components/ui/slider"
@@ -225,7 +227,7 @@ export function ImageEditorControls({
             editor.rotate(-1)
           }}
         >
-          <HugeiconsIcon icon={RotateLeft01Icon} size={18} />
+          <RotateLeft size={18} />
         </ToolButton>
         <ToolButton
           disabled={!ready || lockRotation}
@@ -234,7 +236,7 @@ export function ImageEditorControls({
             editor.rotate(1)
           }}
         >
-          <HugeiconsIcon icon={RotateRight01Icon} size={18} />
+          <RotateRight size={18} />
         </ToolButton>
         <span aria-hidden="true" sx={styles.separator} />
         <ToolButton
@@ -244,7 +246,7 @@ export function ImageEditorControls({
             editor.flip("x")
           }}
         >
-          <HugeiconsIcon icon={FlipHorizontalIcon} size={18} />
+          <FlipHorizontal size={18} />
         </ToolButton>
         <ToolButton
           disabled={!ready}
@@ -253,7 +255,7 @@ export function ImageEditorControls({
             editor.flip("y")
           }}
         >
-          <HugeiconsIcon icon={FlipVerticalIcon} size={18} />
+          <FlipVertical size={18} />
         </ToolButton>
         <span aria-hidden="true" sx={styles.separator} />
         <TooltipTrigger
@@ -271,7 +273,7 @@ export function ImageEditorControls({
             />
           }
         >
-          <HugeiconsIcon icon={Grid3x3Icon} size={18} />
+          <Grid3x3 size={18} />
         </TooltipTrigger>
         <span sx={styles.spacer} />
         <TooltipTrigger
@@ -287,7 +289,7 @@ export function ImageEditorControls({
             />
           }
         >
-          <HugeiconsIcon icon={KeyboardIcon} size={18} />
+          <Keyboard size={18} />
         </TooltipTrigger>
         <Button
           disabled={!ready || pristine}

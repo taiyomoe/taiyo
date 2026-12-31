@@ -2,6 +2,7 @@ import type * as React from "react"
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
+import { backdrop } from "../../styles/recipes"
 import { breakpoints, colors, font, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Search } from "../icons"
@@ -27,16 +28,14 @@ export const CommandCreateHandle: typeof CommandDialogPrimitive.createHandle =
 
 const styles = stylex.create({
   backdrop: {
-    inset: 0,
     backdropFilter: "blur(4px)",
-    backgroundColor: "rgb(0 0 0 / 32%)",
-    position: "fixed",
-    zIndex: 50,
   },
   viewport: {
     inset: 0,
+    // `svh` measures the viewport with the browser bars showing, so the palette doesn't jump when a
+    // tablet's address bar collapses or the keyboard opens.
     paddingBlock: {
-      default: "10vh",
+      default: "10svh",
       [breakpoints.maxSm]: 0,
     },
     paddingInline: {
@@ -157,6 +156,7 @@ const styles = stylex.create({
     },
   },
   item: {
+    "--taiyo-icon-size": { default: "1rem", [breakpoints.sm]: "0.875rem" },
     borderRadius: `calc(${radius.xl} - 0.5rem - 1px)`,
     gap: "0.5rem",
     paddingBlock: "0.375rem",
@@ -209,7 +209,7 @@ export function CommandDialogBackdrop({
   sx,
   ...props
 }: CommandDialogPrimitive.Backdrop.Props & { sx?: Sx }): React.ReactElement {
-  const styleProps = stylex.props(styles.backdrop, sx)
+  const styleProps = stylex.props(backdrop.base, styles.backdrop, sx)
 
   return (
     <CommandDialogPrimitive.Backdrop

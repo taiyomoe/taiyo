@@ -1,7 +1,8 @@
 import type { IconProps } from "@taiyomoe/ui/components/icons"
 import type { ReactElement, ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { AlertCircle, BookOpen, Trophy, User, Users } from "@taiyomoe/ui/components/icons"
+import { BookOpen, User, Users } from "@taiyomoe/ui/components/icons"
+import { PodiumIllustration, UnpluggedIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -22,9 +23,10 @@ import {
   readersRankingQueryOptions,
   titlesRankingQueryOptions,
 } from "@/features/rankings/api/rankings"
-import { RankingPodium } from "@/features/rankings/components/ranking-podium"
+import { RankingPodium, RankingPodiumSkeleton } from "@/features/rankings/components/ranking-podium"
 import {
   RankingRows,
+  RankingRowsSkeleton,
   StandingInvite,
   StandingRow,
 } from "@/features/rankings/components/ranking-rows"
@@ -38,7 +40,6 @@ import {
   toReaderStanding,
   toTitleEntries,
 } from "@/features/rankings/lib/ranking-entries"
-import { useCountUp } from "@/features/rankings/lib/use-count-up"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -113,8 +114,8 @@ const styles = stylex.create({
     borderRadius: "1.125rem",
     alignItems: "center",
     backgroundImage: `linear-gradient(135deg, ${flame.deep}, ${flame.orange})`,
-    boxShadow: "inset 0 1px rgb(255 255 255 / 25%), 0 10px 30px -10px rgb(242 69 45 / 80%)",
-    color: "white",
+    boxShadow: `inset 0 1px color-mix(in srgb, ${colors.highlight} 25%, transparent), 0 10px 30px -10px color-mix(in srgb, ${colors.primary} 80%, transparent)`,
+    color: colors.primaryForeground,
     display: "flex",
     flexShrink: 0,
     justifyContent: "center",
@@ -152,7 +153,7 @@ const styles = stylex.create({
   },
   totalValue: {
     backgroundClip: "text",
-    backgroundImage: `linear-gradient(180deg, #ffd9a0, ${flame.orange} 60%, ${colors.primary})`,
+    backgroundImage: `linear-gradient(180deg, ${flame.cream}, ${flame.orange} 60%, ${colors.primary})`,
     color: "transparent",
     fontFamily: font.mono,
     fontSize: { default: "1.75rem", [containers.lg]: "2.5rem" },
@@ -176,47 +177,13 @@ const styles = stylex.create({
     backgroundColor: `color-mix(in srgb, ${colors.card} 70%, transparent)`,
     boxShadow: `inset 0 0 0 1px ${colors.border}`,
   },
-  emptyIcon: {
-    backgroundImage: `linear-gradient(135deg, ${flame.deep}, ${flame.orange})`,
-    color: "white",
-  },
-  skeletonPodium: {
-    alignItems: "end",
-    columnGap: "1rem",
-    display: "grid",
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-    paddingTop: "2rem",
-  },
-  skeletonStep: {
-    gap: "0.75rem",
-    alignItems: "center",
-    display: "flex",
-    flexDirection: "column",
-  },
-  skeletonThumb: {
-    borderRadius: radius.full,
-    height: { default: "3.5rem", [containers["3xl"]]: "6rem" },
-    width: { default: "3.5rem", [containers["3xl"]]: "6rem" },
-  },
-  skeletonFace: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    borderTopLeftRadius: "2rem",
-    borderTopRightRadius: "2rem",
-    width: "100%",
-  },
-  skeletonRow: {
-    borderRadius: radius.xxl,
-    height: { default: "4.5rem", [containers.lg]: "5.375rem" },
-  },
-  skeletonList: {
-    gap: "0.75rem",
-    display: "flex",
-    flexDirection: "column",
-  },
-  skeletonHeader: {
-    borderRadius: radius.xl,
-    height: "3.375rem",
+  // The skeleton's header is built from the header's own boxes, with text lines one line-height
+  // tall in the header's own typography (`Skeleton text`), so the loaded board does not move.
+  skeletonTile: {
+    borderRadius: "1.125rem",
+    flexShrink: 0,
+    height: { default: "2.75rem", [containers.lg]: "3.375rem" },
+    width: { default: "2.75rem", [containers.lg]: "3.375rem" },
   },
 })
 
@@ -225,16 +192,16 @@ function BoardView({
   period,
   total,
   entries,
-  renderStanding,
+  standing,
+  entrance,
 }: {
   category: RankingCategory
   period: RankingPeriod
   total: number
   entries: readonly RankedEntry[]
-  renderStanding?: (progress: number) => ReactNode
+  standing?: ReactNode
+  entrance: boolean
 }) {
-  const progress = useCountUp()
-  const standing = renderStanding?.(progress)
   const { icon: Icon, label, description, total: totalLabel } = CATEGORY[category]
 
   return (
@@ -252,15 +219,15 @@ function BoardView({
           </p>
         </div>
         <div sx={styles.total}>
-          <span sx={styles.totalValue}>{formatCount(Math.round(total * progress))}</span>
+          <span sx={styles.totalValue}>{formatCount(total)}</span>
           <span sx={styles.totalLabel}>{totalLabel()}</span>
         </div>
       </div>
       {entries.length === 0 ? (
         <Empty sx={styles.empty}>
           <EmptyHeader>
-            <EmptyMedia sx={styles.emptyIcon} variant="icon">
-              <Trophy />
+            <EmptyMedia>
+              <PodiumIllustration />
             </EmptyMedia>
             <EmptyTitle>{EMPTY[category][period]()}</EmptyTitle>
             <EmptyDescription>{m.rankings_empty_description()}</EmptyDescription>
@@ -268,8 +235,8 @@ function BoardView({
         </Empty>
       ) : (
         <>
-          <RankingPodium category={category} entries={entries} progress={progress} />
-          <RankingRows category={category} entries={entries} progress={progress}>
+          <RankingPodium category={category} entrance={entrance} entries={entries} />
+          <RankingRows category={category} entrance={entrance} entries={entries}>
             {standing}
           </RankingRows>
         </>
@@ -289,12 +256,10 @@ function ReaderStanding({
   ranking,
   period,
   viewer,
-  progress,
 }: {
   ranking: ReadersRanking
   period: RankingPeriod
   viewer: Viewer
-  progress: number
 }) {
   const standing = toReaderStanding(ranking, {
     id: viewer.id,
@@ -314,51 +279,50 @@ function ReaderStanding({
     )
   }
 
-  return <StandingRow category="readers" progress={progress} standing={standing} />
+  return <StandingRow category="readers" standing={standing} />
 }
 
-function ReadersBoard({ period, viewer }: { period: RankingPeriod; viewer: Viewer }) {
+type BoardProps = { period: RankingPeriod; viewer: Viewer; entrance: boolean }
+
+function ReadersBoard({ period, viewer, entrance }: BoardProps) {
   const { data } = useSuspenseQuery(readersRankingQueryOptions(period, viewer.id))
 
   return (
     <BoardView
       category="readers"
+      entrance={entrance}
       entries={toReaderEntries(data)}
       period={period}
-      renderStanding={(progress) => (
-        <ReaderStanding period={period} progress={progress} ranking={data} viewer={viewer} />
-      )}
+      standing={<ReaderStanding period={period} ranking={data} viewer={viewer} />}
       total={data.total}
     />
   )
 }
 
-function GroupsBoard({ period, viewer }: { period: RankingPeriod; viewer: Viewer }) {
+function GroupsBoard({ period, viewer, entrance }: BoardProps) {
   const { data } = useSuspenseQuery(groupsRankingQueryOptions(period, viewer.id))
   const standing = toGroupStanding(data)
 
   return (
     <BoardView
       category="groups"
+      entrance={entrance}
       entries={toGroupEntries(data)}
       period={period}
-      renderStanding={(progress) =>
-        standing === null ? null : (
-          <StandingRow category="groups" progress={progress} standing={standing} />
-        )
-      }
+      standing={standing === null ? null : <StandingRow category="groups" standing={standing} />}
       total={data.total}
     />
   )
 }
 
-function TitlesBoard({ period }: { period: RankingPeriod }) {
-  const { contentRatings } = useSettings()
+function TitlesBoard({ period, entrance }: Omit<BoardProps, "viewer">) {
+  const contentRatings = useSettings().contentRating
   const { data } = useSuspenseQuery(titlesRankingQueryOptions(period, contentRatings))
 
   return (
     <BoardView
       category="titles"
+      entrance={entrance}
       entries={toTitleEntries(data)}
       period={period}
       total={data.total}
@@ -368,41 +332,33 @@ function TitlesBoard({ period }: { period: RankingPeriod }) {
 
 export function RankingBoard({
   category,
-  period,
-  viewer,
-}: {
+  ...props
+}: BoardProps & {
   category: RankingCategory
-  period: RankingPeriod
-  viewer: Viewer
 }) {
   if (category === "readers") {
-    return <ReadersBoard period={period} viewer={viewer} />
+    return <ReadersBoard {...props} />
   }
 
-  return category === "groups" ? (
-    <GroupsBoard period={period} viewer={viewer} />
-  ) : (
-    <TitlesBoard period={period} />
-  )
+  return category === "groups" ? <GroupsBoard {...props} /> : <TitlesBoard {...props} />
 }
 
-export function RankingBoardSkeleton() {
+export function RankingBoardSkeleton({ category }: { category: RankingCategory }) {
   return (
     <div aria-busy aria-label={m.rankings_loading()} role="status" sx={styles.board}>
-      <Skeleton sx={styles.skeletonHeader} />
-      <div aria-hidden sx={styles.skeletonPodium}>
-        {[240, 310, 200].map((height) => (
-          <div key={height} sx={styles.skeletonStep}>
-            <Skeleton sx={styles.skeletonThumb} />
-            <Skeleton style={{ height: `calc(${height}px * 0.6)` }} sx={styles.skeletonFace} />
-          </div>
-        ))}
+      <div aria-hidden sx={styles.header}>
+        <Skeleton sx={styles.skeletonTile} />
+        <div sx={styles.heading}>
+          <Skeleton style={{ width: "min(9rem, 60%)" }} sx={styles.title} text />
+          <Skeleton style={{ width: "min(18rem, 90%)" }} sx={styles.description} text />
+        </div>
+        <div sx={styles.total}>
+          <Skeleton style={{ width: "4.5rem" }} sx={styles.totalValue} text />
+          <Skeleton style={{ width: "5rem" }} sx={styles.totalLabel} text />
+        </div>
       </div>
-      <div aria-hidden sx={styles.skeletonList}>
-        {Array.from({ length: 7 }, (_, index) => (
-          <Skeleton key={index} sx={styles.skeletonRow} />
-        ))}
-      </div>
+      <RankingPodiumSkeleton category={category} />
+      <RankingRowsSkeleton category={category} />
     </div>
   )
 }
@@ -413,8 +369,8 @@ export function RankingBoardError({ reset: retry }: { reset: () => void }) {
   return (
     <Empty sx={styles.empty}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <AlertCircle />
+        <EmptyMedia>
+          <UnpluggedIllustration />
         </EmptyMedia>
         <EmptyTitle>{m.rankings_error_title()}</EmptyTitle>
         <EmptyDescription>{m.rankings_error_description()}</EmptyDescription>

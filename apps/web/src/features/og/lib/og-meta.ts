@@ -9,11 +9,11 @@ export type OgKind = (typeof OG_KINDS)[number]
 
 /** The pages that draw their own card, through `pageOgMeta`. */
 const CARD_ROUTES: Array<keyof FileRoutesById> = [
-  "/media/$mediaId",
-  "/chapters/$chapterId/",
-  "/users/$username",
-  "/groups/$groupId",
-  "/lists/$listId",
+  "/_authed/media/$mediaId",
+  "/_authed/chapters/$chapterId/",
+  "/_authed/users/$username",
+  "/_authed/groups/$groupId",
+  "/_authed/lists/$listId",
 ]
 const VIDEO = { path: "/og/taiyo.mp4", width: 1200, height: 630 }
 const POSTER = "/og/taiyo.jpg"

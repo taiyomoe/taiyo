@@ -8,7 +8,7 @@ import { api } from "../helpers/request"
 import { seedChapter, seedMedia } from "../helpers/seed"
 import { test } from "../setup"
 
-const expectLocked = (res: ApiResult) => {
+const expectLocked = (res: ApiResult, mediaId: string) => {
   expect(res.status).toBe(451)
 
   if (res.body.success) {
@@ -16,6 +16,7 @@ const expectLocked = (res: ApiResult) => {
   }
 
   expect(res.body.code).toBe("MEDIA_LOCKED")
+  expect(res.body.details).toEqual({ mediaId })
 }
 const seedLockedMedia = async (services: Services) => {
   const { headers, userId } = await signInAs(services, { role: "ADMIN" })
@@ -84,9 +85,9 @@ describe("a locked media", () => {
   test("refuses to list its chapters", async ({ app, services }) => {
     const { mediaId } = await seedLockedMedia(services)
 
-    expectLocked(await api(app, `/medias/${mediaId}/chapters`))
-    expectLocked(await api(app, `/medias/${mediaId}/chapters/facets?contentRating=NORMAL`))
-    expectLocked(await api(app, `/medias/${mediaId}/chapter-numbers?language=en`))
+    expectLocked(await api(app, `/medias/${mediaId}/chapters`), mediaId)
+    expectLocked(await api(app, `/medias/${mediaId}/chapters/facets?contentRating=NORMAL`), mediaId)
+    expectLocked(await api(app, `/medias/${mediaId}/chapter-numbers?language=en`), mediaId)
   })
 
   test("refuses to serve its chapters, and names the media", async ({ app, services }) => {
@@ -95,8 +96,7 @@ describe("a locked media", () => {
     for (const path of [`/chapters/${chapterId}`, `/chapters/${chapterId}/reader`]) {
       const res = await api(app, path, { headers })
 
-      expectLocked(res)
-      expect(!res.body.success && res.body.details).toEqual({ mediaId })
+      expectLocked(res, mediaId)
     }
   })
 
@@ -125,12 +125,15 @@ describe("a locked media", () => {
         headers,
         json: { number: 2, language: "en" },
       }),
+      mediaId,
     )
     expectLocked(
       await api(app, `/medias/${mediaId}/covers`, { method: "POST", headers, form: covers }),
+      mediaId,
     )
     expectLocked(
       await api(app, `/medias/${mediaId}/banners`, { method: "POST", headers, form: banners }),
+      mediaId,
     )
   })
 

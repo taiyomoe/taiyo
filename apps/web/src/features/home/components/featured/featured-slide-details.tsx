@@ -1,6 +1,14 @@
 import * as stylex from "@stylexjs/stylex"
 import { isTagKey, tags } from "@taiyomoe/config"
-import { breakpoints, colors, font, motion, radius, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+  text,
+} from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { FeaturedMedia } from "@/features/media/api/medias"
 import { getRichTextParagraphs, parseRichText } from "@/components/rich-text/rich-text-document"
@@ -23,9 +31,13 @@ const styles = stylex.create({
     overflow: "hidden",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer dims it.
     color: {
       default: colors.foreground,
-      ":has(> a:hover)": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      [consts.hover]: {
+        default: colors.foreground,
+        ":has(> a:hover)": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     display: "-webkit-box",
     flexShrink: 0,
@@ -35,9 +47,9 @@ const styles = stylex.create({
     letterSpacing: "-0.02em",
     lineHeight: 1.2,
     overflowWrap: "anywhere",
-    transitionDuration: "200ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
   },
   titleLink: {
     borderRadius: radius.sm,

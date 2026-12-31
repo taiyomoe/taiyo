@@ -1,4 +1,5 @@
 import type { ErrorCode } from "@taiyomoe/api/errors"
+import type { AuthHookErrorCode } from "@taiyomoe/auth/client"
 import { m } from "@/paraglide/messages"
 
 // Every code the api answers with: a new code fails the type check until it gets a message.
@@ -64,6 +65,11 @@ export const API_ERROR_MESSAGES = {
   USERNAME_TAKEN: m.error_api_username_taken,
   DISPLAY_NAME_TAKEN: m.error_api_display_name_taken,
   PASSWORD_ALREADY_SET: m.user_settings_password_already_set,
+  SESSION_NOT_FRESH: m.user_settings_session_expired,
+  DATA_EXPORT_COOLDOWN: m.error_api_data_export_cooldown,
+  DATA_EXPORT_NOT_FOUND: m.error_api_data_export_not_found,
+  DATA_EXPORT_NOT_READY: m.error_api_data_export_not_ready,
+  NOT_WHILE_IMPERSONATING: m.error_api_not_while_impersonating,
   USER_REPORT_SELF: m.error_api_user_report_self,
   USER_REPORT_EXISTS: m.error_api_user_report_exists,
   USER_REPORT_NOT_FOUND: m.error_api_report_not_found,
@@ -102,6 +108,14 @@ export const API_ERROR_MESSAGES = {
   PAGE_REPORT_NOT_FOUND: m.error_api_report_not_found,
   PAGE_REPORT_CLOSED: m.error_api_report_closed,
   LIBRARY_ENTRY_NOT_FOUND: m.error_api_library_entry_not_found,
+  RATING_NOT_FOUND: m.error_api_rating_not_found,
+  RATING_HAS_REVIEW: m.error_api_rating_has_review,
+  REVIEW_NOT_FOUND: m.error_api_review_not_found,
+  REVIEW_RATING_REQUIRED: m.error_api_review_rating_required,
+  REVIEW_SELF_VOTE: m.error_api_review_self_vote,
+  REVIEW_REPORT_EXISTS: m.error_api_review_report_exists,
+  REVIEW_REPORT_NOT_FOUND: m.error_api_review_report_not_found,
+  REVIEW_REPORT_CLOSED: m.error_api_review_report_closed,
   LIST_NOT_FOUND: m.error_api_list_not_found,
   LIST_ITEM_NOT_FOUND: m.error_api_list_item_not_found,
   LIST_ITEM_EXISTS: m.error_api_list_item_exists,
@@ -161,6 +175,9 @@ export const AUTH_ERROR_MESSAGES: Record<string, () => string> = {
   EMAIL_ALREADY_VERIFIED: m.error_auth_email_already_verified,
   EMAIL_MISMATCH: m.error_auth_email_mismatch,
   SESSION_NOT_FRESH: m.user_settings_session_expired,
+  PASSWORD_REQUIRED: m.auth_enter_password,
+  ACCOUNT_OWNS_GROUPS: m.error_auth_account_owns_groups,
+  ACCOUNT_LAST_ADMIN: m.error_auth_account_last_admin,
   LINKED_ACCOUNT_ALREADY_EXISTS: m.error_auth_linked_account_exists,
   INVALID_ORIGIN: m.error_auth_origin,
   INVALID_CALLBACK_URL: m.error_auth_origin,
@@ -223,10 +240,12 @@ export const AUTH_ERROR_MESSAGES: Record<string, () => string> = {
   UNKNOWN_ERROR: m.error_auth_captcha_unavailable,
   MISSING_SECRET_KEY: m.error_auth_captcha_unavailable,
   SERVICE_UNAVAILABLE: m.error_auth_captcha_unavailable,
-  VERIFICATION_EMAIL_ALREADY_SENT: m.auth_error_verification_email_already_sent,
-  FORBIDDEN_TARGET: m.user_admin_forbidden,
-  CANNOT_UNLINK_PASSWORD: m.error_auth_cannot_unlink_password,
-  INVALID_USER_ID: m.error_api_validation_error,
+  ...({
+    VERIFICATION_EMAIL_ALREADY_SENT: m.auth_error_verification_email_already_sent,
+    FORBIDDEN_TARGET: m.user_admin_forbidden,
+    CANNOT_UNLINK_PASSWORD: m.error_auth_cannot_unlink_password,
+    INVALID_USER_ID: m.error_api_validation_error,
+  } satisfies Record<AuthHookErrorCode, () => string>),
 }
 
 // The codes Better Auth adds to the URL when a sign-in or a link with a provider fails.

@@ -26,3 +26,13 @@
     opacity: 0;
   }
 }
+
+/*
+ * The scene layers set their animation inline (see `Animated`), so stopping it for reduced motion
+ * takes `!important`. The layers rest on their first frame.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [data-scene-animated] {
+    animation: none !important;
+  }
+}

@@ -13,7 +13,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { PasswordInput } from "@taiyomoe/ui/components/ui/password-input"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
@@ -92,9 +92,11 @@ export function SetPasswordDialog({ user, onClose }: { user: ManagedUser; onClos
                 }}
                 value={password}
               />
-              {invalid ? (
-                <FieldError match>{m.user_admin_password_short({ min: minLength })}</FieldError>
-              ) : null}
+              {/* The rule shows as a hint until it is broken, then as the error. */}
+              <FieldMessage
+                description={m.user_admin_password_short({ min: minLength })}
+                error={invalid ? m.user_admin_password_short({ min: minLength }) : null}
+              />
             </Field>
             <label sx={styles.check}>
               <Checkbox
@@ -110,7 +112,7 @@ export function SetPasswordDialog({ user, onClose }: { user: ManagedUser; onClos
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>{m.cancel()}</DialogClose>
           <Button
-            disabled={setPassword.isPending}
+            loading={setPassword.isPending}
             onClick={() => {
               setTouched(true)
 

@@ -24,7 +24,7 @@ export const dateRangeStyles = stylex.create({
       ":focus-visible": "solid",
     },
     outlineWidth: 2,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
     whiteSpace: "nowrap",
     minWidth: 0,

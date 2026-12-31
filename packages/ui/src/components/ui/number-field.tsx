@@ -2,8 +2,8 @@ import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field
 import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
-import { focus, tap } from "../../styles/recipes"
-import { breakpoints, colors, radius, shadows } from "../../styles/tokens.stylex"
+import { field, tap } from "../../styles/recipes"
+import { breakpoints, colors, consts, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Minus, Plus } from "../icons"
 import { Label } from "./label"
@@ -26,10 +26,6 @@ const styles = stylex.create({
     width: "100%",
   },
   group: {
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -43,7 +39,7 @@ const styles = stylex.create({
     display: "flex",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     justifyContent: "space-between",
     opacity: {
@@ -69,25 +65,22 @@ const styles = stylex.create({
       position: "absolute",
     },
   },
-  groupInvalid: {
-    borderColor: {
-      default: `color-mix(in srgb, ${colors.destructive} 36%, transparent)`,
-      ":focus-within": `color-mix(in srgb, ${colors.destructive} 64%, transparent)`,
-    },
-    outlineColor: `color-mix(in srgb, ${colors.destructive} 16%, transparent)`,
-  },
   stepper: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     paddingInline: "calc(0.75rem - 1px)",
     alignItems: "center",
     backgroundColor: {
       default: null,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
+      // A touch screen has no hover, so the tint shows while the finger is down instead.
+      ":active": colors.accent,
     },
     cursor: "pointer",
     display: "flex",
     flexShrink: 0,
     justifyContent: "center",
     position: "relative",
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
   },
   stepperSm: {
@@ -150,8 +143,12 @@ const styles = stylex.create({
   scrubLabel: {
     cursor: "ew-resize",
   },
+  cursorIcon: {
+    fill: colors.shadow,
+    stroke: colors.highlight,
+  },
   scrubCursor: {
-    filter: "drop-shadow(0 1px 1px #0008)",
+    filter: `drop-shadow(0 1px 1px color-mix(in srgb, ${colors.shadow} 53%, transparent))`,
   },
 })
 
@@ -192,9 +189,9 @@ export function NumberFieldGroup({
   ...props
 }: NumberFieldPrimitive.Group.Props & { sx?: Sx }): React.ReactElement {
   const styleProps = stylex.props(
-    focus.field,
+    field.focus,
     styles.group,
-    props["aria-invalid"] !== undefined && styles.groupInvalid,
+    props["aria-invalid"] !== undefined && field.invalid,
     sx,
   )
 
@@ -326,12 +323,11 @@ export function CursorGrowIcon(props: React.ComponentProps<"svg">): React.ReactE
   return (
     <svg
       aria-hidden="true"
-      fill="black"
       height="14"
-      stroke="white"
       viewBox="0 0 24 14"
       width="26"
       xmlns="http://www.w3.org/2000/svg"
+      {...stylex.props(styles.cursorIcon)}
       {...props}
     >
       <path d="M19.5 5.5L6.49737 5.51844V2L1 6.9999L6.5 12L6.49737 8.5L19.5 8.5V12L25 6.9999L19.5 2V5.5Z" />

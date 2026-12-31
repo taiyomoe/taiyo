@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { Frame, FrameFooter } from "@taiyomoe/ui/components/ui/frame"
+import { Frame } from "@taiyomoe/ui/components/ui/frame"
 import { Link } from "@tanstack/react-router"
 import type { UpdateSearch } from "@/features/activity-log/hooks/use-activity-log"
 import type { ActivityLogSearch } from "@/features/activity-log/lib/activity-log"
@@ -9,19 +9,16 @@ import { ResultsHeader } from "@/features/activity-log/components/page/results-h
 import { ACTIVITY_LOG_PER_PAGE } from "@/features/activity-log/lib/activity-log"
 import { withoutDefaults } from "@/features/activity-log/lib/activity-log-search"
 import { formatCount } from "@/features/activity-log/lib/format"
-import { SkeletonText } from "@/features/catalog/components/shared/catalog-skeletons"
-import { CatalogFooter } from "@/features/catalog/components/shared/catalog-table"
+import {
+  CatalogFooter,
+  CatalogFooterSkeleton,
+} from "@/features/catalog/components/shared/catalog-table"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
   results: {
     containerType: "inline-size",
     minWidth: 0,
-  },
-  // The footer of a loading catalog table.
-  pending: {
-    paddingBlock: "0.75rem",
-    paddingInline: "0.75rem",
   },
 })
 
@@ -55,11 +52,7 @@ export function ResultsCard({
     end: formatCount(Math.min(page * ACTIVITY_LOG_PER_PAGE, total)),
     total: formatCount(total),
   }
-  let footer: ReactNode = (
-    <FrameFooter sx={styles.pending}>
-      <SkeletonText width="6rem" />
-    </FrameFooter>
-  )
+  let footer: ReactNode = <CatalogFooterSkeleton />
 
   if (blocked) {
     footer = null

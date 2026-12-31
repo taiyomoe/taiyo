@@ -12,12 +12,12 @@ const getApiUrl = createIsomorphicFn()
 // The api rate-limits anonymous calls by client IP: forwarding the visitor's keeps every
 // visitor's server-rendered requests from sharing the web server's budget.
 const getForwardedHeaders = createIsomorphicFn()
-  .server(() => {
+  .server((withSession: boolean) => {
     const headers: Record<string, string> = {}
     const cookie = getRequestHeader("cookie")
     const clientIp = getRequestHeader("cf-connecting-ip")
 
-    if (cookie !== undefined) {
+    if (withSession && cookie !== undefined) {
       headers.cookie = cookie
     }
 
@@ -27,9 +27,13 @@ const getForwardedHeaders = createIsomorphicFn()
 
     return headers
   })
-  .client((): Record<string, string> => ({}))
+  .client((_withSession: boolean): Record<string, string> => ({}))
 
-export const api = hc<AppType>(getApiUrl(), {
-  headers: getForwardedHeaders,
-  init: { credentials: "include" },
-})
+/** An api client that calls as the visitor, or as an anonymous one when `withSession` is false. */
+export const createApiClient = ({ withSession }: { withSession: boolean }) =>
+  hc<AppType>(getApiUrl(), {
+    headers: () => getForwardedHeaders(withSession),
+    init: { credentials: withSession ? "include" : "omit" },
+  })
+
+export const api = createApiClient({ withSession: true })

@@ -1,23 +1,18 @@
 import { Kysely, PostgresDialect } from "kysely"
-import pg from "pg"
 import type { DB } from "./database"
 import { env } from "./env"
-
-// Timestamps are stored as UTC without a zone: read and write them as UTC whatever the process zone.
-pg.defaults.parseInputDatesAsUTC = true
-pg.types.setTypeParser(
-  pg.types.builtins.TIMESTAMP,
-  (value) => new Date(`${value.replace(" ", "T")}Z`),
-)
+import { createPool } from "./pool"
 
 export const getDb = (connectionString = env.DATABASE_URL) =>
   new Kysely<DB>({
     dialect: new PostgresDialect({
-      pool: new pg.Pool({ connectionString }),
+      pool: createPool(connectionString),
     }),
   })
 
 export * from "kysely"
+
+export * from "./achievement-metrics"
 
 export * from "./achievements"
 
@@ -28,6 +23,10 @@ export * from "./cosmetics"
 export type { DB }
 
 export * from "./json-types"
+
+export * from "./levels"
+
+export * from "./loot-boxes"
 
 export * from "./moderation"
 
@@ -61,6 +60,8 @@ export * from "./models/comment-vote-model"
 
 export * from "./models/cover-model"
 
+export * from "./models/data-export-model"
+
 export * from "./models/featured-media-model"
 
 export * from "./models/group-creation-request-model"
@@ -82,6 +83,16 @@ export * from "./models/mangadex-sync-item-model"
 export * from "./models/mangadex-sync-model"
 
 export * from "./models/media-model"
+
+export * from "./models/media-rating-model"
+
+export * from "./models/media-rating-stats-model"
+
+export * from "./models/media-review-model"
+
+export * from "./models/media-review-report-model"
+
+export * from "./models/media-review-vote-model"
 
 export * from "./models/search-outbox-model"
 
@@ -146,5 +157,9 @@ export * from "./models/user-model"
 export * from "./models/verification-model"
 
 export * from "./rankings"
+
+export * from "./user-settings"
+
+export * from "./user-settings-sql"
 
 export type { Json } from "./types"

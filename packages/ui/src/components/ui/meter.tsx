@@ -2,7 +2,7 @@ import type React from "react"
 import { Meter as MeterPrimitive } from "@base-ui/react/meter"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { colors, shadows } from "../../styles/tokens.stylex"
+import { colors, motion, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
@@ -28,8 +28,10 @@ const styles = stylex.create({
   },
   indicator: {
     backgroundColor: colors.primary,
-    transitionDuration: "500ms",
-    transitionProperty: "all",
+    // Base UI sets the width inline; only the width animates when the value changes.
+    transitionDuration: motion.slide,
+    transitionProperty: "width",
+    transitionTimingFunction: motion.easeOut,
   },
   value: {
     color: colors.foreground,

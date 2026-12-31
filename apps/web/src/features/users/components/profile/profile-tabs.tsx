@@ -7,6 +7,7 @@ import type { UserProfile } from "@/features/users/api/profile"
 import type { ProfileTab } from "@/features/users/lib/profile-page"
 import type { Session } from "@/lib/session"
 import { useCommentCount } from "@/features/comments/hooks/use-comment-count"
+import { UserReviews } from "@/features/reviews/components/user-reviews"
 import {
   AchievementsTab,
   AchievementsTabSkeleton,
@@ -21,12 +22,13 @@ import {
 } from "@/features/users/components/profile/tabs/uploads-tab"
 import { createLazyComponent } from "@/lib/lazy-component"
 import { m } from "@/paraglide/messages"
+import { getLocale } from "@/paraglide/runtime"
 
 // Stats is the heaviest tab to render and the least visited: split it out.
 const StatsTab = createLazyComponent(
   async () => (await import("@/features/users/components/profile/tabs/stats-tab")).StatsTab,
 )
-const routeApi = getRouteApi("/users/$username")
+const routeApi = getRouteApi("/_authed/users/$username")
 const styles = stylex.create({
   tabs: {
     gap: "1.5rem",
@@ -52,18 +54,36 @@ const styles = stylex.create({
     color: colors.mutedForeground,
     fontFamily: font.mono,
     fontSize: "0.6875rem",
+    fontVariantNumeric: "tabular-nums",
     fontWeight: 600,
     lineHeight: "1.125rem",
     marginInlineStart: "0.375rem",
   },
 })
 
+function TabCount({ count }: { count: number | undefined }) {
+  if (count === undefined || count === 0) {
+    return null
+  }
+
+  // Compact, so a prolific uploader's "12,480" doesn't widen the tab and push the next ones off
+  // the strip.
+  return (
+    <span sx={styles.count}>
+      {new Intl.NumberFormat(getLocale(), {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(count)}
+    </span>
+  )
+}
+
 export function ProfileTabs({
   profile,
   viewer,
 }: {
   profile: UserProfile
-  viewer: Session["user"] | null
+  viewer: Session["user"]
 }) {
   const { tab = "profile", page = 1 } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
@@ -90,29 +110,26 @@ export function ProfileTabs({
         </TabsTab>
         <TabsTab sx={styles.tab} value="achievements">
           {m.profile_tab_achievements()}
-          {profile.achievementCount === 0 ? null : (
-            <span sx={styles.count}>{profile.achievementCount}</span>
-          )}
+          <TabCount count={profile.achievementCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="uploads">
           {m.profile_tab_uploads()}
-          {profile.uploadCount === 0 ? null : <span sx={styles.count}>{profile.uploadCount}</span>}
+          <TabCount count={profile.uploadCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="lists">
           {m.profile_tab_lists()}
-          {profile.listCount === 0 ? null : <span sx={styles.count}>{profile.listCount}</span>}
+          <TabCount count={profile.listCount} />
         </TabsTab>
         <TabsTab sx={styles.tab} value="comments">
           {m.profile_tab_comments()}
-          {commentCount === undefined || commentCount === 0 ? null : (
-            <span sx={styles.count}>{commentCount}</span>
-          )}
+          <TabCount count={commentCount} />
+        </TabsTab>
+        <TabsTab sx={styles.tab} value="reviews">
+          {m.profile_tab_reviews()}
         </TabsTab>
       </TabsList>
       <TabsPanel value="profile">
-        <Suspense fallback={<StatsTabSkeleton />}>
-          <OverviewTab isOwner={viewer?.id === profile.id} profile={profile} />
-        </Suspense>
+        <OverviewTab isOwner={viewer.id === profile.id} profile={profile} />
       </TabsPanel>
       <TabsPanel value="stats">
         <Suspense fallback={<StatsTabSkeleton />}>
@@ -125,17 +142,20 @@ export function ProfileTabs({
         </Suspense>
       </TabsPanel>
       <TabsPanel value="uploads">
-        <Suspense fallback={<UploadsTabSkeleton />}>
+        <Suspense fallback={<UploadsTabSkeleton page={page} total={profile.uploadCount} />}>
           <UploadsTab page={page} profile={profile} />
         </Suspense>
       </TabsPanel>
       <TabsPanel value="lists">
-        <Suspense fallback={<ListsTabSkeleton />}>
-          <ListsTab isOwner={viewer?.id === profile.id} page={page} profile={profile} />
+        <Suspense fallback={<ListsTabSkeleton page={page} total={profile.listCount} />}>
+          <ListsTab isOwner={viewer.id === profile.id} page={page} profile={profile} />
         </Suspense>
       </TabsPanel>
       <TabsPanel value="comments">
-        <CommentsTab profile={profile} viewer={viewer} />
+        <CommentsTab profile={profile} />
+      </TabsPanel>
+      <TabsPanel value="reviews">
+        <UserReviews isOwner={viewer.id === profile.id} userId={profile.id} />
       </TabsPanel>
     </Tabs>
   )

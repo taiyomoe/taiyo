@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Star } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { colors, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { range, uniqueBy } from "remeda"
 import {
@@ -48,8 +48,9 @@ const styles = stylex.create({
   thumb: {
     display: "block",
     objectFit: "cover",
-    transform: { default: "scale(1)", ":hover": "scale(1.04)" },
-    transitionDuration: motion.enter,
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer zooms it.
+    transform: { default: "scale(1)", [consts.hover]: { default: null, ":hover": "scale(1.04)" } },
+    transitionDuration: { default: motion.enter, [consts.reducedMotion]: "0s" },
     transitionProperty: "transform",
     height: "100%",
     width: "100%",
@@ -66,12 +67,16 @@ const styles = stylex.create({
     borderRadius: radius.md,
     aspectRatio: "1",
   },
+  // As tall as the grid it replaces: the picker opens above its button, so a shorter empty
+  // state would make the popup jump when a tab switches between an empty and a full collection.
   empty: {
     margin: 0,
-    paddingBlock: "2.5rem",
     paddingInline: "1rem",
+    alignItems: "center",
     color: colors.mutedForeground,
+    display: "flex",
     fontSize: "0.8125rem",
+    justifyContent: "center",
     lineHeight: 1.5,
     textAlign: "center",
   },
@@ -105,7 +110,7 @@ export function ImagePickerGrid({
 
   if (images.length === 0) {
     return (
-      <p sx={styles.empty}>
+      <p sx={[styles.scroll, styles.empty]}>
         {collection === "favorites"
           ? m.comments_picker_favorites_empty()
           : m.comments_picker_uploads_empty()}

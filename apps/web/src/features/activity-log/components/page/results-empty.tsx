@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { History } from "@taiyomoe/ui/components/icons"
+import { CabinetIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -43,8 +43,8 @@ export function ResultsEmpty({
   return (
     <Empty sx={pageStyles.panel}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <History />
+        <EmptyMedia>
+          <CabinetIllustration />
         </EmptyMedia>
         <EmptyTitle>{m.activity_empty_title()}</EmptyTitle>
         <EmptyDescription>{m.activity_empty_description()}</EmptyDescription>

@@ -1,3 +1,4 @@
+import { CONTENT_RATINGS } from "@taiyomoe/db"
 import { describe, expect } from "vitest"
 import { defined } from "../helpers/assert"
 import { signInAs } from "../helpers/auth"
@@ -33,7 +34,11 @@ describe("GET /users/me/feed", () => {
       .where("mediaId", "=", IN_LIBRARY_MEDIA_ID)
       .where("deletedAt", "is", null)
       .execute()
-    const res = await api<FeedRow[]>(app, `/users/me/feed?perPage=100`, { headers })
+    const res = await api<FeedRow[]>(
+      app,
+      `/users/me/feed?perPage=100&contentRating=${CONTENT_RATINGS.join(",")}`,
+      { headers },
+    )
 
     expect(res.status).toBe(200)
 
@@ -148,6 +153,72 @@ describe("GET /users/me/feed", () => {
     expect(res.body.data).toHaveLength(0)
   })
 
+  test("defaults to normal and suggestive chapters", async ({ app, services }) => {
+    const { headers, userId } = await signInAs(services)
+
+    await services.db
+      .insertInto("userLibraryEntries")
+      .values({ userId, mediaId: IN_LIBRARY_MEDIA_ID, status: "READING" })
+      .execute()
+    await services.db
+      .updateTable("medias")
+      .set({ contentRating: "NSFW" })
+      .where("id", "=", IN_LIBRARY_MEDIA_ID)
+      .execute()
+
+    const defaults = await api<FeedRow[]>(app, `/users/me/feed?perPage=100`, { headers })
+    const nsfw = await api<FeedRow[]>(app, `/users/me/feed?perPage=100&contentRating=NSFW`, {
+      headers,
+    })
+
+    if (!defaults.body.success || !nsfw.body.success) {
+      throw new Error("Expected success")
+    }
+
+    expect(defaults.body.meta).toMatchObject({ total: 0 })
+    expect(nsfw.body.data.some((row) => row.id === IN_LIBRARY_CHAPTER_ID)).toBe(true)
+  })
+
+  test("rates a chapter as the stricter of itself and its media", async ({ app, services }) => {
+    const { headers, userId } = await signInAs(services)
+
+    await services.db
+      .insertInto("userLibraryEntries")
+      .values({ userId, mediaId: IN_LIBRARY_MEDIA_ID, status: "READING" })
+      .execute()
+    await services.db
+      .updateTable("medias")
+      .set({ contentRating: "NORMAL" })
+      .where("id", "=", IN_LIBRARY_MEDIA_ID)
+      .execute()
+    await services.db
+      .updateTable("chapters")
+      .set({ contentRating: "NORMAL" })
+      .where("mediaId", "=", IN_LIBRARY_MEDIA_ID)
+      .execute()
+    await services.db
+      .updateTable("chapters")
+      .set({ contentRating: "NSFW" })
+      .where("id", "=", IN_LIBRARY_CHAPTER_ID)
+      .execute()
+
+    const normal = await api<FeedRow[]>(app, `/users/me/feed?perPage=100&contentRating=NORMAL`, {
+      headers,
+    })
+    const both = await api<FeedRow[]>(app, `/users/me/feed?perPage=100&contentRating=NORMAL,NSFW`, {
+      headers,
+    })
+
+    if (!normal.body.success || !both.body.success) {
+      throw new Error("Expected success")
+    }
+
+    expect(normal.body.data.some((row) => row.id === IN_LIBRARY_CHAPTER_ID)).toBe(false)
+    expect(normal.body.data.length).toBeGreaterThan(0)
+    expect(both.body.data.some((row) => row.id === IN_LIBRARY_CHAPTER_ID)).toBe(true)
+    expect(both.body.meta).toMatchObject({ total: Number(normal.body.meta?.total) + 1 })
+  })
+
   test("returns an empty feed for a fresh user", async ({ app, services }) => {
     const { headers } = await signInAs(services)
     const res = await api<FeedRow[]>(app, `/users/me/feed`, { headers })
@@ -198,5 +269,12 @@ describe("GET /users/me/feed", () => {
     }
 
     expect(res.body.code).toBe("VALIDATION_ERROR")
+  })
+
+  test("returns VALIDATION_ERROR for an unknown content rating", async ({ app, services }) => {
+    const { headers } = await signInAs(services)
+    const res = await api(app, `/users/me/feed?contentRating=NORMAL,SPICY`, { headers })
+
+    expect(res.status).toBe(422)
   })
 })

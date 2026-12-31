@@ -54,7 +54,7 @@ export const rejectChapterHandler = new Hono().post(
   checkChapter({ unpublished: true }),
   withTransaction,
   async (c) => {
-    const { chapter, db, s3, s3Bucket, user } = c.var
+    const { chapter, db, storage, user } = c.var
 
     c.var.audit.set({ target: { mediaId: chapter.mediaId }, reason: c.var.json.reason })
 
@@ -81,7 +81,7 @@ export const rejectChapterHandler = new Hono().post(
       .where("id", "=", chapter.id)
       .execute()
 
-    c.var.afterCommit(() => deleteChapterPages({ s3, s3Bucket }, locked))
+    c.var.afterCommit(() => deleteChapterPages(storage, locked))
 
     return c.ok({ id: chapter.id })
   },

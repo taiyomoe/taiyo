@@ -17,6 +17,7 @@ import { useRejectChapters } from "@/features/uploads/api/submissions"
 import { RejectNoteField } from "@/features/uploads/components/chapter-reviews/reject-note-field"
 import { submissionLabel } from "@/features/uploads/components/submission-cells"
 import { toastReviewResult } from "@/features/uploads/lib/review-toast"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -46,19 +47,25 @@ export function RejectChaptersDialog({
   const reject = useRejectChapters()
   const [reason, setReason] = useState("")
   const [touched, setTouched] = useState(false)
-  const [only] = submissions ?? []
-  const close = () => {
-    reject.reset()
-    setReason("")
-    setTouched(false)
-    onClose()
-  }
+  // The title, the note and any error stay as they were until the popup has faded out: clearing
+  // them as soon as it closed retitled it "0 chapters" and emptied the field mid-exit. They reset
+  // once the exit ends, so the next opening starts blank.
+  const [shown, releaseShown] = useHeldValue(submissions)
+  const [only] = shown ?? []
 
   return (
     <Dialog
       onOpenChange={(open) => {
         if (!open) {
-          close()
+          onClose()
+        }
+      }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          reject.reset()
+          setReason("")
+          setTouched(false)
+          releaseShown()
         }
       }}
       open={submissions !== null}
@@ -80,7 +87,7 @@ export function RejectChaptersDialog({
                   onSuccess: (result) => {
                     toastReviewResult(result, m.review_bulk_rejected)
                     onDone?.()
-                    close()
+                    onClose()
                   },
                 },
               )
@@ -90,9 +97,9 @@ export function RejectChaptersDialog({
         >
           <DialogHeader>
             <DialogTitle>
-              {submissions?.length === 1 && only !== undefined
+              {shown?.length === 1 && only !== undefined
                 ? m.review_reject_chapter_title({ name: submissionLabel(only) })
-                : m.review_reject_chapters_title({ count: submissions?.length ?? 0 })}
+                : m.review_reject_chapters_title({ count: shown?.length ?? 0 })}
             </DialogTitle>
             <DialogDescription>{m.review_reject_chapters_description()}</DialogDescription>
           </DialogHeader>

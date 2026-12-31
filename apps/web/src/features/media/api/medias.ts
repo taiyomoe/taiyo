@@ -1,5 +1,5 @@
 import type { InferRequestType, InferResponseType } from "hono/client"
-import { queryOptions } from "@tanstack/react-query"
+import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 import type { ContentRating } from "@/lib/settings"
 import { api } from "@/lib/api"
 import { unwrapEnvelope } from "@/lib/envelope"
@@ -11,6 +11,9 @@ export const searchMediasQueryOptions = (body: SearchMediasBody) =>
     queryKey: ["medias", "search", body],
     queryFn: async ({ signal }) =>
       unwrapEnvelope(await api.medias.search.$post({ json: body }, { init: { signal } })),
+    // The last results stay listed while the next search runs, so a combobox or a results page
+    // doesn't collapse to its loading state and grow back on every keystroke or filter change.
+    placeholderData: keepPreviousData,
   })
 
 export const featuredMediasQueryOptions = (contentRatings: readonly ContentRating[]) =>

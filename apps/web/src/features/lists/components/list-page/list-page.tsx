@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { ArrowLeft } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
@@ -11,7 +12,7 @@ import { ListHeaderSkeleton } from "@/features/lists/components/list-page/list-h
 import { ListItemsSkeleton } from "@/features/lists/components/list-page/list-items"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/lists/$listId")
+const routeApi = getRouteApi("/_authed/lists/$listId")
 const styles = stylex.create({
   page: {
     gap: "2rem",
@@ -27,30 +28,47 @@ const styles = stylex.create({
 })
 
 export function ListPage() {
-  const { session } = routeApi.useRouteContext()
   const { listId } = routeApi.useParams()
-  const user = session?.user ?? null
 
   return (
-    <AppShell user={user}>
+    <ListPageFrame>
+      <CatchBoundary errorComponent={ListError} getResetKey={() => listId}>
+        <Suspense fallback={<ListContentSkeleton />}>
+          <ListContent listId={listId} />
+        </Suspense>
+      </CatchBoundary>
+    </ListPageFrame>
+  )
+}
+
+/** The route's pending state: the page's frame around its own skeleton, so the list fills in. */
+export function ListPagePending() {
+  return (
+    <ListPageFrame>
+      <ListContentSkeleton />
+    </ListPageFrame>
+  )
+}
+
+function ListPageFrame({ children }: { children: ReactNode }) {
+  return (
+    <AppShell>
       <div sx={[pageFrame.frame, styles.page]}>
         <Button render={<Link to="/lists" />} size="sm" sx={styles.back} variant="ghost">
           <ArrowLeft />
           {m.list_back()}
         </Button>
-        <CatchBoundary errorComponent={ListError} getResetKey={() => listId}>
-          <Suspense
-            fallback={
-              <>
-                <ListHeaderSkeleton />
-                <ListItemsSkeleton />
-              </>
-            }
-          >
-            <ListContent listId={listId} user={user} />
-          </Suspense>
-        </CatchBoundary>
+        {children}
       </div>
     </AppShell>
+  )
+}
+
+function ListContentSkeleton() {
+  return (
+    <>
+      <ListHeaderSkeleton />
+      <ListItemsSkeleton />
+    </>
   )
 }

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { ReaderChapter } from "@/features/reader/api/reader"
 import { getChapterLabel } from "@/features/chapters/lib/chapter-label"
@@ -22,20 +22,27 @@ const styles = stylex.create({
   },
   media: {
     textDecoration: "none",
+    // A tap fires a hover that sticks once the finger lifts, so only a real pointer dims it.
     color: {
       default: colors.foreground,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 72%, transparent)`,
+      [consts.hover]: {
+        default: null,
+        ":hover": `color-mix(in srgb, ${colors.foreground} 72%, transparent)`,
+      },
     },
     fontSize: "1.0625rem",
     fontWeight: 600,
     lineHeight: 1.3,
-    transitionDuration: motion.enter,
+    // Titles can be one unbroken run; they wrap instead of widening the sheet.
+    overflowWrap: "anywhere",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
   },
   chapter: {
     margin: 0,
     color: colors.mutedForeground,
     fontSize: "0.875rem",
+    overflowWrap: "anywhere",
   },
 })
 

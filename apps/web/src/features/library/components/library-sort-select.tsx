@@ -7,6 +7,7 @@ import {
   Refresh,
   SortAZ,
   Sparkles,
+  Star,
 } from "@taiyomoe/ui/components/icons"
 import {
   Select,
@@ -21,7 +22,7 @@ import type { LibrarySort } from "@/features/library/api/library"
 import { LIBRARY_SORTS } from "@/features/library/lib/library-search"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/library")
+const routeApi = getRouteApi("/_authed/library")
 const SORT_OPTIONS: Record<
   LibrarySort,
   { label: () => string; icon: (props: IconProps) => ReactElement }
@@ -31,6 +32,7 @@ const SORT_OPTIONS: Record<
   added: { label: m.library_sort_added, icon: CalendarArrowDown },
   released: { label: m.library_sort_released, icon: Sparkles },
   title: { label: m.library_sort_title, icon: SortAZ },
+  score: { label: m.library_sort_score, icon: Star },
 }
 const styles = stylex.create({
   trigger: {

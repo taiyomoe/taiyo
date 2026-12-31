@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { renderWithName } from "@/components/user-name/with-name"
 import { RequestDetailsDialog } from "@/features/groups/components/group-requests/request-parts"
 import { ReviewNoteDialog } from "@/features/groups/components/review-note-dialog"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type GroupRequestDialog = {
@@ -64,7 +65,9 @@ export function GroupRequestDialogs({
   onClose: () => void
 }) {
   const [request] = dialog?.requests ?? []
-  const shown = dialog?.kind === "details" ? (request ?? null) : null
+  const current = dialog?.kind === "details" ? (request ?? null) : null
+  // The footer keeps its buttons while the dialog fades out after closing.
+  const [shown] = useHeldValue(current)
   const approving = dialog?.kind === "approve" ? dialog.requests : null
   const many = (dialog?.requests.length ?? 0) > 1
 
@@ -94,7 +97,7 @@ export function GroupRequestDialogs({
           ) : null
         }
         onClose={onClose}
-        request={shown}
+        request={current}
       />
       <ConfirmDialog
         confirmation={

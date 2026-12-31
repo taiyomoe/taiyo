@@ -1,5 +1,5 @@
 import { type MEDIA_LINK_KEYS, MEDIA_LINK_NUMBER_KEYS } from "@taiyomoe/db/constants"
-import { Field, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
 import {
   type MediaEditDraft,
@@ -50,7 +50,7 @@ export function LinkField({
         placeholder={LINK_PLACEHOLDERS[key] ?? "https://"}
         value={current === undefined ? "" : String(current)}
       />
-      {error === null ? null : <FieldError match>{error}</FieldError>}
+      <FieldMessage error={error} />
     </Field>
   )
 }

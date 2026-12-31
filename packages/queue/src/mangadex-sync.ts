@@ -1,11 +1,15 @@
-import type {
-  DB,
-  MangaDexSyncItem,
-  MediaLanguage,
-  Selectable,
-  SupportedLanguage,
-} from "@taiyomoe/db"
+import type { Queue } from "bullmq"
+import { mangaDexSyncAudit, systemActor } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
+import {
+  awardMetricAchievements,
+  type DB,
+  isBannedSql,
+  type MangaDexSyncItem,
+  type MediaLanguage,
+  type Selectable,
+  type SupportedLanguage,
+} from "@taiyomoe/db"
 import {
   type MangaDexChapter,
   type MangaDexClient,
@@ -13,55 +17,25 @@ import {
   type MangaDexGroup,
   toChapterNumber,
   toChapterTitle,
+  toExternalUrl,
   toGroupValues,
   toMediaLanguage,
   toSupportedLanguage,
   toVolume,
 } from "@taiyomoe/mangadex"
-import {
-  DeleteObjectsCommand,
-  getChapterPageKey,
-  getCoverKey,
-  PutObjectCommand,
-  type S3Client,
-} from "@taiyomoe/s3"
-import { Queue } from "bullmq"
+import { getChapterPageKey, getChapterPagesPrefix, getCoverKey, type Storage } from "@taiyomoe/s3"
 import { type Kysely, sql, type Transaction } from "kysely"
 import sharp from "sharp"
-import { awardMetricAchievements } from "./achievements"
-import { createBullConnection } from "./connection"
+import { defineJob, defineQueue, type JobContext, type Producer } from "./job"
 import { transcodeChapterPage } from "./processor"
-
-export const MANGADEX_SYNC_QUEUE = "mangadex-sync"
 
 export type MangaDexSyncJobData = { syncId: string }
 
-export type MangaDexSyncProducer = {
-  enqueue: (data: MangaDexSyncJobData) => Promise<void>
-}
-
-let queue: Queue<MangaDexSyncJobData> | undefined
-
-export const getMangaDexSyncProducer = () =>
-  ({
-    enqueue: async (data) => {
-      queue ??= new Queue<MangaDexSyncJobData>(MANGADEX_SYNC_QUEUE, {
-        connection: createBullConnection(),
-        defaultJobOptions: {
-          attempts: 3,
-          backoff: { type: "exponential", delay: 30_000 },
-          removeOnComplete: { age: 3_600, count: 1_000 },
-          removeOnFail: { age: 24 * 3_600 },
-        },
-      })
-      await queue.add("sync", data, { jobId: data.syncId })
-    },
-  }) satisfies MangaDexSyncProducer
+export type MangaDexSyncProducer = Producer<MangaDexSyncJobData>
 
 export type MangaDexSyncDeps = {
   db: Kysely<DB>
-  s3: S3Client
-  s3Bucket: string
+  storage: Storage
   mangaDex: MangaDexClient
 }
 
@@ -77,16 +51,6 @@ type ItemOutcome = { status: "DONE"; entityId: string } | { status: "SKIPPED"; e
 
 class SkipItem extends Error {}
 
-const deleteKeys = async ({ s3, s3Bucket }: MangaDexSyncDeps, keys: string[]) => {
-  for (let start = 0; start < keys.length; start += 1000) {
-    await s3.send(
-      new DeleteObjectsCommand({
-        Bucket: s3Bucket,
-        Delete: { Objects: keys.slice(start, start + 1000).map((Key) => ({ Key })) },
-      }),
-    )
-  }
-}
 const resolveGroupId = async (trx: Transaction<DB>, group: MangaDexGroup, creatorId: string) => {
   const values = toGroupValues(group)
 
@@ -131,6 +95,47 @@ const finishItem = (
     })
     .where("id", "=", item.id)
     .execute()
+// An import reserves its entity id on the item before uploading: if the worker dies before the
+// row is written, the next attempt (or the stale-sync sweep) finds the id and deletes its objects.
+const reserveEntityId = async (db: Kysely<DB>, item: SyncItem, id: string) => {
+  await db
+    .updateTable("mangaDexSyncItems")
+    .set({ entityId: id, updatedAt: sql`CURRENT_TIMESTAMP` })
+    .where("id", "=", item.id)
+    .where("status", "=", "PENDING")
+    .execute()
+}
+const discardReservedEntity = async (
+  deps: MangaDexSyncDeps,
+  mediaId: string,
+  item: Pick<Selectable<MangaDexSyncItem>, "id" | "kind" | "entityId">,
+) => {
+  if (item.entityId === null) {
+    return
+  }
+
+  const table = item.kind === "COVER" ? "covers" : "chapters"
+  const written = await deps.db
+    .selectFrom(table)
+    .select("id")
+    .where("id", "=", item.entityId)
+    .executeTakeFirst()
+
+  if (written === undefined) {
+    await deps.storage.deleteKeys(
+      item.kind === "COVER"
+        ? [getCoverKey(mediaId, item.entityId, "jpg")]
+        : await deps.storage.listPrefix(getChapterPagesPrefix(mediaId, item.entityId)),
+    )
+  }
+
+  await deps.db
+    .updateTable("mangaDexSyncItems")
+    .set({ entityId: null })
+    .where("id", "=", item.id)
+    .where("status", "=", "PENDING")
+    .execute()
+}
 const importCover = async (ctx: SyncContext, cover: MangaDexCover, item: SyncItem) => {
   const language: MediaLanguage | null = toMediaLanguage(cover.locale)
 
@@ -138,17 +143,18 @@ const importCover = async (ctx: SyncContext, cover: MangaDexCover, item: SyncIte
     throw new SkipItem(`MangaDex cover locale ${cover.locale ?? "none"} is not supported`)
   }
 
+  const id = crypto.randomUUID()
+
+  await reserveEntityId(ctx.db, item, id)
+
   const input = await ctx.mangaDex.download(cover.url)
   const body = await sharp(input, { limitInputPixels: config.images.maxDecodedPixels })
     .rotate()
     .jpeg({ quality: config.images.quality })
     .toBuffer()
-  const id = crypto.randomUUID()
-  const key = getCoverKey(ctx.mediaId, `${id}.jpg`)
+  const key = getCoverKey(ctx.mediaId, id, "jpg")
 
-  await ctx.s3.send(
-    new PutObjectCommand({ Bucket: ctx.s3Bucket, Key: key, Body: body, ContentType: "image/jpeg" }),
-  )
+  await ctx.storage.put(key, body, { contentType: "image/jpeg" })
 
   try {
     await ctx.db.transaction().execute(async (trx) => {
@@ -176,7 +182,7 @@ const importCover = async (ctx: SyncContext, cover: MangaDexCover, item: SyncIte
       await finishItem(trx, item, { status: "DONE", entityId: id })
     })
   } catch (error) {
-    await deleteKeys(ctx, [key]).catch(() => {})
+    await ctx.storage.deleteKeys([key])
 
     throw error
   }
@@ -198,18 +204,30 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
   }
 
   const isExternal = chapter.externalUrl !== null
+  const externalUrl = toExternalUrl(chapter.externalUrl)
+
+  if (isExternal && externalUrl === null) {
+    throw new SkipItem("The chapter's link is not an http(s) URL")
+  }
 
   if (!isExternal && (chapter.pages === 0 || chapter.pages > config.images.maxChapterPages)) {
     throw new SkipItem(`The chapter has ${chapter.pages} pages`)
   }
 
   const id = crypto.randomUUID()
+
+  await reserveEntityId(ctx.db, item, id)
+
   const pageIds: string[] = []
   const keys: string[] = []
 
   try {
     if (!isExternal) {
       let source = await ctx.mangaDex.getPageSource(chapter.id)
+
+      if (source.urls.length === 0 || source.urls.length > config.images.maxChapterPages) {
+        throw new SkipItem(`MangaDex served ${source.urls.length} pages`)
+      }
 
       for (const [index, url] of source.urls.entries()) {
         const pageId = crypto.randomUUID()
@@ -221,12 +239,19 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
           try {
             bytes = await ctx.mangaDex.download(source.urls[index] ?? url, {
               reportsTo: source.reportsTo,
+              maxBytes: config.images.maxChapterPageSizeBytes,
             })
           } catch {
             // A failing MangaDex@Home node is left for another one, which a new page source assigns.
             source = await ctx.mangaDex.getPageSource(chapter.id)
+
+            if (source.urls.length === 0 || source.urls.length > config.images.maxChapterPages) {
+              throw new Error(`MangaDex served ${source.urls.length} pages`)
+            }
+
             bytes = await ctx.mangaDex.download(source.urls[index] ?? url, {
               reportsTo: source.reportsTo,
+              maxBytes: config.images.maxChapterPageSizeBytes,
             })
           }
 
@@ -239,14 +264,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
 
         const key = getChapterPageKey(ctx.mediaId, id, pageId)
 
-        await ctx.s3.send(
-          new PutObjectCommand({
-            Bucket: ctx.s3Bucket,
-            Key: key,
-            Body: body,
-            ContentType: "image/jpeg",
-          }),
-        )
+        await ctx.storage.put(key, body, { contentType: "image/jpeg" })
         pageIds.push(pageId)
         keys.push(key)
       }
@@ -279,7 +297,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
           language,
           status: "PUBLISHED",
           isExternal,
-          externalUrl: chapter.externalUrl,
+          externalUrl,
           pages: isExternal ? null : pageIds.map((pageId) => ({ id: pageId })),
           createdAt:
             Number.isNaN(publishedAt.getTime()) || publishedAt > new Date()
@@ -299,7 +317,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
       await finishItem(trx, item, { status: "DONE", entityId: id })
     })
   } catch (error) {
-    await deleteKeys(ctx, keys).catch(() => {})
+    await ctx.storage.deleteKeys(keys)
 
     throw error
   }
@@ -313,7 +331,7 @@ const importChapter = async (ctx: SyncContext, chapter: MangaDexChapter, item: S
 export const runMangaDexSync = async (
   deps: MangaDexSyncDeps,
   { syncId }: MangaDexSyncJobData,
-  { isFinalAttempt = true }: { isFinalAttempt?: boolean } = {},
+  { isFinalAttempt }: JobContext,
 ) => {
   const { db } = deps
   const sync = await db
@@ -354,9 +372,7 @@ export const runMangaDexSync = async (
       .select("users.id")
       .where("users.id", "=", sync.userId)
       .where("users.role", "in", ["UPLOADER", "ADMIN"])
-      .where(
-        sql<boolean>`not (coalesce("users"."banned", false) and ("users"."banExpires" is null or "users"."banExpires" > (CURRENT_TIMESTAMP at time zone 'UTC')))`,
-      )
+      .where(sql<boolean>`not ${isBannedSql("users")}`)
       .executeTakeFirst()
 
     if (uploader === undefined) {
@@ -406,6 +422,13 @@ export const runMangaDexSync = async (
         return { syncId, mediaId: sync.mediaId, status: "FAILED" as const }
       }
 
+      await db
+        .updateTable("mangaDexSyncs")
+        .set({ updatedAt: sql`CURRENT_TIMESTAMP` })
+        .where("id", "=", syncId)
+        .where("status", "=", "RUNNING")
+        .execute()
+
       const imported = await db
         .selectFrom("mangaDexSyncItems")
         .select("entityId")
@@ -419,6 +442,8 @@ export const runMangaDexSync = async (
 
         continue
       }
+
+      await discardReservedEntity(deps, sync.mediaId, item)
 
       try {
         const cover = covers.get(item.mangaDexId)
@@ -471,3 +496,81 @@ export const runMangaDexSync = async (
     throw error
   }
 }
+
+type JobState = Awaited<ReturnType<Queue["getJobState"]>>
+
+// A running sync bumps updatedAt before each item: one this quiet, whose job is gone, died.
+const STALE_SYNC_MINUTES = 120
+
+export const failStaleMangaDexSyncs = async (
+  deps: MangaDexSyncDeps & { getJobState: (syncId: string) => Promise<JobState> },
+  now = new Date(),
+) => {
+  const cutoff = new Date(now.getTime() - STALE_SYNC_MINUTES * 60_000)
+  const candidates = await deps.db
+    .selectFrom("mangaDexSyncs")
+    .select(["id", "mediaId"])
+    .where("status", "in", ["PENDING", "RUNNING"])
+    .where(sql<boolean>`"updatedAt" < ${cutoff}::timestamptz`)
+    .execute()
+  const failed: Array<{ id: string; mediaId: string; jobState: JobState }> = []
+
+  for (const sync of candidates) {
+    const jobState = await deps.getJobState(sync.id)
+
+    // A job still active, waiting or delayed resumes its sync itself.
+    if (jobState !== "failed" && jobState !== "unknown" && jobState !== "completed") {
+      continue
+    }
+
+    const updated = await deps.db
+      .updateTable("mangaDexSyncs")
+      .set({
+        status: "FAILED",
+        error: "The sync stopped without finishing: its worker was interrupted.",
+        finishedAt: sql`CURRENT_TIMESTAMP`,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where("id", "=", sync.id)
+      .where("status", "in", ["PENDING", "RUNNING"])
+      .where(sql<boolean>`"updatedAt" < ${cutoff}::timestamptz`)
+      .executeTakeFirst()
+
+    if (updated.numUpdatedRows === 0n) {
+      continue
+    }
+
+    const reserved = await deps.db
+      .selectFrom("mangaDexSyncItems")
+      .select(["id", "kind", "entityId"])
+      .where("syncId", "=", sync.id)
+      .where("status", "=", "PENDING")
+      .where("entityId", "is not", null)
+      .execute()
+
+    for (const item of reserved) {
+      await discardReservedEntity(deps, sync.mediaId, item).catch(() => {})
+    }
+
+    failed.push({ ...sync, jobState })
+  }
+
+  return failed
+}
+
+export const mangaDexSyncJob = defineJob({
+  queue: defineQueue("mangadex-sync", {
+    // One sync at a time keeps the worker within MangaDex's rate limits.
+    concurrency: 1,
+    options: {
+      attempts: 3,
+      backoff: { type: "exponential", delay: 30_000 },
+      removeOnComplete: { age: 3_600, count: 1_000 },
+      removeOnFail: { age: 24 * 3_600 },
+    },
+  }),
+  name: "sync",
+  id: ({ syncId }: MangaDexSyncJobData) => syncId,
+  run: runMangaDexSync,
+  audit: { actor: systemActor("mangadex-sync-worker"), action: mangaDexSyncAudit.PROCESS },
+})

@@ -26,9 +26,13 @@ const styles = stylex.create({
     height: "2.75rem",
     width: "2.75rem",
   },
+  // A display name has no spaces to wrap at, so on a phone it breaks inside the word rather than
+  // running past the card.
   name: {
     fontSize: "1.25rem",
     fontWeight: font.weightBold,
+    overflowWrap: "anywhere",
+    minWidth: 0,
   },
   empty: {
     color: colors.mutedForeground,

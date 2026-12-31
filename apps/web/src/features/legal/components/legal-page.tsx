@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { LandingFooter } from "@/features/landing/components/landing-footer"
 import { LandingNav } from "@/features/landing/components/landing-nav"
 import { Section } from "@/features/landing/components/section"
@@ -26,7 +26,9 @@ const styles = stylex.create({
     gap: "clamp(2.5rem,5vw,4rem)",
     alignItems: "start",
     display: "grid",
-    gridTemplateColumns: { default: "1fr", [breakpoints.lg]: "16rem 1fr" },
+    // `minmax(0, 1fr)`: a bare `1fr` grows to fit its longest unbreakable word, and an email
+    // address in the prose would widen the column past a phone screen.
+    gridTemplateColumns: { default: "minmax(0, 1fr)", [breakpoints.lg]: "16rem minmax(0, 1fr)" },
     paddingBottom: "clamp(5rem,9vw,7.5rem)",
     paddingTop: "clamp(2.5rem,5vw,3.75rem)",
   },
@@ -87,7 +89,14 @@ export const prose = stylex.create({
   a: {
     color: scene.goldLight,
     fontWeight: 600,
-    textDecorationLine: { default: "none", ":hover": "underline" },
+    // Email addresses and URLs have nowhere to wrap: on a narrow screen they break where they
+    // must rather than run off the edge.
+    overflowWrap: "anywhere",
+    // A tap fires a hover that sticks until the next tap elsewhere.
+    textDecorationLine: {
+      default: "none",
+      ":hover": { default: null, [consts.hover]: "underline" },
+    },
   },
   code: {
     borderRadius: radius.sm,

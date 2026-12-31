@@ -1,5 +1,5 @@
-import type { DB } from "@taiyomoe/db"
 import { config } from "@taiyomoe/config"
+import { type DB, userSettingSql } from "@taiyomoe/db"
 import { sql, type Kysely } from "kysely"
 
 type NotifierDeps = { db: Kysely<DB> }
@@ -48,9 +48,9 @@ const fanOutChapters = async (db: Kysely<DB>) => {
       AND "c"."deletedAt" IS NULL
       AND "c"."createdAt" > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - make_interval(days => ${config.notifications.maxChapterAgeDays})
       AND "r"."userId" <> "c"."uploaderId"
-      AND coalesce(("u"."settings" ->> 'notifyChapters')::boolean, ${config.settings.notifyChapters})
+      AND ${userSettingSql("notifyChapters", "u")}
       AND jsonb_exists(
-        coalesce("u"."settings" -> 'contentRating', ${JSON.stringify(config.settings.contentRating)}::jsonb),
+        ${userSettingSql("contentRating", "u")},
         greatest("m"."contentRating", "c"."contentRating")::text
       )
     ON CONFLICT DO NOTHING

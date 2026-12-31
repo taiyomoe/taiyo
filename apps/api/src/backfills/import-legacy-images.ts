@@ -1,5 +1,5 @@
 import { getDb } from "@taiyomoe/db"
-import { getS3Bucket, getS3Client } from "@taiyomoe/s3"
+import { createStorage } from "@taiyomoe/s3"
 import { type ImageTarget, putImage } from "../image-store"
 
 // The old site kept a profile banner as a bare file name under users/banners/, and a group's
@@ -16,8 +16,7 @@ const DOWNLOAD_TIMEOUT_MS = 15_000
 const log = (message: string) => process.stdout.write(`${message}\n`)
 const db = getDb()
 const deps = {
-  s3: getS3Client(),
-  s3Bucket: getS3Bucket(),
+  storage: createStorage(),
   afterCommit: () => undefined,
   onRollback: () => undefined,
 }

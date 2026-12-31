@@ -1,4 +1,5 @@
-import { CancelCircle, CheckCircle, Flag } from "@taiyomoe/ui/components/icons"
+import { CancelCircle, CheckCircle } from "@taiyomoe/ui/components/icons"
+import { FlagIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { toastManager } from "@taiyomoe/ui/components/ui/toast"
 import { useQuery } from "@tanstack/react-query"
@@ -42,7 +43,7 @@ import { m } from "@/paraglide/messages"
 
 type Closing = "RESOLVED" | "DISMISSED"
 
-const routeApi = getRouteApi("/dashboard/page-reports")
+const routeApi = getRouteApi("/_authed/dashboard/page-reports")
 
 export function PageReportsPage() {
   const params = routeApi.useSearch()
@@ -165,7 +166,7 @@ export function PageReportsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Flag,
+                illustration: FlagIllustration,
                 title: m.page_reports_empty_title(),
                 description:
                   filter.search === undefined && filter.reason === undefined
@@ -194,6 +195,7 @@ export function PageReportsPage() {
         }
         loading={data === undefined}
         selection={queue ? selection : undefined}
+        skeletonRows={PAGE_REPORTS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

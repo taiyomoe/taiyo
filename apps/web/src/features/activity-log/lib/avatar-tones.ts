@@ -18,6 +18,8 @@ const CATEGORY_TONES: Record<string, string> = {
   group: colors.chart3,
   list: colors.chart4,
   library: colors.chart2,
+  rating: colors.chart2,
+  review: colors.chart2,
   history: colors.info,
   comment: colors.chart3,
   audit: colors.mutedForeground,
@@ -34,8 +36,3 @@ export const getTone = (seed: string) => {
 
   return TONES[hash % TONES.length] ?? colors.primary
 }
-
-const graphemes = new Intl.Segmenter()
-
-export const initialOf = (name: string) =>
-  graphemes.segment(name.trim()).containing(0)?.segment.toUpperCase() ?? "?"

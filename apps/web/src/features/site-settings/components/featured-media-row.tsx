@@ -21,6 +21,7 @@ import { ImageThumb } from "@/features/catalog/components/shared/image-thumb"
 import { MediaCell, Folded } from "@/features/catalog/components/shared/media-cell"
 import { RowActions } from "@/features/catalog/components/shared/row-actions"
 import { catalogStyles } from "@/features/catalog/lib/catalog-styles"
+import { usePrefersReducedMotion } from "@/features/home/hooks/use-prefers-reduced-motion"
 import { getBannerFileName } from "@/features/media/lib/media-images"
 import { MEDIA_TYPE_LABELS } from "@/features/media/lib/media-labels"
 import { CONTENT_RATING_OPTIONS } from "@/features/media/lib/media-options"
@@ -42,6 +43,10 @@ const styles = stylex.create({
     color: colors.mutedForeground,
     cursor: { default: "grab", ":active": "grabbing" },
     touchAction: "none",
+    // A drag starts with a long press on touch, which iOS would otherwise take to select the row
+    // or open its callout. The handle is a button, so the reset in packages/ui already sets
+    // `-webkit-touch-callout` and `-webkit-user-select` (StyleX can't emit prefixed keys).
+    userSelect: "none",
   },
   position: {
     color: colors.mutedForeground,
@@ -63,9 +68,13 @@ export function FeaturedMediaRow({
   onMove: (to: number) => void
   onRemove: () => void
 }) {
+  const reducedMotion = usePrefersReducedMotion()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: media.id,
     disabled,
+    // The rows making way slide on the strong ease-out (`motion.easeOut`, which a JS option
+    // cannot read) instead of dnd-kit's 250ms `ease`; with reduced motion they move in one step.
+    transition: reducedMotion ? null : { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
   })
   const title = media.title ?? m.media_untitled()
   const banner =

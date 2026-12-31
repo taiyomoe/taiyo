@@ -151,6 +151,14 @@ const styles = stylex.create({
     borderRightStyle: "solid",
     borderRightWidth: 1,
   },
+  // With `viewport-fit=cover`, a phone held sideways puts the notch over the screen's edge: the
+  // sidebar's surface runs under it while its items keep clear of it.
+  innerLeft: {
+    paddingLeft: "env(safe-area-inset-left, 0px)",
+  },
+  innerRight: {
+    paddingRight: "env(safe-area-inset-right, 0px)",
+  },
   inner: {
     backgroundColor: colors.sidebar,
     display: "flex",
@@ -166,6 +174,7 @@ const styles = stylex.create({
     boxShadow: shadows.raised,
   },
   trigger: {
+    "--taiyo-icon-size": "1.125rem",
     height: "1.75rem",
     width: "1.75rem",
   },
@@ -176,16 +185,16 @@ const styles = stylex.create({
       [breakpoints.sm]: "flex",
     },
     position: "absolute",
-    transitionProperty: "all",
-    transitionTimingFunction: "linear",
     translate: "-50%",
     zIndex: 20,
     width: "1rem",
     "::after": {
       insetBlock: 0,
+      // Hover reveals (the rail line, the resize handle) only where hovering is possible; a tap
+      // would leave them showing.
       backgroundColor: {
         default: null,
-        ":hover": colors.sidebarBorder,
+        ":hover": { default: null, [consts.hover]: colors.sidebarBorder },
       },
       content: '""',
       position: "absolute",
@@ -214,14 +223,14 @@ const styles = stylex.create({
       opacity: {
         default: 0,
         ":focus-visible": 1,
-        ":hover": 1,
+        ":hover": { default: null, [consts.hover]: 1 },
       },
       position: "absolute",
       transitionDelay: {
         default: "0s",
         ":hover": "120ms",
       },
-      transitionDuration: "150ms",
+      transitionDuration: motion.hover,
       transitionProperty: "opacity",
       left: "calc(50% - 1px)",
       width: "2px",
@@ -240,7 +249,7 @@ const styles = stylex.create({
   railOffcanvas: {
     backgroundColor: {
       default: null,
-      ":hover": colors.sidebar,
+      ":hover": { default: null, [consts.hover]: colors.sidebar },
     },
     translate: 0,
     "::after": {
@@ -313,6 +322,7 @@ const styles = stylex.create({
     width: "100%",
   },
   groupLabel: {
+    "--taiyo-icon-size": "1rem",
     borderRadius: radius.lg,
     paddingInline: "0.5rem",
     alignItems: "center",
@@ -330,7 +340,7 @@ const styles = stylex.create({
     outlineWidth: 2,
     transitionDuration: "200ms",
     transitionProperty: "margin, opacity",
-    transitionTimingFunction: "linear",
+    transitionTimingFunction: motion.easeOut,
     height: "2rem",
   },
   groupLabelIcon: {
@@ -356,6 +366,7 @@ const styles = stylex.create({
     position: "relative",
   },
   menuButton: {
+    "--taiyo-icon-size": "1rem",
     padding: "0.5rem",
     borderRadius: radius.lg,
     gap: "0.5rem",
@@ -365,13 +376,14 @@ const styles = stylex.create({
       '[data-active="true"]': colors.sidebarAccent,
       '[data-state="open"]': colors.sidebarAccent,
       default: null,
-      ":hover": colors.sidebarAccent,
+      // `:active` answers a tap; `:hover` is kept to devices that hover, where it can't stick.
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccent },
       ":active": colors.sidebarAccent,
     },
     color: {
       '[data-active="true"]': colors.sidebarAccentForeground,
       default: null,
-      ":hover": colors.sidebarAccentForeground,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccentForeground },
       ":active": colors.sidebarAccentForeground,
     },
     display: "flex",
@@ -402,11 +414,11 @@ const styles = stylex.create({
   menuButtonOutline: {
     backgroundColor: {
       default: colors.background,
-      ":hover": colors.sidebarAccent,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccent },
     },
     boxShadow: {
       default: `0 0 0 1px ${colors.sidebarBorder}`,
-      ":hover": `0 0 0 1px ${colors.sidebarAccent}`,
+      ":hover": { default: null, [consts.hover]: `0 0 0 1px ${colors.sidebarAccent}` },
     },
   },
   menuButtonDefaultSize: {
@@ -463,9 +475,9 @@ const styles = stylex.create({
     height: "1rem",
     width: "1rem",
   },
+  // A line of the default menu button's label: its type comes from `menuButtonDefaultSize`.
   menuSkeletonText: {
     flex: "1",
-    height: "1rem",
     maxWidth: "var(--skeleton-width)",
   },
   menuSub: {
@@ -485,6 +497,7 @@ const styles = stylex.create({
     position: "relative",
   },
   menuSubButton: {
+    "--taiyo-icon-size": "1rem",
     borderRadius: radius.lg,
     gap: "0.5rem",
     overflow: "hidden",
@@ -493,13 +506,13 @@ const styles = stylex.create({
     backgroundColor: {
       '[data-active="true"]': colors.sidebarAccent,
       default: null,
-      ":hover": colors.sidebarAccent,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccent },
       ":active": colors.sidebarAccent,
     },
     color: {
       '[data-active="true"]': colors.sidebarAccentForeground,
       default: colors.sidebarForeground,
-      ":hover": colors.sidebarAccentForeground,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccentForeground },
       ":active": colors.sidebarAccentForeground,
     },
     display: "flex",
@@ -541,17 +554,18 @@ const styles = stylex.create({
     width: "100%",
   },
   groupAction: {
+    "--taiyo-icon-size": "1rem",
     padding: 0,
     borderRadius: radius.lg,
     alignItems: "center",
     aspectRatio: "1",
     backgroundColor: {
       default: null,
-      ":hover": colors.sidebarAccent,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccent },
     },
     color: {
       default: colors.sidebarForeground,
-      ":hover": colors.sidebarAccentForeground,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccentForeground },
     },
     display: "flex",
     justifyContent: "center",
@@ -576,17 +590,18 @@ const styles = stylex.create({
     },
   },
   menuAction: {
+    "--taiyo-icon-size": "1rem",
     padding: 0,
     borderRadius: radius.lg,
     alignItems: "center",
     aspectRatio: "1",
     backgroundColor: {
       default: null,
-      ":hover": colors.sidebarAccent,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccent },
     },
     color: {
       default: colors.sidebarForeground,
-      ":hover": colors.sidebarAccentForeground,
+      ":hover": { default: null, [consts.hover]: colors.sidebarAccentForeground },
     },
     display: "flex",
     justifyContent: "center",
@@ -610,10 +625,12 @@ const styles = stylex.create({
     },
   },
   menuActionOnHover: {
+    // Hidden until its item is hovered (structural.css) only where hovering is possible. Keyed on
+    // the width before, a touch tablet as wide as a laptop hid it with no way to reveal it.
     opacity: {
       '[data-state="open"]': 1,
       default: null,
-      [breakpoints.md]: 0,
+      [consts.hover]: 0,
     },
   },
 })
@@ -631,6 +648,9 @@ export type SidebarContextProps = {
   setWidth: (width: number) => void
   resizing: boolean
   setResizing: (resizing: boolean) => void
+  /** Whether the sidebar and what follows its width skip their transition: while resizing, and
+   * after a Mod+B toggle. */
+  instant: boolean
   openMobile: boolean
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
@@ -698,8 +718,12 @@ export function SidebarProvider({
   const [_open, _setOpen] = React.useState(defaultOpen)
   const [width, setWidth] = React.useState(defaultWidth)
   const [resizing, setResizing] = React.useState(false)
+  // Mod+B is pressed by people who live on the keyboard, often several times in a row: it opens
+  // and closes at once. A click, which happens far less often, keeps the slide that shows where
+  // the sidebar went.
+  const [keyboardToggle, setKeyboardToggle] = React.useState(false)
   const open = openProp ?? _open
-  const setOpen = React.useCallback(
+  const setOpenState = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
 
@@ -713,6 +737,13 @@ export function SidebarProvider({
     },
     [setOpenProp, open],
   )
+  const setOpen = React.useCallback(
+    (value: boolean) => {
+      setKeyboardToggle(false)
+      setOpenState(value)
+    },
+    [setOpenState],
+  )
   const persistedWidth = React.useRef(defaultWidth)
 
   React.useEffect(() => {
@@ -721,23 +752,35 @@ export function SidebarProvider({
       persistCookie(SIDEBAR_WIDTH_COOKIE, String(Math.round(width)))
     }
   }, [resizing, width])
+  const toggle = React.useCallback(
+    (fromKeyboard: boolean) => {
+      if (isMobile) {
+        setOpenMobile((value) => !value)
+      } else {
+        setKeyboardToggle(fromKeyboard)
+        setOpenState((value) => !value)
+      }
+    },
+    [isMobile, setOpenState],
+  )
   const toggleSidebar = React.useCallback(() => {
-    if (isMobile) {
-      setOpenMobile((value) => !value)
-    } else {
-      setOpen((value) => !value)
-    }
-  }, [isMobile, setOpen])
+    toggle(false)
+  }, [toggle])
+  const toggleFromKeyboard = React.useCallback(() => {
+    toggle(true)
+  }, [toggle])
 
-  useHotkey("Mod+B", toggleSidebar, {
+  useHotkey("Mod+B", toggleFromKeyboard, {
     requireReset: true,
     preventDefault: "always",
     meta: { name: "Toggle the sidebar" },
   })
 
   const state = open ? "expanded" : "collapsed"
+  const instant = resizing || keyboardToggle
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
+      instant,
       isMobile,
       open,
       openMobile,
@@ -750,11 +793,13 @@ export function SidebarProvider({
       toggleSidebar,
       width,
     }),
-    [state, open, setOpen, isMobile, openMobile, toggleSidebar, width, resizing],
+    [state, open, setOpen, isMobile, openMobile, toggleSidebar, width, resizing, instant],
   )
   const styleProps = stylex.props(styles.wrapper, sx)
   const wrapperStyle: CSSVariables = {
-    "--sidebar-width": `${width}px`,
+    // The safe-area inset is added, not taken from the width: the items keep the width the
+    // reader chose, and the inset (0 except beside a notch) is padding in front of them.
+    "--sidebar-width": `calc(${width}px + env(safe-area-inset-left, 0px))`,
     "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
     ...styleProps.style,
     ...style,
@@ -789,7 +834,7 @@ export function Sidebar({
   collapsible?: SidebarCollapsible
   sx?: Sx
 }): React.ReactElement {
-  const { isMobile, state, openMobile, setOpenMobile, resizing } = useSidebar()
+  const { isMobile, state, openMobile, setOpenMobile, instant } = useSidebar()
   const layoutValue = React.useMemo(
     () => ({ collapsible, side, variant }),
     [collapsible, side, variant],
@@ -805,7 +850,7 @@ export function Sidebar({
     side === "right" && styles.gapRight,
     isIcon && (floats ? styles.gapIconFloating : styles.gapIcon),
     isOffcanvas && styles.gapOffcanvas,
-    resizing && styles.instant,
+    instant && styles.instant,
   )
   const containerProps = stylex.props(
     styles.container,
@@ -816,10 +861,14 @@ export function Sidebar({
     floats && isIcon && styles.containerFloatingIcon,
     !floats && isIcon && styles.containerIcon,
     !floats && (side === "left" ? styles.containerBorderRight : styles.containerBorderLeft),
-    resizing && styles.instant,
+    instant && styles.instant,
     sx,
   )
-  const innerProps = stylex.props(styles.inner, variant === "floating" && styles.innerFloating)
+  const innerProps = stylex.props(
+    styles.inner,
+    side === "left" ? styles.innerLeft : styles.innerRight,
+    variant === "floating" && styles.innerFloating,
+  )
   const mobileInnerProps = stylex.props(styles.mobileInner)
   const mobileSheetStyle: CSSVariables = { "--sidebar-width": SIDEBAR_WIDTH_MOBILE }
 
@@ -1074,7 +1123,7 @@ export function SidebarResizeHandle({
           setOpen(false)
           window.setTimeout(() => {
             setWidth(current.startWidth)
-          }, 300)
+          }, Number.parseFloat(motion.slide))
 
           return
         }
@@ -1464,7 +1513,12 @@ export function SidebarMenuSkeleton({
       {...props}
     >
       {showIcon && <Skeleton data-sidebar="menu-skeleton-icon" sx={styles.menuSkeletonIcon} />}
-      <Skeleton data-sidebar="menu-skeleton-text" style={textStyle} sx={styles.menuSkeletonText} />
+      <Skeleton
+        data-sidebar="menu-skeleton-text"
+        style={textStyle}
+        sx={[styles.menuButtonDefaultSize, styles.menuSkeletonText]}
+        text
+      />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { colors, font, motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { getLocale } from "@/paraglide/runtime"
 
 const styles = stylex.create({
@@ -47,13 +47,11 @@ const styles = stylex.create({
     backgroundColor: `color-mix(in srgb, ${colors.foreground} 6%, transparent)`,
     height: "0.5rem",
   },
+  // No transition: these are numbers the reader is comparing, and the only time they change is a
+  // refetch, where a 240ms `width` tween relaid the card every frame to animate nothing anyone did.
   fill: {
     borderRadius: 4,
     backgroundColor: colors.primary,
-    transformOrigin: "left",
-    transitionDuration: motion.enterLarge,
-    transitionProperty: "width",
-    transitionTimingFunction: motion.easeOut,
     height: "100%",
   },
   muted: {
@@ -70,6 +68,8 @@ export type BarListItem = { key: string; label: ReactNode; value: number; title:
 export function BarList({ items, total }: { items: BarListItem[]; total?: number }) {
   const max = Math.max(1, ...items.map((item) => item.value))
   const sum = total ?? items.reduce((acc, item) => acc + item.value, 0)
+  const locale = getLocale()
+  const share = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
 
   return (
     <ul sx={styles.list}>
@@ -78,8 +78,8 @@ export function BarList({ items, total }: { items: BarListItem[]; total?: number
           <div sx={styles.head}>
             <span sx={styles.label}>{item.label}</span>
             <span sx={styles.value}>
-              {item.value.toLocaleString(getLocale())}
-              {sum > 0 ? ` · ${Math.round((item.value / sum) * 100)}%` : ""}
+              {item.value.toLocaleString(locale)}
+              {sum > 0 ? ` · ${share.format(item.value / sum)}` : ""}
             </span>
           </div>
           <div aria-hidden sx={styles.track}>

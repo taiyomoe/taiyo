@@ -13,7 +13,6 @@ import {
 } from "@/features/comments/api/comments"
 import { CommentComposer } from "@/features/comments/components/comment-composer"
 import { CommentItem } from "@/features/comments/components/comment-item"
-import { useCommentsContext } from "@/features/comments/lib/comments-context"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -53,7 +52,6 @@ export const CommentThread = memo(function CommentThread({
   root: RootComment
   highlightedId?: string | null
 }) {
-  const { viewer } = useCommentsContext()
   const [expanded, setExpanded] = useState(false)
   const [replyingTo, setReplyingTo] = useState<Comment | null>(null)
   const create = useCreateReply(root.id)
@@ -64,7 +62,7 @@ export const CommentThread = memo(function CommentThread({
     : root.replies
   const hidden = Math.max(root.replyCount - replies.length, 0)
   const startReply = (target: Comment) =>
-    viewer === null || target.removal !== null
+    target.removal !== null
       ? null
       : () => {
           setReplyingTo(target)

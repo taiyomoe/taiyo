@@ -1,4 +1,4 @@
-import { Search } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -20,8 +20,8 @@ export function ResultsEmpty() {
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Search />
+        <EmptyMedia>
+          <SearchIllustration />
         </EmptyMedia>
         <EmptyTitle>{m.search_empty_title()}</EmptyTitle>
         <EmptyDescription>

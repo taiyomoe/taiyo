@@ -9,8 +9,20 @@ const styles = stylex.create({
     flex: "1",
     minHeight: "12rem",
   },
+  // A chart that sizes itself from a minimum height is drawn at that height, so its placeholder is.
+  sized: (minHeight: string) => ({
+    minHeight,
+  }),
 })
 
-export function CardSkeleton({ sx }: { sx?: Sx }) {
-  return <Skeleton sx={[styles.skeleton, sx]} />
+/**
+ * What stands in for a card's content while the overview loads. Give it the height the content
+ * renders at (`minHeight`, in pixels) whenever that is known, or the card grows when it arrives.
+ */
+export function CardSkeleton({ minHeight, sx }: { minHeight?: number; sx?: Sx }) {
+  return (
+    <Skeleton
+      sx={[styles.skeleton, minHeight !== undefined && styles.sized(`${minHeight}px`), sx]}
+    />
+  )
 }

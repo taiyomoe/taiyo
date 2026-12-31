@@ -1,6 +1,6 @@
-import type { S3Client } from "@aws-sdk/client-s3"
 import type { Chapter, DB, Kysely, Selectable } from "@taiyomoe/db"
 import type { ChapterTarget, Permissions } from "@taiyomoe/permissions"
+import type { Storage } from "@taiyomoe/s3"
 import { deleteChapterPages } from "../chapter-pages"
 
 /** Why the caller cannot withdraw the chapter, or null when they can. */
@@ -22,13 +22,11 @@ export const getWithdrawalRefusal = (can: Permissions, target: ChapterTarget) =>
 export const withdrawChapters = async (
   {
     db,
-    s3,
-    s3Bucket,
+    storage,
     afterCommit,
   }: {
     db: Kysely<DB>
-    s3: S3Client
-    s3Bucket: string
+    storage: Storage
     afterCommit: (cb: () => Promise<void>) => void
   },
   deleterId: string,
@@ -50,7 +48,7 @@ export const withdrawChapters = async (
 
   afterCommit(async () => {
     for (const chapter of chapters) {
-      await deleteChapterPages({ s3, s3Bucket }, chapter)
+      await deleteChapterPages(storage, chapter)
     }
   })
 }

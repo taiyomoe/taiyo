@@ -5,6 +5,7 @@ import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { RowAction } from "@/features/catalog/components/shared/row-actions"
 import type { MangaDexSyncSummary } from "@/features/mangadex-sync/api/mangadex-sync"
 import { TimeAgo } from "@/components/time/time-ago"
+import { getDisplayName } from "@/components/user-name/user-link"
 import { CatalogCell } from "@/features/catalog/components/shared/catalog-table"
 import { Folded, mediaCellStyles, TitleCell } from "@/features/catalog/components/shared/media-cell"
 import { RowActions } from "@/features/catalog/components/shared/row-actions"
@@ -75,7 +76,7 @@ export function SyncHistoryRow({
   const items = progress === null ? null : <span sx={styles.text}>{progress}</span>
   const user = (
     <Uploader
-      title={m.mangadex_history_by({ name: sync.user.displayUsername })}
+      title={m.mangadex_history_by({ name: getDisplayName(sync.user) })}
       uploader={sync.user}
     />
   )

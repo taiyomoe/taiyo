@@ -51,7 +51,7 @@ export function ChapterSourceHeading({
     <div sx={styles.heading}>
       <Cover src={coverUrl} sx={styles.cover} />
       <div sx={styles.headingText}>
-        <p sx={styles.eyebrow}>
+        <p sx={styles.eyebrow} title={`${mediaTitle} · ${label}`}>
           {mediaTitle} · {label}
         </p>
         <h1 sx={styles.title}>{title}</h1>

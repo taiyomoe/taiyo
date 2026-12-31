@@ -1,6 +1,5 @@
-import type { GroupPermission } from "@taiyomoe/permissions"
 import * as stylex from "@stylexjs/stylex"
-import { GROUP_PERMISSIONS } from "@taiyomoe/permissions"
+import { GROUP_PERMISSIONS, type GroupPermission } from "@taiyomoe/db/constants"
 import { Checkbox } from "@taiyomoe/ui/components/ui/checkbox"
 import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { GROUP_PERMISSION_LABELS } from "@/features/groups/lib/group-permission-labels"

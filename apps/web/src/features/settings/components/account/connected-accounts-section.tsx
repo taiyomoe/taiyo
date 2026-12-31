@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { DiscordLogo } from "@taiyomoe/ui/components/logos/discord-logo"
 import { GoogleLogo } from "@taiyomoe/ui/components/logos/google-logo"
 import { Button } from "@taiyomoe/ui/components/ui/button"
+import { LabelStack } from "@taiyomoe/ui/components/ui/label-stack"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { Pill } from "@/components/badges/pill"
@@ -40,14 +41,17 @@ export function ConnectedAccountsSection() {
   const unlink = useUnlinkAccount()
   const total = accounts.data?.length ?? 0
   const error = accounts.error ?? link.error ?? unlink.error
+  // Disconnecting turns the button into "Connect" in place; both labels share one width so the
+  // button and the text beside it hold still, and both rows' buttons line up.
+  const actionLabels = [m.user_settings_connect(), m.user_settings_disconnect()]
 
   return (
     <SettingsSection
       description={m.user_settings_connections_description()}
+      status={<ErrorAlert message={error === null ? null : getErrorMessage(error)} />}
       title={m.user_settings_connections_title()}
     >
       <div sx={settingsStyles.form}>
-        <ErrorAlert message={error === null ? null : getErrorMessage(error)} />
         <ul sx={settingsStyles.list}>
           {PROVIDERS.map(({ id, label, logo: Logo }) => {
             const account = accounts.data?.find((candidate) => candidate.providerId === id)
@@ -90,7 +94,7 @@ export function ConnectedAccountsSection() {
                     size="sm"
                     variant="outline"
                   >
-                    {m.user_settings_connect()}
+                    <LabelStack current={m.user_settings_connect()} labels={actionLabels} />
                   </Button>
                 ) : (
                   <Button
@@ -103,7 +107,7 @@ export function ConnectedAccountsSection() {
                     title={total <= 1 ? m.user_settings_disconnect_last() : undefined}
                     variant="outline"
                   >
-                    {m.user_settings_disconnect()}
+                    <LabelStack current={m.user_settings_disconnect()} labels={actionLabels} />
                   </Button>
                 )}
               </li>

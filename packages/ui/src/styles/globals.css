@@ -4,44 +4,81 @@
 @import "./structural.css";
 @import "./scene.css";
 
-:root {
-  --font-heading: "Inter Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", monospace;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-
-  --background: oklch(94.2% 0 0);
-  --foreground: oklch(20.5% 0 0);
-  --card: oklch(99.3% 0 0);
-  --muted-foreground: oklch(47.7% 0 0);
-  --border: rgb(0 0 0 / 9%);
-  --primary: #f2452d;
-  --primary-foreground: #fff;
-  --ring: #f2452d;
-  --destructive: oklch(63.7% 0.237 25.331);
-  --info: oklch(62.3% 0.214 259.815);
-  --success: oklch(69.6% 0.17 162.48);
-  --warning: oklch(76.9% 0.188 70.08);
-  --sidebar-accent-foreground: oklch(20.5% 0 0);
+/*
+ * Metric-matched fallbacks. The web fonts load with `font-display: swap`, so text first renders in
+ * a local font and reflows when the web font arrives. These faces resize the local font to the web
+ * font's average glyph width and override its vertical metrics, so that first render takes the same
+ * space and the swap moves nothing. The numbers come from the font files themselves (the latin
+ * subsets shipped by @fontsource, against Arial, Courier New and Georgia): size-adjust is the ratio
+ * of the frequency-weighted average character widths, and each override is the web font's hhea
+ * metric divided by its units per em and by size-adjust. Arimo and Liberation Sans are Arial's
+ * metric-compatible clones on Linux; Cousine and Liberation Mono are Courier New's. Recompute them
+ * when a font package is bumped to a new major version.
+ */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT"), local("Arimo"), local("Liberation Sans");
+  size-adjust: 107.34%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
 }
 
-.dark {
-  --background: color-mix(in srgb, oklch(14.5% 0 0) 99%, #fff);
-  --foreground: oklch(97% 0 0);
-  --card: color-mix(in srgb, oklch(14.5% 0 0) 92%, #fff);
-  --muted-foreground: oklch(64% 0 0);
-  --border: rgb(255 255 255 / 8%);
-  --destructive: color-mix(in srgb, oklch(63.7% 0.237 25.331) 90%, #fff);
-  --sidebar-accent-foreground: oklch(97% 0 0);
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Cousine"), local("Liberation Mono");
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+/*
+ * PT Serif ships one file per weight and style, so its fallback matches each face the apps load
+ * (400, 700 and 700 italic) to the matching Georgia face. `sceneFont.display` names this family;
+ * the apps import the PT Serif files themselves.
+ */
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 101.12%;
+  ascent-override: 102.75%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 94.02%;
+  ascent-override: 110.51%;
+  descent-override: 30.42%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-style: italic;
+  font-weight: 700;
+  src: local("Georgia Bold Italic"), local("Georgia-BoldItalic");
+  size-adjust: 86.7%;
+  ascent-override: 119.84%;
+  descent-override: 32.99%;
+  line-gap-override: 0%;
 }
 
 @layer base {
   * {
-    border-color: var(--border);
-    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+    border-color: var(--taiyo-border);
+    outline-color: color-mix(in srgb, var(--taiyo-ring) 50%, transparent);
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--taiyo-background);
+    color: var(--taiyo-foreground);
   }
 }

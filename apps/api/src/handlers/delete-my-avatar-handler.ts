@@ -1,4 +1,5 @@
 import { userAudit } from "@taiyomoe/audit"
+import { getOwnedAvatarKey } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -6,10 +7,9 @@ import { removeImage } from "../image-store"
 import { audited } from "../middlewares/audited-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
+import { updateUser } from "../user-account"
 import { getOpenApiResponses } from "../utils/openapi-helper"
-import { refreshUserSessions } from "../utils/refresh-sessions"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { getOwnedAvatarKey } from "./update-my-avatar-handler"
 
 export const deleteMyAvatarHandler = new Hono().delete(
   "/me/avatar",
@@ -40,16 +40,14 @@ export const deleteMyAvatarHandler = new Hono().delete(
   withAuth(),
   withTransaction,
   async (c) => {
-    const { auth, db, user } = c.var
+    const { user } = c.var
     const key = getOwnedAvatarKey(user.id, user.image ?? null)
 
-    await db.updateTable("users").set({ image: null }).where("id", "=", user.id).execute()
+    await updateUser(c.var, user.id).set({ image: null }).execute()
 
     if (key !== null) {
       removeImage(c.var, key)
     }
-
-    c.var.afterCommit(() => refreshUserSessions(auth, user.id))
 
     return c.ok({ image: null })
   },

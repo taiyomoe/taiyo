@@ -1,4 +1,5 @@
 import { CheckCircle, Close } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, TrayIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -44,7 +45,7 @@ import { fromClaim, fromCreation } from "@/features/groups/lib/group-requests"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/group-requests")
+const routeApi = getRouteApi("/_authed/dashboard/group-requests")
 const SKIP_REASONS = {
   NOT_PENDING: m.group_requests_skipped_closed,
   ALREADY_OWNED: m.group_requests_skipped_owned,
@@ -93,15 +94,10 @@ export function GroupRequestsPage() {
   const [dialog, setDialog] = useState<GroupRequestDialog | null>(null)
   const typeOptions: OptionSet<GroupRequestType> = {
     ...REQUEST_TYPE_OPTIONS,
-    label: (type) => {
+    count: (type) => {
       const count = counts[type]
 
-      return count === undefined
-        ? REQUEST_TYPE_OPTIONS.label(type)
-        : m.group_requests_type_count({
-            type: REQUEST_TYPE_OPTIONS.label(type),
-            count: formatNumber(count),
-          })
+      return count === undefined ? undefined : formatNumber(count)
     },
   }
   const search = (next: GroupRequestsFilter) => ({
@@ -184,7 +180,7 @@ export function GroupRequestsPage() {
         empty={
           items?.length === 0
             ? {
-                icon: CheckCircle,
+                illustration: pending ? TrayIllustration : SearchIllustration,
                 title: pending ? m.review_empty_title() : m.group_requests_empty_filtered(),
                 description: pending
                   ? m.review_empty_description()
@@ -212,6 +208,7 @@ export function GroupRequestsPage() {
         }
         loading={items === undefined}
         selection={pending ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterChoice

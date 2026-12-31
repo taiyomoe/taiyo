@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { TaiyoLogoLockup } from "@taiyomoe/ui/components/logos/taiyo-logo-lockup"
 import { Embers } from "@taiyomoe/ui/components/scene/embers"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, consts, motion } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { useRef } from "react"
 import { AuthCitations } from "@/features/auth/components/scene/auth-citations"
@@ -20,10 +20,12 @@ const styles = stylex.create({
     touchAction: "pan-y pinch-zoom",
   },
   logo: {
-    opacity: { default: 1, ":hover": 0.8 },
+    // A tap fires a hover that sticks until the next tap elsewhere.
+    opacity: { default: 1, ":hover": { default: null, [consts.hover]: 0.8 } },
     position: "relative",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "opacity",
+    transitionTimingFunction: "ease",
     zIndex: 3,
     width: "fit-content",
   },

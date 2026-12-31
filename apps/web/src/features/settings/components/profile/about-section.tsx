@@ -71,10 +71,10 @@ export function AboutSection({ profile }: { profile: UserProfile }) {
             </Button>
           </div>
         }
+        status={<ErrorAlert message={update.isError ? getErrorMessage(update.error) : null} />}
         title={m.user_settings_about_title()}
       >
         <div {...stylex.props(settingsStyles.form)}>
-          <ErrorAlert message={update.isError ? getErrorMessage(update.error) : null} />
           <AboutField
             about={about}
             label={m.profile_edit_about()}

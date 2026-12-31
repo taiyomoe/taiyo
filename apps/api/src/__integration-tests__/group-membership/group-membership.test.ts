@@ -1,5 +1,5 @@
-import type { GroupMembershipRole, GroupPermission } from "@taiyomoe/db"
-import type { Actor, Role } from "@taiyomoe/permissions"
+import type { GroupMembershipRole, GroupPermission, Role } from "@taiyomoe/db"
+import type { Actor } from "@taiyomoe/permissions"
 import { randomUUID } from "node:crypto"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
@@ -77,8 +77,8 @@ describe("group membership", () => {
       [b, "OWNER"],
     ])
     const results = await Promise.all([
-      leaveGroup(services.db, { groupId, userId: a }),
-      leaveGroup(services.db, { groupId, userId: b }),
+      leaveGroup(services.db, { actor: actorOf(a), groupId }),
+      leaveGroup(services.db, { actor: actorOf(b), groupId }),
     ])
 
     expect(results.filter((result) => result.ok)).toHaveLength(1)
@@ -112,14 +112,14 @@ describe("group membership", () => {
       [member, "MEMBER"],
     ])
 
-    expect(await leaveGroup(services.db, { groupId, userId: owner })).toEqual({
+    expect(await leaveGroup(services.db, { actor: actorOf(owner), groupId })).toEqual({
       ok: false,
       error: "GROUP_LAST_OWNER",
     })
     expect(
       await demoteGroupMember(services.db, { actor: actorOf(owner), groupId, userId: owner }),
     ).toEqual({ ok: false, error: "GROUP_LAST_OWNER" })
-    expect(await leaveGroup(services.db, { groupId, userId: member })).toEqual({ ok: true })
+    expect(await leaveGroup(services.db, { actor: actorOf(member), groupId })).toEqual({ ok: true })
     expect(await getRoles(services, groupId)).toEqual({ [owner]: "OWNER" })
   })
 
@@ -136,6 +136,20 @@ describe("group membership", () => {
       }),
     ).toEqual({ ok: true })
     expect(await getRoles(services, groupId)).toEqual({})
+  })
+
+  test("an admin who is the last owner can step down or leave", async ({ services }) => {
+    const admin = await newUser(services)
+    const actor = actorOf(admin, "ADMIN")
+    const stepsDown = await seedGroup(services, [[admin, "OWNER"]])
+    const leaves = await seedGroup(services, [[admin, "OWNER"]])
+
+    expect(
+      await demoteGroupMember(services.db, { actor, groupId: stepsDown, userId: admin }),
+    ).toEqual({ ok: true })
+    expect(await getRoles(services, stepsDown)).toEqual({ [admin]: "MEMBER" })
+    expect(await leaveGroup(services.db, { actor, groupId: leaves })).toEqual({ ok: true })
+    expect(await getRoles(services, leaves)).toEqual({})
   })
 
   test("owners cannot remove or demote each other", async ({ services }) => {
@@ -209,7 +223,7 @@ describe("group membership", () => {
         permissions: [],
       }),
     ).toEqual({ ok: false, error: "GROUP_MEMBER_NOT_FOUND" })
-    expect(await leaveGroup(services.db, { groupId, userId: stranger })).toEqual({
+    expect(await leaveGroup(services.db, { actor: actorOf(stranger), groupId })).toEqual({
       ok: false,
       error: "GROUP_MEMBER_NOT_FOUND",
     })
@@ -232,7 +246,7 @@ describe("group membership", () => {
     expect(
       await removeGroupMember(services.db, { actor: actorOf(owner), groupId, userId: member }),
     ).toEqual({ ok: false, error: "GROUP_NOT_FOUND" })
-    expect(await leaveGroup(services.db, { groupId, userId: member })).toEqual({
+    expect(await leaveGroup(services.db, { actor: actorOf(member), groupId })).toEqual({
       ok: false,
       error: "GROUP_NOT_FOUND",
     })

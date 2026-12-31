@@ -1,17 +1,12 @@
+// StyleX only compiles the `sx` props of files that import it.
+// oxlint-disable-next-line no-unused-vars
 import * as stylex from "@stylexjs/stylex"
-import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
+import { a11y } from "@taiyomoe/ui/styles/recipes"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useMemo } from "react"
 import type { ChapterSource } from "@/features/uploads/lib/chapter-batch/sources"
 import { SortablePageGrid } from "@/features/uploads/components/sortable-page-grid"
 import { m } from "@/paraglide/messages"
-
-const styles = stylex.create({
-  loading: {
-    margin: 0,
-    color: colors.mutedForeground,
-  },
-})
 
 export function PagesPreview({
   source,
@@ -48,8 +43,19 @@ export function PagesPreview({
     [urls],
   )
 
+  // While the archive opens, the grid is already drawn with a blank tile per page, so the dialog
+  // opens at its final size instead of growing from one line of text to the full grid.
   if (data === undefined) {
-    return <p sx={styles.loading}>{m.upload_pages_loading()}</p>
+    return (
+      <div aria-busy>
+        <p sx={a11y.srOnly}>{m.upload_pages_loading()}</p>
+        <SortablePageGrid
+          disabled
+          onReorder={onChange}
+          pages={pageKeys.map((key) => ({ key, url: null }))}
+        />
+      </div>
+    )
   }
 
   return (

@@ -10,6 +10,9 @@ const styles = stylex.create({
     alignItems: "center",
     display: "flex",
     flexDirection: "column",
+    // Chapter titles can be one unbroken run (a URL, a long romanisation): they wrap anywhere
+    // instead of widening the strip past the screen.
+    overflowWrap: "anywhere",
     textAlign: "center",
   },
   end: {

@@ -20,6 +20,7 @@ import { getMediaTags } from "@/features/media/lib/media-tags"
 import { m } from "@/paraglide/messages"
 
 const MAX_TAGS = 10
+const FACT_PLACEHOLDERS = [0, 1, 2, 3]
 const styles = stylex.create({
   cover: {
     flexShrink: 0,
@@ -84,10 +85,18 @@ export function TitlePreview({ title }: { title: TitleEntity }) {
           )}
         </div>
       </div>
+      {/* One placeholder row per fact a title usually has (authors, artists, demography,
+          country), each as tall as the row it stands for, so the tags and synopsis below keep
+          their place when the details land. */}
       {media === undefined ? (
-        <div sx={previewStyles.section}>
-          <Skeleton sx={previewStyles.line} />
-          <Skeleton sx={[previewStyles.line, previewStyles.lineShort]} />
+        <div aria-hidden sx={previewStyles.factsSkeleton}>
+          {FACT_PLACEHOLDERS.map((key) => (
+            <Skeleton
+              key={key}
+              sx={[previewStyles.subtle, key % 2 === 1 && previewStyles.lineShort]}
+              text
+            />
+          ))}
         </div>
       ) : (
         facts.length > 0 && (

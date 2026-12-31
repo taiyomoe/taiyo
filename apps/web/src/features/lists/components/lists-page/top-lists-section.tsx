@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { ThumbsUp } from "@taiyomoe/ui/components/icons"
+import { ClipboardIllustration } from "@taiyomoe/ui/components/illustrations"
 import {
   Empty,
   EmptyDescription,
@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@taiyomoe/ui/components/ui/empty"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { stale } from "@taiyomoe/ui/styles/recipes"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
@@ -21,16 +21,20 @@ import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
+  // The heading's line, a text skeleton in the heading's own type, so the rows below start where
+  // they will stay.
   skeletonTitle: {
-    borderRadius: radius.sm,
-    height: "1.25rem",
     width: "7rem",
   },
 })
 
-export function TopListsSection({ page, viewerId }: { page: number; viewerId: string | null }) {
+export function TopListsSection({ page: requestedPage }: { page: number }) {
   const navigate = useNavigate({ from: "/lists/" })
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
+  // Paging keeps the current rows until the next page is ready, instead of collapsing the whole
+  // section to the skeleton on every click. The ranks follow the page that is on screen.
+  const page = useDeferredValue(requestedPage)
+  const isStale = page !== requestedPage
   const { data } = useSuspenseQuery(topListsQueryOptions(page, contentRatings))
   const pageCount = Math.ceil(data.meta.total / TOP_LISTS_PER_PAGE)
   const toSearch = (target: number) => ({ page: target === 1 ? undefined : target })
@@ -43,21 +47,20 @@ export function TopListsSection({ page, viewerId }: { page: number; viewerId: st
       {data.data.length === 0 ? (
         <Empty>
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ThumbsUp />
+            <EmptyMedia>
+              <ClipboardIllustration />
             </EmptyMedia>
             <EmptyTitle>{m.lists_top_empty_title()}</EmptyTitle>
             <EmptyDescription>{m.lists_top_empty_description()}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
-        <ol sx={listsPageStyles.rows}>
+        <ol aria-busy={isStale} sx={[listsPageStyles.rows, stale.base, isStale && stale.dimmed]}>
           {data.data.map((list, index) => (
             <TopListRow
               key={list.id}
               list={list}
               rank={(page - 1) * TOP_LISTS_PER_PAGE + index + 1}
-              viewerId={viewerId}
             />
           ))}
         </ol>
@@ -66,7 +69,7 @@ export function TopListsSection({ page, viewerId }: { page: number; viewerId: st
         onJump={(target) => {
           void navigate({ search: toSearch(target) })
         }}
-        page={page}
+        page={requestedPage}
         pageCount={pageCount}
         renderLink={(target) => <Link search={toSearch(target)} to="/lists" />}
       />
@@ -77,9 +80,11 @@ export function TopListsSection({ page, viewerId }: { page: number; viewerId: st
 export function TopListsSkeleton() {
   return (
     <section sx={listsPageStyles.section}>
-      <Skeleton sx={styles.skeletonTitle} />
+      <div sx={listsPageStyles.sectionHeader}>
+        <Skeleton sx={[listsPageStyles.sectionTitle, styles.skeletonTitle]} text />
+      </div>
       <ol sx={listsPageStyles.rows}>
-        {range(0, 6).map((index) => (
+        {range(0, TOP_LISTS_PER_PAGE).map((index) => (
           <TopListRowSkeleton key={index} />
         ))}
       </ol>

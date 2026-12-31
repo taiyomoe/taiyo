@@ -14,7 +14,7 @@ import { MediaImagesSettings } from "@/features/media-images/components/shared/m
 import { PickTitleEmpty } from "@/features/media-images/components/shared/pick-title-empty"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/banners/upload")
+const routeApi = getRouteApi("/_authed/dashboard/banners/upload")
 
 export function BannerUploadPage() {
   const prefill = routeApi.useLoaderData()

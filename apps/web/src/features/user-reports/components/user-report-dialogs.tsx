@@ -17,6 +17,7 @@ import {
 import { USER_REPORT_REASON_OPTIONS } from "@/features/user-reports/lib/user-report-labels"
 import { BanDialog } from "@/features/users/components/users/ban-dialog"
 import { ModerateProfileDialog } from "@/features/users/components/users/moderate-profile-dialog"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type UserReportOutcome = "RESOLVED" | "DISMISSED"
@@ -58,7 +59,10 @@ export function UserReportDialogs({
 }) {
   const [report] = dialog?.reports ?? []
   const outcome = dialog?.kind === "RESOLVED" || dialog?.kind === "DISMISSED" ? dialog.kind : null
-  const shown = dialog?.kind === "details" ? report : undefined
+  const details = dialog?.kind === "details" ? report : undefined
+  // The report stays drawn until the details popup has faded out: dropping it as soon as the
+  // dialog changed would empty the popup mid-exit, including when Resolve swaps it for the note.
+  const [shown, releaseShown] = useHeldValue(details)
   const target = (kind: UserReportDialog["kind"]) =>
     dialog?.kind === kind && report !== undefined ? report.user : null
 
@@ -87,7 +91,7 @@ export function UserReportDialogs({
           ) : null
         }
         meta={
-          shown === undefined ? null : (
+          shown === null ? null : (
             <>
               {renderWithName(m.group_reports_reported_by, shown.reporter)}
               <span aria-hidden>·</span>
@@ -96,14 +100,19 @@ export function UserReportDialogs({
           )
         }
         onClose={onClose}
-        open={shown !== undefined}
+        onOpenChangeComplete={(open) => {
+          if (!open) {
+            releaseShown()
+          }
+        }}
+        open={details !== undefined}
         title={
-          shown === undefined ? null : (
+          shown === null ? null : (
             <UserName effect={shown.user.nameEffect} name={shown.user.displayUsername} />
           )
         }
       >
-        {shown === undefined ? null : (
+        {shown === null ? null : (
           <>
             <DetailSection title={m.group_report_reason()}>
               <div>

@@ -428,6 +428,31 @@ describe("moderation edges", () => {
     expect(meta.total).toBe(0)
   })
 
+  test("shows a profile's comments again once its owner's ban expires", async ({
+    app,
+    services,
+  }) => {
+    const owner = await signInAs(services)
+    const author = await signInAs(services)
+    const target = { type: "USER", id: owner.userId }
+    const comment = await postComment(app, author.headers, target)
+    const banOwner = (banExpires: Date) =>
+      services.db
+        .updateTable("users")
+        .set({ banned: true, banExpires })
+        .where("id", "=", owner.userId)
+        .execute()
+
+    await banOwner(new Date(Date.now() + 60_000))
+
+    expect((await api(app, `/comments/${comment.id}/context`)).status).toBe(404)
+
+    await banOwner(new Date(Date.now() - 60_000))
+
+    expect((await api(app, `/comments/${comment.id}/context`)).status).toBe(200)
+    expect((await listComments(app, target)).data.map((item) => item.id)).toEqual([comment.id])
+  })
+
   test("returns a reply in context for permalinks", async ({ app, services }) => {
     const user = await signInAs(services)
     const target = { type: "GROUP", id: await seedGroup(services, user.userId, "Linkers") }

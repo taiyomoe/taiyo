@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { Search } from "@taiyomoe/ui/components/icons"
+import { SignpostIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -10,7 +10,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@taiyomoe/ui/components/ui/empty"
-import { Link, useRouteContext } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import { getApiErrorCode } from "@/lib/envelope"
@@ -29,7 +29,7 @@ export const isNotFoundError = (error: unknown, code: string) => {
 }
 
 type NotFoundProps = {
-  icon: ReactNode
+  illustration: ReactNode
   title: string
   description: string
   back: {
@@ -38,12 +38,12 @@ type NotFoundProps = {
   }
 }
 
-export function NotFoundContent({ icon, title, description, back }: NotFoundProps) {
+export function NotFoundContent({ illustration, title, description, back }: NotFoundProps) {
   return (
     <div sx={[pageFrame.frame, styles.page]}>
       <Empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon">{icon}</EmptyMedia>
+          <EmptyMedia>{illustration}</EmptyMedia>
           <EmptyTitle>{title}</EmptyTitle>
           <EmptyDescription>{description}</EmptyDescription>
         </EmptyHeader>
@@ -58,10 +58,8 @@ export function NotFoundContent({ icon, title, description, back }: NotFoundProp
 }
 
 export function NotFoundPage(props: NotFoundProps) {
-  const { session } = useRouteContext({ from: "__root__" })
-
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell>
       <NotFoundContent {...props} />
     </AppShell>
   )
@@ -72,7 +70,7 @@ export function PageNotFound() {
     <NotFoundPage
       back={{ label: m.not_found_back_home(), to: "/" }}
       description={m.page_not_found_description()}
-      icon={<Search />}
+      illustration={<SignpostIllustration />}
       title={m.page_not_found_title()}
     />
   )

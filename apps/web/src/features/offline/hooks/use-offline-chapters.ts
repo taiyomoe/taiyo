@@ -69,12 +69,18 @@ export const clearOfflineChapters = async () => {
   })
 }
 
+const subscribeToNothing = () => () => {}
+
 export function useOfflineChapters() {
   const snapshot = useSyncExternalStore(
     subscribe,
     () => state,
     () => SERVER_STATE,
   )
+  // Known at once on the client, unlike the saved chapters, which take a read of IndexedDB:
+  // waiting for that read to show the section inserted it into the open reader sheet a moment
+  // later, under the finger, and pushed every section below it down.
+  const supported = useSyncExternalStore(subscribeToNothing, isOfflineSupported, () => false)
 
   useEffect(() => {
     if (isOfflineSupported()) {
@@ -83,7 +89,9 @@ export function useOfflineChapters() {
   }, [])
 
   return {
-    supported: snapshot.chapters !== null,
+    supported,
+    /** Whether the saved chapters have been read, so the section can say which this one is. */
+    loaded: snapshot.chapters !== null,
     chapters: snapshot.chapters ?? [],
     downloads: snapshot.downloads,
     failed: snapshot.failed,

@@ -1,5 +1,4 @@
 import type { DB, Kysely } from "@taiyomoe/db"
-import { cacheClient } from "@taiyomoe/cache"
 import { getCoverUrl } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -92,8 +91,6 @@ const listShowcaseMedias = async (db: Kysely<DB>) => {
         ],
   )
 }
-// Concurrent misses share one query instead of each hitting the database.
-const inFlight = new Map<string, Promise<ShowcaseMedia[]>>()
 
 export const listShowcaseMediasHandler = new Hono().get(
   "/showcase",
@@ -114,27 +111,10 @@ export const listShowcaseMediasHandler = new Hono().get(
     },
   }),
   async (c) => {
-    const { db, cacheNamespace } = c.var
-    const cacheKey = `${cacheNamespace}all`
-    const cached = await cacheClient.medias.showcase.get<ShowcaseMedia[]>(cacheKey)
-    const medias =
-      cached ??
-      (await (inFlight.get(cacheKey) ??
-        (() => {
-          const pending = listShowcaseMedias(db)
-            .then(async (fresh) => {
-              await cacheClient.medias.showcase.set(cacheKey, fresh, CACHE_TTL_SECONDS)
-
-              return fresh
-            })
-            .finally(() => {
-              inFlight.delete(cacheKey)
-            })
-
-          inFlight.set(cacheKey, pending)
-
-          return pending
-        })()))
+    const { db, cache } = c.var
+    const medias = await cache.cached("medias:showcase:all", CACHE_TTL_SECONDS, () =>
+      listShowcaseMedias(db),
+    )
 
     c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=3600")
 

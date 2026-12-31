@@ -19,7 +19,7 @@ services:
       retries: 20
 
   dragonfly:
-    image: "docker.dragonflydb.io/dragonflydb/dragonfly"
+    image: "docker.dragonflydb.io/dragonflydb/dragonfly:v2.1.0"
     restart: unless-stopped
     ulimits:
       memlock: -1
@@ -38,7 +38,7 @@ services:
       retries: 20
 
   hyperdx:
-    image: "docker.hyperdx.io/hyperdx/hyperdx-all-in-one"
+    image: "docker.hyperdx.io/hyperdx/hyperdx-all-in-one:2.46.0"
     profiles: ["hyperdx"]
     restart: unless-stopped
     ports:
@@ -48,7 +48,7 @@ services:
       - "hyperdx:/data/db"
 
   umami:
-    image: "ghcr.io/umami-software/umami:3.5.0"
+    image: "ghcr.io/umami-software/umami:3.5.1"
     profiles: ["umami"]
     restart: unless-stopped
     depends_on:
@@ -78,7 +78,7 @@ services:
       retries: 20
 
   meilisearch:
-    image: "getmeili/meilisearch:latest"
+    image: "getmeili/meilisearch:v1.57.0"
     restart: unless-stopped
     environment:
       - MEILI_MASTER_KEY=$MEILISEARCH_MASTER_KEY
@@ -94,12 +94,13 @@ services:
       retries: 30
 
   rustfs:
-    image: rustfs/rustfs:1.0.4
+    image: rustfs/rustfs:1.0.6
     restart: unless-stopped
     environment:
       - RUSTFS_ACCESS_KEY=$RUSTFS_ACCESS_KEY
       - RUSTFS_SECRET_KEY=$RUSTFS_SECRET_KEY
       - RUSTFS_VOLUMES=/data
+      - RUSTFS_REGION=auto
     ports:
       - "127.0.0.1:$RUSTFS_PORT:9000"
       - "127.0.0.1:$RUSTFS_CONSOLE_PORT:9001"
@@ -112,7 +113,7 @@ services:
       retries: 30
 
   images:
-    image: "nginx:alpine"
+    image: "nginx:1.31.11-alpine"
     restart: unless-stopped
     depends_on:
       - rustfs

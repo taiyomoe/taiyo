@@ -8,8 +8,8 @@ import { colors, font } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 import { uniqueBy } from "remeda"
+import type { CommentLocationTarget } from "@/features/comments/lib/comment-location"
 import type { CommentTarget } from "@/features/comments/lib/comment-target"
-import type { Session } from "@/lib/session"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import {
   COMMENT_SORTS,
@@ -26,6 +26,7 @@ import { useLoadMoreOnScroll } from "@/features/comments/hooks/use-load-more-on-
 import { CommentsContext } from "@/features/comments/lib/comments-context"
 import { getErrorMessage } from "@/lib/errors"
 import { usePermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
 const SORT_LABELS = {
@@ -146,17 +147,14 @@ function CommentList({
 
 export function CommentSection({
   target,
-  viewer,
-  getPermalink,
   linkedCommentId = null,
   title = m.comments_title(),
 }: {
-  target: CommentTarget
-  viewer: Session["user"] | null
-  getPermalink: (commentId: string) => string
+  target: CommentLocationTarget
   linkedCommentId?: string | null
   title?: string
 }) {
+  const viewer = useSession().user
   const [sort, setSort] = useState<CommentSort>("newest")
   const can = usePermissions(viewer)
   const list = useCommentList(target, sort)
@@ -173,7 +171,6 @@ export function CommentSection({
         viewer,
         canReview: can("comment.review"),
         canRemoveImages: can("comment.removeImage"),
-        getPermalink,
       }}
     >
       <section aria-label={title} sx={styles.root}>

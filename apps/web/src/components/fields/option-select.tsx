@@ -26,6 +26,12 @@ export type OptionSet<T extends string> = {
   icon: (value: T) => OptionIcon
   /** Colors a value's icon, when the color carries meaning. */
   tone?: ((value: T) => Sx) | undefined
+  /**
+   * A formatted count beside each value, when the page knows one. It sits in its own slot, held
+   * empty until the counts load, so a select sized to its label doesn't widen, and push the
+   * filters beside it, when they arrive.
+   */
+  count?: ((value: T) => string | undefined) | undefined
   fieldIcon: OptionIcon
 }
 
@@ -47,6 +53,12 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
+  },
+  count: {
+    color: colors.mutedForeground,
+    flexShrink: 0,
+    fontVariantNumeric: "tabular-nums",
+    minWidth: "2ch",
   },
 })
 
@@ -99,6 +111,9 @@ export function OptionLabel<T extends string>({
         <OptionValueIcon options={options} value={value} />
       )}
       <span sx={styles.label}>{value === undefined ? fallback : options.label(value)}</span>
+      {value === undefined || options.count === undefined ? null : (
+        <span sx={styles.count}>{options.count(value)}</span>
+      )}
     </span>
   )
 }

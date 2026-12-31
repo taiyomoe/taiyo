@@ -28,22 +28,41 @@ const styles = stylex.create({
   cardRejected: {
     opacity: 0.6,
   },
+  // The title and its pills wrap in their own column and the controls keep the other: an
+  // "Adjusted" or "Changed since" pill appearing used to push the Adjust toggle and the Accept
+  // switch onto the next line, out from under the pointer.
   cardHeader: {
     gap: "0.75rem",
     paddingBlock: "1rem",
     paddingInline: "1.5rem",
-    alignItems: "center",
-    display: "flex",
-    flexWrap: "wrap",
+    alignItems: "start",
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) auto",
     borderBottomColor: colors.border,
     borderBottomStyle: "solid",
     borderBottomWidth: 1,
   },
+  heading: {
+    gap: "0.5rem",
+    alignItems: "center",
+    display: "flex",
+    flexWrap: "wrap",
+    minHeight: "2rem",
+    minWidth: 0,
+  },
   cardTitle: {
     margin: 0,
-    flexGrow: 1,
     fontSize: "1rem",
     fontWeight: 600,
+    overflowWrap: "anywhere",
+    minWidth: 0,
+  },
+  controls: {
+    gap: "0.75rem",
+    alignItems: "center",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
   },
   accept: {
     gap: "0.5rem",
@@ -92,11 +111,13 @@ export function FieldReview({
   return (
     <section sx={[styles.card, accepted === false && styles.cardRejected]}>
       <div sx={styles.cardHeader}>
-        <h2 sx={styles.cardTitle}>{FIELD_LABELS[field]()}</h2>
-        {conflict ? <Pill variant="warning">{m.suggestion_changed_since()}</Pill> : null}
-        {adjusted ? <Pill variant="info">{m.suggestion_adjusted()}</Pill> : null}
+        <div sx={styles.heading}>
+          <h2 sx={styles.cardTitle}>{FIELD_LABELS[field]()}</h2>
+          {conflict ? <Pill variant="warning">{m.suggestion_changed_since()}</Pill> : null}
+          {adjusted ? <Pill variant="info">{m.suggestion_adjusted()}</Pill> : null}
+        </div>
         {accepted === null ? null : (
-          <>
+          <div sx={styles.controls}>
             <Toggle
               disabled={!accepted}
               onPressedChange={setAdjusting}
@@ -110,7 +131,7 @@ export function FieldReview({
               <Switch checked={accepted} onCheckedChange={onAcceptedChange} />
               {m.suggestion_accept_field()}
             </label>
-          </>
+          </div>
         )}
       </div>
       <div sx={styles.columns}>

@@ -17,6 +17,9 @@ export function Form({
     <FormPrimitive
       className={cn(styleProps.className, className)}
       data-slot="form"
+      // Submitted before the page hydrates, the browser sends the form itself: a GET would put
+      // every field, passwords included, in the address, the history and the server logs.
+      method="post"
       style={styleProps.style}
       {...props}
     />

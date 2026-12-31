@@ -1,4 +1,5 @@
-import { GROUP_PERMISSIONS, type GroupPermission, type Permissions } from "@taiyomoe/permissions"
+import type { Permissions } from "@taiyomoe/permissions"
+import { GROUP_PERMISSIONS, type GroupPermission } from "@taiyomoe/db/constants"
 import { useState } from "react"
 import { omit } from "remeda"
 import type { GroupMember } from "@/features/groups/api/groups"
@@ -41,7 +42,16 @@ export function PermissionsDialog({
 }) {
   const update = useUpdateGroupMembers(groupId)
   const [changes, setChanges] = useState<Partial<Record<GroupPermission, boolean>>>({})
-  const list = members ?? []
+  // The members it edited stay on screen, checks included, while the dialog fades out after
+  // closing, and the checks start over only when it opens on other members.
+  const [editing, setEditing] = useState(members)
+
+  if (members !== null && members !== editing) {
+    setEditing(members)
+    setChanges({})
+  }
+
+  const list = members ?? editing ?? []
   const [only] = list
   const single = list.length === 1 && only !== undefined ? only : null
   const initial = (permission: GroupPermission) => {
@@ -58,7 +68,6 @@ export function PermissionsDialog({
   const revoke = GROUP_PERMISSIONS.filter((permission) => changes[permission] === false)
   const close = () => {
     update.reset()
-    setChanges({})
     onClose()
   }
 

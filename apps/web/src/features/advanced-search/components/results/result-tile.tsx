@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, media, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { SearchHit } from "@/features/advanced-search/hooks/use-search-results"
 import { CountryFlag } from "@/components/flags/flags"
@@ -27,15 +27,15 @@ const styles = stylex.create({
     gap: "0.375rem",
     paddingInline: "0.625rem",
     alignItems: "flex-start",
-    backgroundImage: "linear-gradient(to top, rgb(0 0 0 / 88%), rgb(0 0 0 / 55%) 55%, transparent)",
-    color: "white",
+    backgroundImage: `linear-gradient(to top, color-mix(in srgb, ${colors.shadow} 88%, transparent), ${media.scrim} 55%, transparent)`,
+    color: colors.highlight,
     display: "flex",
     fontSize: "0.875rem",
     fontWeight: 600,
     lineHeight: 1.3,
     pointerEvents: "none",
     position: "absolute",
-    textShadow: "0 1px 2px rgb(0 0 0 / 60%)",
+    textShadow: `0 1px 2px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
     zIndex: 1,
     bottom: 0,
     left: 0,

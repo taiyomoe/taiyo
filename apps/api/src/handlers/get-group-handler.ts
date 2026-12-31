@@ -18,12 +18,8 @@ const groupDetailSchema = z.object({
     description: "The description of the group, if any.",
     example: "Translating seinen manga into English since 2019.",
   }),
-  logo: z.string().nullable().meta({ description: "The key of the group's logo image, if any." }),
   logoUrl: z.url().nullable().meta({ description: "The URL of the group's logo, if any." }),
-  banner: z
-    .string()
-    .nullable()
-    .meta({ description: "The key of the group's banner image, if any." }),
+  bannerUrl: z.url().nullable().meta({ description: "The URL of the group's banner, if any." }),
   website: link("The URL of the group's website, if any.", "https://akira-scans.com"),
   discord: link("The Discord invite link or code of the group, if any.", "akira-scans"),
   x: link("The URL of the group's X profile, if any.", "https://x.com/akirascans"),
@@ -124,9 +120,8 @@ export const getGroupHandler = new Hono().get(
       id: group.id,
       name: group.name,
       description: group.description,
-      logo: group.logo,
       logoUrl: group.logo === null ? null : getPublicImageUrl(group.logo),
-      banner: group.banner,
+      bannerUrl: group.banner === null ? null : getPublicImageUrl(group.banner),
       website: group.website,
       discord: group.discord,
       x: group.x,

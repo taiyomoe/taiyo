@@ -1,4 +1,4 @@
-import { PenTool } from "@taiyomoe/ui/components/icons"
+import { PencilCupIllustration } from "@taiyomoe/ui/components/illustrations"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useDeferredValue, useState } from "react"
@@ -27,12 +27,13 @@ import { DeleteStaffsDialog } from "@/features/staffs/components/delete-staffs-d
 import { RenameStaffDialog } from "@/features/staffs/components/rename-staff-dialog"
 import { StaffRow } from "@/features/staffs/components/staff-row"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/staffs")
+const routeApi = getRouteApi("/_authed/dashboard/staffs")
 
 export function StaffsPage() {
-  const { session } = routeApi.useRouteContext()
+  const session = useSession()
   const params = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const can = getPermissions(session.user)
@@ -105,7 +106,7 @@ export function StaffsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: PenTool,
+                illustration: PencilCupIllustration,
                 title: m.staffs_empty_title(),
                 description: m.catalog_empty_description(),
               }
@@ -134,6 +135,7 @@ export function StaffsPage() {
         }
         loading={data === undefined}
         selection={canDelete ? selection : undefined}
+        skeletonRows={CATALOG_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

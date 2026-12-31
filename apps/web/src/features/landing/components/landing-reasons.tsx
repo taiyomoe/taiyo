@@ -12,6 +12,8 @@ const styles = stylex.create({
     backgroundColor: scene.night,
     paddingBottom: "clamp(5rem,11vw,9rem)",
     paddingTop: "clamp(4rem,9vw,7rem)",
+    // The hero's scroll cue lands here: the fixed nav, 5rem tall, would cover the top of the title.
+    scrollMarginTop: "5rem",
   },
   head: {
     gap: "1.5rem",
@@ -57,7 +59,7 @@ export const LandingReasons = () => (
       </Reveal>
       <div sx={styles.list}>
         {REASONS.map((flaw, i) => (
-          <Reveal key={flaw.id} delay={i * 60}>
+          <Reveal key={flaw.id}>
             <ReasonRow number={i + 1} title={flaw.title()} body={flaw.body()} />
           </Reveal>
         ))}

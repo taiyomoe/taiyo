@@ -204,7 +204,11 @@ const styles = stylex.create({
     animationName: { default: glitch, [consts.reducedMotion]: "none" },
     animationTimingFunction: "steps(1, end)",
     color: colors.foreground,
+    // An inline block, for the skew to apply. It cannot break across lines like the other effects,
+    // so a long or unbroken name wraps inside it rather than running out of its row.
     display: "inline-block",
+    overflowWrap: "anywhere",
+    maxWidth: "100%",
   },
   inferno: {
     ...gradientText,

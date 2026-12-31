@@ -6,7 +6,6 @@ import { getRouteApi } from "@tanstack/react-router"
 import { useDeferredValue } from "react"
 import type { Media } from "@/features/media/api/medias"
 import type { MEDIA_TABS } from "@/features/media/lib/media-page"
-import type { Session } from "@/lib/session"
 import { SoonBadge } from "@/components/feedback/soon-badge"
 import { mediaChapterFacetsQueryOptions } from "@/features/chapters/api/chapters"
 import { CommentSection } from "@/features/comments/components/comment-section"
@@ -15,17 +14,17 @@ import { MediaBanners } from "@/features/media/components/media-banners/media-ba
 import { MediaChapters } from "@/features/media/components/media-chapters/media-chapters"
 import { MediaCovers } from "@/features/media/components/media-covers/media-covers"
 import { MediaInfo } from "@/features/media/components/media-info/media-info"
+import { MediaStats } from "@/features/ratings/components/media-stats"
+import { ReviewSection, useReviewCount } from "@/features/reviews/components/review-section"
 import { getPermissions } from "@/lib/permissions"
+import { useSession } from "@/lib/session"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
 type MediaTab = (typeof MEDIA_TABS)[number]
 
-const DISABLED_TABS = [
-  { value: "related", label: m.media_tab_related },
-  { value: "stats", label: m.media_tab_stats },
-] as const
-const routeApi = getRouteApi("/media/$mediaId")
+const DISABLED_TABS = [{ value: "related", label: m.media_tab_related }] as const
+const routeApi = getRouteApi("/_authed/media/$mediaId")
 const styles = stylex.create({
   tabs: {
     gap: "1.5rem",
@@ -39,6 +38,9 @@ const styles = stylex.create({
     scrollbarWidth: "none",
     maxWidth: "100%",
     overflowX: "auto",
+    // Reaching the end of the tabs must not hand the swipe to the page, where a horizontal
+    // overscroll reads as "back" on some phones.
+    overscrollBehaviorX: "contain",
   },
   tab: {
     flexShrink: 0,
@@ -62,15 +64,16 @@ const styles = stylex.create({
   },
 })
 
-export function MediaTabs({ media, user }: { media: Media; user: Session["user"] | null }) {
+export function MediaTabs({ media }: { media: Media }) {
   const { tab = "chapters", lang, comment } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const facets = useQuery(
     mediaChapterFacetsQueryOptions(media.id, { contentRatings, language: lang }),
   )
   const commentCount = useCommentCount({ type: "MEDIA", id: media.id })
-  const canManage = user !== null && getPermissions(user)("media.update")
+  const reviewCount = useReviewCount(media.id)
+  const canManage = getPermissions(useSession().user)("media.update")
   const coverCount = media.covers.filter((cover) =>
     contentRatings.includes(cover.contentRating),
   ).length
@@ -112,6 +115,15 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
             <span sx={styles.tabCount}>{commentCount}</span>
           )}
         </TabsTab>
+        <TabsTab sx={styles.tab} value="reviews">
+          {m.media_tab_reviews()}
+          {reviewCount === undefined || reviewCount === 0 ? null : (
+            <span sx={styles.tabCount}>{reviewCount}</span>
+          )}
+        </TabsTab>
+        <TabsTab sx={styles.tab} value="stats">
+          {m.media_tab_stats()}
+        </TabsTab>
         {DISABLED_TABS.map(({ value, label }) => (
           <TabsTab key={value} disabled sx={[styles.tab, styles.soonTab]} value={value}>
             {label()}
@@ -123,7 +135,7 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
         <MediaInfo media={media} />
       </TabsPanel>
       <TabsPanel value="chapters">
-        <MediaChapters mediaId={media.id} user={user} />
+        <MediaChapters mediaId={media.id} />
       </TabsPanel>
       <TabsPanel value="covers">
         <MediaCovers canManage={canManage} media={media} />
@@ -133,11 +145,15 @@ export function MediaTabs({ media, user }: { media: Media; user: Session["user"]
       </TabsPanel>
       <TabsPanel value="comments">
         <CommentSection
-          getPermalink={(id) => `/media/${media.id}?tab=comments&comment=${id}`}
           linkedCommentId={comment ?? null}
           target={{ type: "MEDIA", id: media.id }}
-          viewer={user}
         />
+      </TabsPanel>
+      <TabsPanel value="reviews">
+        <ReviewSection mediaId={media.id} />
+      </TabsPanel>
+      <TabsPanel value="stats">
+        <MediaStats mediaId={media.id} />
       </TabsPanel>
     </Tabs>
   )

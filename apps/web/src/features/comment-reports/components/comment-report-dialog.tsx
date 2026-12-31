@@ -141,16 +141,21 @@ function ReportItem({ report }: { report: CommentReport }) {
 /** The whole reported comment, with its images and every report on it. */
 export function CommentReportDialog({
   entry,
+  open: dialogOpen,
   status,
   canDelete,
   onAction,
   onClose,
+  onClosed,
 }: {
   entry: ReportedComment
+  open: boolean
   status: CommentReportStatus
   canDelete: boolean
   onAction: (action: Exclude<CommentReportAction, "reports">) => void
   onClose: () => void
+  /** Called once the popup has faded out, so the caller can let go of the entry. */
+  onClosed: () => void
 }) {
   const { comment } = entry
   const author = comment.originalAuthor
@@ -166,7 +171,12 @@ export function CommentReportDialog({
           onClose()
         }
       }}
-      open
+      onOpenChangeComplete={(next) => {
+        if (!next) {
+          onClosed()
+        }
+      }}
+      open={dialogOpen}
     >
       <DialogPopup sx={styles.popup}>
         <DialogHeader>

@@ -41,7 +41,6 @@ const styles = stylex.create({
     display: "grid",
   },
   skeletonTitle: {
-    height: "1lh",
     width: "10rem",
   },
   covers: {
@@ -87,9 +86,7 @@ export function ManagedGridSkeleton({ kind }: { kind: "cover" | "banner" }) {
   return (
     <section sx={styles.section}>
       <header sx={styles.header}>
-        <span sx={styles.title}>
-          <Skeleton sx={styles.skeletonTitle} />
-        </span>
+        <Skeleton sx={[styles.title, styles.skeletonTitle]} text />
       </header>
       <ul sx={[styles.grid, kind === "cover" ? styles.covers : styles.banners]}>
         {Array.from({ length: kind === "cover" ? 8 : 4 }, (_, index) => (

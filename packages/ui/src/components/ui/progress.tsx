@@ -2,7 +2,7 @@ import type React from "react"
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { colors, radius, shadows } from "../../styles/tokens.stylex"
+import { colors, motion, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 
 const styles = stylex.create({
@@ -28,8 +28,11 @@ const styles = stylex.create({
   },
   indicator: {
     backgroundColor: colors.primary,
-    transitionDuration: "500ms",
-    transitionProperty: "all",
+    // Base UI sets the width inline. Only the width animates, at a constant speed, so a bar that
+    // updates often moves steadily instead of lurching and settling at every step.
+    transitionDuration: motion.slide,
+    transitionProperty: "width",
+    transitionTimingFunction: "linear",
   },
   value: {
     fontSize: "0.875rem",

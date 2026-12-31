@@ -20,10 +20,6 @@ const styles = stylex.create({
     borderRadius: radius.xxxl,
     height: { default: "40rem", [breakpoints.md]: "36rem" },
   },
-  skeletonHeader: {
-    borderRadius: radius.xl,
-    height: "6rem",
-  },
 })
 
 export function ShopContent({ viewer, username }: { viewer: ShopViewer; username: string }) {
@@ -46,7 +42,7 @@ export function ShopContent({ viewer, username }: { viewer: ShopViewer; username
 export function ShopContentSkeleton() {
   return (
     <div aria-hidden sx={styles.content}>
-      <Skeleton sx={styles.skeletonHeader} />
+      <ShopHeader balance={null} />
       <Skeleton sx={styles.skeletonStage} />
     </div>
   )

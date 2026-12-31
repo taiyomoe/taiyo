@@ -4,7 +4,7 @@ import { CloudUpload } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Progress } from "@taiyomoe/ui/components/ui/progress"
 import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
-import { ErrorAlert } from "@/components/feedback/error-alert"
+import { ErrorStatus } from "@/components/feedback/error-alert"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -51,7 +51,9 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: `color-mix(in srgb, ${colors.muted} 72%, transparent)`,
     display: "flex",
-    flexWrap: "wrap",
+    // The progress, or the request's error, sits beside the buttons. Where it can't fit, it wraps
+    // onto a line under them rather than over them, so the button that was just pressed stays put.
+    flexWrap: "wrap-reverse",
     justifyContent: "flex-end",
     borderTopColor: colors.border,
     borderTopStyle: "solid",
@@ -67,9 +69,9 @@ const styles = stylex.create({
     minWidth: "12rem",
   },
   error: {
-    paddingInline: "1.25rem",
-    paddingBottom: 0,
-    paddingTop: "1rem",
+    flexBasis: "12rem",
+    flexGrow: 1,
+    fontSize: "0.8125rem",
   },
 })
 
@@ -94,25 +96,29 @@ export function StagedUploadPanel({
   onUpload: () => void
   children: ReactNode
 }) {
+  // Beside the buttons: the upload's progress while it runs, or why it failed.
+  let status: ReactNode = null
+
+  if (uploading) {
+    status = (
+      <div sx={styles.progress}>
+        <Progress value={(progress / count) * 100} />
+        {m.media_images_uploading({ done: progress, count })}
+      </div>
+    )
+  } else if (error !== null) {
+    status = <ErrorStatus error={error} sx={styles.error} />
+  }
+
   return (
     <section sx={styles.panel}>
       <header sx={styles.header}>
         <h2 sx={styles.title}>{title}</h2>
         <span sx={styles.count}>{count}</span>
       </header>
-      {error === null ? null : (
-        <div sx={styles.error}>
-          <ErrorAlert message={error} />
-        </div>
-      )}
       <ul sx={styles.rows}>{children}</ul>
       <footer sx={styles.footer}>
-        {uploading ? (
-          <div sx={styles.progress}>
-            <Progress value={(progress / count) * 100} />
-            {m.media_images_uploading({ done: progress, count })}
-          </div>
-        ) : null}
+        {status}
         <Button disabled={uploading} onClick={onClear} variant="ghost">
           {m.media_images_clear()}
         </Button>

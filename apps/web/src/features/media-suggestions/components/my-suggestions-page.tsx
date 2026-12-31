@@ -1,4 +1,5 @@
-import { Edit, Undo } from "@taiyomoe/ui/components/icons"
+import { Undo } from "@taiyomoe/ui/components/icons"
+import { NoteIllustration, SearchIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
@@ -34,7 +35,7 @@ import { WithdrawSuggestionsDialog } from "@/features/media-suggestions/componen
 import { SUGGESTION_STATUS_OPTIONS } from "@/features/media-suggestions/lib/suggestion-status"
 import { m } from "@/paraglide/messages"
 
-const routeApi = getRouteApi("/dashboard/my-suggestions")
+const routeApi = getRouteApi("/_authed/dashboard/my-suggestions")
 
 export function MySuggestionsPage() {
   const params = routeApi.useSearch()
@@ -123,7 +124,7 @@ export function MySuggestionsPage() {
         empty={
           data?.data.length === 0
             ? {
-                icon: Edit,
+                illustration: filtered ? SearchIllustration : NoteIllustration,
                 title: filtered ? m.suggestions_empty_filtered() : m.my_suggestions_empty_title(),
                 description: filtered
                   ? m.catalog_empty_description()
@@ -151,6 +152,7 @@ export function MySuggestionsPage() {
         }
         loading={data === undefined}
         selection={selectable}
+        skeletonRows={SUGGESTIONS_PER_PAGE}
         toolbar={
           <FilterToolbar>
             <FilterSearch

@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import * as React from "react"
 import type { Sx } from "../../styles/sx"
 import { comboboxPopupMarker } from "../../styles/markers.stylex"
-import { focus, surface, transitions } from "../../styles/recipes"
+import { field, surface, transitions } from "../../styles/recipes"
 import { breakpoints, colors, consts, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Check, ChevronsUpDown, Close } from "../icons"
@@ -28,6 +28,7 @@ const styles = stylex.create({
     width: "100%",
   },
   startAddon: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     insetBlock: 0,
     alignItems: "center",
     color: colors.mutedForeground,
@@ -75,7 +76,7 @@ const styles = stylex.create({
     justifyContent: "center",
     opacity: {
       default: 0.8,
-      ":hover": 1,
+      ":hover": { default: null, [consts.hover]: 1 },
     },
     outlineStyle: "none",
     position: "absolute",
@@ -122,7 +123,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     outlineStyle: "none",
     minWidth: "3rem",
@@ -249,10 +250,6 @@ const styles = stylex.create({
   },
   chips: {
     padding: "calc(0.375rem - 1px)",
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -268,7 +265,7 @@ const styles = stylex.create({
     flexWrap: "wrap",
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     position: "relative",
     transitionProperty: "box-shadow, border-color",
@@ -290,6 +287,7 @@ const styles = stylex.create({
     },
   },
   chipsStartAddon: {
+    "--taiyo-icon-size": { default: "0.875rem", [breakpoints.sm]: "0.75rem" },
     alignItems: "center",
     display: "flex",
     flexShrink: 0,
@@ -313,8 +311,17 @@ const styles = stylex.create({
       default: "2rem",
       [breakpoints.sm]: "1.75rem",
     },
+    // A chip never grows wider than the field: a long value is cut with an ellipsis instead.
+    maxWidth: "100%",
+    minWidth: 0,
     paddingLeft: "0.625rem",
     paddingRight: "0.375rem",
+  },
+  chipLabel: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    minWidth: 0,
   },
   chipFixed: {
     paddingRight: "0.625rem",
@@ -327,7 +334,7 @@ const styles = stylex.create({
     justifyContent: "center",
     opacity: {
       default: 0.8,
-      ":hover": 1,
+      ":hover": { default: null, [consts.hover]: 1 },
     },
     height: "100%",
   },
@@ -752,7 +759,7 @@ export function ComboboxChips({
   sx?: Sx
 }): React.ReactElement {
   const { chipsRef } = React.useContext(ComboboxContext)
-  const styleProps = stylex.props(focus.field, styles.chips, sx)
+  const styleProps = stylex.props(field.focus, styles.chips, sx)
   const addonProps = stylex.props(styles.chipsStartAddon)
 
   return (
@@ -799,7 +806,7 @@ export function ComboboxChip({
       style={styleProps.style}
       {...props}
     >
-      {children}
+      <span sx={styles.chipLabel}>{children}</span>
       {removable ? <ComboboxChipRemove {...removeProps} /> : null}
     </ComboboxPrimitive.Chip>
   )

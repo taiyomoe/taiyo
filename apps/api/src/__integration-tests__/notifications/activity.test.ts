@@ -1,5 +1,5 @@
 import type { Hono } from "hono"
-import { sql, type UserSettings } from "@taiyomoe/db"
+import { sql, type SavedUserSettings } from "@taiyomoe/db"
 import { drainNotificationOutbox, sendPendingPushes } from "@taiyomoe/queue"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
@@ -38,7 +38,7 @@ const follow = (app: Hono, headers: Headers, userId: string, method = "POST") =>
   api(app, `/users/${userId}/follow`, { method, headers })
 const readAll = (app: Hono, headers: Headers) =>
   api(app, "/users/me/notifications/read-all", { method: "POST", headers })
-const setSettings = async ({ db }: Services, userId: string, settings: UserSettings) => {
+const setSettings = async ({ db }: Services, userId: string, settings: SavedUserSettings) => {
   await db.updateTable("users").set({ settings }).where("id", "=", userId).execute()
 }
 const signInMany = (services: Services, count: number) =>

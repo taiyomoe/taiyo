@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { breakpoints, colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { UserProfile } from "@/features/users/api/profile"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
+import { bannerPlaceholder } from "@/features/users/lib/banner-placeholder"
 
 const styles = stylex.create({
   preview: {
@@ -46,7 +47,15 @@ export function ProfileImagesPreview({
 }) {
   return (
     <div sx={styles.preview}>
-      <div sx={styles.banner}>
+      {/* Without a banner, the same wash the profile page paints, so the preview matches it. */}
+      <div
+        style={
+          profile.bannerUrl === null
+            ? { backgroundImage: bannerPlaceholder(profile.id) }
+            : undefined
+        }
+        sx={styles.banner}
+      >
         {profile.bannerUrl === null ? null : (
           <img alt="" draggable={false} src={profile.bannerUrl} sx={styles.bannerImage} />
         )}

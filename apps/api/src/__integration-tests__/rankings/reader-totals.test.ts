@@ -1,3 +1,4 @@
+import { ALL_TIME_START, getRankingPeriodStart, RANKING_PERIOD_KINDS } from "@taiyomoe/db"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
 import { signInAs } from "../helpers/auth"
@@ -107,6 +108,20 @@ describe("readerTotals", () => {
       { chapters: 1, pages: 6 },
       { chapters: 1, pages: 6 },
       { chapters: 1, pages: 6 },
+    ])
+  })
+
+  test("starts each total where the ranking period helpers do", async ({ services }) => {
+    const target = await seedReadingTarget(services)
+    const { userId } = await signInAs(services)
+    // A Sunday night: the last day of its week, which the trigger and the helpers both start on Monday.
+    const at = new Date("2031-03-09T23:30:00.000Z")
+
+    await creditChapters(services, { userId, target, at, pages: 10 })
+
+    expect((await getTotals(services, userId)).map(({ startsAt }) => startsAt)).toEqual([
+      ...RANKING_PERIOD_KINDS.map((kind) => getRankingPeriodStart(kind, at)),
+      ALL_TIME_START,
     ])
   })
 })

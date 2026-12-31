@@ -5,9 +5,10 @@ import {
   ACHIEVEMENTS,
   COSMETIC_KINDS,
   COSMETIC_RARITIES,
+  getAchievementProgress,
   RANKING_PERIOD_KINDS,
+  userSettingsSchema,
 } from "@taiyomoe/db"
-import { getAchievementProgress } from "@taiyomoe/queue"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -122,7 +123,8 @@ export const listUserAchievementsHandler = new Hono().get(
   withOptionalAuth,
   async (c) => {
     const { db, targetUser, viewer } = c.var
-    const libraryVisible = targetUser.settings.showLibrary !== false || viewer?.id === targetUser.id
+    const libraryVisible =
+      userSettingsSchema.parse(targetUser.settings).showLibrary || viewer?.id === targetUser.id
     const [earned, progress] = await Promise.all([
       db
         .selectFrom("userAchievements")

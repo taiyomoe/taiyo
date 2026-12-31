@@ -14,6 +14,8 @@ import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
 import { rateLimit } from "../middlewares/rate-limit-middleware"
 import { validateJson } from "../middlewares/validate-json-middleware"
+import { withOptionalAuth } from "../middlewares/with-auth-middleware"
+import { getUserContentRatings } from "../utils/content-ratings"
 import { getMainCoverUrls } from "../utils/latest-chapters"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import {
@@ -64,6 +66,7 @@ const sortFieldToAttribute = {
   mainTitle: "_sortMainTitle",
   libraryCount: "libraryCount",
   chapterCount: "chapterCount",
+  rating: "ratingScore",
 } satisfies Record<MediaSort[number]["field"], string>
 const mediaFilterSpec = {
   type: { kind: "enum", attr: "type" },
@@ -87,6 +90,7 @@ const mediaFilterSpec = {
   endDate: { kind: "date", attr: "endDate" },
   libraryCount: { kind: "count", attr: "libraryCount" },
   chapterCount: { kind: "count", attr: "chapterCount" },
+  ratingCount: { kind: "count", attr: "ratingCount" },
 } satisfies FilterSpec<MediaDocument>
 const unixMs = <T extends z.ZodType>(schema: T, description: string) =>
   schema.meta({ description: `${description} In Unix milliseconds.`, example: 1704067200000 })
@@ -173,6 +177,11 @@ const mediaHitSchema = z.object({
   chapterCount: z
     .int()
     .meta({ description: "The number of published chapters of the media.", example: 214 }),
+  ratingCount: z.int().meta({ description: "The number of ratings of the media.", example: 530 }),
+  ratingAverage: z
+    .number()
+    .nullable()
+    .meta({ description: "The average score of the media, if it has ratings.", example: 8.6 }),
 })
 
 // oxlint-disable-next-line taiyo/require-audited-route
@@ -181,7 +190,7 @@ export const searchMediasHandler = new Hono().post(
   describeRoute({
     summary: "Search medias",
     description:
-      "Searches medias by text, tolerating typos, in their titles, synopses and staff names. `filter` narrows the results, including by IDs on external sites with `links` (a media matches when any of the given IDs does), and `sort` orders them, newest first by default. Each result carries the details of the media, its main title and cover, and its popularity counts: get the media for its full details.\n\n**Authentication:** none.",
+      "Searches medias by text, tolerating typos, in their titles, synopses and staff names. `filter` narrows the results, including by IDs on external sites with `links` (a media matches when any of the given IDs does), and `sort` orders them, newest first by default. Each result carries the details of the media, its main title and cover, and its popularity counts: get the media for its full details. Without a `contentRating` filter, results are limited to the content ratings of your settings, or to Normal and Suggestive when signed out.\n\n**Authentication:** optional.",
     tags: ["Medias"],
     responses: {
       201: {
@@ -198,11 +207,18 @@ export const searchMediasHandler = new Hono().post(
       }),
     },
   }),
+  withOptionalAuth,
   rateLimit({ prefix: "search-medias", windowMs: 60_000, limit: 60 }),
   validateJson(searchMediasInputSchema),
   async (c) => {
     const input = c.var.json
-    const filters: Record<string, unknown> = input.filter
+    const filters: Record<string, unknown> =
+      input.filter.contentRating === undefined
+        ? {
+            ...input.filter,
+            contentRating: { in: await getUserContentRatings(c.var.db, c.var.viewer?.id ?? null) },
+          }
+        : input.filter
     const clauses: string[] = []
 
     for (const [field, fieldSpec] of Object.entries(mediaFilterSpec)) {

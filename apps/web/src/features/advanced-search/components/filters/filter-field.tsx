@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import * as stylex from "@stylexjs/stylex"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -35,7 +35,7 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: {
       default: colors.mutedForeground,
-      ":hover": colors.foreground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
     },
     cursor: "pointer",
     fontFamily: "inherit",
@@ -46,9 +46,9 @@ const styles = stylex.create({
     outlineOffset: 2,
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
   },
 })
 

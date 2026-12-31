@@ -1,5 +1,4 @@
-import { sql, isBannedSql } from "@taiyomoe/db"
-import { ROLES } from "@taiyomoe/permissions"
+import { DELETED_USER_ID, sql, isBannedSql, ROLES } from "@taiyomoe/db"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -35,7 +34,7 @@ export const listUsersHandler = new Hono().get(
   describeRoute({
     summary: "List users",
     description:
-      "Lists users for moderation, newest first, with their role, ban, points and profile title. Email addresses are only returned to admins.\n\n**Required roles:** moderator, admin.",
+      'Lists users for moderation, newest first, with their role, ban, points and profile title. Email addresses are only returned to admins. The "Deleted user" account, which keeps what deleted accounts left for others, is never listed.\n\n**Required roles:** moderator, admin.',
     tags: ["Users"],
     responses: {
       200: {
@@ -75,11 +74,13 @@ export const listUsersHandler = new Hono().get(
         "users.createdAt",
         "userProfiles.title",
         sql<number>`coalesce("userProfiles"."points", 0)`.as("points"),
-        isBannedSql.as("banned"),
+        isBannedSql("users").as("banned"),
         sql<string | null>`to_char("users"."banExpires", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`.as(
           "banExpires",
         ),
       ])
+      // It stands in for deleted accounts: there is nothing to moderate on it.
+      .where("users.id", "!=", DELETED_USER_ID)
       .where((eb) =>
         pattern === null
           ? eb.and([])
@@ -89,13 +90,7 @@ export const listUsersHandler = new Hono().get(
             ]),
       )
       .where((eb) => (role === undefined ? eb.and([]) : eb("users.role", "=", role)))
-      .where((eb) => {
-        if (banned === undefined) {
-          return eb.and([])
-        }
-
-        return banned ? eb(isBannedSql, "=", true) : eb(isBannedSql, "=", false)
-      })
+      .where((eb) => (banned === undefined ? eb.and([]) : eb(isBannedSql("users"), "=", banned)))
     const [rows, totalRow] = await Promise.all([
       base
         .orderBy("users.createdAt", "desc")

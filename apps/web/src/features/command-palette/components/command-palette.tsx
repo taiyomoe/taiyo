@@ -9,9 +9,12 @@ import { m } from "@/paraglide/messages"
 const styles = stylex.create({
   popup: {
     maxHeight: { default: "min(36rem, 80dvh)", [breakpoints.maxSm]: "none" },
+    // The preview pane is always there from `lg`, so the palette keeps one width. It used to
+    // appear only with a media, group or user among the rows: typing then widened the centred
+    // palette by 20rem and back, moving the field being typed in.
     maxWidth: {
       default: "42rem",
-      [breakpoints.lg]: { default: "42rem", ":has([data-slot=palette-preview])": "62rem" },
+      [breakpoints.lg]: "62rem",
       [breakpoints.maxSm]: "none",
     },
   },

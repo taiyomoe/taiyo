@@ -1,11 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { LockPasswordIcon, Mail01Icon, UserAccountIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile"
 // StyleX only compiles the `sx` props of files that import it.
 // oxlint-disable-next-line no-unused-vars
 import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
+import { LockPassword, Mail, UserAccount } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
 import { type SubmitEvent, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
@@ -21,6 +20,7 @@ import { AuthSwitchLink } from "@/features/auth/components/auth-switch-link"
 import { SignUpAgreeLabel } from "@/features/auth/components/sign-up-agree-label"
 import { SignUpConfirmation } from "@/features/auth/components/sign-up-confirmation"
 import { useAuthForm } from "@/features/auth/hooks/use-auth-form"
+import { useCaptchaSize } from "@/features/auth/hooks/use-captcha-size"
 import { m } from "@/paraglide/messages"
 
 const signUpSchema = z.object({
@@ -55,9 +55,13 @@ export const SignUpForm = () => {
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileInstance | null>(null)
+  const captchaSize = useCaptchaSize()
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { name: "", email: "", password: "", agree: false },
     disabled: auth.disabled,
   })
@@ -98,7 +102,6 @@ export const SignUpForm = () => {
     <>
       <AuthHeading title={m.auth_sign_up_title()} subtitle={m.auth_sign_up_subtitle()} />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <AuthSocialButtons
           label={m.auth_divider_sign_up()}
           pending={auth.socialPending}
@@ -110,7 +113,7 @@ export const SignUpForm = () => {
             name="name"
             control={form.control}
             label={m.auth_display_name()}
-            startIcon={<HugeiconsIcon icon={UserAccountIcon} />}
+            startIcon={<UserAccount />}
             size="lg"
             placeholder={m.auth_display_name_placeholder()}
             autoComplete="name"
@@ -120,7 +123,7 @@ export const SignUpForm = () => {
             control={form.control}
             label={m.global_email()}
             type="email"
-            startIcon={<HugeiconsIcon icon={Mail01Icon} />}
+            startIcon={<Mail />}
             size="lg"
             placeholder={m.auth_email_placeholder()}
             autoComplete="email"
@@ -129,27 +132,35 @@ export const SignUpForm = () => {
             name="password"
             control={form.control}
             size="lg"
-            startIcon={<HugeiconsIcon icon={LockPasswordIcon} />}
+            startIcon={<LockPassword />}
             placeholder="••••••••"
             autoComplete="new-password"
           />
-          <CheckboxField control={form.control} name="agree" label={<SignUpAgreeLabel />} />
+          <CheckboxField
+            control={form.control}
+            name="agree"
+            label={<SignUpAgreeLabel />}
+            reserveError
+          />
 
           <div sx={sx.captchaGroup}>
-            <Turnstile
-              ref={turnstileRef}
-              siteKey={env.VITE_TURNSTILE_SITE_KEY}
-              onSuccess={(token) => {
-                setCaptchaToken(token)
-              }}
-              onExpire={() => {
-                setCaptchaToken(null)
-              }}
-              onError={() => {
-                setCaptchaToken(null)
-              }}
-              options={{ theme: "dark", size: "flexible" }}
-            />
+            <div sx={sx.captchaSlot}>
+              <Turnstile
+                key={captchaSize}
+                ref={turnstileRef}
+                siteKey={env.VITE_TURNSTILE_SITE_KEY}
+                onSuccess={(token) => {
+                  setCaptchaToken(token)
+                }}
+                onExpire={() => {
+                  setCaptchaToken(null)
+                }}
+                onError={() => {
+                  setCaptchaToken(null)
+                }}
+                options={{ theme: "dark", size: captchaSize }}
+              />
+            </div>
 
             <SunButton
               block
@@ -161,6 +172,9 @@ export const SignUpForm = () => {
             </SunButton>
           </div>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_have_account()}

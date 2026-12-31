@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { CatchBoundary } from "@tanstack/react-router"
 import { Suspense } from "react"
-import type { Session } from "@/lib/session"
 import { pageFrame } from "@/components/layout/page-frame"
 import { AppShell } from "@/components/shell/app-shell"
 import {
@@ -18,12 +17,21 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
+  // The banner sits under the overlaid navbar and pads the page below it. Without it the first
+  // section would start under the navbar, so a banner that failed still keeps the navbar's height.
+  navbarSpacer: {
+    height: "var(--navbar-height)",
+  },
 })
 
-export function HomePage({ user }: { user: Session["user"] }) {
+function FeaturedError() {
+  return <div aria-hidden sx={styles.navbarSpacer} />
+}
+
+export function HomePage() {
   return (
-    <AppShell overlayNavbar user={user}>
-      <CatchBoundary errorComponent={() => null} getResetKey={() => "featured"}>
+    <AppShell overlayNavbar>
+      <CatchBoundary errorComponent={FeaturedError} getResetKey={() => "featured"}>
         <Suspense fallback={<FeaturedCarouselSkeleton />}>
           <FeaturedCarousel />
         </Suspense>

@@ -1,14 +1,22 @@
 import { authClient } from "@taiyomoe/auth/client"
 import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
+import { forgetRecentEntities } from "@/features/command-palette/lib/recent-entities"
 import { disablePush } from "@/features/notifications/lib/push"
 import { clearOfflineChapters } from "@/features/offline/hooks/use-offline-chapters"
-import { createAuthActions } from "@/lib/auth"
+import { resetReaderSettingsSync } from "@/features/reader/hooks/use-reader-settings"
+import { type AccountState, createAuthActions } from "@/lib/auth"
+
+const accountState: AccountState = {
+  clearOnSignOut: [disablePush, clearOfflineChapters],
+  reset: [resetReaderSettingsSync, forgetRecentEntities],
+}
 
 export const useAuthActions = (callbackURL?: string) => {
   const queryClient = useQueryClient()
   const router = useRouter()
-  const actions = createAuthActions({
+
+  return createAuthActions({
     client: authClient,
     queryClient,
     router: {
@@ -16,14 +24,6 @@ export const useAuthActions = (callbackURL?: string) => {
       navigate: (options) => router.navigate(options),
     },
     callbackURL,
+    accountState,
   })
-
-  return {
-    ...actions,
-    signOut: async () => {
-      await Promise.all([disablePush().catch(() => {}), clearOfflineChapters().catch(() => {})])
-
-      return actions.signOut()
-    },
-  }
 }

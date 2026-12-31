@@ -4,7 +4,7 @@ import { Ellipsis, ImageMissing } from "@taiyomoe/ui/components/icons"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { Menu, MenuPopup, MenuTrigger } from "@taiyomoe/ui/components/ui/menu"
 import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
-import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { breakpoints, colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useImageLoaded } from "@/hooks/use-image-loaded"
 import { m } from "@/paraglide/messages"
 
@@ -106,12 +106,14 @@ const styles = stylex.create({
     flexShrink: 0,
     marginInlineEnd: "-0.25rem",
   },
+  // The title grows to fill its row; its placeholder line stays shorter than the row.
   skeletonTitle: {
-    height: "1lh",
+    flexGrow: 0,
     width: "60%",
   },
+  // As tall as the row's `icon-sm` menu button, which is shorter from `sm` up.
   skeletonTitleRow: {
-    height: "2rem",
+    height: { default: "2rem", [breakpoints.sm]: "1.75rem" },
   },
   skeletonPill: {
     borderRadius: "999px",
@@ -127,9 +129,7 @@ export function ManagedImageCardSkeleton({ kind }: { kind: "cover" | "banner" })
       <Skeleton sx={[styles.thumb, kind === "cover" ? styles.cover : styles.banner]} />
       <div sx={styles.info}>
         <div sx={[styles.titleRow, styles.skeletonTitleRow]}>
-          <span sx={styles.title}>
-            <Skeleton sx={styles.skeletonTitle} />
-          </span>
+          <Skeleton sx={[styles.title, styles.skeletonTitle]} text />
         </div>
         <div sx={styles.meta}>
           <Skeleton sx={styles.skeletonPill} />

@@ -11,10 +11,11 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@taiyomoe/ui/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { useState } from "react"
 import { ErrorAlert } from "@/components/feedback/error-alert"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type ReviewNoteRequest = {
@@ -58,9 +59,12 @@ export function ReviewNoteDialog({
   onConfirm: (note: string) => void
   onClose: () => void
 }) {
+  // Rendered from the last request while the dialog plays its exit animation, so its title,
+  // label and button don't empty out as it fades.
+  const [shown] = useHeldValue(request)
   const [note, setNote] = useState("")
   const [touched, setTouched] = useState(false)
-  const missing = request?.required === true && note.trim() === ""
+  const missing = shown?.required === true && note.trim() === ""
 
   return (
     <Dialog
@@ -91,14 +95,14 @@ export function ReviewNoteDialog({
           sx={styles.form}
         >
           <DialogHeader>
-            <DialogTitle sx={styles.title}>{request?.title}</DialogTitle>
-            <DialogDescription>{request?.description}</DialogDescription>
+            <DialogTitle sx={styles.title}>{shown?.title}</DialogTitle>
+            <DialogDescription>{shown?.description}</DialogDescription>
           </DialogHeader>
           <DialogPanel>
             <div sx={styles.fields}>
               <ErrorAlert message={error} />
               <Field invalid={touched && missing}>
-                <FieldLabel>{request?.label}</FieldLabel>
+                <FieldLabel>{shown?.label}</FieldLabel>
                 <Textarea
                   maxLength={NOTE_MAX}
                   onBlur={() => {
@@ -107,15 +111,18 @@ export function ReviewNoteDialog({
                   onChange={(event) => {
                     setNote(event.target.value)
                   }}
-                  placeholder={request?.placeholder}
+                  placeholder={shown?.placeholder}
                   rows={4}
                   value={note}
                 />
-                {request?.hint === undefined || (touched && missing) ? null : (
-                  <FieldDescription>{request.hint}</FieldDescription>
-                )}
-                {touched && missing ? (
-                  <FieldError match>{m.review_reject_note_required()}</FieldError>
+                {/* Leaving the note blurs it, and clicking Confirm is what usually does: the error
+                    takes the hint's line, held even without a hint, instead of growing the
+                    dialog between press and release. */}
+                {shown?.required === true || shown?.hint !== undefined ? (
+                  <FieldMessage
+                    description={shown.hint}
+                    error={touched && missing ? m.review_reject_note_required() : null}
+                  />
                 ) : null}
               </Field>
             </div>
@@ -127,9 +134,9 @@ export function ReviewNoteDialog({
             <Button
               loading={pending}
               type="submit"
-              variant={request?.destructive === true ? "destructive" : "default"}
+              variant={shown?.destructive === true ? "destructive" : "default"}
             >
-              {request?.confirmLabel}
+              {shown?.confirmLabel}
             </Button>
           </DialogFooter>
         </form>

@@ -1,49 +1,56 @@
 import { serve } from "@hono/node-server"
 import { createAuth } from "@taiyomoe/auth/server"
-import { createNotificationEvents } from "@taiyomoe/cache/notification-events"
-import { getDb } from "@taiyomoe/db"
-import { sendGroupInvitationEmail } from "@taiyomoe/email"
-import { createMangaDexClient } from "@taiyomoe/mangadex"
+import { createCache } from "@taiyomoe/cache"
+import { sendAuthEmail, sendGroupInvitationEmail } from "@taiyomoe/emails"
 import {
-  createWebPushSender,
-  getChapterUploadProducer,
-  getMangaDexSyncProducer,
+  chapterUploadJob,
+  dataExportProducer,
   getVapidPublicKey,
+  mangaDexSyncJob,
 } from "@taiyomoe/queue"
-import { getS3Bucket, getS3Client } from "@taiyomoe/s3"
-import { getMeiliClient, SEARCH_INDEXES } from "@taiyomoe/search"
-import { initLogger } from "evlog"
-import { type AppType, createApp } from "./app"
+import { createRuntime, initRuntimeLogger } from "@taiyomoe/runtime"
+import { log } from "evlog"
+import { createApp } from "./app"
 import { corsAllowedOrigins, env } from "./env"
+import { createAccountDeletion } from "./utils/account-deletion"
 
-export { createApp }
-
-export type { AppType }
-
+// The image's smoke test imports this file with TEST set, to check that every import resolves.
 if ((process.env.TEST ?? "") === "") {
-  // Names the service in every log event; evlog falls back to "app".
-  initLogger({ env: { service: "api" } })
+  initRuntimeLogger({ service: "api" })
 
-  const db = getDb()
-  const app = createApp({
-    db,
-    s3: getS3Client(),
-    s3Bucket: getS3Bucket(),
-    meili: getMeiliClient(),
-    mediasIndex: SEARCH_INDEXES.MEDIAS,
-    auth: createAuth({ db, trustedOrigins: corsAllowedOrigins }),
-    chapterUploadQueue: getChapterUploadProducer(),
-    mangaDex: createMangaDexClient(),
-    mangaDexSyncQueue: getMangaDexSyncProducer(),
-    mailer: {
-      sendGroupInvitation:
-        process.env.NODE_ENV === "production" ? sendGroupInvitationEmail : () => Promise.resolve(),
+  const runtime = createRuntime()
+  const cache = createCache()
+  const webOrigin = corsAllowedOrigins[0]
+  const app = createApp(
+    {
+      ...runtime,
+      auth: createAuth({
+        db: runtime.db,
+        cache,
+        trustedOrigins: corsAllowedOrigins,
+        sendEmail: sendAuthEmail,
+        // The deletion link opens the web app: without its origin, accounts cannot be deleted.
+        ...(webOrigin === undefined
+          ? {}
+          : {
+              accountDeletion: createAccountDeletion({
+                ...runtime,
+                webOrigin,
+                onError: (err) => {
+                  log.error("account-deletion", String(err))
+                },
+              }),
+            }),
+      }),
+      cache,
+      chapterUploadQueue: chapterUploadJob,
+      mangaDexSyncQueue: mangaDexSyncJob,
+      dataExportQueue: dataExportProducer,
+      mailer: { sendGroupInvitation: sendGroupInvitationEmail },
+      vapidPublicKey: getVapidPublicKey(),
     },
-    notificationEvents: createNotificationEvents(),
-    pushSender: createWebPushSender(),
-    vapidPublicKey: getVapidPublicKey(),
-    cacheNamespace: "",
-  })
+    { exposeErrors: process.env.NODE_ENV !== "production" },
+  )
   const server = serve({ fetch: app.fetch, port: env.PORT }, ({ port }) => {
     // oxlint-disable-next-line no-console
     console.debug(`Server is running on http://localhost:${port}`)
@@ -51,7 +58,7 @@ if ((process.env.TEST ?? "") === "") {
   // Stop accepting connections, let in-flight requests finish, then release the pool.
   const handleShutdownSignal = () => {
     server.close(() => {
-      db.destroy().then(
+      runtime.db.destroy().then(
         () => process.exit(0),
         () => process.exit(1),
       )

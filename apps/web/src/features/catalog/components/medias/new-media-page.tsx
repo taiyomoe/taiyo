@@ -3,7 +3,6 @@ import { MEDIA_EDIT_FIELDS } from "@taiyomoe/db/constants"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import type { StagedCoverFields } from "@/features/media-images/lib/staged-cover"
-import { ErrorAlert } from "@/components/feedback/error-alert"
 import { DashboardPage } from "@/components/layout/dashboard-page"
 import { useCreateMedia } from "@/features/catalog/api/catalog"
 import { NewMediaFooter } from "@/features/catalog/components/medias/new-media-footer"
@@ -60,12 +59,12 @@ export function NewMediaPage() {
       subtitle={m.catalog_media_new_subtitle()}
       title={m.catalog_media_add()}
     >
-      <ErrorAlert message={create.isError ? getErrorMessage(create.error) : null} />
       <MediaEditSections changed={[]} draft={draft} onChange={setDraft} />
       <NewMediaCovers disabled={create.isPending} staged={covers} />
       <NewMediaBanners disabled={create.isPending} staged={banners} />
       <NewMediaFooter
         error={error}
+        failure={create.isError ? getErrorMessage(create.error) : null}
         onSubmit={() => {
           create.mutate(
             buildMediaForm(

@@ -56,6 +56,7 @@ export const userAudit = defineAuditCatalog("user", {
   ACCOUNT_UPDATE: { target: "user", severity: "high", requiresChanges: true },
   SETTINGS_UPDATE: { target: "user", severity: "low", requiresChanges: true },
   READER_SETTINGS_UPDATE: { target: "user", severity: "low" },
+  DELETE_REQUEST: { target: "user", severity: "high" },
   DELETE: { target: "user", severity: "critical" },
   FOLLOW: { target: "user", severity: "low" },
   UNFOLLOW: { target: "user", severity: "low" },
@@ -64,6 +65,13 @@ export const userAudit = defineAuditCatalog("user", {
   BANNER_UPDATE: { target: "user", severity: "low" },
   BANNER_REMOVE: { target: "user", severity: "low" },
   COSMETICS_UPDATE: { target: "user", severity: "low", requiresChanges: true },
+})
+
+export const userExportAudit = defineAuditCatalog("user.export", {
+  REQUEST: { target: "dataExport", severity: "medium" },
+  DOWNLOAD: { target: "dataExport", severity: "high" },
+  BUILD: { target: "dataExport", severity: "low" },
+  EXPIRE: { target: "dataExport", severity: "low" },
 })
 
 export const shopAudit = defineAuditCatalog("shop", {
@@ -87,6 +95,20 @@ export const commentReportAudit = defineAuditCatalog("comment.report", {
   CLOSE_MANY: { severity: "medium" },
 })
 
+export const reviewAudit = defineAuditCatalog("review", {
+  SAVE: { target: "media", severity: "low" },
+  DELETE: { target: "media", severity: "low" },
+  REMOVE: { target: "review", severity: "medium" },
+  VOTE: { target: "review", severity: "low" },
+  UNVOTE: { target: "review", severity: "low" },
+})
+
+export const reviewReportAudit = defineAuditCatalog("review.report", {
+  CREATE: { target: "review", severity: "low" },
+  CLOSE: { target: "reviewReport", severity: "medium" },
+  CLOSE_MANY: { severity: "medium" },
+})
+
 export const commentImageAudit = defineAuditCatalog("comment.image", {
   UPLOAD: { target: "commentImage", severity: "low" },
   FAVORITE: { target: "commentImage", severity: "low" },
@@ -99,6 +121,7 @@ export const mediaAudit = defineAuditCatalog("media", {
   CREATE: { target: "media", severity: "medium" },
   UPDATE: { target: "media", severity: "medium", requiresChanges: true },
   DELETE: { target: "media", severity: "high" },
+  PURGE: { target: "media", severity: "critical" },
   RESTORE: { target: "media", severity: "high" },
   MERGE: { target: "media", severity: "high", requiresChanges: true },
   FEATURED_SET: { severity: "medium", requiresChanges: true },
@@ -266,6 +289,11 @@ export const libraryAudit = defineAuditCatalog("library", {
   ENTRY_REMOVE: { target: "media", severity: "low" },
 })
 
+export const ratingAudit = defineAuditCatalog("rating", {
+  SET: { target: "media", severity: "low" },
+  REMOVE: { target: "media", severity: "low" },
+})
+
 export const historyAudit = defineAuditCatalog("history", {
   CHAPTER_OPEN: { target: "chapter", severity: "low" },
   PROGRESS_UPDATE: { target: "chapter", severity: "low" },
@@ -309,9 +337,12 @@ export const auditCatalogs = [
   authAudit,
   adminAudit,
   userAudit,
+  userExportAudit,
   commentAudit,
   commentReportAudit,
   commentImageAudit,
+  reviewAudit,
+  reviewReportAudit,
   shopAudit,
   mediaAudit,
   mediaSuggestionAudit,
@@ -333,6 +364,7 @@ export const auditCatalogs = [
   userReportAudit,
   listAudit,
   libraryAudit,
+  ratingAudit,
   historyAudit,
   notificationAudit,
   bookmarkAudit,
@@ -347,6 +379,7 @@ declare module "evlog" {
     auth: typeof authAudit
     admin: typeof adminAudit
     user: typeof userAudit
+    userExport: typeof userExportAudit
     comment: typeof commentAudit
     commentReport: typeof commentReportAudit
     commentImage: typeof commentImageAudit
@@ -371,6 +404,9 @@ declare module "evlog" {
     userReport: typeof userReportAudit
     list: typeof listAudit
     library: typeof libraryAudit
+    rating: typeof ratingAudit
+    review: typeof reviewAudit
+    reviewReport: typeof reviewReportAudit
     history: typeof historyAudit
     notification: typeof notificationAudit
     bookmark: typeof bookmarkAudit

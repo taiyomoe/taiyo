@@ -17,10 +17,13 @@ const styles = stylex.create({
     display: "flex",
     marginInlineStart: "-0.5rem",
   },
+  // Two digits wide from the first vote, so going from 9 to 10 does not nudge Reply and the
+  // menu sideways under the next tap.
   count: {
     fontFamily: font.mono,
     fontSize: "0.75rem",
     fontVariantNumeric: "tabular-nums",
+    minWidth: "2ch",
   },
   voted: {
     color: colors.primary,
@@ -41,7 +44,7 @@ export function CommentActions({
 }) {
   const { viewer } = useCommentsContext()
   const vote = useVoteComment()
-  const isAuthor = viewer !== null && comment.author?.id === viewer.id
+  const isAuthor = comment.author?.id === viewer.id
   const voteLabel = comment.viewerVoted ? m.comments_unvote() : m.comments_vote()
 
   return (
@@ -49,7 +52,7 @@ export function CommentActions({
       <Button
         aria-label={voteLabel}
         aria-pressed={comment.viewerVoted}
-        disabled={viewer === null || isAuthor}
+        disabled={isAuthor}
         onClick={() => {
           vote.mutate(
             { id: comment.id, voted: !comment.viewerVoted },

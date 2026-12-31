@@ -171,7 +171,7 @@ const cases: Record<string, () => Promise<OgCard>> = {
     groupOgCard(
       group(images, {
         name: `${LONG_TITLE} Scans`,
-        logo: "",
+        logoUrl: null,
         languages: ["pt_br", "en", "es_la", "fr", "ja", "ko", "zh", "ar"],
         chapterCount: 123_456,
         mediaCount: 9_999,

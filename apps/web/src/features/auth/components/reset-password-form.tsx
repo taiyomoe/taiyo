@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex"
 import { config } from "@taiyomoe/config"
 import { LockPassword, PasswordValidation, Unlink } from "@taiyomoe/ui/components/icons"
 import { Form } from "@taiyomoe/ui/components/ui/form"
+import { useHydrated } from "@tanstack/react-router"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -43,10 +44,16 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
   const [done, setDone] = useState(false)
   const form = useForm({
     resolver: zodResolver(schema),
-    mode: "onTouched",
+    // Validated on submit, then again on every change. On blur, the field the user leaves by
+    // pressing the submit button grew an error line between the press and the release, and the
+    // button moved out from under the pointer, so the click never landed.
+    mode: "onSubmit",
     defaultValues: { newPassword: "", confirmPassword: "" },
   })
   const isSubmitting = form.formState.isSubmitting
+  // Before hydration the form has no submit handler: the browser would send it itself and put the
+  // password in the address. A disabled submit button also blocks submitting with Enter.
+  const hydrated = useHydrated()
   const onSubmit = form.handleSubmit(async ({ newPassword }) => {
     if (token === undefined) {
       return
@@ -96,7 +103,6 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
         subtitle={m.auth_reset_password_subtitle()}
       />
       <div sx={sx.stack}>
-        <ErrorAlert message={auth.error} />
         <Form
           data-auth-fields
           sx={sx.fields}
@@ -124,10 +130,13 @@ export const ResetPasswordForm = ({ token }: { token: string | undefined }) => {
             autoComplete="new-password"
             placeholder="••••••••"
           />
-          <SunButton block type="submit" sx={sx.submit} loading={isSubmitting}>
+          <SunButton block type="submit" sx={sx.submit} loading={isSubmitting} disabled={!hydrated}>
             {m.auth_reset_password_submit()}
           </SunButton>
         </Form>
+        {/* Under the form: above it, a failed request pushed the fields and the button just
+            pressed down by the alert's height. The screen holds its room (see AuthScreen). */}
+        <ErrorAlert message={auth.error} />
       </div>
       <AuthSwitchLink
         prompt={m.auth_footer_remembered()}

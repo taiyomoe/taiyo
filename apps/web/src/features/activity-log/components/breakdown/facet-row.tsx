@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { FilterIn, FilterOut } from "@taiyomoe/ui/components/icons"
-import { colors, font, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import type { FacetKey, FacetValue } from "@/features/activity-log/components/breakdown/types"
 import { UserName } from "@/components/user-name/user-name"
 import { ActorGlyph } from "@/features/activity-log/components/breakdown/actor-glyph"
@@ -83,13 +83,18 @@ const styles = stylex.create({
     cursor: "pointer",
     display: "inline-flex",
     justifyContent: "center",
+    // Revealed on hover only where the pointer can hover. A touch screen has no hover to reveal
+    // them with, and an invisible button still takes the tap, so there they always show.
     opacity: {
-      default: 0,
-      [stylex.when.ancestor(":focus-within")]: 1,
-      [stylex.when.ancestor(":hover")]: 1,
-      ":focus-visible": 1,
+      default: 1,
+      [consts.hover]: {
+        default: 0,
+        [stylex.when.ancestor(":focus-within")]: 1,
+        [stylex.when.ancestor(":hover")]: 1,
+        ":focus-visible": 1,
+      },
     },
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "opacity",
     height: "1.75rem",
     width: "1.75rem",

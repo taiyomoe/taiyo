@@ -8,6 +8,7 @@ import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
+import { isSessionFresh } from "../utils/session-freshness"
 
 const bodySchema = z.object({
   newPassword: z
@@ -24,7 +25,7 @@ export const setMyPasswordHandler = new Hono().post(
   describeRoute({
     summary: "Set my password",
     description:
-      "Sets a password on your account when it only signs in with Discord, Google or a magic link. When your account already has a password, use the auth change-password endpoint instead.\n\n**Authentication:** signed-in user.",
+      "Sets a password on your account when it only signs in with Discord, Google or a magic link. When your account already has a password, use the auth change-password endpoint instead. It needs a sign-in from the last day.\n\n**Authentication:** signed-in user.",
     tags: ["Profile"],
     responses: {
       201: {
@@ -45,7 +46,7 @@ export const setMyPasswordHandler = new Hono().post(
       },
       ...getOpenApiResponses({
         401: true,
-        403: true,
+        403: "You are banned, or you last signed in more than a day ago: sign in again first.",
         409: "Your account already has a password.",
         422: "The request body failed validation.",
       }),
@@ -65,6 +66,10 @@ export const setMyPasswordHandler = new Hono().post(
 
     if (credential !== undefined) {
       return c.fail("PASSWORD_ALREADY_SET")
+    }
+
+    if (!(await isSessionFresh(db, c.var.session.id))) {
+      return c.fail("SESSION_NOT_FRESH")
     }
 
     await auth.api.setPassword({

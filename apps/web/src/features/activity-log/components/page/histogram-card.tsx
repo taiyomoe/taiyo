@@ -3,7 +3,8 @@ import type { ReactNode } from "react"
 // oxlint-disable-next-line no-unused-vars
 import * as stylex from "@stylexjs/stylex"
 import type { AuditLogHistogram } from "@/features/activity-log/api/audit-logs"
-import { LogHistogram } from "@/features/activity-log/components/log-histogram"
+import { HistogramLegend } from "@/features/activity-log/components/histogram/histogram-legend"
+import { HISTOGRAM_HEIGHT, LogHistogram } from "@/features/activity-log/components/log-histogram"
 import { pageStyles } from "@/features/activity-log/components/page/page-styles"
 import { describeInterval } from "@/features/activity-log/lib/format"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
@@ -28,7 +29,14 @@ export function HistogramCard({
   to: string
   onZoom: (range: { from: string; to: string }) => void
 }) {
-  let content: ReactNode = <CardSkeleton />
+  // Laid out like the chart below: the same block, the same height and the legend, which does not
+  // depend on the data. The generic placeholder was shorter, and the results card jumped down.
+  let content: ReactNode = (
+    <div aria-busy>
+      <CardSkeleton minHeight={HISTOGRAM_HEIGHT} />
+      <HistogramLegend />
+    </div>
+  )
 
   if (blocked) {
     content = <CardNote>{m.activity_fix_query()}</CardNote>

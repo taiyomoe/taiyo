@@ -18,12 +18,10 @@ import { Radio, RadioGroup } from "@taiyomoe/ui/components/ui/radio-group"
 import { Textarea } from "@taiyomoe/ui/components/ui/textarea"
 import { colors, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useMutation } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import type { Group, GroupReportInput } from "@/features/groups/api/groups"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { GROUP_REPORT_REASON_LABELS } from "@/features/groups/lib/group-report-labels"
-import { useCurrentHref } from "@/hooks/use-current-href"
 import { api } from "@/lib/api"
 import { ensureSuccess } from "@/lib/envelope"
 import { getErrorMessage } from "@/lib/errors"
@@ -33,6 +31,10 @@ type Reason = GroupReportInput["reason"]
 
 const REASONS = ["IMPERSONATION", "STOLEN_WORK", "SPAM", "OTHER"] as const satisfies Reason[]
 const styles = stylex.create({
+  // The title names the group, and a name with no spaces would run past the dialog.
+  title: {
+    overflowWrap: "anywhere",
+  },
   form: {
     display: "flex",
     flexDirection: "column",
@@ -70,7 +72,7 @@ const styles = stylex.create({
     display: "flex",
     fontSize: "0.9375rem",
     fontWeight: 500,
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "border-color, background-color",
   },
   done: {
@@ -89,16 +91,13 @@ const styles = stylex.create({
 
 export function ReportGroupDialog({
   group,
-  signedIn,
   sx,
   iconOnly = false,
 }: {
   group: Group
-  signedIn: boolean
   sx?: Sx
   iconOnly?: boolean
 }) {
-  const href = useCurrentHref()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<Reason | null>(null)
   const [details, setDetails] = useState("")
@@ -106,22 +105,6 @@ export function ReportGroupDialog({
     mutationFn: async (json: GroupReportInput) =>
       ensureSuccess(await api.groups[":id"].reports.$post({ param: { id: group.id }, json })),
   })
-
-  if (!signedIn) {
-    return (
-      <Button
-        aria-label={m.group_report()}
-        render={<Link search={{ redirect: href }} to="/auth/sign-in" />}
-        size={iconOnly ? "icon" : "lg"}
-        sx={sx}
-        title={m.group_report()}
-        variant="outline"
-      >
-        <Flag />
-        {iconOnly ? null : m.group_report()}
-      </Button>
-    )
-  }
 
   return (
     <Dialog
@@ -152,7 +135,7 @@ export function ReportGroupDialog({
       />
       <DialogPopup>
         <DialogHeader>
-          <DialogTitle>{m.group_report_title({ name: group.name })}</DialogTitle>
+          <DialogTitle sx={styles.title}>{m.group_report_title({ name: group.name })}</DialogTitle>
           <DialogDescription>
             {m.group_report_description()}{" "}
             {m.report_reward_hint({ points: config.reports.rewardPoints })}

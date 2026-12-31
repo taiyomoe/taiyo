@@ -1,5 +1,72 @@
 import { defineConfig } from "oxlint"
 
+const relativePackageImport = {
+  regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
+  message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
+}
+const webImportPaths = [
+  {
+    name: "@taiyomoe/db",
+    message:
+      "The root entry pulls the database driver into the bundle. Import a browser-safe subpath (@taiyomoe/db/constants, /cosmetics, …).",
+  },
+  {
+    name: "@takumi-rs/helpers/jsx",
+    message: "Its types add a `tw` prop to every React element and break @taiyomoe/ui.",
+  },
+]
+const webImportPatterns = [
+  relativePackageImport,
+  {
+    regex: "^@hugeicons/",
+    message:
+      "Use the icons in @taiyomoe/ui/components/icons: they take `sx`, raw Hugeicons do not.",
+  },
+  {
+    regex: "^@taiyomoe/api(/|$)",
+    allowTypeImports: true,
+    message:
+      "Only `import type` from @taiyomoe/api: a value import pulls the server, and its live `serve()`, into the client.",
+  },
+]
+const queryOptionsOutsideFeatureApi = {
+  name: "@tanstack/react-query",
+  importNames: ["queryOptions", "infiniteQueryOptions"],
+  message:
+    "Declare query options in the feature's api/ folder (src/features/<feature>/api/), one factory per endpoint, and import them from there.",
+}
+// Tables whose writes must go through one module, because that module holds an invariant.
+const gatedTables = [
+  {
+    table: "notifications",
+    methods: ["insertInto"],
+    allow: ["apps/api/src/utils/notifications/notify.ts", "packages/queue/src/"],
+    message:
+      "Write notifications through `notify` (apps/api/src/utils/notifications/notify.ts): it skips the actor and opted-out recipients, gathers likes per target and publishes after commit.",
+  },
+  {
+    table: "searchOutbox",
+    methods: ["insertInto"],
+    allow: [
+      "apps/api/src/handlers/reindex-media-handler.ts",
+      "packages/search/src/medias/init-medias-index.ts",
+    ],
+    message:
+      "Postgres triggers on the source tables fill the outbox in the writing transaction. Read a new table in the media document? Add a trigger for it instead.",
+  },
+  {
+    table: "groupMemberships",
+    methods: ["insertInto", "updateTable", "deleteFrom"],
+    allow: [
+      "apps/api/src/group-membership.ts",
+      "apps/api/src/utils/group-creation-requests.ts",
+      "apps/api/src/utils/group-invitations.ts",
+    ],
+    message:
+      "Change memberships through apps/api/src/group-membership.ts: it locks the group so an owned group never loses its last owner.",
+  },
+]
+
 export default defineConfig({
   plugins: [
     "eslint",
@@ -29,9 +96,126 @@ export default defineConfig({
   ],
   overrides: [
     {
-      files: ["./packages/scripts/src/**/*.ts"],
+      files: ["./tooling/scripts/src/**/*.ts"],
       rules: {
         "no-console": "off",
+      },
+    },
+    {
+      files: [
+        "apps/web/src/**",
+        "apps/maintenance/src/**",
+        "apps/storybook/**",
+        "packages/ui/src/**",
+      ],
+      rules: {
+        "taiyo/no-raw-colors": "error",
+      },
+    },
+    {
+      files: ["apps/web/src/**", "apps/maintenance/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [...webImportPaths, queryOptionsOutsideFeatureApi],
+            patterns: webImportPatterns,
+          },
+        ],
+        "taiyo/no-instanceof-api-error": "error",
+      },
+    },
+    {
+      files: [
+        "apps/web/src/features/*/api/**",
+        "apps/maintenance/src/features/*/api/**",
+        "apps/web/src/lib/session.ts",
+      ],
+      rules: {
+        "no-restricted-imports": ["error", { paths: webImportPaths, patterns: webImportPatterns }],
+      },
+    },
+    {
+      files: ["apps/storybook/src/stories/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "@storybook/react-vite",
+                importNames: ["Meta", "StoryObj"],
+                message:
+                  "Stories use CSF Next: `const meta = preview.meta({...})` and `meta.story({...})`, typed by inference.",
+              },
+              { name: "@storybook/test", message: "Import from `storybook/test`." },
+            ],
+            patterns: [relativePackageImport],
+          },
+        ],
+      },
+    },
+    {
+      files: ["apps/web/src/lib/envelope.ts"],
+      rules: {
+        "taiyo/no-instanceof-api-error": "off",
+      },
+    },
+    {
+      files: ["apps/api/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "hono-openapi",
+                importNames: ["validator"],
+                message:
+                  "Use the validate*/check* middlewares: they fail inside the API envelope and document the request.",
+              },
+            ],
+            patterns: [relativePackageImport],
+          },
+        ],
+      },
+    },
+    {
+      files: ["apps/api/src/handlers/**"],
+      rules: {
+        "taiyo/no-raw-json-response": "error",
+      },
+    },
+    {
+      files: [
+        "**/__tests__/**",
+        "**/__integration-tests__/**",
+        "packages/db/src/migrations/**",
+        "packages/db/src/seeds/**",
+        "packages/db/src/fixtures/**",
+      ],
+      rules: {
+        "taiyo/gated-writes": "off",
+      },
+    },
+    {
+      // Artwork, and renderers that cannot read CSS variables (WebGL, GLSL, OG images).
+      files: [
+        "**/__tests__/**",
+        "apps/storybook/src/stories/ColorPicker.stories.tsx",
+        "apps/web/src/components/avatar-border/borders/**",
+        "apps/web/src/components/user-name/user-name.tsx",
+        "apps/web/src/features/og/**",
+        "apps/web/src/features/reader/lib/reader-settings.ts",
+        "apps/web/src/features/settings/components/*-mascot.tsx",
+        "apps/web/src/features/shop/scene/**",
+        "packages/ui/src/components/logos/**",
+        "packages/ui/src/components/ui/color-picker.tsx",
+        "packages/ui/src/utils/color.ts",
+        "packages/ui/src/utils/scene/**",
+      ],
+      rules: {
+        "taiyo/no-raw-colors": "off",
       },
     },
     {
@@ -94,12 +278,7 @@ export default defineConfig({
     "no-restricted-imports": [
       "error",
       {
-        patterns: [
-          {
-            regex: "^(\\.\\./)+[a-z-]+/src(/|$)",
-            message: "Import other workspace packages by name (@taiyomoe/*), not by relative path.",
-          },
-        ],
+        patterns: [relativePackageImport],
       },
     ],
     "no-return-assign": ["error", "always"],
@@ -195,6 +374,7 @@ export default defineConfig({
     "taiyo/sx-requires-stylex-import": "error",
     "taiyo/no-inline-queries": "error",
     "taiyo/require-audited-route": "error",
+    "taiyo/gated-writes": ["error", gatedTables],
 
     "import/first": "error",
     "import/namespace": ["error", { allowComputed: true }],

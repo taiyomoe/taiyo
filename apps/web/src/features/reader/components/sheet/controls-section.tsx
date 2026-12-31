@@ -10,8 +10,7 @@ import { m } from "@/paraglide/messages"
 export function ControlsSection({
   settings,
   update,
-  signedIn,
-}: Pick<ReaderSettingsControls, "settings" | "update"> & { signedIn: boolean }) {
+}: Pick<ReaderSettingsControls, "settings" | "update">) {
   return (
     <SettingSection title={m.reader_section_controls()}>
       <SettingChoice
@@ -78,16 +77,14 @@ export function ControlsSection({
           update({ warnChapterGap })
         }}
       />
-      {signedIn ? (
-        <SettingSwitch
-          checked={settings.resume}
-          hint={m.reader_resume_hint()}
-          label={m.reader_resume()}
-          onChange={(resume) => {
-            update({ resume })
-          }}
-        />
-      ) : null}
+      <SettingSwitch
+        checked={settings.resume}
+        hint={m.reader_resume_hint()}
+        label={m.reader_resume()}
+        onChange={(resume) => {
+          update({ resume })
+        }}
+      />
       <SettingSlider
         format={(value) => m.reader_preload_value({ value })}
         hint={m.reader_preload_hint()}

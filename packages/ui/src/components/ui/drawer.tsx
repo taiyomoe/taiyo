@@ -9,9 +9,18 @@ import * as stylex from "@stylexjs/stylex"
 import { HotkeysProvider } from "@tanstack/react-hotkeys"
 import { createContext, useContext, useId, useMemo } from "react"
 import type { Sx } from "../../styles/sx"
-import { drawerSwitchItemMarker } from "../../styles/markers.stylex"
-import { transitions } from "../../styles/recipes"
-import { breakpoints, colors, font, radius, shadows, text } from "../../styles/tokens.stylex"
+import { switchMarker } from "../../styles/markers.stylex"
+import { backdrop, focus, switches, transitions } from "../../styles/recipes"
+import {
+  breakpoints,
+  colors,
+  consts,
+  font,
+  motion,
+  radius,
+  shadows,
+  text,
+} from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { ChevronRight, Close } from "../icons"
 import { Button } from "./button"
@@ -33,23 +42,19 @@ const directionMap: Record<DrawerPosition, DrawerPrimitive.Root.Props["swipeDire
 }
 const styles = stylex.create({
   backdrop: {
-    inset: 0,
     backdropFilter: "blur(4px)",
-    backgroundColor: "rgb(0 0 0 / 32%)",
     opacity: {
       "[data-ending-style]": 0,
       "[data-starting-style]": 0,
       default: "calc(1 - var(--drawer-swipe-progress))",
     },
-    position: "fixed",
     transitionDuration: {
-      "[data-ending-style]": "calc(var(--drawer-swipe-strength) * 400ms)",
+      "[data-ending-style]": `calc(var(--drawer-swipe-strength) * ${motion.drawerExit})`,
       "[data-swiping]": "0s",
-      default: "450ms",
+      default: motion.drawerEnter,
     },
     transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)",
-    zIndex: 50,
+    transitionTimingFunction: motion.drawerEase,
   },
   viewport: {
     "--bleed": "3rem",
@@ -98,7 +103,7 @@ const styles = stylex.create({
     },
     backgroundClip: "border-box",
     backgroundColor: {
-      "[data-nested-drawer-open]": `color-mix(in srgb, ${colors.popover}, #000 calc(4% * (var(--nested-drawers) - var(--stack-progress))))`,
+      "[data-nested-drawer-open]": `color-mix(in srgb, ${colors.popover}, ${colors.shadow} calc(4% * (var(--nested-drawers) - var(--stack-progress))))`,
       default: colors.popover,
     },
     boxShadow: {
@@ -113,11 +118,11 @@ const styles = stylex.create({
     position: "relative",
     touchAction: "none",
     transitionDuration: {
-      "[data-ending-style]": "calc(var(--drawer-swipe-strength) * 400ms)",
-      default: "450ms",
+      "[data-ending-style]": `calc(var(--drawer-swipe-strength) * ${motion.drawerExit})`,
+      default: motion.drawerEnter,
     },
     transitionProperty: "transform, box-shadow, height, background-color",
-    transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)",
+    transitionTimingFunction: motion.drawerEase,
     userSelect: {
       "[data-swiping]": "none",
       default: null,
@@ -327,7 +332,7 @@ const styles = stylex.create({
       default: null,
       [breakpoints.sm]: "flex-end",
     },
-    paddingBottom: "var(--safe-area-inset-bottom, 0px)",
+    paddingBottom: "env(safe-area-inset-bottom, 0px)",
   },
   footerDefault: {
     backgroundColor: `color-mix(in srgb, ${colors.muted} 72%, transparent)`,
@@ -346,11 +351,14 @@ const styles = stylex.create({
     fontSize: text.xl,
     fontWeight: 600,
     lineHeight: 1,
+    // A long unbroken name, email or URL wraps instead of widening its container.
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
   },
   panel: {
     padding: "1.5rem",
@@ -398,19 +406,24 @@ const styles = stylex.create({
     flexDirection: "column",
   },
   menuItem: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: radius.sm,
     gap: "0.5rem",
     paddingBlock: "0.25rem",
     paddingInline: "0.5rem",
     alignItems: "center",
+    // The drawer is mostly used on touch screens, where a hover tint would stick after the tap: the
+    // tint shows while the finger is down instead, and on hover only for a real pointer.
     backgroundColor: {
       default: null,
-      ":hover": colors.accent,
+      ":hover": { default: null, [consts.hover]: colors.accent },
+      ":active": colors.accent,
     },
     color: {
       '[data-variant="destructive"]': colors.destructiveForeground,
       default: colors.foreground,
-      ":hover": colors.accentForeground,
+      ":hover": { default: null, [consts.hover]: colors.accentForeground },
+      ":active": colors.accentForeground,
     },
     cursor: "default",
     display: "flex",
@@ -472,70 +485,7 @@ const styles = stylex.create({
   columnOne: { gridColumnStart: "1" },
   columnTwo: { gridColumnStart: "2" },
   switchTrack: {
-    "--thumb-size": {
-      default: "1rem",
-      [breakpoints.sm]: "0.75rem",
-    },
-    padding: "1px",
-    borderRadius: radius.full,
-    alignItems: "center",
-    backgroundColor: {
-      "[data-checked]": colors.primary,
-      "[data-unchecked]": colors.well,
-      default: null,
-    },
-    boxShadow: {
-      "[data-unchecked]": `inset 0 1px rgb(0 0 0 / 4%), ${shadows.sunken}`,
-      default: "inset 0 1px rgb(0 0 0 / 4%)",
-    },
-    display: "inline-flex",
-    flexShrink: 0,
     gridColumnStart: "2",
-    opacity: {
-      "[data-disabled]": 0.64,
-      default: null,
-    },
-    outlineColor: colors.ring,
-    outlineOffset: 1,
-    outlineStyle: {
-      default: "none",
-      ":focus-visible": "solid",
-    },
-    outlineWidth: 2,
-    transitionDuration: "200ms",
-    transitionProperty: "background-color, box-shadow",
-    height: "calc(var(--thumb-size) + 2px)",
-    width: "calc(var(--thumb-size) * 2 - 2px)",
-  },
-  switchThumb: {
-    borderRadius: {
-      default: "var(--thumb-size)",
-      [stylex.when.ancestor(":active", drawerSwitchItemMarker)]:
-        "var(--thumb-size) / calc(var(--thumb-size) * 1.1)",
-    },
-    aspectRatio: "1",
-    backgroundColor: "#fff",
-    boxShadow: shadows.thumb,
-    display: "block",
-    pointerEvents: "none",
-    scale: {
-      default: null,
-      [stylex.when.ancestor(":active", drawerSwitchItemMarker)]: "1.1 1",
-    },
-    transformOrigin: {
-      default: "left",
-      [stylex.when.ancestor("[data-checked]", drawerSwitchItemMarker)]: "var(--thumb-size) 50%",
-    },
-    transitionDelay: "0s, 0s, 0.1s, 0s",
-    transitionDuration: "0.15s, 0.15s, 0.1s, 0.15s",
-    transitionProperty: "translate, border-radius, scale, transform-origin",
-    translate: {
-      default: null,
-      [stylex.when.ancestor("[data-checked]", drawerSwitchItemMarker)]:
-        "calc(var(--thumb-size) - 4px)",
-    },
-    willChange: "transform",
-    height: "100%",
   },
   indicatorIcon: {
     height: {
@@ -617,7 +567,7 @@ export function DrawerBackdrop({
   sx,
   ...props
 }: DrawerPrimitive.Backdrop.Props & { sx?: Sx }): React.ReactElement {
-  const styleProps = stylex.props(styles.backdrop, sx)
+  const styleProps = stylex.props(backdrop.base, styles.backdrop, sx)
 
   return (
     <DrawerPrimitive.Backdrop
@@ -1072,13 +1022,13 @@ export function DrawerMenuCheckboxItem({
   const styleProps = stylex.props(
     styles.menuItem,
     isSwitch ? styles.menuItemSwitch : styles.menuItemCheckbox,
-    isSwitch && drawerSwitchItemMarker,
+    isSwitch && switchMarker,
     isSwitch && stylex.defaultMarker(),
     sx,
   )
   const labelProps = stylex.props(styles.columnOne)
-  const trackProps = stylex.props(styles.switchTrack)
-  const thumbProps = stylex.props(styles.switchThumb)
+  const trackProps = stylex.props(focus.control, switches.compactTrack, styles.switchTrack)
+  const thumbProps = stylex.props(switches.thumb)
   const indicatorProps = stylex.props(styles.columnTwo)
   const iconProps = stylex.props(styles.indicatorIcon)
 

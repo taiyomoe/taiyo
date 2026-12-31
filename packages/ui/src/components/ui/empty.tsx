@@ -1,7 +1,6 @@
 import type React from "react"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { palette } from "../../styles/palette.stylex"
 import { surface } from "../../styles/recipes"
 import {
   breakpoints,
@@ -65,6 +64,7 @@ const styles = stylex.create({
     justifyContent: "center",
   },
   pages: {
+    "--taiyo-icon-size": "1.125rem",
     position: "relative",
     height: "8.5rem",
     marginBottom: "0.5rem",
@@ -136,7 +136,7 @@ const styles = stylex.create({
     },
     animationName: twinkle,
     animationTimingFunction: "ease-in-out",
-    color: palette.amber400,
+    color: colors.sparkle,
     pointerEvents: "none",
     position: "absolute",
   },
@@ -144,11 +144,14 @@ const styles = stylex.create({
     fontFamily: font.heading,
     fontSize: text.xl,
     fontWeight: 600,
+    // A long unbroken name, email or URL wraps instead of widening its container.
+    overflowWrap: "anywhere",
   },
   description: {
     color: colors.mutedForeground,
     fontSize: "0.875rem",
     lineHeight: "1.25rem",
+    overflowWrap: "anywhere",
   },
   content: {
     gap: "1rem",

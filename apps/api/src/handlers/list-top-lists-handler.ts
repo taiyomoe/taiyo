@@ -39,7 +39,7 @@ export const listTopListsHandler = new Hono().get(
   async (c) => {
     const { db, viewer } = c.var
     const { page, perPage, contentRating } = c.var.query
-    const visible = sql<boolean>`"userLists"."visibility" = 'PUBLIC' and not (${isBannedSql}) and exists (select 1 from "userListItems" where "userListItems"."listId" = "userLists"."id" and ${liveListMediaSql})`
+    const visible = sql<boolean>`"userLists"."visibility" = 'PUBLIC' and not (${isBannedSql("users")}) and exists (select 1 from "userListItems" where "userListItems"."listId" = "userLists"."id" and ${liveListMediaSql})`
     const [rows, totalRow] = await Promise.all([
       selectListSummaries(db, viewer?.id ?? null)
         .where(visible)

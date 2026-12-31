@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { breakpoints } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import type { Session } from "@/lib/session"
 import { groupQueryOptions } from "@/features/groups/api/groups"
 import { GroupEmblem } from "@/features/groups/components/group/group-emblem"
 import { GroupTabs } from "@/features/groups/components/group/group-tabs"
@@ -36,13 +35,7 @@ const styles = stylex.create({
   },
 })
 
-export function GroupPageContent({
-  groupId,
-  user,
-}: {
-  groupId: string
-  user: Session["user"] | null
-}) {
+export function GroupPageContent({ groupId }: { groupId: string }) {
   const { data: group } = useSuspenseQuery(groupQueryOptions(groupId))
 
   useGroupCommands(group)
@@ -56,11 +49,11 @@ export function GroupPageContent({
             <div sx={styles.avatar}>
               <GroupEmblem group={group} />
             </div>
-            <GroupHeaderActions group={group} sx={styles.actions} user={user} />
+            <GroupHeaderActions group={group} sx={styles.actions} />
           </div>
           <GroupIdentity group={group} />
         </header>
-        <GroupTabs group={group} overview={<GroupOverview group={group} />} user={user} />
+        <GroupTabs group={group} overview={<GroupOverview group={group} />} />
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import type { KqlSyntaxError } from "@taiyomoe/audit/query"
 import * as stylex from "@stylexjs/stylex"
 import { AlertCircle, Search } from "@taiyomoe/ui/components/icons"
+import { field } from "@taiyomoe/ui/styles/recipes"
 import { colors, motion, radius, shadows } from "@taiyomoe/ui/styles/tokens.stylex"
 import { KqlHighlight } from "@/features/activity-log/components/kql/kql-highlight"
 import { KqlSuggestionList } from "@/features/activity-log/components/kql/kql-suggestion-list"
@@ -17,10 +18,6 @@ const styles = stylex.create({
     minWidth: 0,
   },
   field: {
-    borderColor: {
-      default: colors.input,
-      ":focus-within": colors.ring,
-    },
     borderRadius: radius.xl,
     borderStyle: "solid",
     borderWidth: 1,
@@ -33,24 +30,11 @@ const styles = stylex.create({
       ":focus-within": "none",
     },
     display: "flex",
-    outlineColor: `color-mix(in srgb, ${colors.ring} 24%, transparent)`,
-    outlineStyle: {
-      default: "none",
-      ":focus-within": "solid",
-    },
-    outlineWidth: 3,
     paddingInlineEnd: "0.375rem",
     paddingInlineStart: "0.875rem",
     position: "relative",
     transitionDuration: motion.enter,
     transitionProperty: "box-shadow, border-color",
-  },
-  fieldInvalid: {
-    borderColor: {
-      default: `color-mix(in srgb, ${colors.destructive} 36%, transparent)`,
-      ":focus-within": `color-mix(in srgb, ${colors.destructive} 64%, transparent)`,
-    },
-    outlineColor: `color-mix(in srgb, ${colors.destructive} 16%, transparent)`,
   },
   icon: {
     color: colors.mutedForeground,
@@ -102,7 +86,7 @@ export function KqlInput({
 
   return (
     <div sx={styles.root}>
-      <div sx={[styles.field, error !== null && styles.fieldInvalid]}>
+      <div sx={[field.focus, styles.field, error !== null && field.invalid]}>
         <Search {...stylex.props(styles.icon)} size={18} />
         <div sx={styles.editor}>
           <KqlHighlight error={error} value={value} />

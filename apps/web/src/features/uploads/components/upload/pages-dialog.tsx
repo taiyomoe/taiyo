@@ -12,6 +12,7 @@ import {
 } from "@taiyomoe/ui/components/ui/dialog"
 import type { UploadRow } from "@/features/uploads/lib/chapter-batch/upload-rows"
 import { PagesPreview } from "@/features/uploads/components/upload/pages-preview"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -29,14 +30,18 @@ export function PagesDialog({
   onClose: () => void
   onRowChange: (key: string, patch: Partial<UploadRow>) => void
 }) {
+  // The pages stay on screen until the popup has faded out: dropping them as soon as `row` turns
+  // undefined would collapse the dialog mid-exit. They unmount once the exit ends.
+  const [shownRow, releaseShownRow] = useHeldValue(row)
+  const hasPages = row?.source !== undefined && row.source !== null
   const chapter =
-    row?.source === undefined || row.source === null
+    shownRow?.source === undefined || shownRow.source === null
       ? null
       : {
-          key: row.key,
-          number: row.number,
-          source: row.source,
-          pageKeys: row.pageKeys,
+          key: shownRow.key,
+          number: shownRow.number,
+          source: shownRow.source,
+          pageKeys: shownRow.pageKeys,
         }
 
   return (
@@ -46,7 +51,12 @@ export function PagesDialog({
           onClose()
         }
       }}
-      open={chapter !== null}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShownRow()
+        }
+      }}
+      open={hasPages}
     >
       <DialogPopup sx={styles.popup}>
         {chapter === null ? null : (

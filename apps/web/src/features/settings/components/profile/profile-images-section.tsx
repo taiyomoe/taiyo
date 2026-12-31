@@ -56,7 +56,7 @@ export function ProfileImagesSection({ profile }: { profile: UserProfile }) {
               </Button>
               {profile.image === null ? null : (
                 <Button
-                  disabled={avatar.removing}
+                  loading={avatar.removing}
                   onClick={avatar.remove}
                   size="sm"
                   variant="outline"
@@ -77,7 +77,7 @@ export function ProfileImagesSection({ profile }: { profile: UserProfile }) {
               </Button>
               {profile.bannerUrl === null ? null : (
                 <Button
-                  disabled={banner.removing}
+                  loading={banner.removing}
                   onClick={banner.remove}
                   size="sm"
                   variant="outline"

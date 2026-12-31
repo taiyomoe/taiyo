@@ -1,5 +1,5 @@
 import { shopAudit } from "@taiyomoe/audit"
-import { COSMETIC_KINDS, getCosmeticDefinition } from "@taiyomoe/db/cosmetics"
+import { COSMETIC_KINDS, getCosmeticDefinition } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -10,7 +10,8 @@ import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { getOpenApiResponses } from "../utils/openapi-helper"
 import { apiSuccessEnvelope } from "../utils/schemas"
-import { cosmeticRefSchema, grantCosmetic, isImpersonating, spendPoints } from "../utils/shop"
+import { isImpersonating } from "../utils/session-freshness"
+import { cosmeticRefSchema, grantCosmetic, spendPoints } from "../utils/shop"
 
 const bodySchema = z.object({
   kind: z

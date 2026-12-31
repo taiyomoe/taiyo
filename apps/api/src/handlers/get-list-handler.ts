@@ -73,7 +73,7 @@ export const getListHandler = new Hono().get(
     const isOwner = viewer !== null && viewer.id === list.userId
     const row = await selectListSummaries(db, viewer?.id ?? null)
       .where("userLists.id", "=", list.id)
-      .select(isBannedSql.as("ownerBanned"))
+      .select(isBannedSql("users").as("ownerBanned"))
       .executeTakeFirst()
 
     if (row === undefined) {

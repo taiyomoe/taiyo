@@ -1,5 +1,4 @@
 import { mangaDexSyncAudit } from "@taiyomoe/audit"
-import { config } from "@taiyomoe/config"
 import { MANGADEX_SYNC_STATUSES, sql } from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -28,7 +27,7 @@ const startMangaDexSyncSchema = z.object({
     .max(200)
     .array()
     .min(1)
-    .max(config.mangaDex.maxSelectedItems)
+    .max(5000)
     .meta({
       description:
         "The keys of the items to import, as the comparison lists them. Keys of items Taiyō no longer misses are ignored.",

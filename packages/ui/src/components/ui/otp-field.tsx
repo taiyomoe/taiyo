@@ -36,7 +36,7 @@ const styles = stylex.create({
     color: colors.foreground,
     fontSize: {
       default: "1rem",
-      [breakpoints.sm]: "0.875rem",
+      [breakpoints.smFine]: "0.875rem",
     },
     lineHeight: {
       default: "2.25rem",

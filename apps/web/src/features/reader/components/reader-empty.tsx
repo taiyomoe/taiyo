@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { ArrowLeft } from "@taiyomoe/ui/components/icons"
+import { OpenBookIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import { colors } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
@@ -18,6 +19,9 @@ const styles = stylex.create({
     position: "fixed",
     textAlign: "center",
   },
+  art: {
+    marginBottom: "1rem",
+  },
   title: {
     margin: 0,
     fontSize: "1.125rem",
@@ -34,6 +38,7 @@ const styles = stylex.create({
 export function ReaderEmpty({ mediaId }: { mediaId: string }) {
   return (
     <div sx={styles.root}>
+      <OpenBookIllustration sx={styles.art} />
       <h1 sx={styles.title}>{m.reader_empty_title()}</h1>
       <p sx={styles.description}>{m.reader_empty_description()}</p>
       <Button render={<Link params={{ mediaId }} to="/media/$mediaId" />} variant="outline">

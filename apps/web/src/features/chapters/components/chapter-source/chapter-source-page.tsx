@@ -6,7 +6,7 @@ import { AppShell } from "@/components/shell/app-shell"
 import { ChapterSource } from "@/features/chapters/components/chapter-source/chapter-source"
 import { ChapterSourceSkeleton } from "@/features/chapters/components/chapter-source/chapter-source-skeleton"
 
-const routeApi = getRouteApi("/chapters/$chapterId/source")
+const routeApi = getRouteApi("/_authed/chapters/$chapterId/source")
 const styles = stylex.create({
   root: {
     paddingBlock: { default: "2rem", [breakpoints.md]: "4rem" },
@@ -17,15 +17,25 @@ const styles = stylex.create({
 })
 
 export function ChapterSourcePage() {
-  const { session } = routeApi.useRouteContext()
   const { chapterId } = routeApi.useParams()
 
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell>
       <div sx={styles.root}>
         <Suspense fallback={<ChapterSourceSkeleton />}>
           <ChapterSource chapterId={chapterId} />
         </Suspense>
+      </div>
+    </AppShell>
+  )
+}
+
+/** The route's pending state: the page's own skeleton, in the same shell and frame. */
+export function ChapterSourcePagePending() {
+  return (
+    <AppShell>
+      <div sx={styles.root}>
+        <ChapterSourceSkeleton />
       </div>
     </AppShell>
   )

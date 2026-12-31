@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { Button } from "@taiyomoe/ui/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@taiyomoe/ui/components/ui/field"
+import { Field, FieldLabel, FieldMessage } from "@taiyomoe/ui/components/ui/field"
 import { Input } from "@taiyomoe/ui/components/ui/input"
 import { useState } from "react"
 import { parseMangaDexId } from "@/features/mangadex-sync/lib/mangadex-id"
@@ -49,11 +49,10 @@ export function LinkMangaDexForm({ onLink }: { onLink: (mangaDexId: string) => v
           placeholder="https://mangadex.org/title/…"
           value={draft}
         />
-        {invalid ? (
-          <FieldError match>{m.mangadex_link_invalid()}</FieldError>
-        ) : (
-          <FieldDescription>{m.mangadex_link_hint()}</FieldDescription>
-        )}
+        <FieldMessage
+          description={m.mangadex_link_hint()}
+          error={invalid ? m.mangadex_link_invalid() : null}
+        />
       </Field>
       <Button type="submit">{m.mangadex_link_submit()}</Button>
     </form>

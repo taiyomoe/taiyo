@@ -1,5 +1,6 @@
 import { groupAudit } from "@taiyomoe/audit"
 import { config } from "@taiyomoe/config"
+import { getGroupPrefix } from "@taiyomoe/s3"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"
@@ -95,7 +96,7 @@ export const updateGroupHandler = new Hono().patch(
     const body = c.var.json
     const updates: Record<string, unknown> = {}
     const foreignImage = (["logo", "banner"] as const).find(
-      (key) => typeof body[key] === "string" && !body[key].startsWith(`groups/${group.id}/`),
+      (key) => typeof body[key] === "string" && !body[key].startsWith(getGroupPrefix(group.id)),
     )
 
     if (foreignImage !== undefined) {

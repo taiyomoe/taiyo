@@ -1,5 +1,42 @@
-import type { DB, Kysely } from "@taiyomoe/db"
+import { type DB, GROUP_OWNERSHIP_REQUEST_STATUSES, type Kysely } from "@taiyomoe/db"
+import z from "zod"
 import { claimGroup, withGroupLock } from "../group-membership"
+
+/** The fields of an ownership request that its requester and the admins may both see. */
+export const ownershipRequestSchema = z.object({
+  id: z.uuid().meta({ description: "The ID of the ownership request." }),
+  status: z
+    .enum(GROUP_OWNERSHIP_REQUEST_STATUSES)
+    .meta({ description: "The status of the ownership request.", example: "PENDING" }),
+  message: z.string().nullable().meta({
+    description: "The requester's message to the admins, if any.",
+    example: "I founded Akira Scans in 2019 and still lead the team.",
+  }),
+  proofLinks: z
+    .url()
+    .array()
+    .meta({
+      description: "The public links proving the requester's claim.",
+      example: ["https://discord.gg/akira-scans"],
+    }),
+  reviewerNote: z.string().nullable().meta({
+    description: "The note the admin left for the requester, if any.",
+    example: "No proof of ownership.",
+  }),
+  createdAt: z.iso.datetime().meta({ description: "When the request was filed." }),
+  updatedAt: z.iso.datetime().meta({ description: "When the request was last updated." }),
+})
+
+/** The columns behind `ownershipRequestSchema`. */
+export const ownershipRequestColumns = [
+  "groupOwnershipRequests.id",
+  "groupOwnershipRequests.status",
+  "groupOwnershipRequests.message",
+  "groupOwnershipRequests.proofLinks",
+  "groupOwnershipRequests.reviewerNote",
+  "groupOwnershipRequests.createdAt",
+  "groupOwnershipRequests.updatedAt",
+] as const
 
 /**
  * Makes the requester an owner of the group and cancels the other pending requests on it.

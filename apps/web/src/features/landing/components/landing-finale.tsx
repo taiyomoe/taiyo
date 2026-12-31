@@ -1,10 +1,10 @@
-import { Sun03Icon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import * as stylex from "@stylexjs/stylex"
+import { Sun } from "@taiyomoe/ui/components/icons"
 import { scene, sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
-import { font, text } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, motion, text } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import { SunLink } from "@/components/buttons/sun-link"
+import { sunStyles } from "@/components/buttons/sun-styles"
 import { CoverWall } from "@/features/landing/components/cover-wall"
 import { Reveal } from "@/features/landing/components/reveal"
 import { m } from "@/paraglide/messages"
@@ -19,7 +19,9 @@ const styles = stylex.create({
     display: "flex",
     justifyContent: "center",
     position: "relative",
-    minHeight: "100vh",
+    // The small viewport: on a phone `vh` is the height with the toolbar hidden, so the band
+    // overflowed the screen it is meant to fill while the toolbar shows.
+    minHeight: "100svh",
   },
   wallDim: {
     inset: 0,
@@ -49,7 +51,7 @@ const styles = stylex.create({
     fontWeight: font.weightBold,
     letterSpacing: "-0.04em",
     lineHeight: 0.94,
-    textShadow: "0 8px 60px rgba(0,0,0,0.6)",
+    textShadow: `0 8px 60px color-mix(in srgb, ${colors.shadow} 60%, transparent)`,
     textWrap: "balance",
   },
   body: {
@@ -69,14 +71,20 @@ const styles = stylex.create({
     marginTop: "0.5rem",
   },
   signIn: {
+    paddingBlock: "0.75rem",
     color: {
       default: `color-mix(in srgb, ${scene.paper} 66%, transparent)`,
-      ":hover": `color-mix(in srgb, ${scene.paper} 86%, transparent)`,
+      // A tap fires a hover that sticks until the next tap elsewhere.
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${scene.paper} 86%, transparent)`,
+      },
     },
     fontWeight: font.weightBold,
     textDecorationLine: "none",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
   },
 })
 
@@ -92,7 +100,7 @@ export const LandingFinale = () => (
         <p sx={styles.body}>{m.landing_cta_body()}</p>
         <div sx={styles.actions}>
           <SunLink to="/auth/sign-up">
-            <HugeiconsIcon icon={Sun03Icon} size={20} />
+            <Sun size={20} sx={sunStyles.icon} />
             {m.landing_cta_primary()}
           </SunLink>
           <Link to="/auth/sign-in" {...stylex.props(styles.signIn)}>

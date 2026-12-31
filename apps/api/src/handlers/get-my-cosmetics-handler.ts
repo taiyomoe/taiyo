@@ -1,17 +1,17 @@
-import { ACHIEVEMENT_METRICS } from "@taiyomoe/db/achievements"
 import {
+  ACHIEVEMENT_METRICS,
   AVATAR_BORDER_KEYS,
   AVATAR_BORDERS,
   COSMETIC_RARITIES,
   type CosmeticDefinition,
   type CosmeticKind,
+  getAchievementProgress,
   isCosmeticUnlocked,
   NAME_EFFECT_KEYS,
   NAME_EFFECTS,
   USER_TITLE_KEYS,
   USER_TITLES,
-} from "@taiyomoe/db/cosmetics"
-import { getAchievementProgress } from "@taiyomoe/queue"
+} from "@taiyomoe/db"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
 import z from "zod"

@@ -2,6 +2,7 @@ import type { Hono } from "hono"
 import { randomInt } from "node:crypto"
 import { describe, expect } from "vitest"
 import type { Services } from "../../services"
+import { updateUser } from "../../user-account"
 import { signInAs } from "../helpers/auth"
 import { api } from "../helpers/request"
 import { test } from "../setup"
@@ -78,5 +79,35 @@ describe("Better Auth sessions", () => {
     })
 
     expect((await auth(app, "/get-session", banned.cookie)).body).toBeNull()
+  })
+
+  test("carry a write to the user once its transaction commits", async ({ app, services }) => {
+    const signedIn = await signInWithPassword(app, services, "moderator@gmail.com")
+    const afterCommit: Array<() => Promise<void>> = []
+
+    await services.db.transaction().execute((db) =>
+      updateUser(
+        {
+          db,
+          auth: services.auth,
+          afterCommit: (cb) => {
+            afterCommit.push(cb)
+          },
+        },
+        signedIn.userId,
+      )
+        .set({ nameEffect: "sunrise" })
+        .execute(),
+    )
+
+    expect((await auth(app, "/get-session", signedIn.cookie)).body).toMatchObject({
+      user: { nameEffect: null },
+    })
+
+    await Promise.all(afterCommit.map((cb) => cb()))
+
+    expect((await auth(app, "/get-session", signedIn.cookie)).body).toMatchObject({
+      user: { nameEffect: "sunrise" },
+    })
   })
 })

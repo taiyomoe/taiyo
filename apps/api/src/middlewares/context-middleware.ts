@@ -1,43 +1,38 @@
-import type { S3Client } from "@aws-sdk/client-s3"
-import type { Auth, Session, User } from "@taiyomoe/auth/server"
-import type { NotificationEvents } from "@taiyomoe/cache/notification-events"
-import type { DB } from "@taiyomoe/db"
-import type { MangaDexClient } from "@taiyomoe/mangadex"
+import type { Session, User } from "@taiyomoe/auth/server"
 import type { Actor, Permissions } from "@taiyomoe/permissions"
-import type { ChapterUploadProducer, MangaDexSyncProducer, PushSender } from "@taiyomoe/queue"
-import type { Meilisearch } from "@taiyomoe/search"
 import type { EvlogVariables } from "evlog/hono"
 import type { TypedResponse } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 import type { JSONParsed } from "hono/utils/types"
-import type { Kysely } from "kysely"
-import type { Mailer } from "../services"
-import type { ErrorCode, errors } from "../utils/errors"
+import type { z } from "zod"
+import { createMiddleware } from "hono/factory"
+import type { Services } from "../services"
+import type { apiErrorEnvelope } from "../utils/schemas"
+import {
+  type ErrorCode,
+  type ErrorCodeWithoutDetails,
+  type ErrorDetails,
+  errors,
+} from "../utils/errors"
 
-export type SuccessEnvelope<T> = {
+// The envelope is defined once, by the schemas the OpenAPI document shows.
+type ApiErrorEnvelope = z.infer<typeof apiErrorEnvelope>
+
+type SuccessEnvelope<T> = Pick<ApiErrorEnvelope, "timestamp" | "requestId"> & {
   success: true
   data: T
-  timestamp: string
-  requestId: string
 }
 
-export type PaginatedEnvelope<T, M> = SuccessEnvelope<T> & { meta: M }
+type PaginatedEnvelope<T, M> = SuccessEnvelope<T> & { meta: M }
 
-type ErrorEnvelope<C extends ErrorCode = ErrorCode> = {
-  success: false
-  code: C
-  message: string
-  timestamp: string
-  requestId: string
-  details?: unknown
-}
+type ErrorEnvelope<C extends ErrorCode = ErrorCode> = Omit<ApiErrorEnvelope, "code"> & { code: C }
 
 type ErrorStatus<C extends ErrorCode> = Extract<(typeof errors)[C]["code"], ContentfulStatusCode>
 
-export type JsonResponse<T, S extends ContentfulStatusCode> = Response &
+type JsonResponse<T, S extends ContentfulStatusCode> = Response &
   TypedResponse<JSONParsed<T>, S, "json">
 
-export type AppContext = {
+type AppContext = {
   ok: {
     <T>(data: T): JsonResponse<SuccessEnvelope<T>, 200 | 201>
     <T, M extends Record<string, unknown>>(
@@ -45,30 +40,88 @@ export type AppContext = {
       meta: M,
     ): JsonResponse<PaginatedEnvelope<T, M>, 200 | 201>
   }
-  fail: <C extends ErrorCode>(
-    errorCode: C,
-    details?: unknown,
-  ) => JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+  fail: {
+    <C extends keyof ErrorDetails>(
+      errorCode: C,
+      details: ErrorDetails[C],
+    ): JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+    <C extends ErrorCodeWithoutDetails>(
+      errorCode: C,
+      details?: unknown,
+    ): JsonResponse<ErrorEnvelope<C>, ErrorStatus<C>>
+  }
 }
 
-export type AppContextVariables = EvlogVariables["Variables"] & {
-  db: Kysely<DB>
-  s3: S3Client
-  s3Bucket: string
-  meili: Meilisearch
-  mediasIndex: string
-  auth: Auth
+/** What the middlewares learn about the request on its way to the handler. */
+type RequestState = {
   user?: User
   session?: Session["session"]
   actor?: Actor
   can?: Permissions
-  chapterUploadQueue: ChapterUploadProducer
-  mangaDex: MangaDexClient
-  mangaDexSyncQueue: MangaDexSyncProducer
-  mailer: Mailer
-  notificationEvents: NotificationEvents
-  pushSender: PushSender | null
-  vapidPublicKey: string | null
-  cacheNamespace: string
   errorCode?: ErrorCode
 }
+
+type AppContextVariables = EvlogVariables["Variables"] & Services & RequestState
+
+declare module "hono" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions
+  interface Context extends AppContext {}
+  // oxlint-disable-next-line typescript/consistent-type-definitions
+  interface ContextVariableMap extends AppContextVariables {}
+}
+
+/** Hands the services to every request and gives it `c.ok` and `c.fail`, the two envelopes. */
+export const contextMiddleware = (services: Services) =>
+  createMiddleware(async (c, next) => {
+    const timestamp = new Date().toISOString()
+    const logRequestId = c.get("log").getContext().requestId
+    const requestId =
+      typeof logRequestId === "string" && logRequestId !== "" ? logRequestId : crypto.randomUUID()
+
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    for (const name of Object.keys(services) as Array<keyof Services>) {
+      c.set(name, services[name])
+    }
+
+    function ok<T>(data: T): JsonResponse<SuccessEnvelope<T>, 200 | 201>
+    function ok<T, M extends Record<string, unknown>>(
+      data: T,
+      meta: M,
+    ): JsonResponse<PaginatedEnvelope<T, M>, 200 | 201>
+    function ok(data: unknown, meta?: Record<string, unknown>) {
+      c.status(c.req.method === "POST" ? 201 : 200)
+
+      return c.json({
+        success: true,
+        data,
+        ...(meta !== undefined ? { meta } : {}),
+        timestamp,
+        requestId,
+      })
+    }
+
+    c.ok = ok
+
+    c.fail = (errorCode: ErrorCode, details?: unknown) => {
+      const error = errors[errorCode]
+
+      c.set("errorCode", errorCode)
+      c.status(error.code)
+
+      const response: ErrorEnvelope = {
+        success: false,
+        code: errorCode,
+        message: error.message,
+        timestamp,
+        requestId,
+      }
+
+      if (details !== undefined) {
+        response.details = details
+      }
+
+      return c.json(response)
+    }
+
+    await next()
+  })

@@ -7,7 +7,6 @@ import { validateJson } from "../middlewares/validate-json-middleware"
 import { withAuth } from "../middlewares/with-auth-middleware"
 import { withTransaction } from "../middlewares/with-transaction-middleware"
 import { bulkResultSchema, partitionFound, skippedSchema } from "../utils/bulk"
-import { editedFields, lockMedia, readMediaEdit, sameValue } from "../utils/media-edit"
 import {
   acceptSuggestion,
   lockSuggestions,
@@ -26,9 +25,15 @@ const acceptSchema = z.object({
 })
 const skippedSuggestionSchema = skippedSchema(
   "suggestion",
-  ["NOT_FOUND", "NOT_PENDING", "CONFLICT"],
-  "Why the suggestion was left alone: it does not exist or its media was deleted, it was already reviewed or withdrawn, or it no longer applies as suggested because one of its fields changed on the media since, one of its staff members was deleted or one of its links belongs to another media.",
+  ["NOT_FOUND", "NOT_PENDING", "CONFLICT", "STAFF_NOT_FOUND", "LINK_CONFLICT"],
+  "Why the suggestion was left alone: it does not exist or its media was deleted, it was already reviewed or withdrawn, one of its fields changed on the media since, one of its staff members was deleted, or one of its links belongs to another media.",
 )
+const SKIP_REASONS = {
+  MEDIA_NOT_FOUND: "NOT_FOUND",
+  CONFLICT: "CONFLICT",
+  STAFF_NOT_FOUND: "STAFF_NOT_FOUND",
+  MEDIA_LINK_CONFLICT: "LINK_CONFLICT",
+} as const
 
 type Skipped = z.infer<typeof skippedSuggestionSchema>
 
@@ -80,23 +85,10 @@ export const acceptMediaSuggestionsHandler = new Hono().post(
         continue
       }
 
-      if ((await lockMedia(db, row.mediaId)) === undefined) {
-        skipped.push({ id: row.id, reason: "NOT_FOUND" })
-
-        continue
-      }
-
-      const current = await readMediaEdit(db, row.mediaId)
-
-      if (editedFields(row.base).some((field) => !sameValue(row.base[field], current[field]))) {
-        skipped.push({ id: row.id, reason: "CONFLICT" })
-
-        continue
-      }
-
       const result = await acceptSuggestion(db, {
         suggestion: row,
         changes: row.changes,
+        base: row.base,
         reviewerId: user.id,
         note: note ?? null,
       })
@@ -104,7 +96,7 @@ export const acceptMediaSuggestionsHandler = new Hono().post(
       if (result.error === null) {
         done.push(row.id)
       } else {
-        skipped.push({ id: row.id, reason: "CONFLICT" })
+        skipped.push({ id: row.id, reason: SKIP_REASONS[result.error.code] })
       }
     }
 

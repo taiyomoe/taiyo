@@ -17,6 +17,7 @@ import { mediaSidebarStyles } from "@/features/media/components/media-sidebar/me
 import { ProgressCard } from "@/features/media/components/media-sidebar/progress-card"
 import { ReadButton } from "@/features/media/components/media-sidebar/read-button"
 import { getMainTitle } from "@/features/media/lib/media-labels"
+import { ScoreCard, ScoreCardSkeleton } from "@/features/ratings/components/score-card"
 import { useSettings } from "@/lib/settings"
 import { m } from "@/paraglide/messages"
 
@@ -28,7 +29,7 @@ const styles = stylex.create({
 })
 
 export function SignedInActions({ mediaId, canEdit }: { mediaId: string; canEdit: boolean }) {
-  const contentRatings = useDeferredValue(useSettings().contentRatings)
+  const contentRatings = useDeferredValue(useSettings().contentRating)
   const progress = useQuery(readingProgressQueryOptions(mediaId, contentRatings))
   const entry = useQuery(libraryEntryQueryOptions(mediaId))
   const { data: media } = useSuspenseQuery(mediaQueryOptions(mediaId))
@@ -45,9 +46,14 @@ export function SignedInActions({ mediaId, canEdit }: { mediaId: string; canEdit
       ) : (
         <LibraryButton
           mediaId={mediaId}
-          notify={entry.data?.notify ?? true}
-          status={entry.data?.status ?? null}
+          notify={entry.data.entry?.notify ?? true}
+          status={entry.data.entry?.status ?? null}
         />
+      )}
+      {entry.data === undefined ? (
+        <ScoreCardSkeleton />
+      ) : (
+        <ScoreCard mediaId={mediaId} score={entry.data.score} />
       )}
       {progress.data === undefined || progress.data.lastRead === null ? null : (
         <ProgressCard progress={progress.data} />

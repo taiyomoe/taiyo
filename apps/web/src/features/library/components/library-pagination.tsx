@@ -1,7 +1,7 @@
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { PagePagination } from "@/components/pagination/page-pagination"
 
-const routeApi = getRouteApi("/library")
+const routeApi = getRouteApi("/_authed/library")
 
 export function LibraryPagination({ page, pageCount }: { page: number; pageCount: number }) {
   const navigate = routeApi.useNavigate()

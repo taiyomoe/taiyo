@@ -31,7 +31,8 @@ export function IdentitySection({ user }: { user: Session["user"] }) {
   const defaults = { displayName: user.displayUsername ?? user.name, username: user.username ?? "" }
   const form = useForm({
     resolver: zodResolver(schema),
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: defaults,
   })
   const username = useWatch({ control: form.control, name: "username" })
@@ -68,9 +69,7 @@ export function IdentitySection({ user }: { user: Session["user"] }) {
             </Button>
           </div>
         }
-        title={m.user_settings_identity_title()}
-      >
-        <div sx={settingsStyles.form}>
+        status={
           <ErrorAlert
             message={
               update.isError
@@ -81,6 +80,10 @@ export function IdentitySection({ user }: { user: Session["user"] }) {
                 : null
             }
           />
+        }
+        title={m.user_settings_identity_title()}
+      >
+        <div sx={settingsStyles.form}>
           <div sx={settingsStyles.row}>
             <InputField
               autoComplete="nickname"

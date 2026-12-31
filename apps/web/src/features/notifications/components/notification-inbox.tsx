@@ -6,7 +6,7 @@ import { sceneFont } from "@taiyomoe/ui/styles/scene.stylex"
 import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { range } from "remeda"
 import {
   NOTIFICATION_CATEGORIES,
@@ -30,6 +30,7 @@ const TAB_LABELS = {
   activity: m.notifications_tab_activity,
   rewards: m.notifications_tab_rewards,
   moderation: m.notifications_tab_moderation,
+  account: m.notifications_tab_account,
 } satisfies Record<NotificationCategory, () => string>
 const styles = stylex.create({
   panel: {
@@ -139,7 +140,7 @@ export function NotificationInbox({
 }: {
   viewerId: string
   onClose: () => void
-  onShowFollowers: () => void
+  onShowFollowers: (count: number) => void
 }) {
   const [tab, setTab] = useState<NotificationCategory | null>(null)
   const counts = useQuery(notificationCountsQueryOptions()).data
@@ -152,6 +153,14 @@ export function NotificationInbox({
     notificationsQueryOptions({ page: 1, perPage: PREVIEW_SIZE, category: current }),
   )
   const markAllRead = useMarkAllNotificationsRead()
+  const tabList = useRef<HTMLDivElement>(null)
+
+  // The list scrolls sideways with its scrollbar hidden: the open tab may start past the edge.
+  useEffect(() => {
+    tabList.current
+      ?.querySelector("[aria-selected=true]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [current])
 
   return (
     <div sx={styles.panel}>
@@ -176,7 +185,7 @@ export function NotificationInbox({
         sx={styles.tabs}
         value={current}
       >
-        <TabsList sx={styles.tabList} variant="underline">
+        <TabsList ref={tabList} sx={styles.tabList} variant="underline">
           {NOTIFICATION_CATEGORIES.map((category) => {
             const count = counts?.categories[category] ?? 0
             const label = TAB_LABELS[category]()
@@ -247,10 +256,14 @@ function PreviewList({
   notifications: Notification[] | undefined
   viewerId: string
   onNavigate: () => void
-  onShowFollowers: () => void
+  onShowFollowers: (count: number) => void
 }) {
+  // A full page of placeholders: three left the popup a third of its height, and its footer
+  // dropped by the rest as soon as the rows arrived (on open and on every tab).
   if (notifications === undefined) {
-    return range(0, 3).map((index) => <NotificationRowSkeleton key={index} variant="popover" />)
+    return range(0, PREVIEW_SIZE).map((index) => (
+      <NotificationRowSkeleton key={index} variant="popover" />
+    ))
   }
 
   if (notifications.length === 0) {

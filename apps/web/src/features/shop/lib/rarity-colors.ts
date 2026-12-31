@@ -1,9 +1,14 @@
 import type { CosmeticRarity } from "@taiyomoe/db/cosmetics"
+import { rarity } from "@/features/shop/lib/rarity.stylex"
 
 export const RARITY_COLORS: Record<CosmeticRarity, { main: string; light: string; deep: string }> =
   {
-    common: { main: "#a1a1aa", light: "#f4f4f5", deep: "#52525b" },
-    rare: { main: "#0ea5e9", light: "#bae6fd", deep: "#075985" },
-    epic: { main: "#a855f7", light: "#e9d5ff", deep: "#581c87" },
-    legendary: { main: "#f59e0b", light: "#fef3c7", deep: "#92400e" },
+    common: { main: rarity.commonMain, light: rarity.commonLight, deep: rarity.commonDeep },
+    rare: { main: rarity.rareMain, light: rarity.rareLight, deep: rarity.rareDeep },
+    epic: { main: rarity.epicMain, light: rarity.epicLight, deep: rarity.epicDeep },
+    legendary: {
+      main: rarity.legendaryMain,
+      light: rarity.legendaryLight,
+      deep: rarity.legendaryDeep,
+    },
   }

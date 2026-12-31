@@ -1,7 +1,9 @@
 import * as stylex from "@stylexjs/stylex"
-import { colors, font, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
+import { colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { DashboardOverview } from "@/features/dashboard/api/overview"
+import { SkeletonText } from "@/features/catalog/components/shared/catalog-skeletons"
 import { CardNote } from "@/features/dashboard/components/overview/card-note"
 import { formatCompact, formatNumber } from "@/features/dashboard/lib/format"
 import { Cover } from "@/features/media/components/cover"
@@ -48,7 +50,7 @@ const styles = stylex.create({
     fontWeight: 600,
     textDecorationLine: "none",
     textOverflow: "ellipsis",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
     whiteSpace: "nowrap",
   },
@@ -70,6 +72,15 @@ const styles = stylex.create({
     fontWeight: 600,
     textAlign: "end",
     minWidth: "3rem",
+  },
+  coverSkeleton: {
+    borderRadius: radius.sm,
+    aspectRatio: "2 / 3",
+    width: "2rem",
+  },
+  valueSkeleton: {
+    display: "flex",
+    justifyContent: "flex-end",
   },
 })
 
@@ -103,6 +114,30 @@ export function TopMedias({ overview: { topMedias } }: { overview: DashboardOver
             </div>
           </div>
           <span sx={styles.value}>{formatCompact(media.reads)}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// The overview ranks at most eight titles, and a busy period fills every place.
+const MAX_MEDIAS = 8
+
+/** The ranking while it loads: full-length, with each row the height of a real one. */
+export function TopMediasSkeleton() {
+  return (
+    <ol aria-busy sx={styles.list}>
+      {Array.from({ length: MAX_MEDIAS }, (_, index) => (
+        <li key={index} sx={styles.row}>
+          <span sx={styles.rank}>{index + 1}</span>
+          <Skeleton sx={styles.coverSkeleton} />
+          <div sx={styles.main}>
+            <Skeleton style={{ width: `${72 - index * 5}%` }} sx={styles.title} text />
+            <div sx={styles.track} />
+          </div>
+          <span sx={[styles.value, styles.valueSkeleton]}>
+            <SkeletonText width="2.25rem" />
+          </span>
         </li>
       ))}
     </ol>

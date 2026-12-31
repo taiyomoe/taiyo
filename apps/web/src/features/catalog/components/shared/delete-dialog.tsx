@@ -17,6 +17,7 @@ import { Skeleton } from "@taiyomoe/ui/components/ui/skeleton"
 import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { range } from "remeda"
 import { ErrorAlert } from "@/components/feedback/error-alert"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 export type DeleteConsequence = {
@@ -78,8 +79,15 @@ const styles = stylex.create({
     height: "1rem",
     width: "1rem",
   },
-  skeleton: {
-    height: "0.875rem",
+  // A placeholder consequence keeps the line's box: the icon, and a text line in the item's type,
+  // so the dialog does not shrink when the consequences arrive.
+  skeletonIcon: {
+    borderRadius: radius.full,
+    flexShrink: 0,
+    height: "1rem",
+    width: "1rem",
+  },
+  skeletonText: {
     width: "70%",
   },
 })
@@ -97,8 +105,11 @@ export function DeleteDialog({
   onConfirm: () => void
   onClose: () => void
 }) {
-  const consequences = request?.consequences
-  const blocked = request?.blockedReason !== undefined
+  // Rendered from the last request while the dialog plays its exit animation, so it doesn't
+  // empty out and shrink to its header as it fades.
+  const [shown] = useHeldValue(request)
+  const consequences = shown?.consequences
+  const blocked = shown?.blockedReason !== undefined
 
   return (
     <AlertDialog
@@ -111,26 +122,27 @@ export function DeleteDialog({
     >
       <AlertDialogPopup>
         <AlertDialogHeader>
-          <AlertDialogTitle>{request?.title}</AlertDialogTitle>
-          <AlertDialogDescription>{request?.description}</AlertDialogDescription>
+          <AlertDialogTitle>{shown?.title}</AlertDialogTitle>
+          <AlertDialogDescription>{shown?.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <div sx={styles.body}>
           {blocked ? (
             <Alert variant="warning">
               <AlertTriangle />
               <AlertTitle>{m.catalog_delete_blocked()}</AlertTitle>
-              <AlertDescription>{request.blockedReason}</AlertDescription>
+              <AlertDescription>{shown.blockedReason}</AlertDescription>
             </Alert>
           ) : (
             <>
               <h3 sx={styles.heading}>{m.catalog_delete_consequences()}</h3>
-              <ErrorAlert message={request?.loadError ?? null} />
-              {(request?.loadError ?? null) === null ? (
+              <ErrorAlert message={shown?.loadError ?? null} />
+              {(shown?.loadError ?? null) === null ? (
                 <ul aria-busy={consequences === undefined} sx={styles.list}>
                   {consequences === undefined
                     ? range(0, 4).map((index) => (
                         <li key={index} sx={styles.item}>
-                          <Skeleton sx={styles.skeleton} />
+                          <Skeleton sx={styles.skeletonIcon} />
+                          <Skeleton sx={styles.skeletonText} text />
                         </li>
                       ))
                     : consequences.map(({ icon: Icon, text }) => (
@@ -141,10 +153,10 @@ export function DeleteDialog({
                       ))}
                 </ul>
               ) : null}
-              <Alert variant={request?.restorable === true ? "info" : "warning"}>
-                {request?.restorable === true ? <Info /> : <AlertTriangle />}
+              <Alert variant={shown?.restorable === true ? "info" : "warning"}>
+                {shown?.restorable === true ? <Info /> : <AlertTriangle />}
                 <AlertTitle>
-                  {request?.restorable === true
+                  {shown?.restorable === true
                     ? m.catalog_delete_restorable()
                     : m.catalog_delete_permanent()}
                 </AlertTitle>
@@ -156,14 +168,12 @@ export function DeleteDialog({
         <AlertDialogFooter>
           <AlertDialogClose render={<Button variant="outline" />}>{m.cancel()}</AlertDialogClose>
           <Button
-            disabled={
-              blocked || consequences === undefined || (request?.loadError ?? null) !== null
-            }
+            disabled={blocked || consequences === undefined || (shown?.loadError ?? null) !== null}
             loading={pending}
             onClick={onConfirm}
             variant="destructive"
           >
-            {request?.confirmLabel}
+            {shown?.confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>

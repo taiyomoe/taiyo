@@ -1,4 +1,5 @@
 import { GROUP_REPORT_REASONS, GROUP_REPORT_STATUSES, sql } from "@taiyomoe/db"
+import { getPublicImageUrl } from "@taiyomoe/s3"
 import { paginationMetaSchema, paginationQuerySchema } from "@taiyomoe/schemas"
 import { Hono } from "hono"
 import { describeRoute, resolver } from "hono-openapi"
@@ -110,7 +111,11 @@ export const listGroupReportsHandler = new Hono().get(
         details: row.details,
         status: row.status,
         reviewerNote: row.reviewerNote,
-        group: { id: row.groupId, name: row.groupName, logo: row.groupLogo },
+        group: {
+          id: row.groupId,
+          name: row.groupName,
+          logoUrl: row.groupLogo === null ? null : getPublicImageUrl(row.groupLogo),
+        },
         reporter: {
           id: row.userId,
           username: row.username,

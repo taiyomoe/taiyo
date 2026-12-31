@@ -1,6 +1,6 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
-import { colors, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, font, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { SearchHit } from "@/features/advanced-search/hooks/use-search-results"
 import { CountryFlag } from "@/components/flags/flags"
@@ -26,7 +26,10 @@ const styles = stylex.create({
     overflow: "hidden",
     color: {
       default: colors.foreground,
-      ":hover": `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      ":hover": {
+        default: null,
+        [consts.hover]: `color-mix(in srgb, ${colors.foreground} 75%, ${colors.background})`,
+      },
     },
     outlineColor: colors.ring,
     outlineOffset: 2,
@@ -34,9 +37,9 @@ const styles = stylex.create({
     outlineWidth: 2,
     textDecorationLine: "none",
     textOverflow: "ellipsis",
-    transitionDuration: "200ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
-    transitionTimingFunction: motion.easeOut,
+    transitionTimingFunction: "ease",
     whiteSpace: "nowrap",
     minWidth: 0,
   },

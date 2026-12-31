@@ -13,7 +13,12 @@ export const AuthSwitchLink = ({
 }) => (
   <p sx={sx.footer}>
     {prompt}{" "}
-    <Link from="/auth" search={({ redirect }) => ({ redirect })} to={to} {...stylex.props(sx.link)}>
+    <Link
+      from="/auth"
+      search={({ redirect }) => ({ redirect })}
+      to={to}
+      {...stylex.props(sx.link, sx.linkNoWrap)}
+    >
       {label}
     </Link>
   </p>

@@ -13,6 +13,7 @@ import type { CommentRevision } from "./models/comment-revision-model"
 import type { CommentThread } from "./models/comment-thread-model"
 import type { CommentVote } from "./models/comment-vote-model"
 import type { Cover } from "./models/cover-model"
+import type { DataExport } from "./models/data-export-model"
 import type { FeaturedMedia } from "./models/featured-media-model"
 import type { GroupCreationRequest } from "./models/group-creation-request-model"
 import type { GroupFollow } from "./models/group-follow-model"
@@ -24,6 +25,11 @@ import type { GroupReport } from "./models/group-report-model"
 import type { MangaDexSyncItem } from "./models/mangadex-sync-item-model"
 import type { MangaDexSync } from "./models/mangadex-sync-model"
 import type { Media } from "./models/media-model"
+import type { MediaRating } from "./models/media-rating-model"
+import type { MediaRatingStats } from "./models/media-rating-stats-model"
+import type { MediaReview } from "./models/media-review-model"
+import type { MediaReviewReport } from "./models/media-review-report-model"
+import type { MediaReviewVote } from "./models/media-review-vote-model"
 import type { MediaStaff } from "./models/media-staff-model"
 import type { MediaSuggestion } from "./models/media-suggestion-model"
 import type { NotificationActor } from "./models/notification-actor-model"
@@ -72,6 +78,7 @@ export type DB = {
   commentVotes: CommentVote
   comments: Comment
   covers: Cover
+  dataExports: DataExport
   featuredMedias: FeaturedMedia
   groupCreationRequests: GroupCreationRequest
   groupFollows: GroupFollow
@@ -82,6 +89,11 @@ export type DB = {
   groups: Group
   mangaDexSyncItems: MangaDexSyncItem
   mangaDexSyncs: MangaDexSync
+  mediaRatingStats: MediaRatingStats
+  mediaRatings: MediaRating
+  mediaReviewReports: MediaReviewReport
+  mediaReviewVotes: MediaReviewVote
+  mediaReviews: MediaReview
   mediaStaffs: MediaStaff
   mediaSuggestions: MediaSuggestion
   medias: Media

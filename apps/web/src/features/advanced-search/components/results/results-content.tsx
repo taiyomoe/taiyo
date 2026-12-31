@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex"
-import { motion } from "@taiyomoe/ui/styles/tokens.stylex"
+import { stale } from "@taiyomoe/ui/styles/recipes"
 import { Link, Navigate, useNavigate } from "@tanstack/react-router"
 import { PagePagination } from "@/components/pagination/page-pagination"
 import { ResultList } from "@/features/advanced-search/components/results/result-list"
@@ -13,14 +13,6 @@ const styles = stylex.create({
     gap: "1.5rem",
     display: "flex",
     flexDirection: "column",
-    opacity: 1,
-    transitionDuration: "200ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: motion.easeOut,
-  },
-  stale: {
-    opacity: 0.55,
-    transitionDelay: "150ms",
   },
 })
 
@@ -39,7 +31,7 @@ export function ResultsContent() {
   }
 
   return (
-    <div aria-busy={isStale} sx={[styles.results, isStale && styles.stale]}>
+    <div aria-busy={isStale} sx={[styles.results, stale.base, isStale && stale.dimmed]}>
       <ResultList hits={hits} view={search.view} />
       <PagePagination
         onJump={(target) => {

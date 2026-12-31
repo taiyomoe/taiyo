@@ -2,8 +2,8 @@ import type * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import * as stylex from "@stylexjs/stylex"
 import type { Sx } from "../../styles/sx"
-import { menuPopupMarker, menuSwitchItemMarker } from "../../styles/markers.stylex"
-import { focus, surface, transitions } from "../../styles/recipes"
+import { menuPopupMarker, switchMarker } from "../../styles/markers.stylex"
+import { focus, surface, switches, transitions } from "../../styles/recipes"
 import { breakpoints, colors, font, radius, shadows } from "../../styles/tokens.stylex"
 import { cn } from "../../utils/cn"
 import { Check, ChevronRight } from "../icons"
@@ -25,6 +25,8 @@ const styles = stylex.create({
     outlineStyle: "none",
     position: "relative",
     transformOrigin: "var(--transform-origin)",
+    // A long item label wraps instead of pushing the menu past the edge of the screen.
+    maxWidth: "var(--available-width)",
     minWidth: "8rem",
   },
   scroller: {
@@ -34,6 +36,7 @@ const styles = stylex.create({
     width: "100%",
   },
   item: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: `calc(${radius.xl} - 0.375rem - 1px)`,
     gap: "0.625rem",
     paddingBlock: "0.375rem",
@@ -78,6 +81,7 @@ const styles = stylex.create({
     paddingRight: "0.75rem",
   },
   checkItem: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: `calc(${radius.xl} - 0.375rem - 1px)`,
     gap: "0.625rem",
     paddingBlock: "0.375rem",
@@ -109,6 +113,7 @@ const styles = stylex.create({
       "[data-disabled]": "none",
       default: null,
     },
+    userSelect: "none",
     minHeight: {
       default: "2.5rem",
       [breakpoints.sm]: "2.25rem",
@@ -141,64 +146,6 @@ const styles = stylex.create({
   },
   switchLabelColumn: {
     gridColumnStart: "1",
-  },
-  switchTrack: {
-    "--thumb-size": {
-      default: "1rem",
-      [breakpoints.sm]: "0.75rem",
-    },
-    padding: "1px",
-    borderRadius: radius.full,
-    alignItems: "center",
-    backgroundColor: {
-      "[data-checked]": colors.primary,
-      "[data-unchecked]": colors.well,
-      default: null,
-    },
-    boxShadow: {
-      "[data-unchecked]": `inset 0 1px rgb(0 0 0 / 4%), ${shadows.sunken}`,
-      default: "inset 0 1px rgb(0 0 0 / 4%)",
-    },
-    display: "inline-flex",
-    flexShrink: 0,
-    opacity: {
-      "[data-disabled]": 0.64,
-      default: null,
-    },
-    transitionDuration: "200ms",
-    transitionProperty: "background-color, box-shadow",
-    height: "calc(var(--thumb-size) + 2px)",
-    width: "calc(var(--thumb-size) * 2 - 2px)",
-  },
-  switchThumb: {
-    borderRadius: {
-      default: "var(--thumb-size)",
-      [stylex.when.ancestor(":active", menuSwitchItemMarker)]:
-        "var(--thumb-size) / calc(var(--thumb-size) * 1.1)",
-    },
-    aspectRatio: "1",
-    backgroundColor: "#fff",
-    boxShadow: shadows.thumb,
-    display: "block",
-    pointerEvents: "none",
-    scale: {
-      default: null,
-      [stylex.when.ancestor(":active", menuSwitchItemMarker)]: "1.1 1",
-    },
-    transformOrigin: {
-      default: "left",
-      [stylex.when.ancestor("[data-checked]", menuSwitchItemMarker)]: "var(--thumb-size) 50%",
-    },
-    transitionDelay: "0s, 0s, 0.1s, 0s",
-    transitionDuration: "0.15s, 0.15s, 0.1s, 0.15s",
-    transitionProperty: "translate, border-radius, scale, transform-origin",
-    translate: {
-      default: null,
-      [stylex.when.ancestor("[data-checked]", menuSwitchItemMarker)]:
-        "calc(var(--thumb-size) - 4px)",
-    },
-    willChange: "transform",
-    height: "100%",
   },
   groupLabel: {
     paddingBlock: "0.375rem",
@@ -234,6 +181,7 @@ const styles = stylex.create({
     paddingLeft: "1.5rem",
   },
   subTrigger: {
+    "--taiyo-icon-size": { default: "1.125rem", [breakpoints.sm]: "1rem" },
     borderRadius: `calc(${radius.xl} - 0.375rem - 1px)`,
     gap: "0.625rem",
     paddingBlock: "0.375rem",
@@ -266,6 +214,7 @@ const styles = stylex.create({
       "[data-disabled]": "none",
       default: null,
     },
+    userSelect: "none",
     minHeight: {
       default: "2.5rem",
       [breakpoints.sm]: "2.25rem",
@@ -407,7 +356,7 @@ export function MenuCheckboxItem({
   const styleProps = stylex.props(
     styles.checkItem,
     variant === "switch" ? styles.checkItemSwitch : styles.checkItemCheckbox,
-    variant === "switch" && menuSwitchItemMarker,
+    variant === "switch" && switchMarker,
     sx,
   )
 
@@ -423,10 +372,10 @@ export function MenuCheckboxItem({
         <>
           <span sx={styles.switchLabelColumn}>{children}</span>
           <MenuPrimitive.CheckboxItemIndicator
-            {...stylex.props(focus.control, styles.switchTrack)}
+            {...stylex.props(focus.control, switches.compactTrack)}
             keepMounted
           >
-            <span sx={styles.switchThumb} />
+            <span sx={switches.thumb} />
           </MenuPrimitive.CheckboxItemIndicator>
         </>
       ) : (

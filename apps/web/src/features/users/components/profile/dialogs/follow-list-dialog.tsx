@@ -15,6 +15,7 @@ import { range } from "remeda"
 import { UserName } from "@/components/user-name/user-name"
 import { PersonAvatar } from "@/features/groups/components/group-avatar"
 import { followListQueryOptions } from "@/features/users/api/profile"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -35,7 +36,7 @@ const styles = stylex.create({
     backgroundColor: { default: "transparent", ":hover": colors.chipHover },
     color: "inherit",
     display: "flex",
-    transitionDuration: motion.enter,
+    transitionDuration: motion.hover,
     transitionProperty: "background-color",
     minWidth: 0,
   },
@@ -51,15 +52,23 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
   username: {
+    overflow: "hidden",
     color: colors.mutedForeground,
     fontSize: "0.8125rem",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
+  // A placeholder row stacks the same two lines as a real one, in the name's and the handle's
+  // own type, so the list doesn't grow when the people arrive.
   skeletonName: {
-    height: "0.875rem",
     width: "8rem",
+  },
+  skeletonHandle: {
+    width: "5rem",
   },
   avatarSkeleton: {
     borderRadius: radius.full,
+    flexShrink: 0,
     height: "2.25rem",
     width: "2.25rem",
   },
@@ -79,14 +88,21 @@ const styles = stylex.create({
 export function FollowListDialog({
   userId,
   direction,
+  counts,
   hiddenFor,
   onClose,
 }: {
   userId: string
   direction: "followers" | "following" | null
+  /** The counts on the profile, when the caller has them, to size the placeholder list. */
+  counts?: { followers: number; following: number }
   hiddenFor: string | null
   onClose: () => void
 }) {
+  // The list that was open stays rendered while the dialog animates out: clearing it at once
+  // would collapse the popup and flip its title to "Followers" in the middle of the exit.
+  const [shown] = useHeldValue(direction)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -99,14 +115,15 @@ export function FollowListDialog({
       <DialogPopup>
         <DialogHeader>
           <DialogTitle>
-            {direction === "following" ? m.profile_following_title() : m.profile_followers_title()}
+            {shown === "following" ? m.profile_following_title() : m.profile_followers_title()}
           </DialogTitle>
         </DialogHeader>
         <DialogPanel>
-          {direction === null ? null : (
+          {shown === null ? null : (
             <FollowList
-              direction={direction}
-              hiddenFor={direction === "following" ? hiddenFor : null}
+              count={counts?.[shown] ?? 6}
+              direction={shown}
+              hiddenFor={shown === "following" ? hiddenFor : null}
               onNavigate={onClose}
               userId={userId}
             />
@@ -120,11 +137,14 @@ export function FollowListDialog({
 function FollowList({
   userId,
   direction,
+  count,
   hiddenFor,
   onNavigate,
 }: {
   userId: string
   direction: "followers" | "following"
+  /** How many people the list holds, so the placeholder shows as many rows as are coming (up to six). */
+  count: number
   hiddenFor: string | null
   onNavigate: () => void
 }) {
@@ -141,10 +161,13 @@ function FollowList({
   if (query.isPending) {
     return (
       <ul aria-hidden sx={styles.list}>
-        {range(0, 6).map((index) => (
+        {range(0, Math.min(6, Math.max(1, count))).map((index) => (
           <li key={index} sx={styles.row}>
             <Skeleton sx={styles.avatarSkeleton} />
-            <Skeleton sx={styles.skeletonName} />
+            <span sx={styles.names}>
+              <Skeleton sx={[styles.name, styles.skeletonName]} text />
+              <Skeleton sx={[styles.username, styles.skeletonHandle]} text />
+            </span>
           </li>
         ))}
       </ul>
@@ -169,7 +192,9 @@ function FollowList({
               <PersonAvatar person={user} />
               <span sx={styles.names}>
                 <UserName effect={user.nameEffect} name={user.displayUsername} sx={styles.name} />
-                <span sx={styles.username}>@{user.username}</span>
+                <span sx={styles.username} title={`@${user.username}`}>
+                  @{user.username}
+                </span>
               </span>
             </Link>
           </li>

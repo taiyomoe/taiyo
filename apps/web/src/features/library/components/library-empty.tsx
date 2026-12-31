@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import { Library, Search } from "@taiyomoe/ui/components/icons"
+import { BookOpen } from "@taiyomoe/ui/components/icons"
+import { SearchIllustration, ShelfIllustration } from "@taiyomoe/ui/components/illustrations"
 import { Button } from "@taiyomoe/ui/components/ui/button"
 import {
   Empty,
@@ -11,11 +12,7 @@ import {
 } from "@taiyomoe/ui/components/ui/empty"
 import { Link } from "@tanstack/react-router"
 import type { LibraryStatus } from "@/features/library/api/library"
-import {
-  LIBRARY_STATUS_ICONS,
-  LIBRARY_STATUS_LABELS,
-  libraryStatusTones,
-} from "@/features/library/lib/library-statuses"
+import { LIBRARY_STATUS_LABELS } from "@/features/library/lib/library-statuses"
 import { m } from "@/paraglide/messages"
 
 const styles = stylex.create({
@@ -38,8 +35,8 @@ export function LibraryEmpty({
     return (
       <Empty sx={styles.empty}>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Search />
+          <EmptyMedia>
+            <SearchIllustration />
           </EmptyMedia>
           <EmptyTitle sx={styles.title}>{m.library_empty_search_title({ query })}</EmptyTitle>
           <EmptyDescription>{m.library_empty_search_description()}</EmptyDescription>
@@ -49,13 +46,11 @@ export function LibraryEmpty({
   }
 
   if (status !== undefined) {
-    const Icon = LIBRARY_STATUS_ICONS[status]
-
     return (
       <Empty sx={styles.empty}>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Icon {...stylex.props(libraryStatusTones[status])} />
+          <EmptyMedia>
+            <ShelfIllustration />
           </EmptyMedia>
           <EmptyTitle>
             {m.library_empty_status_title({ status: LIBRARY_STATUS_LABELS[status]() })}
@@ -69,14 +64,17 @@ export function LibraryEmpty({
   return (
     <Empty sx={styles.empty}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Library />
+        <EmptyMedia>
+          <ShelfIllustration />
         </EmptyMedia>
         <EmptyTitle>{m.library_empty_title()}</EmptyTitle>
         <EmptyDescription>{m.library_empty_description()}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button render={<Link to="/titles" />}>{m.library_empty_browse()}</Button>
+        <Button render={<Link to="/titles" />}>
+          <BookOpen />
+          {m.library_empty_browse()}
+        </Button>
       </EmptyContent>
     </Empty>
   )

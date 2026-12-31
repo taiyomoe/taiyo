@@ -1,5 +1,4 @@
 import {
-  getInitial,
   OgBrand,
   OgCanvas,
   OgEyebrow,
@@ -8,6 +7,7 @@ import {
   OgTitle,
 } from "@/features/og/components/og-parts"
 import { OG_HEIGHT, OG_PADDING, ogColors } from "@/features/og/lib/og-theme"
+import { initialOf } from "@/lib/initials"
 
 export const LIST_TEXT_WIDTH = 500
 
@@ -111,7 +111,7 @@ export const ListOgCard = (props: ListOgCardProps) => {
             radius={23}
             fallback={
               <span style={{ color: ogColors.night, fontSize: 22, fontWeight: 700 }}>
-                {getInitial(props.owner.name)}
+                {initialOf(props.owner.name)}
               </span>
             }
           />

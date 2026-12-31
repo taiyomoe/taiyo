@@ -17,6 +17,7 @@ import type { MediaBanner } from "@/features/media/lib/media-images"
 import { ErrorAlert } from "@/components/feedback/error-alert"
 import { useUpdateBanner } from "@/features/media-images/api/media-images"
 import { ContentRatingSelect } from "@/features/media-images/components/shared/content-rating-select"
+import { useHeldValue } from "@/hooks/use-held-value"
 import { getErrorMessage } from "@/lib/errors"
 import { m } from "@/paraglide/messages"
 
@@ -39,6 +40,11 @@ export function EditBannerDialog({
   banner: EditableBanner | null
   onClose: () => void
 }) {
+  // The form stays on screen until the popup has faded out: dropping it as soon as `banner`
+  // turns null would collapse the dialog mid-exit. It unmounts once the exit ends, so the next
+  // opening starts from a fresh form.
+  const [shown, releaseShown] = useHeldValue(banner)
+
   return (
     <Dialog
       onOpenChange={(open) => {
@@ -46,11 +52,16 @@ export function EditBannerDialog({
           onClose()
         }
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          releaseShown()
+        }
+      }}
       open={banner !== null}
     >
       <DialogPopup>
-        {banner === null ? null : (
-          <EditBannerForm key={banner.id} banner={banner} mediaId={mediaId} onDone={onClose} />
+        {shown === null ? null : (
+          <EditBannerForm key={shown.id} banner={shown} mediaId={mediaId} onDone={onClose} />
         )}
       </DialogPopup>
     </Dialog>

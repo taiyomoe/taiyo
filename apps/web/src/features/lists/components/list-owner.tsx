@@ -1,11 +1,12 @@
 import type { Sx } from "@taiyomoe/ui/styles/sx"
 import * as stylex from "@stylexjs/stylex"
 import { Avatar, AvatarFallback, AvatarImage } from "@taiyomoe/ui/components/ui/avatar"
-import { colors, radius } from "@taiyomoe/ui/styles/tokens.stylex"
+import { colors, consts, motion, radius } from "@taiyomoe/ui/styles/tokens.stylex"
 import { Link } from "@tanstack/react-router"
 import type { ListSummary } from "@/features/lists/api/lists"
 import { AvatarBorder } from "@/components/avatar-border/avatar-border"
 import { UserName } from "@/components/user-name/user-name"
+import { initialOf } from "@/lib/initials"
 
 const styles = stylex.create({
   owner: {
@@ -15,7 +16,7 @@ const styles = stylex.create({
     alignItems: "center",
     color: {
       default: `color-mix(in srgb, ${colors.foreground} 82%, transparent)`,
-      ":hover": colors.foreground,
+      ":hover": { default: null, [consts.hover]: colors.foreground },
     },
     display: "inline-flex",
     fontSize: "0.8125rem",
@@ -25,8 +26,9 @@ const styles = stylex.create({
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineWidth: 2,
     position: "relative",
-    transitionDuration: "150ms",
+    transitionDuration: motion.hover,
     transitionProperty: "color",
+    transitionTimingFunction: "ease",
     zIndex: 1,
     minWidth: 0,
   },
@@ -51,6 +53,7 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
 })
+/** The first character as the reader sees it, so an emoji or an accented letter stays whole. */
 
 export function ListOwner({
   owner,
@@ -71,7 +74,7 @@ export function ListOwner({
         <Avatar sx={[styles.avatar, size === "lg" && styles.avatarLarge]}>
           {owner.image === null ? null : <AvatarImage alt="" src={owner.image} />}
           <AvatarFallback sx={styles.avatarFallback}>
-            {owner.displayUsername.charAt(0).toUpperCase()}
+            {initialOf(owner.displayUsername)}
           </AvatarFallback>
         </Avatar>
       </AvatarBorder>
