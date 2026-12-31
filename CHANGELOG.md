@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.0](https://github.com/taiyomoe/taiyo/compare/v2.5.0...v2.6.0) (2026-12-31)
+
+
+### Features
+
+* **sunset:** add the closing page ([#3695](https://github.com/taiyomoe/taiyo/issues/3695)) ([c17bf03](https://github.com/taiyomoe/taiyo/commit/c17bf03dceb9a58fe0f0f60acad1d4d1ea718137))
+
 ## [2.5.0](https://github.com/taiyomoe/taiyo/compare/v2.4.0...v2.5.0) (2026-12-31)
 
 
